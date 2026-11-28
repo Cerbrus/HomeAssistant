@@ -1364,7 +1364,6 @@ config:
         entity: binary_sensor.server_pi_container_barcode_scanner
         name: Barcode scanner
         state_content:
-        - state
         - status
         color: green
         grid_options:
@@ -1373,7 +1372,6 @@ config:
         entity: binary_sensor.server_pi_container_barcode_scanner_hardware_agent
         name: Scanner hardware
         state_content:
-        - state
         - status
         color: green
         grid_options:
@@ -1382,7 +1380,6 @@ config:
         entity: binary_sensor.server_pi_container_card_scanner
         name: Card scanner
         state_content:
-        - state
         - status
         color: green
         grid_options:
@@ -1391,7 +1388,6 @@ config:
         entity: binary_sensor.server_pi_container_suggestarr
         name: SuggestArr
         state_content:
-        - state
         - status
         color: green
         grid_options:
@@ -1400,7 +1396,6 @@ config:
         entity: binary_sensor.server_pi_container_error_pages
         name: Error pages
         state_content:
-        - state
         - status
         color: green
         grid_options:
