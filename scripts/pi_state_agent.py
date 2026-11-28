@@ -7,7 +7,8 @@ import subprocess
 import time
 from datetime import datetime, timezone
 
-CACHE = os.path.expanduser("~/.cache/pi-state-updates.json")
+UPDATES_CACHE = os.path.expanduser("~/.cache/pi-state-updates.json")
+CPU_CACHE = "/dev/shm/pi-state-cpu.json"
 UPDATE_SOURCES = ("/var/lib/apt/lists", "/var/lib/dpkg/status")
 REBOOT_FLAG = "/run/reboot-required"
 MODULES = "/lib/modules"
@@ -46,17 +47,32 @@ def read(path):
         return ""
 
 
+def write(path, content):
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(content, file)
+    except OSError:
+        pass
+
+
 def cpu_times():
     fields = [int(field) for field in read("/proc/stat").splitlines()[0].split()[1:9]]
     return fields[3] + fields[4], sum(fields)
 
 
 def cpu():
-    idle, total = cpu_times()
-    time.sleep(SAMPLE_SECONDS)
-    idle_after, total_after = cpu_times()
-    elapsed = total_after - total
-    return round(100 * (1 - (idle_after - idle) / elapsed), 1) if elapsed else 0.0
+    try:
+        idle, total = json.loads(read(CPU_CACHE))
+    except ValueError:
+        idle, total = cpu_times()
+        time.sleep(SAMPLE_SECONDS)
+    idle_now, total_now = cpu_times()
+    write(CPU_CACHE, [idle_now, total_now])
+    elapsed = total_now - total
+    if elapsed <= 0:
+        return None
+    return round(100 * (1 - (idle_now - idle) / elapsed), 1)
 
 
 def temperature():
@@ -93,7 +109,7 @@ def updates():
     except OSError:
         return None
     try:
-        cached = json.loads(read(CACHE))
+        cached = json.loads(read(UPDATES_CACHE))
     except ValueError:
         cached = {}
     if cached.get("stamp") == stamp:
@@ -102,12 +118,7 @@ def updates():
     if listing is None:
         return None
     count = sum("[upgradable" in line for line in listing.splitlines())
-    try:
-        os.makedirs(os.path.dirname(CACHE), exist_ok=True)
-        with open(CACHE, "w", encoding="utf-8") as file:
-            json.dump({"stamp": stamp, "count": count}, file)
-    except OSError:
-        pass
+    write(UPDATES_CACHE, {"stamp": stamp, "count": count})
     return count
 
 

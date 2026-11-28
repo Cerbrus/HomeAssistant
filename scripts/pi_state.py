@@ -12,7 +12,7 @@ PROBLEM_LENGTH = 120
 def read(host):
     try:
         done = subprocess.run(
-            ["ssh", "-F", SSH_CONFIG, host],
+            ["ssh", "-T", "-F", SSH_CONFIG, host],
             capture_output=True,
             text=True,
             timeout=TIMEOUT,

@@ -1040,75 +1040,6 @@ config:
     - type: grid
       cards:
       - type: heading
-        heading: Raspberry Pi
-        icon: mdi:raspberry-pi
-      - type: tile
-        entity: sensor.system_monitor_processor_use
-        name: CPU
-        icon: mdi:cpu-64-bit
-        color: blue
-        features:
-        - type: trend-graph
-          hours_to_show: 6
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.system_monitor_processor_temperature
-        name: CPU temp
-        color: orange
-        features:
-        - type: trend-graph
-          hours_to_show: 6
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.system_monitor_memory_usage
-        name: Memory
-        icon: mdi:memory
-        color: purple
-        features:
-        - type: trend-graph
-          hours_to_show: 6
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.system_monitor_disk_usage
-        name: Disk
-        icon: mdi:harddisk
-        color: teal
-        features:
-        - type: bar-gauge
-          min: 0
-          max: 100
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.system_monitor_load_5_min
-        name: Load (5m)
-        icon: mdi:gauge
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.system_monitor_disk_free
-        name: Disk free
-        icon: mdi:harddisk
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: switch.rpi_cooling_fan
-        name: Cooling fan
-        icon: mdi:fan
-        color: blue
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: binary_sensor.rpi_power_status
-        name: Power supply
-        grid_options:
-          columns: 6
-    - type: grid
-      cards:
-      - type: heading
         heading: Network
         icon: mdi:lan
       - type: history-graph
@@ -1247,6 +1178,416 @@ config:
     cards: []
     header:
       layout: start
+  - title: Pis
+    path: pis
+    icon: mdi:raspberry-pi
+    type: sections
+    max_columns: 4
+    show_icon_and_title: true
+    header:
+      layout: start
+    badges: []
+    cards: []
+    sections:
+    - type: grid
+      cards:
+      - type: heading
+        heading: Home Assistant Pi
+        icon: mdi:raspberry-pi
+      - type: tile
+        entity: sensor.system_monitor_processor_use
+        name: CPU
+        icon: mdi:cpu-64-bit
+        color: blue
+        features:
+        - type: trend-graph
+          hours_to_show: 6
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.system_monitor_processor_temperature
+        name: CPU temp
+        color: orange
+        features:
+        - type: trend-graph
+          hours_to_show: 6
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.system_monitor_memory_usage
+        name: Memory
+        icon: mdi:memory
+        color: purple
+        features:
+        - type: trend-graph
+          hours_to_show: 6
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.system_monitor_disk_usage
+        name: Disk
+        icon: mdi:harddisk
+        color: teal
+        features:
+        - type: bar-gauge
+          min: 0
+          max: 100
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.system_monitor_load_5_min
+        name: Load (5m)
+        icon: mdi:gauge
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.system_monitor_disk_free
+        name: Disk free
+        icon: mdi:harddisk
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: switch.rpi_cooling_fan
+        name: Cooling fan
+        icon: mdi:fan
+        color: blue
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.rpi_power_status
+        name: Power supply
+        grid_options:
+          columns: 6
+    - type: grid
+      cards:
+      - type: heading
+        heading: Server Pi
+        icon: mdi:server
+        badges:
+        - type: entity
+          entity: binary_sensor.server_pi_online
+          show_state: true
+          show_icon: true
+      - type: tile
+        entity: sensor.server_pi_cpu
+        name: CPU
+        grid_options:
+          columns: 6
+        color: blue
+        features:
+        - type: trend-graph
+          hours_to_show: 6
+      - type: tile
+        entity: sensor.server_pi_cpu_temperature
+        name: CPU temp
+        grid_options:
+          columns: 6
+        color: orange
+        features:
+        - type: trend-graph
+          hours_to_show: 6
+      - type: tile
+        entity: sensor.server_pi_memory
+        name: Memory
+        grid_options:
+          columns: 6
+        color: purple
+        features:
+        - type: trend-graph
+          hours_to_show: 6
+      - type: tile
+        entity: sensor.server_pi_disk
+        name: Disk
+        grid_options:
+          columns: 6
+        color: teal
+        features:
+        - type: bar-gauge
+          min: 0
+          max: 100
+      - type: tile
+        entity: sensor.server_pi_load
+        name: Load (5m)
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.server_pi_disk_free
+        name: Disk free
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.server_pi_last_boot
+        name: Uptime
+        grid_options:
+          columns: 6
+        icon: mdi:clock-outline
+      - type: tile
+        entity: binary_sensor.server_pi_power_supply
+        name: Power supply
+        grid_options:
+          columns: 6
+        state_content:
+        - state
+        - detail
+      - type: tile
+        entity: sensor.server_pi_pending_updates
+        name: OS updates
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.server_pi_reboot_required
+        name: Reboot required
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.server_pi_failed_services
+        name: Failed services
+        grid_options:
+          columns: 6
+        state_content:
+        - state
+        - services
+      - type: tile
+        entity: sensor.server_pi_containers_down
+        name: Containers down
+        grid_options:
+          columns: 6
+      - type: markdown
+        content: '{% set rows = state_attr(''sensor.server_pi_state'', ''containers'') or [] %}| Container | Status |
+
+          | --- | --- |
+
+          {% for row in rows %}| {{ row.name }} | {{ row.status }} |
+
+          {% endfor %}'
+        grid_options:
+          columns: full
+        visibility:
+        - condition: state
+          entity: binary_sensor.server_pi_online
+          state: 'on'
+    - type: grid
+      cards:
+      - type: heading
+        heading: Pi-hole Pi
+        icon: mdi:pi-hole
+        badges:
+        - type: entity
+          entity: binary_sensor.pi_hole_pi_online
+          show_state: true
+          show_icon: true
+      - type: tile
+        entity: sensor.pi_hole_pi_cpu
+        name: CPU
+        grid_options:
+          columns: 6
+        color: blue
+        features:
+        - type: trend-graph
+          hours_to_show: 6
+      - type: tile
+        entity: sensor.pi_hole_pi_cpu_temperature
+        name: CPU temp
+        grid_options:
+          columns: 6
+        color: orange
+        features:
+        - type: trend-graph
+          hours_to_show: 6
+      - type: tile
+        entity: sensor.pi_hole_pi_memory
+        name: Memory
+        grid_options:
+          columns: 6
+        color: purple
+        features:
+        - type: trend-graph
+          hours_to_show: 6
+      - type: tile
+        entity: sensor.pi_hole_pi_disk
+        name: Disk
+        grid_options:
+          columns: 6
+        color: teal
+        features:
+        - type: bar-gauge
+          min: 0
+          max: 100
+      - type: tile
+        entity: sensor.pi_hole_pi_load
+        name: Load (5m)
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.pi_hole_pi_disk_free
+        name: Disk free
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.pi_hole_pi_last_boot
+        name: Uptime
+        grid_options:
+          columns: 6
+        icon: mdi:clock-outline
+      - type: tile
+        entity: binary_sensor.pi_hole_pi_power_supply
+        name: Power supply
+        grid_options:
+          columns: 6
+        state_content:
+        - state
+        - detail
+      - type: tile
+        entity: sensor.pi_hole_pi_pending_updates
+        name: OS updates
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.pi_hole_pi_reboot_required
+        name: Reboot required
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.pi_hole_pi_failed_services
+        name: Failed services
+        grid_options:
+          columns: 6
+        state_content:
+        - state
+        - services
+    - type: grid
+      cards:
+      - type: heading
+        heading: Test Pi
+        icon: mdi:test-tube
+        badges:
+        - type: entity
+          entity: binary_sensor.test_pi_online
+          show_state: true
+          show_icon: true
+      - type: tile
+        entity: sensor.test_pi_cpu
+        name: CPU
+        grid_options:
+          columns: 6
+        color: blue
+        features:
+        - type: trend-graph
+          hours_to_show: 6
+        visibility:
+        - condition: state
+          entity: binary_sensor.test_pi_online
+          state: 'on'
+      - type: tile
+        entity: sensor.test_pi_cpu_temperature
+        name: CPU temp
+        grid_options:
+          columns: 6
+        color: orange
+        features:
+        - type: trend-graph
+          hours_to_show: 6
+        visibility:
+        - condition: state
+          entity: binary_sensor.test_pi_online
+          state: 'on'
+      - type: tile
+        entity: sensor.test_pi_memory
+        name: Memory
+        grid_options:
+          columns: 6
+        color: purple
+        features:
+        - type: trend-graph
+          hours_to_show: 6
+        visibility:
+        - condition: state
+          entity: binary_sensor.test_pi_online
+          state: 'on'
+      - type: tile
+        entity: sensor.test_pi_disk
+        name: Disk
+        grid_options:
+          columns: 6
+        color: teal
+        features:
+        - type: bar-gauge
+          min: 0
+          max: 100
+        visibility:
+        - condition: state
+          entity: binary_sensor.test_pi_online
+          state: 'on'
+      - type: tile
+        entity: sensor.test_pi_load
+        name: Load (5m)
+        grid_options:
+          columns: 6
+        visibility:
+        - condition: state
+          entity: binary_sensor.test_pi_online
+          state: 'on'
+      - type: tile
+        entity: sensor.test_pi_disk_free
+        name: Disk free
+        grid_options:
+          columns: 6
+        visibility:
+        - condition: state
+          entity: binary_sensor.test_pi_online
+          state: 'on'
+      - type: tile
+        entity: sensor.test_pi_last_boot
+        name: Uptime
+        grid_options:
+          columns: 6
+        icon: mdi:clock-outline
+        visibility:
+        - condition: state
+          entity: binary_sensor.test_pi_online
+          state: 'on'
+      - type: tile
+        entity: binary_sensor.test_pi_power_supply
+        name: Power supply
+        grid_options:
+          columns: 6
+        state_content:
+        - state
+        - detail
+        visibility:
+        - condition: state
+          entity: binary_sensor.test_pi_online
+          state: 'on'
+      - type: tile
+        entity: sensor.test_pi_pending_updates
+        name: OS updates
+        grid_options:
+          columns: 6
+        visibility:
+        - condition: state
+          entity: binary_sensor.test_pi_online
+          state: 'on'
+      - type: tile
+        entity: binary_sensor.test_pi_reboot_required
+        name: Reboot required
+        grid_options:
+          columns: 6
+        visibility:
+        - condition: state
+          entity: binary_sensor.test_pi_online
+          state: 'on'
+      - type: tile
+        entity: sensor.test_pi_failed_services
+        name: Failed services
+        grid_options:
+          columns: 6
+        state_content:
+        - state
+        - services
+        visibility:
+        - condition: state
+          entity: binary_sensor.test_pi_online
+          state: 'on'
   - title: Security
     path: security
     icon: mdi:shield-lock

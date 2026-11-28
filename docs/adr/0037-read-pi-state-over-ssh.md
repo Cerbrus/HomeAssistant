@@ -24,4 +24,5 @@ Home Assistant fetches the state itself: a `command_line` sensor per Pi runs `sc
 - The key, the SSH configuration with the addresses and the known host keys live in `/ssl/pi-state/` on the Home Assistant Pi: outside this repository, inside the backups.
 - The script on the Pis is a copy. After a change to `scripts/pi_state_agent.py` it has to be installed again on every Pi; how is in [architecture.md](../architecture.md#state-of-the-other-pis).
 - Counting the pending updates takes the Pi Zero most of a minute, so the script only counts again when the package lists or the installed packages changed. The count is as fresh as the Pi's own daily refresh of its package lists.
+- CPU use is the average since the previous reading, so the reading itself does not show up as a peak.
 - A Pi that is added needs the four steps in [architecture.md](../architecture.md#state-of-the-other-pis).

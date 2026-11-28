@@ -30,7 +30,9 @@
 | No area | EasyControl gateway, heating zone, boiler, hot water tank | Bosch | |
 | No area | Solar inverter | SolisCloud | |
 | No area | Smart meter | DSMR Reader | |
-| System | Raspberry Pi 4, cooling fan | Raspberry Pi GPIO, command line | |
+| System | Raspberry Pi 4, cooling fan | Raspberry Pi GPIO, command line | Shown on the Pis view |
+
+The server Pi, the Pi-hole Pi and the test Pi are no devices in Home Assistant: their state arrives through `command_line` and template sensors without a device ([architecture.md](architecture.md#state-of-the-other-pis)).
 
 ### Bathroom fan
 
