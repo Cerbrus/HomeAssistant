@@ -1332,6 +1332,25 @@ config:
         grid_options:
           columns: 6
       - type: tile
+        entity: sensor.server_pi_security_updates
+        name: Security updates
+        grid_options:
+          columns: 6
+        visibility:
+        - condition: state
+          entity: binary_sensor.server_pi_security_updates_overdue
+          state_not: 'on'
+      - type: tile
+        entity: sensor.server_pi_security_updates
+        name: Security updates
+        grid_options:
+          columns: 6
+        color: red
+        visibility:
+        - condition: state
+          entity: binary_sensor.server_pi_security_updates_overdue
+          state: 'on'
+      - type: tile
         entity: binary_sensor.server_pi_reboot_required
         name: Reboot required
         grid_options:
@@ -1468,6 +1487,25 @@ config:
         grid_options:
           columns: 6
       - type: tile
+        entity: sensor.pi_hole_pi_security_updates
+        name: Security updates
+        grid_options:
+          columns: 6
+        visibility:
+        - condition: state
+          entity: binary_sensor.pi_hole_pi_security_updates_overdue
+          state_not: 'on'
+      - type: tile
+        entity: sensor.pi_hole_pi_security_updates
+        name: Security updates
+        grid_options:
+          columns: 6
+        color: red
+        visibility:
+        - condition: state
+          entity: binary_sensor.pi_hole_pi_security_updates_overdue
+          state: 'on'
+      - type: tile
         entity: binary_sensor.pi_hole_pi_reboot_required
         name: Reboot required
         grid_options:
@@ -1585,6 +1623,31 @@ config:
         visibility:
         - condition: state
           entity: binary_sensor.test_pi_online
+          state: 'on'
+      - type: tile
+        entity: sensor.test_pi_security_updates
+        name: Security updates
+        grid_options:
+          columns: 6
+        visibility:
+        - condition: state
+          entity: binary_sensor.test_pi_online
+          state: 'on'
+        - condition: state
+          entity: binary_sensor.test_pi_security_updates_overdue
+          state_not: 'on'
+      - type: tile
+        entity: sensor.test_pi_security_updates
+        name: Security updates
+        grid_options:
+          columns: 6
+        color: red
+        visibility:
+        - condition: state
+          entity: binary_sensor.test_pi_online
+          state: 'on'
+        - condition: state
+          entity: binary_sensor.test_pi_security_updates_overdue
           state: 'on'
       - type: tile
         entity: binary_sensor.test_pi_reboot_required
