@@ -5,6 +5,7 @@ Loose ends that are known and not yet handled. Remove an item when it is handled
 ## Automations
 
 - **Shutters - Automate open (backup)** is the disabled previous version, with the 10-minute polling. Delete it once the temperature trigger has proven itself.
+- **Notifications - Pi needs attention** has not fired for real yet: no Pi had a security update pending when it was made. Check the first notification for an overdue security update and for a waiting reboot ([ADR-0038](adr/0038-install-security-updates-on-the-pis.md)).
 
 ## Doorbell
 
