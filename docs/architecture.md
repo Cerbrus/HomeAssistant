@@ -13,7 +13,23 @@
 | --- | --- |
 | Pi-hole (dedicated device) | DNS for the LAN, split-horizon answers for `cerbrus.nl` |
 | Server Pi | Hobby web apps and SuggestArr ([ADR-0026](adr/0026-suggestarr-on-the-server-pi.md)), proxied through the same Nginx Proxy Manager |
+| Test Pi | Spare for hardware tests, usually powered off |
 | 3D printer host | OctoPrint, often powered off |
+
+### State of the other Pis
+
+Home Assistant reads the state of the server Pi, the Pi-hole Pi and the test Pi over SSH every five minutes ([ADR-0037](adr/0037-read-pi-state-over-ssh.md)). `scripts/pi_state.py` connects with a key that each Pi binds to one command: `scripts/pi_state_agent.py`, installed there as `/usr/local/bin/pi-state`. It answers with CPU use and temperature, memory, disk, load, boot time, the undervoltage and throttling flags, the number of pending OS updates, whether a reboot is waiting, the failed systemd units and the containers. The entities are listed in [automations.md](automations.md#helpers-and-template-sensors), the view in [dashboards.md](dashboards.md).
+
+The key, the SSH configuration (one host alias per Pi: `server-pi`, `pi-hole`, `test-pi`) and the known host keys are in `/ssl/pi-state/` on the Home Assistant Pi, not in this repository.
+
+To add a Pi, or to bring a changed script onto one:
+
+1. Copy `scripts/pi_state_agent.py` to `/usr/local/bin/pi-state` on the Pi, owned by root and executable.
+2. Add the public key from `/ssl/pi-state/` to the `authorized_keys` of the login user, with `restrict,command="/usr/local/bin/pi-state"` in front of it.
+3. Add a host alias to `/ssl/pi-state/config` and the Pi's host key to `/ssl/pi-state/known_hosts`.
+4. Add a `command_line` sensor for the alias and a block of template sensors, copied from an existing Pi.
+
+The pending updates are only as fresh as the Pi's package lists: `APT::Periodic::Update-Package-Lists` has to be on. The containers are listed when the login user may run `docker ps` through `sudo` without a password, and left out otherwise.
 
 ## Network path
 

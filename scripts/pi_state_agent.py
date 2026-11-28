@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+from datetime import datetime, timezone
+
+CACHE = os.path.expanduser("~/.cache/pi-state-updates.json")
+UPDATE_SOURCES = ("/var/lib/apt/lists", "/var/lib/dpkg/status")
+REBOOT_FLAG = "/run/reboot-required"
+MODULES = "/lib/modules"
+SAMPLE_SECONDS = 1
+POWER_FLAGS = {
+    0: "undervoltage now",
+    1: "frequency capped now",
+    2: "throttled now",
+    3: "temperature limit now",
+    16: "undervoltage since boot",
+    17: "frequency capped since boot",
+    18: "throttled since boot",
+    19: "temperature limit since boot",
+}
+
+
+def run(*command, timeout=20):
+    try:
+        done = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env={**os.environ, "LC_ALL": "C"},
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as file:
+            return file.read()
+    except OSError:
+        return ""
+
+
+def cpu_times():
+    fields = [int(field) for field in read("/proc/stat").splitlines()[0].split()[1:9]]
+    return fields[3] + fields[4], sum(fields)
+
+
+def cpu():
+    idle, total = cpu_times()
+    time.sleep(SAMPLE_SECONDS)
+    idle_after, total_after = cpu_times()
+    elapsed = total_after - total
+    return round(100 * (1 - (idle_after - idle) / elapsed), 1) if elapsed else 0.0
+
+
+def temperature():
+    raw = read("/sys/class/thermal/thermal_zone0/temp").strip()
+    return round(int(raw) / 1000, 1) if raw else None
+
+
+def memory():
+    values = {}
+    for line in read("/proc/meminfo").splitlines():
+        key, _, rest = line.partition(":")
+        values[key] = int(rest.split()[0])
+    return round(100 * (1 - values["MemAvailable"] / values["MemTotal"]), 1)
+
+
+def boot():
+    for line in read("/proc/stat").splitlines():
+        if line.startswith("btime "):
+            return datetime.fromtimestamp(int(line.split()[1]), timezone.utc).isoformat()
+    return None
+
+
+def power():
+    answer = run("vcgencmd", "get_throttled")
+    if not answer or "=" not in answer:
+        return None
+    flags = int(answer.strip().split("=")[1], 16)
+    return [text for bit, text in POWER_FLAGS.items() if flags & (1 << bit)]
+
+
+def updates():
+    try:
+        stamp = [os.stat(path).st_mtime for path in UPDATE_SOURCES]
+    except OSError:
+        return None
+    try:
+        cached = json.loads(read(CACHE))
+    except ValueError:
+        cached = {}
+    if cached.get("stamp") == stamp:
+        return cached["count"]
+    listing = run("apt", "list", "--upgradable", timeout=180)
+    if listing is None:
+        return None
+    count = sum("[upgradable" in line for line in listing.splitlines())
+    try:
+        os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+        with open(CACHE, "w", encoding="utf-8") as file:
+            json.dump({"stamp": stamp, "count": count}, file)
+    except OSError:
+        pass
+    return count
+
+
+def version(name):
+    return [int(part) for part in re.findall(r"\d+", name)]
+
+
+def reboot():
+    if os.path.exists(REBOOT_FLAG):
+        return True
+    running = os.uname().release
+    flavour = running.rsplit("-", 1)[-1]
+    try:
+        installed = os.listdir(MODULES)
+    except OSError:
+        return False
+    return any(
+        name.rsplit("-", 1)[-1] == flavour and version(name) > version(running)
+        for name in installed
+    )
+
+
+def failed():
+    listing = run("systemctl", "list-units", "--failed", "--no-legend", "--plain")
+    if listing is None:
+        return None
+    return [line.split()[0] for line in listing.splitlines() if line.strip()]
+
+
+def containers():
+    if not shutil.which("docker"):
+        return None
+    listing = run("sudo", "-n", "docker", "ps", "--all", "--format", "{{.Names}}\t{{.State}}\t{{.Status}}")
+    if listing is None:
+        return None
+    rows = [line.split("\t") for line in listing.splitlines() if line.strip()]
+    return sorted(
+        ({"name": row[0], "state": row[1], "status": row[2]} for row in rows if len(row) == 3),
+        key=lambda row: row["name"],
+    )
+
+
+def system():
+    for line in read("/etc/os-release").splitlines():
+        if line.startswith("PRETTY_NAME="):
+            return line.partition("=")[2].strip('"')
+    return ""
+
+
+def main():
+    disk = shutil.disk_usage("/")
+    print(json.dumps({
+        "cpu": cpu(),
+        "temperature": temperature(),
+        "memory": memory(),
+        "disk": round(100 * (1 - disk.free / disk.total), 1),
+        "disk_free": round(disk.free / 1024 ** 3, 1),
+        "load": round(os.getloadavg()[1], 2),
+        "boot": boot(),
+        "power": power(),
+        "updates": updates(),
+        "reboot": reboot(),
+        "failed": failed(),
+        "containers": containers(),
+        "model": read("/proc/device-tree/model").strip("\0\n"),
+        "system": system(),
+        "kernel": os.uname().release,
+    }))
+
+
+if __name__ == "__main__":
+    main()

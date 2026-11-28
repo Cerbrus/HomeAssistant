@@ -13,7 +13,7 @@
 | `www/sidebar-organizer.yaml` | Sidebar grouping, see [dashboards.md](dashboards.md) |
 | `dashboards/` | Redacted clone of the UI-managed dashboards, see [dashboards.md](dashboards.md) |
 | `tools/` | `export_dashboards.py`, which refreshes that clone |
-| `scripts/` | Scripts that Home Assistant runs through `shell_command` or a `command_line` sensor, see [apps.md](apps.md#fake-downloads) and [apps.md](apps.md#shared-nginx-snippets) |
+| `scripts/` | Scripts that Home Assistant runs through `shell_command` or a `command_line` sensor, see [apps.md](apps.md#fake-downloads) and [apps.md](apps.md#shared-nginx-snippets). `pi_state_agent.py` is the exception: it runs on the other Pis, see [architecture.md](architecture.md#state-of-the-other-pis) |
 | `docs/` | This documentation and the ADRs |
 
 ## YAML domains
@@ -21,7 +21,7 @@
 | File | Purpose |
 | --- | --- |
 | `_yaml/climate.yaml` | Generic thermostat that drives the Pi's cooling fan |
-| `_yaml/command_line.yaml` | CPU temperature sensor, external IP address sensor, and the proxy sensors: probes, probe bursts, blocked addresses, certificate days left |
+| `_yaml/command_line.yaml` | CPU temperature sensor, external IP address sensor, the proxy sensors: probes, probe bursts, blocked addresses, certificate days left, and the state sensors of the other Pis |
 | `_yaml/input_number.yaml` | `input_number.zero_value`, a constant for dashboard cards |
 | `_yaml/light.yaml` | KlikAanKlikUit lights through the ICS-2000 hub |
 | `_yaml/panel_custom.yaml` | Sidebar shortcuts into settings pages |
@@ -30,7 +30,7 @@
 | `_yaml/scenes.yaml` | Empty |
 | `_yaml/shell_command.yaml` | The three modes of `scripts/arr_guard.py`, and `scripts/unban_address.py`, which removes one address from `ip_bans.yaml`, and `proxy_unblock`, which lifts a block at the proxy |
 | `_yaml/switch.yaml` | GPIO switch for the Pi's cooling fan |
-| `_yaml/templates.yaml` | Waste pickup date sensors |
+| `_yaml/templates.yaml` | Waste pickup date sensors, and the sensors that split the state of the other Pis into entities |
 
 ## What is not in the repository
 

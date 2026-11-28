@@ -23,3 +23,5 @@ Loose ends that are known and not yet handled. Remove an item when it is handled
 ## Network
 
 - **Tuya address reservations** wait for the new modem ([ADR-0017](adr/0017-tuya-dynamic-leases-until-new-modem.md)).
+- **Test Pi address reservation**: reserve an address for the test Pi on the new modem as well. Until then Home Assistant reaches it by its `.local` name.
+- **Test Pi state script** is not installed yet: the Pi was powered off when the other Pis were set up, so `sensor.test_pi_state` reads `offline`. Do steps 1 and 2 of [architecture.md](architecture.md#state-of-the-other-pis) when it is on.

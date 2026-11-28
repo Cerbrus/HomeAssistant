@@ -76,3 +76,84 @@
     json_attributes:
       - bursts
       - updated
+
+- sensor:
+    name: Server Pi state
+    unique_id: cli_server_pi_state
+    command: "python3 /config/scripts/pi_state.py server-pi"
+    scan_interval: 300
+    command_timeout: 240
+    icon: mdi:raspberry-pi
+    value_template: "{{ 'online' if value_json.online else 'offline' }}"
+    json_attributes:
+      - cpu
+      - temperature
+      - memory
+      - disk
+      - disk_free
+      - load
+      - boot
+      - power
+      - updates
+      - reboot
+      - failed
+      - containers
+      - model
+      - system
+      - kernel
+      - problem
+      - updated
+
+- sensor:
+    name: Pi-hole Pi state
+    unique_id: cli_pi_hole_pi_state
+    command: "python3 /config/scripts/pi_state.py pi-hole"
+    scan_interval: 300
+    command_timeout: 240
+    icon: mdi:raspberry-pi
+    value_template: "{{ 'online' if value_json.online else 'offline' }}"
+    json_attributes:
+      - cpu
+      - temperature
+      - memory
+      - disk
+      - disk_free
+      - load
+      - boot
+      - power
+      - updates
+      - reboot
+      - failed
+      - containers
+      - model
+      - system
+      - kernel
+      - problem
+      - updated
+
+- sensor:
+    name: Test Pi state
+    unique_id: cli_test_pi_state
+    command: "python3 /config/scripts/pi_state.py test-pi"
+    scan_interval: 300
+    command_timeout: 240
+    icon: mdi:raspberry-pi
+    value_template: "{{ 'online' if value_json.online else 'offline' }}"
+    json_attributes:
+      - cpu
+      - temperature
+      - memory
+      - disk
+      - disk_free
+      - load
+      - boot
+      - power
+      - updates
+      - reboot
+      - failed
+      - containers
+      - model
+      - system
+      - kernel
+      - problem
+      - updated
