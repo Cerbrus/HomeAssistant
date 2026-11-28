@@ -892,3 +892,57 @@
           interruption-level: time-sensitive
         url: /cerbrus-home/security
   mode: single
+- id: '1795685865474'
+  alias: Heating - At home program on a workday at home
+  description: Switches the thermostat from the Werkweek program to the At home program
+    when the phone is still at home at 09:00 on a workday, and back to Werkweek at
+    midnight, so a day worked from home is heated without a manual change.
+  triggers:
+  - alias: 09:00
+    trigger: time
+    at: 09:00:00
+    id: home
+  - alias: Midnight
+    trigger: time
+    at: 00:00:00
+    id: reset
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: home
+      - condition: time
+        weekday:
+        - mon
+        - tue
+        - wed
+        - thu
+        - fri
+      - condition: state
+        entity_id: person.cerbrus
+        state: home
+      - condition: state
+        entity_id: select.heating_zone_assigned_program
+        state: Werkweek
+      sequence:
+      - alias: Switch to the At home program
+        action: select.select_option
+        target:
+          entity_id: select.heating_zone_assigned_program
+        data:
+          option: At home
+    - conditions:
+      - condition: trigger
+        id: reset
+      - condition: state
+        entity_id: select.heating_zone_assigned_program
+        state: At home
+      sequence:
+      - alias: Switch back to the Werkweek program
+        action: select.select_option
+        target:
+          entity_id: select.heating_zone_assigned_program
+        data:
+          option: Werkweek
+  mode: single
