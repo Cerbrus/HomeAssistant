@@ -298,3 +298,49 @@
     state: "{{ state_attr('sensor.test_pi_state', 'reboot') }}"
     availability: "{{ is_state('sensor.test_pi_state', 'online') }}"
     icon: mdi:restart-alert
+
+- binary_sensor:
+  - name: "Server Pi container barcode scanner"
+    unique_id: server_pi_container_barcodescanner
+    state: "{{ state_attr('sensor.server_pi_state', 'containers') | default([], true) | selectattr('name', 'eq', 'barcodescanner-app-1') | selectattr('state', 'eq', 'running') | list | count > 0 }}"
+    availability: "{{ is_state('sensor.server_pi_state', 'online') }}"
+    device_class: running
+    icon: mdi:docker
+    attributes:
+      status: "{{ state_attr('sensor.server_pi_state', 'containers') | default([], true) | selectattr('name', 'eq', 'barcodescanner-app-1') | map(attribute='status') | first | default('Missing') }}"
+
+  - name: "Server Pi container barcode scanner hardware agent"
+    unique_id: server_pi_container_barcodescanner_hardware_agent
+    state: "{{ state_attr('sensor.server_pi_state', 'containers') | default([], true) | selectattr('name', 'eq', 'barcodescanner-hardware-agent-1') | selectattr('state', 'eq', 'running') | list | count > 0 }}"
+    availability: "{{ is_state('sensor.server_pi_state', 'online') }}"
+    device_class: running
+    icon: mdi:docker
+    attributes:
+      status: "{{ state_attr('sensor.server_pi_state', 'containers') | default([], true) | selectattr('name', 'eq', 'barcodescanner-hardware-agent-1') | map(attribute='status') | first | default('Missing') }}"
+
+  - name: "Server Pi container card scanner"
+    unique_id: server_pi_container_cardscanner
+    state: "{{ state_attr('sensor.server_pi_state', 'containers') | default([], true) | selectattr('name', 'eq', 'cardscanner-app-1') | selectattr('state', 'eq', 'running') | list | count > 0 }}"
+    availability: "{{ is_state('sensor.server_pi_state', 'online') }}"
+    device_class: running
+    icon: mdi:docker
+    attributes:
+      status: "{{ state_attr('sensor.server_pi_state', 'containers') | default([], true) | selectattr('name', 'eq', 'cardscanner-app-1') | map(attribute='status') | first | default('Missing') }}"
+
+  - name: "Server Pi container SuggestArr"
+    unique_id: server_pi_container_suggestarr
+    state: "{{ state_attr('sensor.server_pi_state', 'containers') | default([], true) | selectattr('name', 'eq', 'suggestarr') | selectattr('state', 'eq', 'running') | list | count > 0 }}"
+    availability: "{{ is_state('sensor.server_pi_state', 'online') }}"
+    device_class: running
+    icon: mdi:docker
+    attributes:
+      status: "{{ state_attr('sensor.server_pi_state', 'containers') | default([], true) | selectattr('name', 'eq', 'suggestarr') | map(attribute='status') | first | default('Missing') }}"
+
+  - name: "Server Pi container error pages"
+    unique_id: server_pi_container_webserver
+    state: "{{ state_attr('sensor.server_pi_state', 'containers') | default([], true) | selectattr('name', 'eq', 'webserver-app-1') | selectattr('state', 'eq', 'running') | list | count > 0 }}"
+    availability: "{{ is_state('sensor.server_pi_state', 'online') }}"
+    device_class: running
+    icon: mdi:docker
+    attributes:
+      status: "{{ state_attr('sensor.server_pi_state', 'containers') | default([], true) | selectattr('name', 'eq', 'webserver-app-1') | map(attribute='status') | first | default('Missing') }}"

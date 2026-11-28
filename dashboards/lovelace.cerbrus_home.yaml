@@ -1347,25 +1347,64 @@ config:
         state_content:
         - state
         - services
+      - type: heading
+        heading: Containers
+        heading_style: subtitle
+        icon: mdi:docker
+        badges:
+        - type: entity
+          entity: sensor.server_pi_containers_down
+          name: Down
+          show_state: true
+          show_icon: false
+          state_content:
+          - name
+          - state
       - type: tile
-        entity: sensor.server_pi_containers_down
-        name: Containers down
+        entity: binary_sensor.server_pi_container_barcode_scanner
+        name: Barcode scanner
+        state_content:
+        - state
+        - status
+        color: green
         grid_options:
           columns: 6
-      - type: markdown
-        content: '{% set rows = state_attr(''sensor.server_pi_state'', ''containers'') or [] %}| Container | Status |
-
-          | --- | --- |
-
-          {% for row in rows %}| {{ row.name }} | {{ row.status }} |
-
-          {% endfor %}'
+      - type: tile
+        entity: binary_sensor.server_pi_container_barcode_scanner_hardware_agent
+        name: Scanner hardware
+        state_content:
+        - state
+        - status
+        color: green
         grid_options:
-          columns: full
-        visibility:
-        - condition: state
-          entity: binary_sensor.server_pi_online
-          state: 'on'
+          columns: 6
+      - type: tile
+        entity: binary_sensor.server_pi_container_card_scanner
+        name: Card scanner
+        state_content:
+        - state
+        - status
+        color: green
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.server_pi_container_suggestarr
+        name: SuggestArr
+        state_content:
+        - state
+        - status
+        color: green
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.server_pi_container_error_pages
+        name: Error pages
+        state_content:
+        - state
+        - status
+        color: green
+        grid_options:
+          columns: 6
     - type: grid
       cards:
       - type: heading
