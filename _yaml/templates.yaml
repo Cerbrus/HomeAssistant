@@ -81,6 +81,16 @@
     unit_of_measurement: "packages"
     icon: mdi:package-up
 
+  - name: "Server Pi security updates"
+    unique_id: server_pi_security_updates
+    state: "{{ state_attr('sensor.server_pi_state', 'security') }}"
+    availability: "{{ is_state('sensor.server_pi_state', 'online') and state_attr('sensor.server_pi_state', 'security') is not none }}"
+    unit_of_measurement: "packages"
+    icon: mdi:shield-alert-outline
+    attributes:
+      packages: "{{ state_attr('sensor.server_pi_state', 'security_packages') | default([], true) | join(', ') }}"
+      since: "{{ state_attr('sensor.server_pi_state', 'security_since') }}"
+
   - name: "Server Pi failed services"
     unique_id: server_pi_failed_services
     state: "{{ state_attr('sensor.server_pi_state', 'failed') | default([], true) | count }}"
@@ -116,6 +126,13 @@
     state: "{{ state_attr('sensor.server_pi_state', 'reboot') }}"
     availability: "{{ is_state('sensor.server_pi_state', 'online') }}"
     icon: mdi:restart-alert
+
+  - name: "Server Pi security updates overdue"
+    unique_id: server_pi_security_updates_overdue
+    state: "{{ (state_attr('sensor.server_pi_state', 'security') or 0) > 0 and as_datetime(state_attr('sensor.server_pi_state', 'security_since')) < now() - timedelta(hours=36) }}"
+    availability: "{{ is_state('sensor.server_pi_state', 'online') and state_attr('sensor.server_pi_state', 'security') is not none }}"
+    device_class: problem
+    icon: mdi:shield-alert
 
 - sensor:
   - name: "Pi-hole Pi CPU"
@@ -179,6 +196,16 @@
     unit_of_measurement: "packages"
     icon: mdi:package-up
 
+  - name: "Pi-hole Pi security updates"
+    unique_id: pi_hole_pi_security_updates
+    state: "{{ state_attr('sensor.pi_hole_pi_state', 'security') }}"
+    availability: "{{ is_state('sensor.pi_hole_pi_state', 'online') and state_attr('sensor.pi_hole_pi_state', 'security') is not none }}"
+    unit_of_measurement: "packages"
+    icon: mdi:shield-alert-outline
+    attributes:
+      packages: "{{ state_attr('sensor.pi_hole_pi_state', 'security_packages') | default([], true) | join(', ') }}"
+      since: "{{ state_attr('sensor.pi_hole_pi_state', 'security_since') }}"
+
   - name: "Pi-hole Pi failed services"
     unique_id: pi_hole_pi_failed_services
     state: "{{ state_attr('sensor.pi_hole_pi_state', 'failed') | default([], true) | count }}"
@@ -207,6 +234,13 @@
     state: "{{ state_attr('sensor.pi_hole_pi_state', 'reboot') }}"
     availability: "{{ is_state('sensor.pi_hole_pi_state', 'online') }}"
     icon: mdi:restart-alert
+
+  - name: "Pi-hole Pi security updates overdue"
+    unique_id: pi_hole_pi_security_updates_overdue
+    state: "{{ (state_attr('sensor.pi_hole_pi_state', 'security') or 0) > 0 and as_datetime(state_attr('sensor.pi_hole_pi_state', 'security_since')) < now() - timedelta(hours=36) }}"
+    availability: "{{ is_state('sensor.pi_hole_pi_state', 'online') and state_attr('sensor.pi_hole_pi_state', 'security') is not none }}"
+    device_class: problem
+    icon: mdi:shield-alert
 
 - sensor:
   - name: "Test Pi CPU"
@@ -270,6 +304,16 @@
     unit_of_measurement: "packages"
     icon: mdi:package-up
 
+  - name: "Test Pi security updates"
+    unique_id: test_pi_security_updates
+    state: "{{ state_attr('sensor.test_pi_state', 'security') }}"
+    availability: "{{ is_state('sensor.test_pi_state', 'online') and state_attr('sensor.test_pi_state', 'security') is not none }}"
+    unit_of_measurement: "packages"
+    icon: mdi:shield-alert-outline
+    attributes:
+      packages: "{{ state_attr('sensor.test_pi_state', 'security_packages') | default([], true) | join(', ') }}"
+      since: "{{ state_attr('sensor.test_pi_state', 'security_since') }}"
+
   - name: "Test Pi failed services"
     unique_id: test_pi_failed_services
     state: "{{ state_attr('sensor.test_pi_state', 'failed') | default([], true) | count }}"
@@ -298,6 +342,13 @@
     state: "{{ state_attr('sensor.test_pi_state', 'reboot') }}"
     availability: "{{ is_state('sensor.test_pi_state', 'online') }}"
     icon: mdi:restart-alert
+
+  - name: "Test Pi security updates overdue"
+    unique_id: test_pi_security_updates_overdue
+    state: "{{ (state_attr('sensor.test_pi_state', 'security') or 0) > 0 and as_datetime(state_attr('sensor.test_pi_state', 'security_since')) < now() - timedelta(hours=36) }}"
+    availability: "{{ is_state('sensor.test_pi_state', 'online') and state_attr('sensor.test_pi_state', 'security') is not none }}"
+    device_class: problem
+    icon: mdi:shield-alert
 
 - binary_sensor:
   - name: "Server Pi container barcode scanner"

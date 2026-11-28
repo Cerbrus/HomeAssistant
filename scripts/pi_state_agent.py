@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 UPDATES_CACHE = os.path.expanduser("~/.cache/pi-state-updates.json")
 CPU_CACHE = "/dev/shm/pi-state-cpu.json"
 UPDATE_SOURCES = ("/var/lib/apt/lists", "/var/lib/dpkg/status")
+SECURITY_LIST = "/var/lib/pi-state/debsecan"
 REBOOT_FLAG = "/run/reboot-required"
 MODULES = "/lib/modules"
 SAMPLE_SECONDS = 1
@@ -103,23 +104,44 @@ def power():
     return [text for bit, text in POWER_FLAGS.items() if flags & (1 << bit)]
 
 
-def updates():
+def modified(path):
     try:
-        stamp = [os.stat(path).st_mtime for path in UPDATE_SOURCES]
+        return os.stat(path).st_mtime
     except OSError:
+        return None
+
+
+def updates():
+    stamp = [modified(path) for path in (*UPDATE_SOURCES, SECURITY_LIST)]
+    if None in stamp[:len(UPDATE_SOURCES)]:
         return None
     try:
         cached = json.loads(read(UPDATES_CACHE))
     except ValueError:
         cached = {}
-    if cached.get("stamp") == stamp:
-        return cached["count"]
+    if cached.get("stamp") == stamp and "security" in cached:
+        return cached
     listing = run("apt", "list", "--upgradable", timeout=180)
     if listing is None:
         return None
-    count = sum("[upgradable" in line for line in listing.splitlines())
-    write(UPDATES_CACHE, {"stamp": stamp, "count": count})
-    return count
+    flagged = set(read(SECURITY_LIST).split())
+    seen = cached.get("security", {})
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    count = 0
+    security = {}
+    for line in listing.splitlines():
+        if "[upgradable" not in line:
+            continue
+        count += 1
+        name, _, rest = line.partition("/")
+        archives, version = rest.split()[:2]
+        name = name.split(":")[0]
+        if "-security" in archives or name in flagged:
+            key = f"{name} {version}"
+            security[key] = seen.get(key, now)
+    result = {"stamp": stamp, "count": count, "security": security}
+    write(UPDATES_CACHE, result)
+    return result
 
 
 def version(name):
@@ -170,6 +192,8 @@ def system():
 
 def main():
     disk = shutil.disk_usage("/")
+    pending = updates() or {}
+    security = pending.get("security", {})
     print(json.dumps({
         "cpu": cpu(),
         "temperature": temperature(),
@@ -179,7 +203,10 @@ def main():
         "load": round(os.getloadavg()[1], 2),
         "boot": boot(),
         "power": power(),
-        "updates": updates(),
+        "updates": pending.get("count"),
+        "security": len(security) if pending else None,
+        "security_packages": sorted({key.split()[0] for key in security}),
+        "security_since": min(security.values(), default=None),
         "reboot": reboot(),
         "failed": failed(),
         "containers": containers(),

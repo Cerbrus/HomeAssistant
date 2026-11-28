@@ -95,6 +95,9 @@
       - boot
       - power
       - updates
+      - security
+      - security_packages
+      - security_since
       - reboot
       - failed
       - containers
@@ -122,6 +125,9 @@
       - boot
       - power
       - updates
+      - security
+      - security_packages
+      - security_since
       - reboot
       - failed
       - containers
@@ -149,6 +155,9 @@
       - boot
       - power
       - updates
+      - security
+      - security_packages
+      - security_since
       - reboot
       - failed
       - containers
