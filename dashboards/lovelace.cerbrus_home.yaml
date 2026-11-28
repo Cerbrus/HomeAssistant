@@ -1326,9 +1326,6 @@ config:
         name: Power supply
         grid_options:
           columns: 6
-        state_content:
-        - state
-        - detail
       - type: tile
         entity: sensor.server_pi_pending_updates
         name: OS updates
@@ -1344,9 +1341,6 @@ config:
         name: Failed services
         grid_options:
           columns: 6
-        state_content:
-        - state
-        - services
       - type: heading
         heading: Containers
         heading_style: subtitle
@@ -1367,7 +1361,7 @@ config:
         - status
         color: green
         grid_options:
-          columns: 6
+          columns: 12
       - type: tile
         entity: binary_sensor.server_pi_container_barcode_scanner_hardware_agent
         name: Scanner hardware
@@ -1375,7 +1369,7 @@ config:
         - status
         color: green
         grid_options:
-          columns: 6
+          columns: 12
       - type: tile
         entity: binary_sensor.server_pi_container_card_scanner
         name: Card scanner
@@ -1383,7 +1377,7 @@ config:
         - status
         color: green
         grid_options:
-          columns: 6
+          columns: 12
       - type: tile
         entity: binary_sensor.server_pi_container_suggestarr
         name: SuggestArr
@@ -1391,7 +1385,7 @@ config:
         - status
         color: green
         grid_options:
-          columns: 6
+          columns: 12
       - type: tile
         entity: binary_sensor.server_pi_container_error_pages
         name: Error pages
@@ -1399,7 +1393,7 @@ config:
         - status
         color: green
         grid_options:
-          columns: 6
+          columns: 12
     - type: grid
       cards:
       - type: heading
@@ -1468,9 +1462,6 @@ config:
         name: Power supply
         grid_options:
           columns: 6
-        state_content:
-        - state
-        - detail
       - type: tile
         entity: sensor.pi_hole_pi_pending_updates
         name: OS updates
@@ -1486,9 +1477,6 @@ config:
         name: Failed services
         grid_options:
           columns: 6
-        state_content:
-        - state
-        - services
     - type: grid
       cards:
       - type: heading
@@ -1585,9 +1573,6 @@ config:
         name: Power supply
         grid_options:
           columns: 6
-        state_content:
-        - state
-        - detail
         visibility:
         - condition: state
           entity: binary_sensor.test_pi_online
@@ -1615,9 +1600,6 @@ config:
         name: Failed services
         grid_options:
           columns: 6
-        state_content:
-        - state
-        - services
         visibility:
         - condition: state
           entity: binary_sensor.test_pi_online
