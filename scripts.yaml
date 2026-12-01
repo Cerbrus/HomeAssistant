@@ -104,6 +104,6 @@ pause_ad_blocking:
     target:
       entity_id:
       - switch.network_pi_hole_1
-      - switch.network_pi_hole
+      - switch.network_pi_hole_2
     data:
       duration: '{{ duration }}'
