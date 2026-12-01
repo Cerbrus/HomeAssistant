@@ -1030,6 +1030,7 @@ config:
           line_type: gradient_no_fill
         features:
         - ha_integration
+        - disable_group_pausing
         collapsed_sections:
         - switches
         - pause
