@@ -84,26 +84,3 @@ ha_online_notify_discord:
             footer:
               text: Happy automating!
               icon_url: https://ha.cerbrus.nl/local/icons/cerbrus.png
-pause_ad_blocking:
-  alias: Pause ad blocking
-  description: Pauses blocking on every Pi-hole at once for the given time, so a pause
-    is not undone by the other Pi-hole. Started from the buttons on the System view.
-  icon: mdi:shield-off-outline
-  mode: restart
-  fields:
-    duration:
-      name: Duration
-      description: How long blocking stays off, as HH:MM:SS.
-      required: true
-      example: 00:05:00
-      selector:
-        text: {}
-  sequence:
-  - alias: Pause blocking on every Pi-hole
-    action: pi_hole.disable
-    target:
-      entity_id:
-      - switch.network_pi_hole_1
-      - switch.network_pi_hole_2
-    data:
-      duration: '{{ duration }}'
