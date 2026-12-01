@@ -84,7 +84,9 @@ flowchart LR
 | `subtitles`, `bazarr` | Bazarr | LAN only |
 | `indexers`, `prowlarr` | Prowlarr | LAN only |
 | `suggestions`, `suggestarr` | SuggestArr on the server Pi | LAN only |
-| `proxy`, `pihole` | Admin UIs | LAN only |
+| `proxy` | Proxy admin | LAN only |
+| `pihole`, `pihole1` | Pi-hole 1, the primary DNS server | LAN only |
+| `pihole2` | Pi-hole 2 | LAN only |
 
 Errors that the proxy itself produces, such as the 403 of a LAN only host or the 502 of an app that is down, show the matching page of `error.cerbrus.nl` in place, with the original address and status code. Error responses of the apps are passed through ([ADR-0030](adr/0030-proxy-error-pages-in-place.md)).
 
