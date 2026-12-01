@@ -103,6 +103,7 @@ pause_ad_blocking:
     action: pi_hole.disable
     target:
       entity_id:
+      - switch.network_pi_hole_1
       - switch.network_pi_hole
     data:
       duration: '{{ duration }}'
