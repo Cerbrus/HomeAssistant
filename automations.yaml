@@ -699,8 +699,9 @@
 - id: '1795652823362'
   alias: Security - Address blocked at proxy
   description: Notifies the phone when scripts/proxy_block.py blocks an address at
-    the proxy after three refused logins on a public app. The block lasts seven days;
-    shell_command.proxy_unblock lifts it earlier.
+    the proxy after three refused logins on a public app. Blocks for request volume
+    do not change last_blocked and are not notified. The block lasts seven days; shell_command.proxy_unblock
+    lifts it earlier.
   triggers:
   - alias: The most recently blocked address changes
     trigger: state
@@ -720,7 +721,8 @@
     data:
       title: Address blocked at proxy
       message: '{% set block = (state_attr(''sensor.proxy_blocked_addresses'', ''blocked'')
-        or [{}]) | first %}{{ block.address }}{% if block.country %} ({{ block.country
+        or []) | selectattr(''address'', ''eq'', trigger.to_state.attributes.last_blocked)
+        | first | default({}) %}{{ block.address }}{% if block.country %} ({{ block.country
         }}){% endif %} was refused {{ block.attempts }} logins on {{ block.host }}
         and is blocked for seven days.'
       data:
@@ -731,50 +733,28 @@
 - id: '1795652823793'
   alias: Security - Unusual probing volume
   description: 'Notifies the phone when probing goes far beyond the usual sweeps:
-    one address with more than 1000 refused requests in 24 hours, or more than 2000
-    refused requests in total within an hour. Informs only.'
+    more than 5000 refused requests in total within an hour. A single busy address
+    is blocked by scripts/proxy_block.py instead. Informs only.'
   triggers:
-  - alias: One address passes 1000 refused requests in 24 hours
-    trigger: numeric_state
-    entity_id: sensor.proxy_probes_today
-    attribute: top_address_count
-    above: 1000
-    id: address
-  - alias: The last hour passes 2000 refused requests
+  - alias: The last hour passes 5000 refused requests
     trigger: numeric_state
     entity_id: sensor.proxy_probes_today
     attribute: last_hour
-    above: 2000
-    id: hour
+    above: 5000
   conditions:
   - alias: The sensor was already reporting before this change
     condition: template
     value_template: '{{ trigger.from_state is not none and trigger.from_state.state
       not in [''unavailable'', ''unknown''] }}'
   actions:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id: address
-      sequence:
-      - alias: Notify about the persistent address
-        action: notify.mobile_app_iphone_michiel
-        data:
-          title: Persistent visitor
-          message: '{% set top = (state_attr(''sensor.proxy_probes_today'', ''addresses'')
-            or [{}]) | first %}{{ top.name }}{% if top.country %} ({{ top.country
-            }}){% endif %} got {{ top.count }} requests refused in the last 24 hours.'
-          data:
-            url: /cerbrus-home/security
-    default:
-    - alias: Notify about the volume in the last hour
-      action: notify.mobile_app_iphone_michiel
+  - alias: Notify about the volume in the last hour
+    action: notify.mobile_app_iphone_michiel
+    data:
+      title: Unusual probing volume
+      message: '{{ state_attr(''sensor.proxy_probes_today'', ''last_hour'') }} requests
+        from outside were refused in the last hour.'
       data:
-        title: Unusual probing volume
-        message: '{{ state_attr(''sensor.proxy_probes_today'', ''last_hour'') }} requests
-          from outside were refused in the last hour.'
-        data:
-          url: /cerbrus-home/security
+        url: /cerbrus-home/security
   mode: single
 - id: '1795652838669'
   alias: Security - Monitoring broken
