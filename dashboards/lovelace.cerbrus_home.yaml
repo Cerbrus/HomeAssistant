@@ -1214,7 +1214,7 @@ config:
         name: CPU
         color: blue
         grid_options:
-          columns: 4
+          columns: 6
         features:
         - type: trend-graph
           hours_to_show: 6
@@ -1223,7 +1223,7 @@ config:
         name: Temp
         color: orange
         grid_options:
-          columns: 4
+          columns: 6
         features:
         - type: trend-graph
           hours_to_show: 6
@@ -1232,7 +1232,7 @@ config:
         name: Memory
         color: purple
         grid_options:
-          columns: 4
+          columns: 6
         features:
         - type: trend-graph
           hours_to_show: 6
@@ -1241,37 +1241,33 @@ config:
         name: Disk
         color: teal
         grid_options:
-          columns: 4
-      - type: tile
-        entity: sensor.server_pi_disk_free
-        name: Free
+          columns: 6
+        features:
+        - type: bar-gauge
+          min: 0
+          max: 100
+      - type: glance
+        entities:
+        - entity: sensor.server_pi_disk_free
+          name: Free
+        - entity: sensor.server_pi_load
+          name: Load
+        - entity: sensor.server_pi_pending_updates
+          name: Updates
+        - entity: binary_sensor.server_pi_fan
+          name: Fan
+        columns: 4
+        show_name: true
+        show_icon: true
+        show_state: true
+        state_color: true
         grid_options:
-          columns: 4
-      - type: tile
-        entity: sensor.server_pi_load
-        name: Load
-        grid_options:
-          columns: 4
-      - type: tile
-        entity: sensor.server_pi_pending_updates
-        name: Updates
-        grid_options:
-          columns: 4
-      - type: tile
-        entity: binary_sensor.server_pi_fan
-        name: Fan
-        color: blue
-        grid_options:
-          columns: 4
-        visibility:
-        - condition: state
-          entity: binary_sensor.server_pi_fan
-          state_not: unavailable
+          columns: full
       - type: tile
         entity: sensor.server_pi_security_updates
         name: Security
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: numeric_state
           entity: sensor.server_pi_security_updates
@@ -1284,7 +1280,7 @@ config:
         name: Security
         color: red
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: state
           entity: binary_sensor.server_pi_security_updates_overdue
@@ -1293,7 +1289,7 @@ config:
         entity: binary_sensor.server_pi_power_supply
         name: Power
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: state
           entity: binary_sensor.server_pi_power_supply
@@ -1302,7 +1298,7 @@ config:
         entity: binary_sensor.server_pi_reboot_required
         name: Reboot
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: state
           entity: binary_sensor.server_pi_reboot_required
@@ -1311,7 +1307,7 @@ config:
         entity: sensor.server_pi_failed_services
         name: Failed
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: numeric_state
           entity: sensor.server_pi_failed_services
@@ -1409,7 +1405,7 @@ config:
         name: CPU
         color: blue
         grid_options:
-          columns: 4
+          columns: 6
         features:
         - type: trend-graph
           hours_to_show: 6
@@ -1418,7 +1414,7 @@ config:
         name: Temp
         color: orange
         grid_options:
-          columns: 4
+          columns: 6
         features:
         - type: trend-graph
           hours_to_show: 6
@@ -1427,7 +1423,7 @@ config:
         name: Memory
         color: purple
         grid_options:
-          columns: 4
+          columns: 6
         features:
         - type: trend-graph
           hours_to_show: 6
@@ -1436,37 +1432,33 @@ config:
         name: Disk
         color: teal
         grid_options:
-          columns: 4
-      - type: tile
-        entity: sensor.pi_hole_1_disk_free
-        name: Free
+          columns: 6
+        features:
+        - type: bar-gauge
+          min: 0
+          max: 100
+      - type: glance
+        entities:
+        - entity: sensor.pi_hole_1_disk_free
+          name: Free
+        - entity: sensor.pi_hole_1_load
+          name: Load
+        - entity: sensor.pi_hole_1_pending_updates
+          name: Updates
+        - entity: binary_sensor.pi_hole_1_fan
+          name: Fan
+        columns: 4
+        show_name: true
+        show_icon: true
+        show_state: true
+        state_color: true
         grid_options:
-          columns: 4
-      - type: tile
-        entity: sensor.pi_hole_1_load
-        name: Load
-        grid_options:
-          columns: 4
-      - type: tile
-        entity: sensor.pi_hole_1_pending_updates
-        name: Updates
-        grid_options:
-          columns: 4
-      - type: tile
-        entity: binary_sensor.pi_hole_1_fan
-        name: Fan
-        color: blue
-        grid_options:
-          columns: 4
-        visibility:
-        - condition: state
-          entity: binary_sensor.pi_hole_1_fan
-          state_not: unavailable
+          columns: full
       - type: tile
         entity: sensor.pi_hole_1_security_updates
         name: Security
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: numeric_state
           entity: sensor.pi_hole_1_security_updates
@@ -1479,7 +1471,7 @@ config:
         name: Security
         color: red
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: state
           entity: binary_sensor.pi_hole_1_security_updates_overdue
@@ -1488,7 +1480,7 @@ config:
         entity: binary_sensor.pi_hole_1_power_supply
         name: Power
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: state
           entity: binary_sensor.pi_hole_1_power_supply
@@ -1497,7 +1489,7 @@ config:
         entity: binary_sensor.pi_hole_1_reboot_required
         name: Reboot
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: state
           entity: binary_sensor.pi_hole_1_reboot_required
@@ -1506,7 +1498,7 @@ config:
         entity: sensor.pi_hole_1_failed_services
         name: Failed
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: numeric_state
           entity: sensor.pi_hole_1_failed_services
@@ -1531,7 +1523,7 @@ config:
         name: CPU
         color: blue
         grid_options:
-          columns: 4
+          columns: 6
         features:
         - type: trend-graph
           hours_to_show: 6
@@ -1540,7 +1532,7 @@ config:
         name: Temp
         color: orange
         grid_options:
-          columns: 4
+          columns: 6
         features:
         - type: trend-graph
           hours_to_show: 6
@@ -1549,7 +1541,7 @@ config:
         name: Memory
         color: purple
         grid_options:
-          columns: 4
+          columns: 6
         features:
         - type: trend-graph
           hours_to_show: 6
@@ -1558,37 +1550,31 @@ config:
         name: Disk
         color: teal
         grid_options:
-          columns: 4
-      - type: tile
-        entity: sensor.pi_hole_2_disk_free
-        name: Free
+          columns: 6
+        features:
+        - type: bar-gauge
+          min: 0
+          max: 100
+      - type: glance
+        entities:
+        - entity: sensor.pi_hole_2_disk_free
+          name: Free
+        - entity: sensor.pi_hole_2_load
+          name: Load
+        - entity: sensor.pi_hole_2_pending_updates
+          name: Updates
+        columns: 3
+        show_name: true
+        show_icon: true
+        show_state: true
+        state_color: true
         grid_options:
-          columns: 4
-      - type: tile
-        entity: sensor.pi_hole_2_load
-        name: Load
-        grid_options:
-          columns: 4
-      - type: tile
-        entity: sensor.pi_hole_2_pending_updates
-        name: Updates
-        grid_options:
-          columns: 4
-      - type: tile
-        entity: binary_sensor.pi_hole_2_fan
-        name: Fan
-        color: blue
-        grid_options:
-          columns: 4
-        visibility:
-        - condition: state
-          entity: binary_sensor.pi_hole_2_fan
-          state_not: unavailable
+          columns: full
       - type: tile
         entity: sensor.pi_hole_2_security_updates
         name: Security
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: numeric_state
           entity: sensor.pi_hole_2_security_updates
@@ -1601,7 +1587,7 @@ config:
         name: Security
         color: red
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: state
           entity: binary_sensor.pi_hole_2_security_updates_overdue
@@ -1610,7 +1596,7 @@ config:
         entity: binary_sensor.pi_hole_2_power_supply
         name: Power
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: state
           entity: binary_sensor.pi_hole_2_power_supply
@@ -1619,7 +1605,7 @@ config:
         entity: binary_sensor.pi_hole_2_reboot_required
         name: Reboot
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: state
           entity: binary_sensor.pi_hole_2_reboot_required
@@ -1628,7 +1614,7 @@ config:
         entity: sensor.pi_hole_2_failed_services
         name: Failed
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: numeric_state
           entity: sensor.pi_hole_2_failed_services
@@ -1653,7 +1639,7 @@ config:
         - type: trend-graph
           hours_to_show: 6
         grid_options:
-          columns: 4
+          columns: 6
       - type: tile
         entity: sensor.system_monitor_processor_temperature
         name: Temp
@@ -1662,7 +1648,7 @@ config:
         - type: trend-graph
           hours_to_show: 6
         grid_options:
-          columns: 4
+          columns: 6
       - type: tile
         entity: sensor.system_monitor_memory_usage
         name: Memory
@@ -1672,38 +1658,38 @@ config:
         - type: trend-graph
           hours_to_show: 6
         grid_options:
-          columns: 4
+          columns: 6
       - type: tile
         entity: sensor.system_monitor_disk_usage
         name: Disk
         icon: mdi:harddisk
         color: teal
         grid_options:
-          columns: 4
-      - type: tile
-        entity: sensor.system_monitor_disk_free
-        name: Free
-        icon: mdi:harddisk
+          columns: 6
+        features:
+        - type: bar-gauge
+          min: 0
+          max: 100
+      - type: glance
+        entities:
+        - entity: sensor.system_monitor_disk_free
+          name: Free
+        - entity: sensor.system_monitor_load_5_min
+          name: Load
+        - entity: switch.rpi_cooling_fan
+          name: Fan
+        columns: 3
+        show_name: true
+        show_icon: true
+        show_state: true
+        state_color: true
         grid_options:
-          columns: 4
-      - type: tile
-        entity: sensor.system_monitor_load_5_min
-        name: Load
-        icon: mdi:gauge
-        grid_options:
-          columns: 4
-      - type: tile
-        entity: switch.rpi_cooling_fan
-        name: Fan
-        icon: mdi:fan
-        color: blue
-        grid_options:
-          columns: 4
+          columns: full
       - type: tile
         entity: binary_sensor.rpi_power_status
         name: Power
         grid_options:
-          columns: 4
+          columns: 6
         visibility:
         - condition: state
           entity: binary_sensor.rpi_power_status
