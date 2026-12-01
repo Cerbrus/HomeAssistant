@@ -1197,75 +1197,6 @@ config:
     - type: grid
       cards:
       - type: heading
-        heading: Home Assistant Pi
-        icon: mdi:raspberry-pi
-      - type: tile
-        entity: sensor.system_monitor_processor_use
-        name: CPU
-        icon: mdi:cpu-64-bit
-        color: blue
-        features:
-        - type: trend-graph
-          hours_to_show: 6
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.system_monitor_processor_temperature
-        name: CPU temp
-        color: orange
-        features:
-        - type: trend-graph
-          hours_to_show: 6
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.system_monitor_memory_usage
-        name: Memory
-        icon: mdi:memory
-        color: purple
-        features:
-        - type: trend-graph
-          hours_to_show: 6
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.system_monitor_disk_usage
-        name: Disk
-        icon: mdi:harddisk
-        color: teal
-        features:
-        - type: bar-gauge
-          min: 0
-          max: 100
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.system_monitor_load_5_min
-        name: Load (5m)
-        icon: mdi:gauge
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.system_monitor_disk_free
-        name: Disk free
-        icon: mdi:harddisk
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: switch.rpi_cooling_fan
-        name: Cooling fan
-        icon: mdi:fan
-        color: blue
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: binary_sensor.rpi_power_status
-        name: Power supply
-        grid_options:
-          columns: 6
-    - type: grid
-      cards:
-      - type: heading
         heading: Server Pi
         icon: mdi:server
         badges:
@@ -1650,6 +1581,75 @@ config:
       - type: tile
         entity: sensor.pi_hole_2_failed_services
         name: Failed services
+        grid_options:
+          columns: 6
+    - type: grid
+      cards:
+      - type: heading
+        heading: Home Assistant Pi
+        icon: mdi:raspberry-pi
+      - type: tile
+        entity: sensor.system_monitor_processor_use
+        name: CPU
+        icon: mdi:cpu-64-bit
+        color: blue
+        features:
+        - type: trend-graph
+          hours_to_show: 6
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.system_monitor_processor_temperature
+        name: CPU temp
+        color: orange
+        features:
+        - type: trend-graph
+          hours_to_show: 6
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.system_monitor_memory_usage
+        name: Memory
+        icon: mdi:memory
+        color: purple
+        features:
+        - type: trend-graph
+          hours_to_show: 6
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.system_monitor_disk_usage
+        name: Disk
+        icon: mdi:harddisk
+        color: teal
+        features:
+        - type: bar-gauge
+          min: 0
+          max: 100
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.system_monitor_load_5_min
+        name: Load (5m)
+        icon: mdi:gauge
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.system_monitor_disk_free
+        name: Disk free
+        icon: mdi:harddisk
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: switch.rpi_cooling_fan
+        name: Cooling fan
+        icon: mdi:fan
+        color: blue
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.rpi_power_status
+        name: Power supply
         grid_options:
           columns: 6
   - title: Security
