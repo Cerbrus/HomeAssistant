@@ -1022,58 +1022,6 @@ config:
         hold_action:
           action: perform-action
           perform_action: rest_command.pi_hole_display_refresh
-      - type: button
-        name: 1 min
-        icon: mdi:shield-off-outline
-        show_state: false
-        tap_action:
-          action: perform-action
-          perform_action: script.pause_ad_blocking
-          data:
-            duration: 00:01:00
-        grid_options:
-          columns: 4
-          rows: 1
-      - type: button
-        name: 5 min
-        icon: mdi:shield-off-outline
-        show_state: false
-        tap_action:
-          action: perform-action
-          perform_action: script.pause_ad_blocking
-          data:
-            duration: 00:05:00
-        grid_options:
-          columns: 4
-          rows: 1
-      - type: button
-        name: 15 min
-        icon: mdi:shield-off-outline
-        show_state: false
-        tap_action:
-          action: perform-action
-          perform_action: script.pause_ad_blocking
-          data:
-            duration: 00:15:00
-        grid_options:
-          columns: 4
-          rows: 1
-      - type: heading
-        heading: Network
-        icon: mdi:lan
-      - type: history-graph
-        hours_to_show: 1
-        entities:
-        - entity: sensor.system_monitor_network_throughput_in_end0
-          name: Download
-          color: green
-        - entity: sensor.system_monitor_network_throughput_out_end0
-          name: Upload
-          color: red
-        grid_options:
-          columns: full
-    - type: grid
-      cards:
       - type: custom:pi-hole
         device_id:
         - 05520a18bb13029e5091ff985006f3ac
@@ -1095,6 +1043,20 @@ config:
           mode: mirrored
     - type: grid
       cards:
+      - type: heading
+        heading: Network
+        icon: mdi:lan
+      - type: history-graph
+        hours_to_show: 1
+        entities:
+        - entity: sensor.system_monitor_network_throughput_in_end0
+          name: Download
+          color: green
+        - entity: sensor.system_monitor_network_throughput_out_end0
+          name: Upload
+          color: red
+        grid_options:
+          columns: full
       - type: heading
         heading: Config repository
         icon: mdi:git
@@ -1118,6 +1080,8 @@ config:
         name: Pull running
         grid_options:
           columns: 6
+    - type: grid
+      cards:
       - type: heading
         heading: Backups
         icon: mdi:backup-restore
