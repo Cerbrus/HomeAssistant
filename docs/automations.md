@@ -57,7 +57,6 @@ Notes:
 | --- | --- |
 | `script.toggle_bathroom_fan` | Switches the fan's power off, waits one second, switches it on. Resets the fan's hardware timer; this is intended, see [devices.md](devices.md#bathroom-fan) |
 | `script.ha_online_notify_discord` | Posts an embed to Discord with HA version, update status, addresses and disk usage |
-| `script.pause_ad_blocking` | Pauses blocking on every Pi-hole at once with `pi_hole.disable` for the given `duration` (HH:MM:SS), so clients that ask the other Pi-hole are not still blocked. No dashboard uses it. Each Pi-hole's blocking switch goes in its target list |
 
 ## Climate
 
