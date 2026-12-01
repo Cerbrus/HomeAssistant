@@ -109,6 +109,37 @@
       - updated
 
 - sensor:
+    name: Pi-hole 1 state
+    unique_id: cli_pi_hole_1_state
+    command: "python3 /config/scripts/pi_state.py pi-hole-1"
+    scan_interval: 300
+    command_timeout: 240
+    icon: mdi:raspberry-pi
+    value_template: "{{ 'online' if value_json.online else 'offline' }}"
+    json_attributes:
+      - cpu
+      - temperature
+      - fan
+      - memory
+      - disk
+      - disk_free
+      - load
+      - boot
+      - power
+      - updates
+      - security
+      - security_packages
+      - security_since
+      - reboot
+      - failed
+      - containers
+      - model
+      - system
+      - kernel
+      - problem
+      - updated
+
+- sensor:
     name: Pi-hole 2 state
     unique_id: cli_pi_hole_2_state
     command: "python3 /config/scripts/pi_state.py pi-hole-2"

@@ -145,6 +145,124 @@
     icon: mdi:shield-alert
 
 - sensor:
+  - name: "Pi-hole 1 CPU"
+    unique_id: pi_hole_1_cpu
+    state: "{{ state_attr('sensor.pi_hole_1_state', 'cpu') }}"
+    availability: "{{ is_state('sensor.pi_hole_1_state', 'online') }}"
+    unit_of_measurement: "%"
+    state_class: measurement
+    icon: mdi:cpu-64-bit
+
+  - name: "Pi-hole 1 CPU temperature"
+    unique_id: pi_hole_1_cpu_temperature
+    state: "{{ state_attr('sensor.pi_hole_1_state', 'temperature') }}"
+    availability: "{{ is_state('sensor.pi_hole_1_state', 'online') }}"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+
+  - name: "Pi-hole 1 memory"
+    unique_id: pi_hole_1_memory
+    state: "{{ state_attr('sensor.pi_hole_1_state', 'memory') }}"
+    availability: "{{ is_state('sensor.pi_hole_1_state', 'online') }}"
+    unit_of_measurement: "%"
+    state_class: measurement
+    icon: mdi:memory
+
+  - name: "Pi-hole 1 disk"
+    unique_id: pi_hole_1_disk
+    state: "{{ state_attr('sensor.pi_hole_1_state', 'disk') }}"
+    availability: "{{ is_state('sensor.pi_hole_1_state', 'online') }}"
+    unit_of_measurement: "%"
+    state_class: measurement
+    icon: mdi:harddisk
+
+  - name: "Pi-hole 1 disk free"
+    unique_id: pi_hole_1_disk_free
+    state: "{{ state_attr('sensor.pi_hole_1_state', 'disk_free') }}"
+    availability: "{{ is_state('sensor.pi_hole_1_state', 'online') }}"
+    unit_of_measurement: "GB"
+    device_class: data_size
+    state_class: measurement
+    icon: mdi:harddisk
+
+  - name: "Pi-hole 1 load"
+    unique_id: pi_hole_1_load
+    state: "{{ state_attr('sensor.pi_hole_1_state', 'load') }}"
+    availability: "{{ is_state('sensor.pi_hole_1_state', 'online') }}"
+    state_class: measurement
+    icon: mdi:gauge
+
+  - name: "Pi-hole 1 last boot"
+    unique_id: pi_hole_1_last_boot
+    state: "{{ state_attr('sensor.pi_hole_1_state', 'boot') }}"
+    availability: "{{ is_state('sensor.pi_hole_1_state', 'online') }}"
+    device_class: timestamp
+
+  - name: "Pi-hole 1 pending updates"
+    unique_id: pi_hole_1_pending_updates
+    state: "{{ state_attr('sensor.pi_hole_1_state', 'updates') }}"
+    availability: "{{ is_state('sensor.pi_hole_1_state', 'online') }}"
+    unit_of_measurement: "packages"
+    icon: mdi:package-up
+
+  - name: "Pi-hole 1 security updates"
+    unique_id: pi_hole_1_security_updates
+    state: "{{ state_attr('sensor.pi_hole_1_state', 'security') }}"
+    availability: "{{ is_state('sensor.pi_hole_1_state', 'online') and state_attr('sensor.pi_hole_1_state', 'security') is not none }}"
+    unit_of_measurement: "packages"
+    icon: mdi:shield-alert-outline
+    attributes:
+      packages: "{{ state_attr('sensor.pi_hole_1_state', 'security_packages') | default([], true) | join(', ') }}"
+      since: "{{ state_attr('sensor.pi_hole_1_state', 'security_since') }}"
+
+  - name: "Pi-hole 1 failed services"
+    unique_id: pi_hole_1_failed_services
+    state: "{{ state_attr('sensor.pi_hole_1_state', 'failed') | default([], true) | count }}"
+    availability: "{{ is_state('sensor.pi_hole_1_state', 'online') }}"
+    unit_of_measurement: "services"
+    icon: mdi:alert-circle-outline
+    attributes:
+      services: "{{ state_attr('sensor.pi_hole_1_state', 'failed') | default([], true) | join(', ') }}"
+
+- binary_sensor:
+  - name: "Pi-hole 1 fan"
+    unique_id: pi_hole_1_fan
+    state: "{{ (state_attr('sensor.pi_hole_1_state', 'fan') or {}).get('on', false) }}"
+    availability: "{{ is_state('sensor.pi_hole_1_state', 'online') and state_attr('sensor.pi_hole_1_state', 'fan') is not none }}"
+    device_class: running
+    icon: "{{ 'mdi:fan' if (state_attr('sensor.pi_hole_1_state', 'fan') or {}).get('on', false) else 'mdi:fan-off' }}"
+    attributes:
+      on_at: "{{ (state_attr('sensor.pi_hole_1_state', 'fan') or {}).get('on_at') }}"
+      off_at: "{{ (state_attr('sensor.pi_hole_1_state', 'fan') or {}).get('off_at') }}"
+
+  - name: "Pi-hole 1 online"
+    unique_id: pi_hole_1_online
+    state: "{{ is_state('sensor.pi_hole_1_state', 'online') }}"
+    device_class: connectivity
+
+  - name: "Pi-hole 1 power supply"
+    unique_id: pi_hole_1_power_supply
+    state: "{{ state_attr('sensor.pi_hole_1_state', 'power') | default([], true) | count > 0 }}"
+    availability: "{{ is_state('sensor.pi_hole_1_state', 'online') }}"
+    device_class: problem
+    attributes:
+      detail: "{{ state_attr('sensor.pi_hole_1_state', 'power') | default([], true) | join(', ') }}"
+
+  - name: "Pi-hole 1 reboot required"
+    unique_id: pi_hole_1_reboot_required
+    state: "{{ state_attr('sensor.pi_hole_1_state', 'reboot') }}"
+    availability: "{{ is_state('sensor.pi_hole_1_state', 'online') }}"
+    icon: mdi:restart-alert
+
+  - name: "Pi-hole 1 security updates overdue"
+    unique_id: pi_hole_1_security_updates_overdue
+    state: "{{ (state_attr('sensor.pi_hole_1_state', 'security') or 0) > 0 and as_datetime(state_attr('sensor.pi_hole_1_state', 'security_since')) < now() - timedelta(hours=36) }}"
+    availability: "{{ is_state('sensor.pi_hole_1_state', 'online') and state_attr('sensor.pi_hole_1_state', 'security') is not none }}"
+    device_class: problem
+    icon: mdi:shield-alert
+
+- sensor:
   - name: "Pi-hole 2 CPU"
     unique_id: pi_hole_2_cpu
     state: "{{ state_attr('sensor.pi_hole_2_state', 'cpu') }}"

@@ -936,6 +936,7 @@
     trigger: state
     entity_id:
     - binary_sensor.server_pi_security_updates_overdue
+    - binary_sensor.pi_hole_1_security_updates_overdue
     - binary_sensor.pi_hole_2_security_updates_overdue
     to: 'on'
     not_from:
@@ -945,6 +946,7 @@
     trigger: state
     entity_id:
     - binary_sensor.server_pi_reboot_required
+    - binary_sensor.pi_hole_1_reboot_required
     - binary_sensor.pi_hole_2_reboot_required
     to: 'on'
     not_from:
@@ -960,8 +962,10 @@
     condition: state
     entity_id:
     - binary_sensor.server_pi_security_updates_overdue
+    - binary_sensor.pi_hole_1_security_updates_overdue
     - binary_sensor.pi_hole_2_security_updates_overdue
     - binary_sensor.server_pi_reboot_required
+    - binary_sensor.pi_hole_1_reboot_required
     - binary_sensor.pi_hole_2_reboot_required
     state: 'on'
     match: any
@@ -971,7 +975,8 @@
     data:
       title: Pi needs attention
       message: '{% set ns = namespace(lines=[]) %}{% for slug, name in [(''server_pi'',
-        ''Server Pi''), (''pi_hole_2'', ''Pi-hole 2'')]
+        ''Server Pi''), (''pi_hole_1'', ''Pi-hole 1''),
+        (''pi_hole_2'', ''Pi-hole 2'')]
         %}{% if is_state(''binary_sensor.'' ~ slug ~ ''_security_updates_overdue'',
         ''on'') %}{% set since = as_datetime(state_attr(''sensor.'' ~ slug ~ ''_state'',
         ''security_since'')) | as_local %}{% set ns.lines = ns.lines + [name ~ '':
