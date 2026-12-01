@@ -14,7 +14,7 @@ One file per decision, numbered in the order the decisions were taken. A decisio
 | [0006](0006-sidebar-as-main-navigation.md) | 2026-04-04 | Use the Home Assistant sidebar as the navigation for the whole homelab | Backfilled, confirmed |
 | [0007](0007-ui-config-over-yaml.md) | 2026-04-04 | Configure integrations in the UI when a config flow exists (deprecated) | Backfilled, confirmed |
 | [0008](0008-energy-via-dsmr-reader.md) | 2026-04-04 | Read the smart meter with the DSMR Reader app over MQTT | Backfilled, confirmed |
-| [0009](0009-pi-fan-generic-thermostat.md) | 2026-04-05 | Drive the Pi's cooling fan with a generic thermostat | Backfilled, confirmed |
+| [0009](0009-pi-fan-generic-thermostat.md) | 2026-04-05 | Drive the Pi's cooling fan with a generic thermostat (superseded by 0041) | Backfilled, confirmed |
 | [0010](0010-404-page-out-of-repo.md) | 2026-04-11 | Keep the custom 404 page out of this repository | Backfilled, confirmed |
 | [0011](0011-offsite-backups-google-drive.md) | 2026-04-14 | Copy backups off-site to Google Drive | Backfilled, confirmed |
 | [0012](0012-split-horizon-dns.md) | 2026-06-23 | Resolve `cerbrus.nl` to the Pi inside the LAN | Recorded |
@@ -45,6 +45,8 @@ One file per decision, numbered in the order the decisions were taken. A decisio
 | [0037](0037-read-pi-state-over-ssh.md) | 2026-11-28 | Read the state of the other Pis over SSH with a restricted key | Recorded |
 | [0038](0038-install-security-updates-on-the-pis.md) | 2026-11-28 | Install security updates on the Pis by themselves and notify only when that falls behind | Recorded |
 | [0039](0039-block-probing-volume-at-the-proxy.md) | 2026-12-01 | Block probing volume at the proxy | Recorded |
+| [0040](0040-set-up-the-pis-with-one-script.md) | 2026-12-01 | Set up the other Pis with one script from this repository | Recorded |
+| [0041](0041-cool-the-pis-between-45-and-55.md) | 2026-12-01 | Cool the Pis between 45 and 55 °C, with the kernel's fan overlay on the other Pis | Recorded |
 
 "Backfilled" ADRs were written on 2026-11-21 from the configuration and git history, and their rationale was confirmed by the owner afterwards; the date is when the decision took effect.
 

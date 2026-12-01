@@ -4,7 +4,7 @@
 
 - Raspberry Pi 4 (64-bit) running Home Assistant OS, wired to the LAN.
 - One machine carries Home Assistant Core, the reverse proxy, the media stack and the energy tooling, all as Home Assistant apps ([ADR-0001](adr/0001-single-pi-hosts-everything.md)).
-- A GPIO-switched fan cools the Pi, driven by a generic thermostat on the CPU temperature ([ADR-0009](adr/0009-pi-fan-generic-thermostat.md)).
+- A GPIO-switched fan cools the Pi, driven by a generic thermostat on the CPU temperature: on at 55 °C, off at 45 °C ([ADR-0041](adr/0041-cool-the-pis-between-45-and-55.md)).
 - Recorder uses the default SQLite database.
 
 ## Other machines on the network
@@ -18,27 +18,39 @@
 
 ### State of the other Pis
 
-Home Assistant reads the state of the server Pi, the Pi-hole Pi and the test Pi over SSH every five minutes ([ADR-0037](adr/0037-read-pi-state-over-ssh.md)). `scripts/pi_state.py` connects with a key that each Pi binds to one command: `scripts/pi_state_agent.py`, installed there as `/usr/local/bin/pi-state`. It answers with CPU use and temperature, memory, disk, load, boot time, the undervoltage and throttling flags, the number of pending OS updates and how many of them are security updates, whether a reboot is waiting, the failed systemd units and the containers. The entities are listed in [automations.md](automations.md#helpers-and-template-sensors), the view in [dashboards.md](dashboards.md).
+Home Assistant reads the state of the server Pi, the Pi-hole Pi and the test Pi over SSH every five minutes ([ADR-0037](adr/0037-read-pi-state-over-ssh.md)). `scripts/pi_state.py` connects with a key that each Pi binds to one command: `pi/pi_state_agent.py`, installed there as `/usr/local/bin/pi-state`. It answers with CPU use and temperature, the fan, memory, disk, load, boot time, the undervoltage and throttling flags, the number of pending OS updates and how many of them are security updates, whether a reboot is waiting, the failed systemd units and the containers. The entities are listed in [automations.md](automations.md#helpers-and-template-sensors), the view in [dashboards.md](dashboards.md).
 
 The key, the SSH configuration (one host alias per Pi: `server-pi`, `pi-hole`, `test-pi`) and the known host keys are in `/ssl/pi-state/` on the Home Assistant Pi, not in this repository.
 
-To add a Pi, or to bring a changed script onto one:
+#### Setting up a Pi
 
-1. Copy `scripts/pi_state_agent.py` to `/usr/local/bin/pi-state` on the Pi, owned by root and executable.
-2. Add the public key from `/ssl/pi-state/` to the `authorized_keys` of the login user, with `restrict,command="/usr/local/bin/pi-state"` in front of it.
-3. Add a host alias to `/ssl/pi-state/config` and the Pi's host key to `/ssl/pi-state/known_hosts`.
-4. Add a `command_line` sensor for the alias and a block of template sensors, copied from an existing Pi.
+`pi/setup.sh` puts everything Home Assistant expects on a Pi running Raspberry Pi OS ([ADR-0040](adr/0040-set-up-the-pis-with-one-script.md)): the state agent, Home Assistant's public key (`pi/pi-state.pub`) restricted to that agent, the security update settings and the fan. On the Pi, as the login user:
 
-The pending updates are only as fresh as the Pi's package lists: `APT::Periodic::Update-Package-Lists` has to be on. The containers are listed when the login user may run `docker ps` through `sudo` without a password, and left out otherwise.
+```sh
+curl -fsSL https://raw.githubusercontent.com/Cerbrus/HomeAssistant/master/pi/setup.sh | sudo bash -s -- install
+```
+
+Run it again to bring a Pi up to date after a change in `pi/` is pushed; it only changes what differs. `uninstall` instead of `install` takes it all off again. Options: `--no-fan` for a Pi without a fan, `--fan-pin`, `--fan-on` and `--fan-off` for another pin or other thresholds, `--user` when the login user is not the one running `sudo`, `--ref` for another branch, `--from <dir>` to install from a local copy of `pi/`. The files it writes start with a `Managed by pi/setup.sh` line; uninstall removes only those. The script never reboots: a change to the boot configuration raises `/run/reboot-required`, which shows as a waiting reboot on the Pis view.
+
+Then, for a new Pi, on the Home Assistant side:
+
+1. Add a host alias to `/ssl/pi-state/config` and the Pi's host key to `/ssl/pi-state/known_hosts`.
+2. Add a `command_line` sensor for the alias, a block of template sensors copied from an existing Pi, and its section on the Pis view.
+
+The pending updates are only as fresh as the Pi's package lists; the script turns `APT::Periodic::Update-Package-Lists` on. The containers are listed when the login user may run `docker ps` through `sudo` without a password, and left out otherwise.
 
 #### Security updates
 
 Each Pi installs security updates by itself with `unattended-upgrades`, without rebooting ([ADR-0038](adr/0038-install-security-updates-on-the-pis.md)):
 
-- **Server Pi and test Pi:** `/etc/apt/apt.conf.d/52unattended-upgrades-local` clears the default origins (`#clear Unattended-Upgrade::Origins-Pattern;`) and allows only `origin=Debian,codename=${distro_codename}-security,label=Debian-Security`, with `Unattended-Upgrade::Automatic-Reboot "false"`. `20auto-upgrades` turns the daily run on. On the server Pi a drop-in, `/etc/systemd/system/apt-daily-upgrade.service.d/docker-update-lock.conf`, runs `apt.systemd.daily install` under `flock /run/lock/docker-update.lock`, the lock of the container update timers.
-- **Pi-hole Pi:** keeps the `unattended-upgrades` setup of Raspberry Pi OS, which installs all updates. Raspbian has no security suite, so `pi-state-debsecan.timer` runs `debsecan --only-fixed --format packages` at 02:30 as `nobody` and writes `/var/lib/pi-state/debsecan`.
+- **Server Pi and test Pi:** `/etc/apt/apt.conf.d/52unattended-upgrades-local` clears the default origins (`#clear Unattended-Upgrade::Origins-Pattern;`) and allows only `origin=Debian,codename=${distro_codename}-security,label=Debian-Security`, with `Unattended-Upgrade::Automatic-Reboot "false"`. `21pi-setup` turns the daily run on. On a Pi with Docker a drop-in, `/etc/systemd/system/apt-daily-upgrade.service.d/docker-update-lock.conf`, runs `apt.systemd.daily install` under `flock /run/lock/docker-update.lock`, the lock of the container update timers.
+- **Pi-hole Pi:** installs all Raspbian and Raspberry Pi updates (`52unattended-upgrades-local`). Raspbian has no security suite, so `pi-state-debsecan.timer` runs `debsecan --only-fixed --format packages` at 02:30 as `nobody` and writes `/var/lib/pi-state/debsecan`.
 
 The state script counts a pending update as a security update when it comes from a `-security` suite or when `/var/lib/pi-state/debsecan` names it. It keeps the time each one was first seen in its cache, so Home Assistant can tell how long it has been waiting. To check what would be installed: `sudo unattended-upgrade --dry-run --debug`.
+
+#### Fans
+
+The server Pi and the test Pi have a fan board on header pins 2, 4 and 6 (5 V, ground, GPIO 14), like the Home Assistant Pi. `setup.sh` switches it with the kernel's `gpio-fan` overlay, one line in `config.txt`: `dtoverlay=gpio-fan,gpiopin=14,temp=55000,hyst=10000`, on at 55 °C and off 10 degrees lower ([ADR-0041](adr/0041-cool-the-pis-between-45-and-55.md)). GPIO 14 is also the serial port's transmit pin, so the script takes the serial console off it: `console=serial0` out of `cmdline.txt` and `enable_uart` out of `config.txt`. It keeps a copy of both files from before its first change as `*.pi-setup.bak`. The agent reads the fan's state from the `gpio-fan` cooling device and the thresholds from the CPU's active trip point.
 
 ## Network path
 

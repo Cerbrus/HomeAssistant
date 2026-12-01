@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import glob
 import json
 import os
 import re
@@ -13,6 +14,7 @@ UPDATE_SOURCES = ("/var/lib/apt/lists", "/var/lib/dpkg/status")
 SECURITY_LIST = "/var/lib/pi-state/debsecan"
 REBOOT_FLAG = "/run/reboot-required"
 MODULES = "/lib/modules"
+THERMAL = "/sys/class/thermal"
 SAMPLE_SECONDS = 1
 POWER_FLAGS = {
     0: "undervoltage now",
@@ -79,6 +81,31 @@ def cpu():
 def temperature():
     raw = read("/sys/class/thermal/thermal_zone0/temp").strip()
     return round(int(raw) / 1000, 1) if raw else None
+
+
+def millidegrees(path):
+    raw = read(path).strip()
+    return int(raw) / 1000 if raw.lstrip("-").isdigit() else None
+
+
+def fan():
+    device = next(
+        (path for path in sorted(glob.glob(f"{THERMAL}/cooling_device*")) if read(f"{path}/type").strip() == "gpio-fan"),
+        None,
+    )
+    if not device:
+        return None
+    trip = next(
+        (path[:-len("_type")] for path in sorted(glob.glob(f"{THERMAL}/thermal_zone0/trip_point_*_type")) if read(path).strip() == "active"),
+        None,
+    )
+    on_at = millidegrees(f"{trip}_temp") if trip else None
+    hysteresis = millidegrees(f"{trip}_hyst") if trip else None
+    return {
+        "on": read(f"{device}/cur_state").strip() not in ("", "0"),
+        "on_at": on_at,
+        "off_at": round(on_at - (hysteresis or 0), 1) if on_at is not None else None,
+    }
 
 
 def memory():
@@ -197,6 +224,7 @@ def main():
     print(json.dumps({
         "cpu": cpu(),
         "temperature": temperature(),
+        "fan": fan(),
         "memory": memory(),
         "disk": round(100 * (1 - disk.free / disk.total), 1),
         "disk_free": round(disk.free / 1024 ** 3, 1),

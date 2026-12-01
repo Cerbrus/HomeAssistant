@@ -13,7 +13,8 @@
 | `www/sidebar-organizer.yaml` | Sidebar grouping, see [dashboards.md](dashboards.md) |
 | `dashboards/` | Redacted clone of the UI-managed dashboards, see [dashboards.md](dashboards.md) |
 | `tools/` | `export_dashboards.py`, which refreshes that clone |
-| `scripts/` | Scripts that Home Assistant runs through `shell_command` or a `command_line` sensor, see [apps.md](apps.md#fake-downloads) and [apps.md](apps.md#shared-nginx-snippets). `pi_state_agent.py` is the exception: it runs on the other Pis, see [architecture.md](architecture.md#state-of-the-other-pis) |
+| `scripts/` | Scripts that Home Assistant runs through `shell_command` or a `command_line` sensor, see [apps.md](apps.md#fake-downloads) and [apps.md](apps.md#shared-nginx-snippets) |
+| `pi/` | What runs on the other Pis: the state agent and `setup.sh`, which installs it, see [architecture.md](architecture.md#setting-up-a-pi) |
 | `docs/` | This documentation and the ADRs |
 
 ## YAML domains

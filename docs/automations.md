@@ -60,7 +60,7 @@ Notes:
 
 ## Climate
 
-`climate.rpi_cooling_fan_controller` is a generic thermostat in cooling mode: target 30 °C on `sensor.cpu_temperature`, half a degree tolerance, minimum cycle of five minutes, switching `switch.rpi_cooling_fan` ([ADR-0009](adr/0009-pi-fan-generic-thermostat.md)). It has no dashboard control on purpose: the target is right as configured.
+`climate.rpi_cooling_fan_controller` is a generic thermostat in cooling mode: target 50 °C on `sensor.cpu_temperature` with five degrees tolerance, so the fan switches on at 55 °C and off at 45 °C, minimum cycle of five minutes, switching `switch.rpi_cooling_fan` ([ADR-0041](adr/0041-cool-the-pis-between-45-and-55.md)). It has no dashboard control on purpose: the target is right as configured.
 
 ## Helpers and template sensors
 
@@ -78,6 +78,7 @@ Notes:
 | `sensor.<pi>_cpu`, `_cpu_temperature`, `_memory`, `_disk`, `_disk_free`, `_load`, `_last_boot`, `_pending_updates`, `_failed_services` | `_yaml/templates.yaml` | One value each from the state sensor of that Pi (`server_pi`, `pi_hole_pi`, `test_pi`); unavailable while the Pi is offline. The failed services sensor names the units in its `services` attribute |
 | `sensor.<pi>_security_updates` | `_yaml/templates.yaml` | How many of the pending updates are security updates, with their names in `packages` and the time the oldest was first seen in `since` ([ADR-0038](adr/0038-install-security-updates-on-the-pis.md)) |
 | `binary_sensor.<pi>_online`, `_power_supply`, `_reboot_required` | `_yaml/templates.yaml` | Whether the Pi answers; a problem when it reports undervoltage or throttling now or since its boot, with the flags in the `detail` attribute; whether a newer kernel is installed than the one that runs |
+| `binary_sensor.<pi>_fan` | `_yaml/templates.yaml` | Whether the Pi's fan runs, with the thresholds in `on_at` and `off_at`; unavailable on a Pi without a fan ([ADR-0041](adr/0041-cool-the-pis-between-45-and-55.md)) |
 | `binary_sensor.<pi>_security_updates_overdue` | `_yaml/templates.yaml` | A problem when security updates have been waiting more than 36 hours, so the daily install did not take them ([ADR-0038](adr/0038-install-security-updates-on-the-pis.md)) |
 | `sensor.server_pi_containers_down` | `_yaml/templates.yaml` | Number of containers on the server Pi that are not running |
 | `binary_sensor.server_pi_container_barcode_scanner`, `_barcode_scanner_hardware_agent`, `_card_scanner`, `_suggestarr`, `_error_pages` | `_yaml/templates.yaml` | Whether that container on the server Pi runs, with Docker's status text in the `status` attribute (`Missing` when the container does not exist). The containers are listed by name: a new container needs a sensor here and a tile on the Pis view |

@@ -32,7 +32,7 @@
 | No area | Smart meter | DSMR Reader | |
 | System | Raspberry Pi 4, cooling fan | Raspberry Pi GPIO, command line | Shown on the Pis view |
 
-The server Pi, the Pi-hole Pi and the test Pi are no devices in Home Assistant: their state arrives through `command_line` and template sensors without a device ([architecture.md](architecture.md#state-of-the-other-pis)).
+The server Pi, the Pi-hole Pi and the test Pi are no devices in Home Assistant: their state arrives through `command_line` and template sensors without a device ([architecture.md](architecture.md#state-of-the-other-pis)). The fans of the server Pi and the test Pi switch themselves; Home Assistant only shows them ([architecture.md](architecture.md#fans)).
 
 ### Bathroom fan
 

@@ -88,6 +88,7 @@
     json_attributes:
       - cpu
       - temperature
+      - fan
       - memory
       - disk
       - disk_free
@@ -118,6 +119,7 @@
     json_attributes:
       - cpu
       - temperature
+      - fan
       - memory
       - disk
       - disk_free
@@ -148,6 +150,7 @@
     json_attributes:
       - cpu
       - temperature
+      - fan
       - memory
       - disk
       - disk_free

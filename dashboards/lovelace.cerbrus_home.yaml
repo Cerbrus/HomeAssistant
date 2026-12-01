@@ -1322,6 +1322,16 @@ config:
           columns: 6
         icon: mdi:clock-outline
       - type: tile
+        entity: binary_sensor.server_pi_fan
+        name: Cooling fan
+        color: blue
+        grid_options:
+          columns: 6
+        visibility:
+        - condition: state
+          entity: binary_sensor.server_pi_fan
+          state_not: unavailable
+      - type: tile
         entity: binary_sensor.server_pi_power_supply
         name: Power supply
         grid_options:
@@ -1477,6 +1487,16 @@ config:
           columns: 6
         icon: mdi:clock-outline
       - type: tile
+        entity: binary_sensor.pi_hole_pi_fan
+        name: Cooling fan
+        color: blue
+        grid_options:
+          columns: 6
+        visibility:
+        - condition: state
+          entity: binary_sensor.pi_hole_pi_fan
+          state_not: unavailable
+      - type: tile
         entity: binary_sensor.pi_hole_pi_power_supply
         name: Power supply
         grid_options:
@@ -1606,6 +1626,19 @@ config:
         - condition: state
           entity: binary_sensor.test_pi_online
           state: 'on'
+      - type: tile
+        entity: binary_sensor.test_pi_fan
+        name: Cooling fan
+        color: blue
+        grid_options:
+          columns: 6
+        visibility:
+        - condition: state
+          entity: binary_sensor.test_pi_online
+          state: 'on'
+        - condition: state
+          entity: binary_sensor.test_pi_fan
+          state_not: unavailable
       - type: tile
         entity: binary_sensor.test_pi_power_supply
         name: Power supply

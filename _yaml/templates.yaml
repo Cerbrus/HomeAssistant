@@ -108,6 +108,16 @@
     icon: mdi:docker
 
 - binary_sensor:
+  - name: "Server Pi fan"
+    unique_id: server_pi_fan
+    state: "{{ (state_attr('sensor.server_pi_state', 'fan') or {}).get('on', false) }}"
+    availability: "{{ is_state('sensor.server_pi_state', 'online') and state_attr('sensor.server_pi_state', 'fan') is not none }}"
+    device_class: running
+    icon: "{{ 'mdi:fan' if (state_attr('sensor.server_pi_state', 'fan') or {}).get('on', false) else 'mdi:fan-off' }}"
+    attributes:
+      on_at: "{{ (state_attr('sensor.server_pi_state', 'fan') or {}).get('on_at') }}"
+      off_at: "{{ (state_attr('sensor.server_pi_state', 'fan') or {}).get('off_at') }}"
+
   - name: "Server Pi online"
     unique_id: server_pi_online
     state: "{{ is_state('sensor.server_pi_state', 'online') }}"
@@ -216,6 +226,16 @@
       services: "{{ state_attr('sensor.pi_hole_pi_state', 'failed') | default([], true) | join(', ') }}"
 
 - binary_sensor:
+  - name: "Pi-hole Pi fan"
+    unique_id: pi_hole_pi_fan
+    state: "{{ (state_attr('sensor.pi_hole_pi_state', 'fan') or {}).get('on', false) }}"
+    availability: "{{ is_state('sensor.pi_hole_pi_state', 'online') and state_attr('sensor.pi_hole_pi_state', 'fan') is not none }}"
+    device_class: running
+    icon: "{{ 'mdi:fan' if (state_attr('sensor.pi_hole_pi_state', 'fan') or {}).get('on', false) else 'mdi:fan-off' }}"
+    attributes:
+      on_at: "{{ (state_attr('sensor.pi_hole_pi_state', 'fan') or {}).get('on_at') }}"
+      off_at: "{{ (state_attr('sensor.pi_hole_pi_state', 'fan') or {}).get('off_at') }}"
+
   - name: "Pi-hole Pi online"
     unique_id: pi_hole_pi_online
     state: "{{ is_state('sensor.pi_hole_pi_state', 'online') }}"
@@ -324,6 +344,16 @@
       services: "{{ state_attr('sensor.test_pi_state', 'failed') | default([], true) | join(', ') }}"
 
 - binary_sensor:
+  - name: "Test Pi fan"
+    unique_id: test_pi_fan
+    state: "{{ (state_attr('sensor.test_pi_state', 'fan') or {}).get('on', false) }}"
+    availability: "{{ is_state('sensor.test_pi_state', 'online') and state_attr('sensor.test_pi_state', 'fan') is not none }}"
+    device_class: running
+    icon: "{{ 'mdi:fan' if (state_attr('sensor.test_pi_state', 'fan') or {}).get('on', false) else 'mdi:fan-off' }}"
+    attributes:
+      on_at: "{{ (state_attr('sensor.test_pi_state', 'fan') or {}).get('on_at') }}"
+      off_at: "{{ (state_attr('sensor.test_pi_state', 'fan') or {}).get('off_at') }}"
+
   - name: "Test Pi online"
     unique_id: test_pi_online
     state: "{{ is_state('sensor.test_pi_state', 'online') }}"

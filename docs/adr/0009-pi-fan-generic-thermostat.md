@@ -1,6 +1,6 @@
 # ADR-0009: Drive the Pi's cooling fan with a generic thermostat
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0041](0041-cool-the-pis-between-45-and-55.md)
 - **Date:** 2026-04-05
 - **Origin:** Backfilled, rationale confirmed
 
