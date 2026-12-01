@@ -1075,6 +1075,20 @@ config:
     - type: grid
       cards:
       - type: custom:pi-hole
+        device_id: 05520a18bb13029e5091ff985006f3ac
+        chart:
+          line_type: gradient_no_fill
+        features:
+        - ha_integration
+        collapsed_sections:
+        - switches
+        - pause
+        exclude_sections:
+        - actions
+        grid_options:
+          columns: full
+          rows: auto
+      - type: custom:pi-hole
         device_id: 1a974a6849eca19d46e0e4bb147990de
         chart:
           line_type: gradient_no_fill

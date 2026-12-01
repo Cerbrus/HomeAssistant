@@ -16,7 +16,7 @@
 | Spotify | Core | UI | Music playback |
 | OctoPrint | Core | UI | 3D printer, unavailable while the printer is off |
 | IPP | Core | UI | Printer ink levels |
-| Pi-hole | Core | UI | DNS statistics and switch; the Pi-hole Card on the System view pauses blocking through this integration (`ha_integration` feature) |
+| Pi-hole | Core | UI | One entry per Pi-hole (Pi-hole 1 and Pi-hole 2): DNS statistics and the blocking switch. The Pi-hole Cards on the System view and `script.pause_ad_blocking` pause blocking through it |
 | Generic Camera | Core | UI | The screen of the e-paper display on the Pi-hole as a picture, drawn by the display itself with fresh numbers at most every 2 minutes |
 | Raspberry Pi GPIO | Marketplace | `_yaml/switch.yaml` | Cooling fan switch |
 | Plex Media Server | Core | UI | Number of active streams; a media player per client while it plays |
