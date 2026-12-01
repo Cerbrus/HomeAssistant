@@ -25,7 +25,7 @@
 | Utility room | Power socket - Freezer | Tuya Local | `switch.power_socket_freezer` |
 | Utility room | 3D printer | OctoPrint | Usually off |
 | Network | Pi-hole 1 | Pi-hole | Entities `*.network_pi_hole_1_*`, blocking switch `switch.network_pi_hole_1` |
-| Network | Pi-hole 2 | Pi-hole | Entities `*.network_pi_hole_*` (named before there were two), blocking switch `switch.network_pi_hole` |
+| Network | Pi-hole 2 | Pi-hole | Entities `*.network_pi_hole_2_*`, blocking switch `switch.network_pi_hole_2` |
 | Network | Pi-hole display | Generic Camera | `camera.pi_hole_display`, shown top left on the System view; a tap opens the picture, a long press draws a new one through `rest_command.pi_hole_display_refresh` |
 | Media | Plex server, Radarr, Sonarr, Transmission | Plex Media Server, Radarr, Sonarr, Transmission | Service devices of the media apps |
 | No area | EasyControl gateway, heating zone, boiler, hot water tank | Bosch | |
