@@ -44,6 +44,7 @@ One file per decision, numbered in the order the decisions were taken. A decisio
 | [0036](0036-log-requests-before-the-redirect.md) | 2026-11-26 | Log a redirected request as it came in, not the page it lands on | Recorded |
 | [0037](0037-read-pi-state-over-ssh.md) | 2026-11-28 | Read the state of the other Pis over SSH with a restricted key | Recorded |
 | [0038](0038-install-security-updates-on-the-pis.md) | 2026-11-28 | Install security updates on the Pis by themselves and notify only when that falls behind | Recorded |
+| [0039](0039-block-probing-volume-at-the-proxy.md) | 2026-12-01 | Block probing volume at the proxy | Recorded |
 
 "Backfilled" ADRs were written on 2026-11-21 from the configuration and git history, and their rationale was confirmed by the owner afterwards; the date is when the decision took effect.
 

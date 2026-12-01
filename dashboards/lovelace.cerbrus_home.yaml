@@ -1788,14 +1788,15 @@ config:
           columns: full
       - type: markdown
         content: '{% set blocked = state_attr(''sensor.proxy_blocked_addresses'', ''blocked'') or [] %}**The proxy** blocks
-          for seven days after three refused logins on a public app.
+          for seven days after three refused logins on a public app, or 500 refused requests from one address within 24 hours.
 
           {% if blocked %}
 
-          <table width="100%"><tr><th align="left" colspan="2">Address</th><th align="left">Host name</th><th align="left">Until</th></tr>{%
-          for row in blocked %}<tr><td>{% if row.code %}<img src="/local/flags/{{ row.code }}.png" width="20" alt="{{ row.code
-          | upper }}">{% endif %}</td><td>{{ row.address }}</td><td>{{ row.host | replace(''.cerbrus.nl'', '''') }}</td><td>{{
-          as_timestamp(row.until) | timestamp_custom(''%d-%m %H:%M'') }}</td></tr>{% endfor %}</table>{% else %}
+          <table width="100%"><tr><th align="left" colspan="2">Address</th><th align="left">Host name</th><th align="left">Reason</th><th
+          align="left">Until</th></tr>{% for row in blocked %}<tr><td>{% if row.code %}<img src="/local/flags/{{ row.code
+          }}.png" width="20" alt="{{ row.code | upper }}">{% endif %}</td><td>{{ row.address }}</td><td>{{ row.host | replace(''.cerbrus.nl'',
+          '''') }}</td><td>{{ row.attempts }} {{ ''requests'' if row.reason == ''volume'' else ''logins'' }}</td><td>{{ as_timestamp(row.until)
+          | timestamp_custom(''%d-%m %H:%M'') }}</td></tr>{% endfor %}</table>{% else %}
 
           No address is blocked.{% endif %}{% if state_attr(''sensor.proxy_blocked_addresses'', ''error'') %}
 

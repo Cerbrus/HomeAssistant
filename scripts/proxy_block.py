@@ -2,7 +2,7 @@
 import argparse
 import ipaddress
 import json
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 
 from proxy_common import ProxyError, cached_places, call, login, probes
@@ -14,6 +14,8 @@ REFUSED = (401, 403)
 ATTEMPTS = 3
 WINDOW = timedelta(hours=1)
 BLOCK = timedelta(days=7)
+VOLUME = 500
+VOLUME_WINDOW = timedelta(hours=24)
 
 
 def load():
@@ -31,21 +33,32 @@ def save(state):
 
 def offenders(state, now):
     attempts = Counter()
+    volume = defaultdict(Counter)
     for probe in probes():
-        cleared = state["cleared"].get(probe["a"], "")
+        if probe["t"] <= state["cleared"].get(probe["a"], ""):
+            continue
+        if probe["at"] >= now - VOLUME_WINDOW:
+            volume[probe["a"]][probe["h"]] += 1
         if (
             probe["m"] == "POST"
             and probe["s"] in REFUSED
             and probe["h"] in GUARDED_HOSTS
             and probe["at"] >= now - WINDOW
-            and probe["t"] > cleared
         ):
             attempts[(probe["a"], probe["h"])] += 1
-    return {
-        address: {"host": host, "attempts": count}
-        for (address, host), count in attempts.items()
-        if count >= ATTEMPTS
+    found = {
+        address: {"reason": "volume", "host": hosts.most_common(1)[0][0], "attempts": hosts.total()}
+        for address, hosts in volume.items()
+        if hosts.total() >= VOLUME
     }
+    found.update(
+        {
+            address: {"reason": "login", "host": host, "attempts": count}
+            for (address, host), count in attempts.items()
+            if count >= ATTEMPTS
+        }
+    )
+    return found
 
 
 def write(addresses):
@@ -74,6 +87,7 @@ def report(state, error, now):
         {
             "address": address,
             "host": block["host"],
+            "reason": block.get("reason", "login"),
             "attempts": block["attempts"],
             "since": block["since"],
             "until": (datetime.fromisoformat(block["since"]) + BLOCK).isoformat(timespec="seconds"),
@@ -83,10 +97,11 @@ def report(state, error, now):
         for address, block in state["blocked"].items()
     ]
     blocked.sort(key=lambda block: block["since"], reverse=True)
+    logins = [block for block in blocked if block["reason"] == "login"]
     print(json.dumps({
         "count": len(blocked),
         "blocked": blocked,
-        "last_blocked": blocked[0]["address"] if blocked else "",
+        "last_blocked": logins[0]["address"] if logins else "",
         "error": error,
         "updated": now.isoformat(timespec="seconds"),
     }))
