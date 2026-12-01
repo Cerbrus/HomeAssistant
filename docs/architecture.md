@@ -17,9 +17,9 @@
 
 ### State of the other Pis
 
-Home Assistant reads the state of the server Pi and the Pi-hole Pi over SSH every five minutes ([ADR-0037](adr/0037-read-pi-state-over-ssh.md)). `scripts/pi_state.py` connects with a key that each Pi binds to one command: `pi/pi_state_agent.py`, installed there as `/usr/local/bin/pi-state`. It answers with CPU use and temperature, the fan, memory, disk, load, boot time, the undervoltage and throttling flags, the number of pending OS updates and how many of them are security updates, whether a reboot is waiting, the failed systemd units and the containers. The entities are listed in [automations.md](automations.md#helpers-and-template-sensors), the view in [dashboards.md](dashboards.md).
+Home Assistant reads the state of the server Pi and Pi-hole 2 (the Pi Zero W) over SSH every five minutes ([ADR-0037](adr/0037-read-pi-state-over-ssh.md)). `scripts/pi_state.py` connects with a key that each Pi binds to one command: `pi/pi_state_agent.py`, installed there as `/usr/local/bin/pi-state`. It answers with CPU use and temperature, the fan, memory, disk, load, boot time, the undervoltage and throttling flags, the number of pending OS updates and how many of them are security updates, whether a reboot is waiting, the failed systemd units and the containers. The entities are listed in [automations.md](automations.md#helpers-and-template-sensors), the view in [dashboards.md](dashboards.md).
 
-The key, the SSH configuration (one host alias per Pi: `server-pi`, `pi-hole`) and the known host keys are in `/ssl/pi-state/` on the Home Assistant Pi, not in this repository.
+The key, the SSH configuration (one host alias per Pi: `server-pi`, `pi-hole-2`) and the known host keys are in `/ssl/pi-state/` on the Home Assistant Pi, not in this repository.
 
 #### Setting up a Pi
 
@@ -43,7 +43,7 @@ The pending updates are only as fresh as the Pi's package lists; the script turn
 Each Pi installs security updates by itself with `unattended-upgrades`, without rebooting ([ADR-0038](adr/0038-install-security-updates-on-the-pis.md)):
 
 - **Server Pi:** `/etc/apt/apt.conf.d/52unattended-upgrades-local` clears the default origins (`#clear Unattended-Upgrade::Origins-Pattern;`) and allows only `origin=Debian,codename=${distro_codename}-security,label=Debian-Security`, with `Unattended-Upgrade::Automatic-Reboot "false"`. `21pi-setup` turns the daily run on. On a Pi with Docker a drop-in, `/etc/systemd/system/apt-daily-upgrade.service.d/docker-update-lock.conf`, runs `apt.systemd.daily install` under `flock /run/lock/docker-update.lock`, the lock of the container update timers.
-- **Pi-hole Pi:** installs all Raspbian and Raspberry Pi updates (`52unattended-upgrades-local`). Raspbian has no security suite, so `pi-state-debsecan.timer` runs `debsecan --only-fixed --format packages` at 02:30 as `nobody` and writes `/var/lib/pi-state/debsecan`.
+- **Pi-hole 2:** installs all Raspbian and Raspberry Pi updates (`52unattended-upgrades-local`). Raspbian has no security suite, so `pi-state-debsecan.timer` runs `debsecan --only-fixed --format packages` at 02:30 as `nobody` and writes `/var/lib/pi-state/debsecan`.
 
 The state script counts a pending update as a security update when it comes from a `-security` suite or when `/var/lib/pi-state/debsecan` names it. It keeps the time each one was first seen in its cache, so Home Assistant can tell how long it has been waiting. To check what would be installed: `sudo unattended-upgrade --dry-run --debug`.
 

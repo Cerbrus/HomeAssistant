@@ -109,9 +109,9 @@
       - updated
 
 - sensor:
-    name: Pi-hole Pi state
-    unique_id: cli_pi_hole_pi_state
-    command: "python3 /config/scripts/pi_state.py pi-hole"
+    name: Pi-hole 2 state
+    unique_id: cli_pi_hole_2_state
+    command: "python3 /config/scripts/pi_state.py pi-hole-2"
     scan_interval: 300
     command_timeout: 240
     icon: mdi:raspberry-pi

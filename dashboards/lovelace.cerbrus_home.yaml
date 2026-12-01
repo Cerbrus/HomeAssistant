@@ -1426,15 +1426,15 @@ config:
     - type: grid
       cards:
       - type: heading
-        heading: Pi-hole Pi
+        heading: Pi-hole 2
         icon: mdi:pi-hole
         badges:
         - type: entity
-          entity: binary_sensor.pi_hole_pi_online
+          entity: binary_sensor.pi_hole_2_online
           show_state: true
           show_icon: true
       - type: tile
-        entity: sensor.pi_hole_pi_cpu
+        entity: sensor.pi_hole_2_cpu
         name: CPU
         grid_options:
           columns: 6
@@ -1443,7 +1443,7 @@ config:
         - type: trend-graph
           hours_to_show: 6
       - type: tile
-        entity: sensor.pi_hole_pi_cpu_temperature
+        entity: sensor.pi_hole_2_cpu_temperature
         name: CPU temp
         grid_options:
           columns: 6
@@ -1452,7 +1452,7 @@ config:
         - type: trend-graph
           hours_to_show: 6
       - type: tile
-        entity: sensor.pi_hole_pi_memory
+        entity: sensor.pi_hole_2_memory
         name: Memory
         grid_options:
           columns: 6
@@ -1461,7 +1461,7 @@ config:
         - type: trend-graph
           hours_to_show: 6
       - type: tile
-        entity: sensor.pi_hole_pi_disk
+        entity: sensor.pi_hole_2_disk
         name: Disk
         grid_options:
           columns: 6
@@ -1471,67 +1471,67 @@ config:
           min: 0
           max: 100
       - type: tile
-        entity: sensor.pi_hole_pi_load
+        entity: sensor.pi_hole_2_load
         name: Load (5m)
         grid_options:
           columns: 6
       - type: tile
-        entity: sensor.pi_hole_pi_disk_free
+        entity: sensor.pi_hole_2_disk_free
         name: Disk free
         grid_options:
           columns: 6
       - type: tile
-        entity: sensor.pi_hole_pi_last_boot
+        entity: sensor.pi_hole_2_last_boot
         name: Uptime
         grid_options:
           columns: 6
         icon: mdi:clock-outline
       - type: tile
-        entity: binary_sensor.pi_hole_pi_fan
+        entity: binary_sensor.pi_hole_2_fan
         name: Cooling fan
         color: blue
         grid_options:
           columns: 6
         visibility:
         - condition: state
-          entity: binary_sensor.pi_hole_pi_fan
+          entity: binary_sensor.pi_hole_2_fan
           state_not: unavailable
       - type: tile
-        entity: binary_sensor.pi_hole_pi_power_supply
+        entity: binary_sensor.pi_hole_2_power_supply
         name: Power supply
         grid_options:
           columns: 6
       - type: tile
-        entity: sensor.pi_hole_pi_pending_updates
+        entity: sensor.pi_hole_2_pending_updates
         name: OS updates
         grid_options:
           columns: 6
       - type: tile
-        entity: sensor.pi_hole_pi_security_updates
+        entity: sensor.pi_hole_2_security_updates
         name: Security updates
         grid_options:
           columns: 6
         visibility:
         - condition: state
-          entity: binary_sensor.pi_hole_pi_security_updates_overdue
+          entity: binary_sensor.pi_hole_2_security_updates_overdue
           state_not: 'on'
       - type: tile
-        entity: sensor.pi_hole_pi_security_updates
+        entity: sensor.pi_hole_2_security_updates
         name: Security updates
         grid_options:
           columns: 6
         color: red
         visibility:
         - condition: state
-          entity: binary_sensor.pi_hole_pi_security_updates_overdue
+          entity: binary_sensor.pi_hole_2_security_updates_overdue
           state: 'on'
       - type: tile
-        entity: binary_sensor.pi_hole_pi_reboot_required
+        entity: binary_sensor.pi_hole_2_reboot_required
         name: Reboot required
         grid_options:
           columns: 6
       - type: tile
-        entity: sensor.pi_hole_pi_failed_services
+        entity: sensor.pi_hole_2_failed_services
         name: Failed services
         grid_options:
           columns: 6
