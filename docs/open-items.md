@@ -24,4 +24,3 @@ Loose ends that are known and not yet handled. Remove an item when it is handled
 ## Network
 
 - **Tuya address reservations** wait for the new modem ([ADR-0017](adr/0017-tuya-dynamic-leases-until-new-modem.md)).
-- **Test Pi address reservation**: reserve an address for the test Pi on the new modem as well. Home Assistant reaches it by address, because its `.local` name resolves to IPv6 only inside Home Assistant; when its lease changes, `sensor.test_pi_state` reads `offline` until the address in `/ssl/pi-state/config` is corrected.
