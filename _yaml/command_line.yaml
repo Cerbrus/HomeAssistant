@@ -169,3 +169,14 @@
       - kernel
       - problem
       - updated
+
+- sensor:
+    name: Home Assistant Pi board
+    unique_id: cli_home_assistant_pi_board
+    command: >-
+      printf '{"model": "%s"}' "$(tr -d '\0' < /proc/device-tree/model)"
+    scan_interval: 86400
+    icon: mdi:raspberry-pi
+    value_template: "{% from 'pi.jinja' import pi_board %}{{ pi_board(value_json.model) }}"
+    json_attributes:
+      - model

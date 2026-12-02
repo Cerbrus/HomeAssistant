@@ -72,7 +72,7 @@
   - name: "Server Pi board"
     unique_id: server_pi_board
     state: >-
-      {{ state_attr('sensor.server_pi_state', 'model') | regex_replace(' Rev .*$', '') | replace('Raspberry Pi', 'Pi') | replace(' Model ', ' ') | replace(' Plus', '+') | regex_replace('(\d) ([AB])', '\\1\\2') }}
+      {% from 'pi.jinja' import pi_board %}{{ pi_board(state_attr('sensor.server_pi_state', 'model')) }}
     availability: "{{ is_state('sensor.server_pi_state', 'online') and state_attr('sensor.server_pi_state', 'model') is not none }}"
     icon: mdi:raspberry-pi
     attributes:
@@ -208,7 +208,7 @@
   - name: "Pi-hole 1 board"
     unique_id: pi_hole_1_board
     state: >-
-      {{ state_attr('sensor.pi_hole_1_state', 'model') | regex_replace(' Rev .*$', '') | replace('Raspberry Pi', 'Pi') | replace(' Model ', ' ') | replace(' Plus', '+') | regex_replace('(\d) ([AB])', '\\1\\2') }}
+      {% from 'pi.jinja' import pi_board %}{{ pi_board(state_attr('sensor.pi_hole_1_state', 'model')) }}
     availability: "{{ is_state('sensor.pi_hole_1_state', 'online') and state_attr('sensor.pi_hole_1_state', 'model') is not none }}"
     icon: mdi:raspberry-pi
     attributes:
@@ -336,7 +336,7 @@
   - name: "Pi-hole 2 board"
     unique_id: pi_hole_2_board
     state: >-
-      {{ state_attr('sensor.pi_hole_2_state', 'model') | regex_replace(' Rev .*$', '') | replace('Raspberry Pi', 'Pi') | replace(' Model ', ' ') | replace(' Plus', '+') | regex_replace('(\d) ([AB])', '\\1\\2') }}
+      {% from 'pi.jinja' import pi_board %}{{ pi_board(state_attr('sensor.pi_hole_2_state', 'model')) }}
     availability: "{{ is_state('sensor.pi_hole_2_state', 'online') and state_attr('sensor.pi_hole_2_state', 'model') is not none }}"
     icon: mdi:raspberry-pi
     attributes:

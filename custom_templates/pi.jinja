@@ -1,0 +1,3 @@
+{%- macro pi_board(model) -%}
+{{ model | regex_replace(' Rev .*$', '') | replace('Raspberry Pi', 'Pi') | replace(' Model ', ' ') | replace(' Plus', '+') | regex_replace('(\d) ([AB])', '\\1\\2') }}
+{%- endmacro -%}
