@@ -1318,8 +1318,8 @@ config:
         icon: mdi:docker
         badges:
         - type: entity
-          entity: sensor.server_pi_containers_down
-          name: Down
+          entity: sensor.server_pi_containers_running
+          name: Running
           show_state: true
           show_icon: false
           state_content:
