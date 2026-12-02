@@ -1202,7 +1202,7 @@ config:
         badges:
         - type: entity
           entity: binary_sensor.server_pi_online
-          show_state: true
+          show_state: false
           show_icon: true
         - type: entity
           entity: sensor.server_pi_last_boot
@@ -1378,11 +1378,16 @@ config:
         badges:
         - type: entity
           entity: binary_sensor.pi_hole_1_online
-          show_state: true
+          show_state: false
           show_icon: true
         - type: entity
           entity: sensor.pi_hole_1_last_boot
           icon: mdi:clock-outline
+          show_state: true
+          show_icon: true
+        - type: entity
+          entity: sensor.pi_hole_1_board
+          icon: mdi:raspberry-pi
           show_state: true
           show_icon: true
       - type: tile
@@ -1432,9 +1437,7 @@ config:
           name: Updates
         - entity: binary_sensor.pi_hole_1_fan
           name: Fan
-        - entity: sensor.pi_hole_1_board
-          name: Board
-        columns: 5
+        columns: 4
         show_name: true
         show_icon: true
         show_state: true
@@ -1498,21 +1501,18 @@ config:
         badges:
         - type: entity
           entity: binary_sensor.pi_hole_2_online
-          show_state: true
+          show_state: false
           show_icon: true
         - type: entity
           entity: sensor.pi_hole_2_last_boot
           icon: mdi:clock-outline
           show_state: true
           show_icon: true
-      - type: tile
-        entity: sensor.pi_hole_2_board
-        name: Hardware
-        icon: mdi:raspberry-pi
-        state_content:
-        - model
-        grid_options:
-          columns: full
+        - type: entity
+          entity: sensor.pi_hole_2_board
+          icon: mdi:raspberry-pi
+          show_state: true
+          show_icon: true
       - type: tile
         entity: sensor.pi_hole_2_cpu
         name: CPU
@@ -1623,6 +1623,11 @@ config:
         - type: entity
           entity: sensor.system_monitor_last_boot
           icon: mdi:clock-outline
+          show_state: true
+          show_icon: true
+        - type: entity
+          entity: sensor.home_assistant_pi_board
+          icon: mdi:raspberry-pi
           show_state: true
           show_icon: true
       - type: tile
