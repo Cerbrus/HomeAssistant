@@ -24,3 +24,7 @@ Loose ends that are known and not yet handled. Remove an item when it is handled
 ## Network
 
 - **Tuya address reservations** wait for the new modem ([ADR-0017](adr/0017-tuya-dynamic-leases-until-new-modem.md)).
+
+## Dashboards
+
+- **Board on the Pis view** is shown in three styles, one per Pi (heading badge, glance cell, full-width tile). Pick one, apply it to every Pi including the Home Assistant Pi, and drop the other two.
