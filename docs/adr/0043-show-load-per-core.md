@@ -20,5 +20,5 @@ Show the load as the five-minute load average divided by the number of cores, in
 ## Consequences
 
 - One scale for every Pi, and the value keeps its history and trend as a number.
-- The unit changed from none to %, so the long-term statistics of the three existing load sensors from before this change no longer match and were cleared.
+- The three existing load sensors went from no unit to %. Home Assistant converts between the two by a factor of 100, so their long-term statistics from before 2026-12-02 show the raw load times 100: right for Pi-hole 2 with its one core, four times too high for the server Pi and Pi-hole 1.
 - System Monitor does not report the core count, so the four of the Home Assistant Pi is written in `_yaml/templates.yaml`. A board with another core count needs that number changed.
