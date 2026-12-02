@@ -101,11 +101,12 @@
     attributes:
       services: "{{ state_attr('sensor.server_pi_state', 'failed') | default([], true) | join(', ') }}"
 
-  - name: "Server Pi containers down"
-    unique_id: server_pi_containers_down
-    state: "{{ state_attr('sensor.server_pi_state', 'containers') | default([], true) | rejectattr('state', 'eq', 'running') | list | count }}"
+  - name: "Server Pi containers running"
+    unique_id: server_pi_containers_running
+    state: >-
+      {% set containers = ['binary_sensor.server_pi_container_barcode_scanner', 'binary_sensor.server_pi_container_barcode_scanner_hardware_agent', 'binary_sensor.server_pi_container_card_scanner', 'binary_sensor.server_pi_container_suggestarr', 'binary_sensor.server_pi_container_error_pages'] %}
+      {{ containers | select('is_state', 'on') | list | count }} / {{ containers | count }}
     availability: "{{ is_state('sensor.server_pi_state', 'online') }}"
-    unit_of_measurement: "containers"
     icon: mdi:docker
 
 - binary_sensor:

@@ -1333,10 +1333,6 @@ config:
         color: green
         grid_options:
           columns: 6
-        visibility:
-        - condition: state
-          entity: binary_sensor.server_pi_container_barcode_scanner
-          state_not: 'on'
       - type: tile
         entity: binary_sensor.server_pi_container_barcode_scanner_hardware_agent
         name: Scanner hardware
@@ -1345,10 +1341,6 @@ config:
         color: green
         grid_options:
           columns: 6
-        visibility:
-        - condition: state
-          entity: binary_sensor.server_pi_container_barcode_scanner_hardware_agent
-          state_not: 'on'
       - type: tile
         entity: binary_sensor.server_pi_container_card_scanner
         name: Card scanner
@@ -1357,10 +1349,6 @@ config:
         color: green
         grid_options:
           columns: 6
-        visibility:
-        - condition: state
-          entity: binary_sensor.server_pi_container_card_scanner
-          state_not: 'on'
       - type: tile
         entity: binary_sensor.server_pi_container_suggestarr
         name: SuggestArr
@@ -1369,10 +1357,6 @@ config:
         color: green
         grid_options:
           columns: 6
-        visibility:
-        - condition: state
-          entity: binary_sensor.server_pi_container_suggestarr
-          state_not: 'on'
       - type: tile
         entity: binary_sensor.server_pi_container_error_pages
         name: Error pages
@@ -1381,10 +1365,6 @@ config:
         color: green
         grid_options:
           columns: 6
-        visibility:
-        - condition: state
-          entity: binary_sensor.server_pi_container_error_pages
-          state_not: 'on'
     - type: grid
       cards:
       - type: heading
