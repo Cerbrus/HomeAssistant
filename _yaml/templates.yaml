@@ -66,6 +66,7 @@
     state: "{{ state_attr('sensor.server_pi_state', 'load') }}"
     availability: "{{ is_state('sensor.server_pi_state', 'online') }}"
     state_class: measurement
+    unit_of_measurement: "%"
     icon: mdi:gauge
 
   - name: "Server Pi last boot"
@@ -191,6 +192,7 @@
     state: "{{ state_attr('sensor.pi_hole_1_state', 'load') }}"
     availability: "{{ is_state('sensor.pi_hole_1_state', 'online') }}"
     state_class: measurement
+    unit_of_measurement: "%"
     icon: mdi:gauge
 
   - name: "Pi-hole 1 last boot"
@@ -309,6 +311,7 @@
     state: "{{ state_attr('sensor.pi_hole_2_state', 'load') }}"
     availability: "{{ is_state('sensor.pi_hole_2_state', 'online') }}"
     state_class: measurement
+    unit_of_measurement: "%"
     icon: mdi:gauge
 
   - name: "Pi-hole 2 last boot"
@@ -425,3 +428,12 @@
     icon: mdi:docker
     attributes:
       status: "{{ state_attr('sensor.server_pi_state', 'containers') | default([], true) | selectattr('name', 'eq', 'webserver-app-1') | map(attribute='status') | first | default('Missing') }}"
+
+- sensor:
+  - name: "Home Assistant Pi load"
+    unique_id: home_assistant_pi_load
+    state: "{{ (states('sensor.system_monitor_load_5_min') | float * 100 / 4) | round(0) }}"
+    availability: "{{ has_value('sensor.system_monitor_load_5_min') }}"
+    state_class: measurement
+    unit_of_measurement: "%"
+    icon: mdi:gauge

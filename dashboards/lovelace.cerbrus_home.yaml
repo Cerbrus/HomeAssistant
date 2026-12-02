@@ -1674,7 +1674,7 @@ config:
         entities:
         - entity: sensor.system_monitor_disk_free
           name: Free
-        - entity: sensor.system_monitor_load_5_min
+        - entity: sensor.home_assistant_pi_load
           name: Load
         - entity: switch.rpi_cooling_fan
           name: Fan

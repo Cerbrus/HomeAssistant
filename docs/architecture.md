@@ -17,7 +17,7 @@
 
 ### State of the other Pis
 
-Home Assistant reads the state of the server Pi, Pi-hole 1 and Pi-hole 2 over SSH every five minutes ([ADR-0037](adr/0037-read-pi-state-over-ssh.md)). `scripts/pi_state.py` connects with a key that each Pi binds to one command: `pi/pi_state_agent.py`, installed there as `/usr/local/bin/pi-state`. It answers with CPU use and temperature, the fan, memory, disk, load, boot time, the undervoltage and throttling flags, the number of pending OS updates and how many of them are security updates, whether a reboot is waiting, the failed systemd units and the containers. The entities are listed in [automations.md](automations.md#helpers-and-template-sensors), the view in [dashboards.md](dashboards.md).
+Home Assistant reads the state of the server Pi, Pi-hole 1 and Pi-hole 2 over SSH every five minutes ([ADR-0037](adr/0037-read-pi-state-over-ssh.md)). `scripts/pi_state.py` connects with a key that each Pi binds to one command: `pi/pi_state_agent.py`, installed there as `/usr/local/bin/pi-state`. It answers with CPU use and temperature, the fan, memory, disk, the load per core, boot time, the undervoltage and throttling flags, the number of pending OS updates and how many of them are security updates, whether a reboot is waiting, the failed systemd units and the containers. The entities are listed in [automations.md](automations.md#helpers-and-template-sensors), the view in [dashboards.md](dashboards.md).
 
 The key, the SSH configuration (one host alias per Pi: `server-pi`, `pi-hole-1`, `pi-hole-2`) and the known host keys are in `/ssl/pi-state/` on the Home Assistant Pi, not in this repository.
 

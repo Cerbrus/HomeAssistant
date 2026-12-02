@@ -228,7 +228,7 @@ def main():
         "memory": memory(),
         "disk": round(100 * (1 - disk.free / disk.total), 1),
         "disk_free": round(disk.free / 1024 ** 3, 1),
-        "load": round(os.getloadavg()[1], 2),
+        "load": round(100 * os.getloadavg()[1] / os.cpu_count()),
         "boot": boot(),
         "power": power(),
         "updates": pending.get("count"),
