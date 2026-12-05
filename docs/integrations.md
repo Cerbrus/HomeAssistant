@@ -29,7 +29,7 @@
 
 | Integration | Used for |
 | --- | --- |
-| Buienradar | Weather, temperature condition for the shutters |
+| Buienradar | Weather, temperature condition for the shutters, outdoor temperature on the Heating view (the Bosch value is whole degrees and updates slowly) |
 | Met.no | Default weather entity |
 | Twente Milieu | Waste pickup dates |
 | Google Calendar | Calendars |
@@ -68,7 +68,7 @@ No individual device consumption is configured.
 
 ## Marketplace frontend downloads
 
-Bubble Card, Mushroom, Power Flow Card Plus, Weather Radar Card, Pi-hole Card, Config Template Card, card-mod and Sidebar Organizer. Config Template Card lets the graphs on the Heating view follow `input_select.heating_graph_period`; card-mod shrinks those graphs' titles to the size of a tile's name and adds the current value below it. Only what a dashboard uses is kept; a new card is downloaded after the owner confirms it ([ADR-0019](adr/0019-lean-marketplace.md)).
+Bubble Card, Mushroom, Power Flow Card Plus, Weather Radar Card, Pi-hole Card, Statistics Graph Chart Card, Config Template Card, card-mod and Sidebar Organizer. Statistics Graph Chart Card draws the smoothed graphs on the Heating view ([ADR-0045](adr/0045-heating-graphs-statistics-graph-chart-card.md)); Config Template Card wraps them so they follow `input_select.heating_graph_period`. card-mod restyles cards where their own options fall short, such as the period pills next to the title in the Heating view's header. Only what a dashboard uses is kept; a new card is downloaded after the owner confirms it ([ADR-0019](adr/0019-lean-marketplace.md)).
 
 The eufy camera card and the eufy HomeBase card are not downloads: the Anker eufy Home Security integration serves them and registers their dashboard resources itself.
 

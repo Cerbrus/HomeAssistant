@@ -50,6 +50,7 @@ One file per decision, numbered in the order the decisions were taken. A decisio
 | [0042](0042-number-the-pi-holes-by-priority.md) | 2026-12-01 | Number the Pi-holes by priority | Recorded |
 | [0043](0043-show-load-per-core.md) | 2026-12-02 | Show the load of the Pis per core, as a percentage | Recorded |
 | [0044](0044-heating-follows-distance-and-direction.md) | 2026-12-05 | Switch the heating's away mode on distance and direction of travel, and retry while the Bosch cloud is down | Recorded |
+| [0045](0045-heating-graphs-statistics-graph-chart-card.md) | 2026-12-05 | Draw the Heating view's graphs with Statistics Graph Chart Card | Recorded |
 
 "Backfilled" ADRs were written on 2026-11-21 from the configuration and git history, and their rationale was confirmed by the owner afterwards; the date is when the decision took effect.
 
