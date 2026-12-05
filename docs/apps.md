@@ -89,6 +89,8 @@ To change a snippet: write the file inside the app's container, run `nginx -t`, 
 | Transmission | Download client | Running |
 | Seerr | Media requests | Running |
 
+The apps connect to each other on the Pi's LAN address, never on their internal Docker addresses, which change when an app restarts ([ADR-0046](adr/0046-apps-reach-each-other-on-the-pi-lan-address.md)). That covers Sonarr and Radarr's Plex connection (Settings > Connect), Seerr's Plex server and the Plex integration in Home Assistant; the clients that check Plex's certificate use the `plex.direct` name of that address.
+
 ### Suggestions
 
 SuggestArr is the one part of the media stack that is not a Home Assistant app: it runs as a Docker Compose project on the server Pi ([ADR-0026](adr/0026-suggestarr-on-the-server-pi.md)). It reads the Plex watch history, finds similar titles on TMDB and requests them in Seerr, from where they follow the normal route through Radarr and Sonarr.
