@@ -420,45 +420,88 @@
   mode: single
 - id: '1795297682448'
   alias: Heating - Away mode by presence
-  description: Turns the thermostat's away mode on when the phone leaves zone Goor
-    and off when it enters Goor again, so the house is not heated while nobody is
-    in town and warms up during the last minutes of the trip home.
+  description: Turns the thermostat's away mode on when the phone moves away from
+    home and is further than the heating away distance. Turns it off when the phone
+    is back in Goor, or heads home outside a zone within the heating return distance
+    and has come 1 km closer. Short trips within the away distance, such as the stables,
+    leave the heating alone. A command sent while the Bosch cloud is unavailable is
+    sent again once the switch is back.
   triggers:
-  - alias: Cerbrus leaves Goor
-    trigger: zone.left
-    target:
-      entity_id: person.cerbrus
-    options:
-      zone: zone.goor
-    id: left
+  - alias: Direction of travel changes
+    trigger: state
+    entity_id: sensor.home_cerbrus_direction_of_travel
+    to:
+    - away_from
+    - towards
+    - arrived
+  - alias: Further away than the away distance
+    trigger: numeric_state
+    entity_id: sensor.home_cerbrus_distance
+    above: input_number.heating_away_distance
+  - alias: Closer than the return distance
+    trigger: numeric_state
+    entity_id: sensor.home_cerbrus_distance
+    below: input_number.heating_return_distance
   - alias: Cerbrus enters Goor
     trigger: zone.entered
     target:
       entity_id: person.cerbrus
     options:
       zone: zone.goor
-    id: entered
   conditions: []
   actions:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id: left
+  - alias: Stop when nothing has to change
+    if:
+    - condition: template
+      value_template: '{{ desired == ''none'' or is_state(away_switch, desired) }}'
+    then:
+    - stop: Away mode is already right, or the trip says nothing
+  - alias: 'Heading home: wait until 1 km closer'
+    wait_template: '{{ target != ''home_bound'' or states(''sensor.home_cerbrus_distance'')
+      | float(999) <= start_distance - 1 }}'
+    timeout: 00:30:00
+    continue_on_timeout: false
+  - alias: Set away mode until the switch confirms it
+    repeat:
       sequence:
-      - alias: Turn away mode on
-        action: switch.turn_on
-        target:
-          entity_id: switch.heating_installation_settings_away_mode
-    - conditions:
-      - condition: trigger
-        id: entered
-      sequence:
-      - alias: Turn away mode off
-        action: switch.turn_off
-        target:
-          entity_id: switch.heating_installation_settings_away_mode
-  mode: queued
-  max: 2
+      - alias: Wait until the Bosch cloud answers
+        wait_template: '{{ states(away_switch) in [''on'', ''off''] }}'
+        timeout: 02:00:00
+        continue_on_timeout: false
+      - if:
+        - condition: template
+          value_template: '{{ desired == ''on'' }}'
+        then:
+        - alias: Turn away mode on
+          action: switch.turn_on
+          target:
+            entity_id: switch.heating_installation_settings_away_mode
+        else:
+        - alias: Turn away mode off
+          action: switch.turn_off
+          target:
+            entity_id: switch.heating_installation_settings_away_mode
+      - alias: Wait for the switch to report the new state
+        wait_template: '{{ is_state(away_switch, desired) }}'
+        timeout: 00:02:00
+      until:
+      - condition: template
+        value_template: '{{ is_state(away_switch, desired) or repeat.index >= 5 }}'
+  variables:
+    away_switch: switch.heating_installation_settings_away_mode
+    start_distance: '{{ states(''sensor.home_cerbrus_distance'') | float(0) }}'
+    target: '{% set dist = states(''sensor.home_cerbrus_distance'') | float(0) %}{%
+      set away_limit = states(''input_number.heating_away_distance'') | float(10)
+      %}{% set return_limit = states(''input_number.heating_return_distance'') | float(30)
+      %}{% set dir = states(''sensor.home_cerbrus_direction_of_travel'') %}{% set
+      where = states(''person.cerbrus'') %}{% set zones = state_attr(''person.cerbrus'',
+      ''in_zones'') or [] %}{% if where in [''home'', ''Goor''] or ''zone.goor'' in
+      zones %}off{% elif dir == ''away_from'' and dist > away_limit %}on{% elif dir
+      == ''towards'' and where == ''not_home'' and dist < return_limit %}home_bound{%
+      else %}none{% endif %}'
+    desired: '{{ ''on'' if target == ''on'' else ''off'' if target in [''off'', ''home_bound'']
+      else ''none'' }}'
+  mode: restart
 - id: '1795363885447'
   alias: Herinnering energieleverancier 5 januari 2027
   description: Eenmalige herinnering op 2027-01-04 en 2027-01-05 om de overstap van
@@ -872,60 +915,6 @@
           interruption-level: time-sensitive
         url: /cerbrus-home/security
   mode: single
-- id: '1795685865474'
-  alias: Heating - At home program on a workday at home
-  description: Switches the thermostat from the Werkweek program to the At home program
-    when the phone is still at home at 09:00 on a workday, and back to Werkweek at
-    midnight, so a day worked from home is heated without a manual change.
-  triggers:
-  - alias: 09:00
-    trigger: time
-    at: 09:00:00
-    id: home
-  - alias: Midnight
-    trigger: time
-    at: 00:00:00
-    id: reset
-  conditions: []
-  actions:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id: home
-      - condition: time
-        weekday:
-        - mon
-        - tue
-        - wed
-        - thu
-        - fri
-      - condition: state
-        entity_id: person.cerbrus
-        state: home
-      - condition: state
-        entity_id: select.heating_zone_assigned_program
-        state: Werkweek
-      sequence:
-      - alias: Switch to the At home program
-        action: select.select_option
-        target:
-          entity_id: select.heating_zone_assigned_program
-        data:
-          option: At home
-    - conditions:
-      - condition: trigger
-        id: reset
-      - condition: state
-        entity_id: select.heating_zone_assigned_program
-        state: At home
-      sequence:
-      - alias: Switch back to the Werkweek program
-        action: select.select_option
-        target:
-          entity_id: select.heating_zone_assigned_program
-        data:
-          option: Werkweek
-  mode: single
 - id: '1795904777992'
   alias: Notifications - Pi needs attention
   description: 'Notifies the phone when a Pi needs a hand: security updates that the
@@ -975,9 +964,8 @@
     data:
       title: Pi needs attention
       message: '{% set ns = namespace(lines=[]) %}{% for slug, name in [(''server_pi'',
-        ''Server Pi''), (''pi_hole_1'', ''Pi-hole 1''),
-        (''pi_hole_2'', ''Pi-hole 2'')]
-        %}{% if is_state(''binary_sensor.'' ~ slug ~ ''_security_updates_overdue'',
+        ''Server Pi''), (''pi_hole_1'', ''Pi-hole 1''), (''pi_hole_2'', ''Pi-hole
+        2'')] %}{% if is_state(''binary_sensor.'' ~ slug ~ ''_security_updates_overdue'',
         ''on'') %}{% set since = as_datetime(state_attr(''sensor.'' ~ slug ~ ''_state'',
         ''security_since'')) | as_local %}{% set ns.lines = ns.lines + [name ~ '':
         security updates waiting since '' ~ since.strftime(''%a %H:%M'') ~ '' (''
