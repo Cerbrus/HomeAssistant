@@ -23,6 +23,7 @@
 | Radarr, Sonarr | Core | UI | Upcoming movies and episodes as calendars, health, queue |
 | Transmission | Core | UI | Download and upload speed, torrent counts, start/stop and turtle mode switches |
 | Mobile App, iOS | Core | UI | Phone presence, notifications |
+| Proximity | Core | UI | Distance to zone Home and direction of travel of `person.cerbrus`, tolerance 100 m; drives the heating's away mode ([ADR-0044](adr/0044-heating-follows-distance-and-direction.md)) |
 
 ## Information sources
 
@@ -67,7 +68,7 @@ No individual device consumption is configured.
 
 ## Marketplace frontend downloads
 
-Bubble Card, Mushroom, Power Flow Card Plus, Weather Radar Card, Pi-hole Card and Sidebar Organizer. Only what a dashboard uses is kept; a new card is downloaded after the owner confirms it ([ADR-0019](adr/0019-lean-marketplace.md)).
+Bubble Card, Mushroom, Power Flow Card Plus, Weather Radar Card, Pi-hole Card, Config Template Card, card-mod and Sidebar Organizer. Config Template Card lets the graphs on the Heating view follow `input_select.heating_graph_period`; card-mod shrinks those graphs' titles to the size of a tile's name and adds the current value below it. Only what a dashboard uses is kept; a new card is downloaded after the owner confirms it ([ADR-0019](adr/0019-lean-marketplace.md)).
 
 The eufy camera card and the eufy HomeBase card are not downloads: the Anker eufy Home Security integration serves them and registers their dashboard resources itself.
 

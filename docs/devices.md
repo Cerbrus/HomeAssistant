@@ -49,6 +49,8 @@ The Tuya devices are reached by address on the LAN. Only the freezer socket has 
 | --- | --- |
 | Person `Cerbrus` | Tracked by the phone's Mobile App device tracker |
 | Person `HA-MCP` | Service account for HA-MCP, no tracker |
-| Zone Home | Arrival opens the shutters; being in it at 09:00 on a workday switches the heating to the At home program |
-| Zone Goor | Leaving it closes the shutters and turns the heating's away mode on; entering it turns away mode off |
-| Zone Work | Not used in automations |
+| Zone Home | Arrival opens the shutters; the heating's away distance is measured from it |
+| Zone Goor | Leaving it closes the shutters; entering it turns the heating's away mode off |
+| Zone Work | Inside it, a change of direction does not switch the heating |
+| Zone Stables | Inside it, a change of direction does not switch the heating; it lies within the heating's away distance |
+| Zone 30km | Passive circle around home that shows the heating's return distance on the map; not used in automations |

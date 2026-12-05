@@ -3,7 +3,7 @@ items:
   url: /local/community/pi-hole-card/pi-hole-card.js?v=977675079-0.29.0
   type: module
 - id: a0f1aab079e84e6a8d93cb09c7337750
-  url: /local/community/lovelace-mushroom/mushroom.js?v=444350375-v5.3.0
+  url: /local/community/lovelace-mushroom/mushroom.js?v=444350375-v5.4.0
   type: module
 - id: aa0e82672db74512818182214ca70d0c
   url: /local/community/Bubble-Card/bubble-card.js?v=680112919-v3.4.3
@@ -15,8 +15,14 @@ items:
   url: /local/community/power-flow-card-plus/power-flow-card-plus.js?v=618081815-v0.6.1
   type: module
 - id: e129224fc7904526b1743baca9a61575
-  url: /eufy_home_security/eufy-camera-card.js?v=85594ebf
+  url: /eufy_home_security/eufy-camera-card.js?v=aad9e971
   type: module
 - id: 68743930758645e7b76ef2d904154d13
   url: /eufy_home_security/eufy-homebase-card.js?v=563dd3b3
+  type: module
+- id: a091658de4f242d0bf860ef394f1e8e5
+  url: /local/community/config-template-card/config-template-card.js?v=172177543-2.4.0
+  type: module
+- id: 4f030cf6b831472b9011a2c6f7bc6df1
+  url: /local/community/lovelace-card-mod/card-mod.js?v=190927524-v4.2.1
   type: module

@@ -633,6 +633,12 @@ config:
       - type: heading
         heading: Thermostat
         icon: mdi:thermostat
+        badges:
+        - type: entity
+          entity: sensor.heating_zone_outdoor_temperature
+          icon: mdi:thermometer
+          show_state: true
+          show_icon: true
       - type: thermostat
         entity: climate.heating_zone
         name: Thermostat
@@ -643,20 +649,27 @@ config:
           - auto
           - heat
           - 'off'
-        - type: climate-preset-modes
-          style: dropdown
         grid_options:
           columns: full
       - type: tile
-        entity: sensor.heating_zone_outdoor_temperature
-        name: Outdoor
+        entity: switch.heating_installation_settings_away_mode
+        name: Away mode
+        icon: mdi:home-export-outline
         grid_options:
           columns: 6
+        features:
+        - type: toggle
+        features_position: bottom
       - type: tile
-        entity: sensor.heating_zone_indoor_humidity
-        name: Humidity
+        entity: switch.heating_installation_settings_boost_general_control
+        name: Boost
+        icon: mdi:rocket-launch
+        color: red
         grid_options:
           columns: 6
+        features:
+        - type: toggle
+        features_position: bottom
       - type: tile
         entity: select.heating_zone_assigned_program
         name: Program
@@ -668,73 +681,525 @@ config:
         name: Zone mode
         grid_options:
           columns: 6
-      - type: tile
-        entity: switch.heating_installation_settings_away_mode
-        name: Away mode
-        icon: mdi:home-export-outline
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: switch.heating_installation_settings_boost_general_control
-        name: Boost
-        icon: mdi:rocket-launch
-        color: red
-        grid_options:
-          columns: 6
-      - type: history-graph
-        hours_to_show: 48
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.heating_graph_period''].state] || 24'
         entities:
-        - entity: climate.heating_zone
-          name: Thermostat
+        - input_select.heating_graph_period
+        - climate.heating_zone
+        card:
+          type: history-graph
+          hours_to_show: ${HOURS}
+          entities:
+          - entity: climate.heating_zone
+            name: Thermostat
         grid_options:
           columns: full
     - type: grid
       cards:
       - type: heading
+        heading: Status
+        icon: mdi:home-thermometer-outline
+      - type: heading
+        heading: Graph period
+        heading_style: subtitle
+        badges:
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 15m
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 15 min
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state: 15 min
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 15m
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 15 min
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state_not: 15 min
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 30m
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 30 min
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state: 30 min
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 30m
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 30 min
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state_not: 30 min
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 1h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 1 h
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state: 1 h
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 1h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 1 h
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state_not: 1 h
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 2h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 2 h
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state: 2 h
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 2h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 2 h
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state_not: 2 h
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 4h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 4 h
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state: 4 h
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 4h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 4 h
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state_not: 4 h
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 6h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 6 h
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state: 6 h
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 6h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 6 h
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state_not: 6 h
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 12h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 12 h
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state: 12 h
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 12h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 12 h
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state_not: 12 h
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 24h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 24 h
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state: 24 h
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 24h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 24 h
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state_not: 24 h
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 48h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 48 h
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state: 48 h
+        - type: entity
+          entity: input_select.heating_graph_period
+          name: 48h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.heating_graph_period
+            data:
+              option: 48 h
+          visibility:
+          - condition: state
+            entity: input_select.heating_graph_period
+            state_not: 48 h
+        grid_options:
+          columns: full
+        icon: mdi:chart-timeline-variant
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.heating_graph_period''].state] || 24'
+        entities:
+        - input_select.heating_graph_period
+        card:
+          type: history-graph
+          hours_to_show: ${HOURS}
+          show_names: false
+          entities:
+          - entity: sensor.heating_zone_outdoor_temperature
+            name: Outdoor
+            color: orange
+          title: Outdoor
+          card_mod:
+            style: '.card-header { font-size: 14px; font-weight: 500; line-height: 22px; letter-spacing: 0.1px; padding: 10px
+              12px 0; flex-wrap: wrap; align-items: center; --mdc-icon-size: 18px; }
+
+              .card-header::after { content: "{{ states(''sensor.heating_zone_outdoor_temperature'', rounded=True, with_unit=True)
+              }}"; flex-basis: 100%; font-size: 12px; font-weight: 400; line-height: 16px; letter-spacing: 0.4px; color: var(--primary-text-color);
+              }
+
+              '
+        grid_options:
+          columns: 6
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.heating_graph_period''].state] || 24'
+        entities:
+        - input_select.heating_graph_period
+        card:
+          type: history-graph
+          hours_to_show: ${HOURS}
+          show_names: false
+          entities:
+          - entity: sensor.heating_zone_indoor_humidity
+            name: Humidity
+            color: blue
+          title: Humidity
+          card_mod:
+            style: '.card-header { font-size: 14px; font-weight: 500; line-height: 22px; letter-spacing: 0.1px; padding: 10px
+              12px 0; flex-wrap: wrap; align-items: center; --mdc-icon-size: 18px; }
+
+              .card-header::after { content: "{{ states(''sensor.heating_zone_indoor_humidity'', rounded=True, with_unit=True)
+              }}"; flex-basis: 100%; font-size: 12px; font-weight: 400; line-height: 16px; letter-spacing: 0.4px; color: var(--primary-text-color);
+              }
+
+              '
+        grid_options:
+          columns: 6
+      - type: heading
         heading: Boiler
         icon: mdi:water-boiler
-      - type: tile
-        entity: sensor.boiler_boiler_status
-        name: Status
-        icon: mdi:information-outline
-        grid_options:
-          columns: 12
-      - type: tile
-        entity: binary_sensor.boiler_flame
-        name: Flame
-        icon: mdi:fire
-        color: red
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.boiler_current_modulation_power
-        name: Modulation
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.boiler_supply_temperature
-        name: Supply
-        features:
-        - type: trend-graph
-          hours_to_show: 24
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.boiler_system_pressure
-        name: Pressure
-        features:
-        - type: trend-graph
-          hours_to_show: 168
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.heating_installation_settings_supply_temperature_setpoint
-        name: Supply setpoint
+        badges:
+        - type: entity
+          entity: binary_sensor.boiler_flame
+          show_state: false
+          show_icon: true
+          color: red
+        - type: entity
+          entity: sensor.boiler_state
+          icon: mdi:water-boiler
+          show_state: true
+          show_icon: true
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.heating_graph_period''].state] || 24'
+        entities:
+        - input_select.heating_graph_period
+        card:
+          type: history-graph
+          hours_to_show: ${HOURS}
+          show_names: false
+          entities:
+          - entity: sensor.boiler_supply_temperature
+            name: Radiator water
+            color: orange
+          title: Radiator water
+          card_mod:
+            style: '.card-header { font-size: 14px; font-weight: 500; line-height: 22px; letter-spacing: 0.1px; padding: 10px
+              12px 0; flex-wrap: wrap; align-items: center; --mdc-icon-size: 18px; }
+
+              .card-header::after { content: "{{ states(''sensor.boiler_supply_temperature'', rounded=True, with_unit=True)
+              }}"; flex-basis: 100%; font-size: 12px; font-weight: 400; line-height: 16px; letter-spacing: 0.4px; color: var(--primary-text-color);
+              }
+
+              '
         grid_options:
           columns: 6
-      - type: tile
-        entity: sensor.heating_zone_valve_position
-        name: Valve
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.heating_graph_period''].state] || 24'
+        entities:
+        - input_select.heating_graph_period
+        card:
+          type: history-graph
+          hours_to_show: ${HOURS}
+          show_names: false
+          entities:
+          - entity: sensor.heating_installation_settings_supply_temperature_setpoint
+            name: Radiator target
+            color: orange
+          title: Radiator target
+          card_mod:
+            style: '.card-header { font-size: 14px; font-weight: 500; line-height: 22px; letter-spacing: 0.1px; padding: 10px
+              12px 0; flex-wrap: wrap; align-items: center; --mdc-icon-size: 18px; }
+
+              .card-header::after { content: "{{ states(''sensor.heating_installation_settings_supply_temperature_setpoint'',
+              rounded=True, with_unit=True) }}"; flex-basis: 100%; font-size: 12px; font-weight: 400; line-height: 16px; letter-spacing:
+              0.4px; color: var(--primary-text-color); }
+
+              '
+        grid_options:
+          columns: 6
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.heating_graph_period''].state] || 24'
+        entities:
+        - input_select.heating_graph_period
+        card:
+          type: history-graph
+          hours_to_show: ${HOURS}
+          show_names: false
+          entities:
+          - entity: sensor.boiler_current_modulation_power
+            name: Burner power
+            color: red
+          title: Burner power
+          card_mod:
+            style: '.card-header { font-size: 14px; font-weight: 500; line-height: 22px; letter-spacing: 0.1px; padding: 10px
+              12px 0; flex-wrap: wrap; align-items: center; --mdc-icon-size: 18px; }
+
+              .card-header::after { content: "{{ states(''sensor.boiler_current_modulation_power'', rounded=True, with_unit=True)
+              }}"; flex-basis: 100%; font-size: 12px; font-weight: 400; line-height: 16px; letter-spacing: 0.4px; color: var(--primary-text-color);
+              }
+
+              '
+        grid_options:
+          columns: 6
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.heating_graph_period''].state] || 24'
+        entities:
+        - input_select.heating_graph_period
+        card:
+          type: history-graph
+          hours_to_show: ${HOURS}
+          show_names: false
+          entities:
+          - entity: sensor.boiler_system_pressure
+            name: Water pressure
+            color: blue
+          title: Water pressure
+          card_mod:
+            style: '.card-header { font-size: 14px; font-weight: 500; line-height: 22px; letter-spacing: 0.1px; padding: 10px
+              12px 0; flex-wrap: wrap; align-items: center; --mdc-icon-size: 18px; }
+
+              .card-header::after { content: "{{ states(''sensor.boiler_system_pressure'', rounded=True, with_unit=True) }}";
+              flex-basis: 100%; font-size: 12px; font-weight: 400; line-height: 16px; letter-spacing: 0.4px; color: var(--primary-text-color);
+              }
+
+              '
         grid_options:
           columns: 6
       - type: tile
@@ -744,12 +1209,21 @@ config:
         color: red
         grid_options:
           columns: 6
+        visibility:
+        - condition: state
+          entity: binary_sensor.boiler_refill_needed
+          state: 'on'
       - type: tile
         entity: sensor.boiler_maintenance_request
         name: Maintenance
         icon: mdi:wrench
+        color: red
         grid_options:
           columns: 6
+        visibility:
+        - condition: state
+          entity: sensor.boiler_maintenance_request
+          state_not: 'false'
     - type: grid
       cards:
       - type: heading
@@ -799,6 +1273,28 @@ config:
         name: Efficiency
         grid_options:
           columns: 6
+      - type: heading
+        heading: Presence
+        icon: mdi:map-marker-distance
+      - type: glance
+        entities:
+        - entity: sensor.home_cerbrus_distance
+          name: Distance
+          icon: mdi:map-marker-distance
+        - entity: sensor.home_cerbrus_direction_of_travel
+          name: Direction
+          icon: mdi:compass-outline
+        - entity: input_number.heating_away_distance
+          name: Away beyond
+        - entity: input_number.heating_return_distance
+          name: Return within
+        columns: 4
+        show_name: true
+        show_icon: true
+        show_state: true
+        state_color: true
+        grid_options:
+          columns: full
     show_icon_and_title: true
   - title: Weather
     path: weather
