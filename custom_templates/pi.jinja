@@ -1,3 +1,28 @@
 {%- macro pi_board(model) -%}
 {{ model | regex_replace(' Rev .*$', '') | replace('Raspberry Pi', 'Pi') | replace(' Model ', ' ') | replace(' Plus', '+') | regex_replace('(\d) ([AB])', '\\1\\2') }}
 {%- endmacro -%}
+
+{%- macro pi_level_color(value, warn, crit) -%}
+{%- if value | is_number -%}
+{%- set v = value | float -%}
+{{ 'var(--error-color)' if v >= crit else 'var(--warning-color)' if v >= warn else 'var(--success-color)' }}
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro pi_disk_color(used) -%}{{ pi_level_color(used, 75, 90) }}{%- endmacro -%}
+
+{%- macro pi_load_color(load) -%}{{ pi_level_color(load, 70, 100) }}{%- endmacro -%}
+
+{%- macro pi_temp_color(temperature) -%}{{ pi_level_color(temperature, 55, 70) }}{%- endmacro -%}
+
+{%- macro pi_updates_color(pending, security) -%}
+{%- if pending | is_number -%}
+{{ 'var(--error-color)' if security | float(0) > 0 else 'var(--warning-color)' if pending | float > 0 else 'var(--success-color)' }}
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro glance_icon_color(position, color) -%}
+{%- if color -%}
+.entity:nth-child({{ position }}) state-badge { color: {{ color }} !important; --state-icon-color: {{ color }}; --icon-primary-color: {{ color }}; }
+{%- endif -%}
+{%- endmacro -%}

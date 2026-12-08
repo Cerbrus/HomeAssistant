@@ -1902,6 +1902,20 @@ config:
         state_color: true
         grid_options:
           columns: full
+        card_mod:
+          style: '{% from ''pi.jinja'' import glance_icon_color, pi_disk_color, pi_load_color, pi_updates_color, pi_temp_color
+            %}
+
+            {{ glance_icon_color(1, pi_disk_color(states(''sensor.server_pi_disk''))) }}
+
+            {{ glance_icon_color(2, pi_load_color(states(''sensor.server_pi_load''))) }}
+
+            {{ glance_icon_color(3, pi_updates_color(states(''sensor.server_pi_pending_updates''), states(''sensor.server_pi_security_updates'')))
+            }}
+
+            {{ glance_icon_color(4, pi_temp_color(states(''sensor.server_pi_cpu_temperature''))) }}
+
+            '
       - type: tile
         entity: sensor.server_pi_security_updates
         name: Security
@@ -2078,6 +2092,20 @@ config:
         state_color: true
         grid_options:
           columns: full
+        card_mod:
+          style: '{% from ''pi.jinja'' import glance_icon_color, pi_disk_color, pi_load_color, pi_updates_color, pi_temp_color
+            %}
+
+            {{ glance_icon_color(1, pi_disk_color(states(''sensor.pi_hole_1_disk''))) }}
+
+            {{ glance_icon_color(2, pi_load_color(states(''sensor.pi_hole_1_load''))) }}
+
+            {{ glance_icon_color(3, pi_updates_color(states(''sensor.pi_hole_1_pending_updates''), states(''sensor.pi_hole_1_security_updates'')))
+            }}
+
+            {{ glance_icon_color(4, pi_temp_color(states(''sensor.pi_hole_1_cpu_temperature''))) }}
+
+            '
       - type: tile
         entity: sensor.pi_hole_1_security_updates
         name: Security
@@ -2199,6 +2227,18 @@ config:
         state_color: true
         grid_options:
           columns: full
+        card_mod:
+          style: '{% from ''pi.jinja'' import glance_icon_color, pi_disk_color, pi_load_color, pi_updates_color, pi_temp_color
+            %}
+
+            {{ glance_icon_color(1, pi_disk_color(states(''sensor.pi_hole_2_disk''))) }}
+
+            {{ glance_icon_color(2, pi_load_color(states(''sensor.pi_hole_2_load''))) }}
+
+            {{ glance_icon_color(3, pi_updates_color(states(''sensor.pi_hole_2_pending_updates''), states(''sensor.pi_hole_2_security_updates'')))
+            }}
+
+            '
       - type: tile
         entity: sensor.pi_hole_2_security_updates
         name: Security
@@ -2319,6 +2359,17 @@ config:
         state_color: true
         grid_options:
           columns: full
+        card_mod:
+          style: '{% from ''pi.jinja'' import glance_icon_color, pi_disk_color, pi_load_color, pi_updates_color, pi_temp_color
+            %}
+
+            {{ glance_icon_color(1, pi_disk_color(states(''sensor.system_monitor_disk_usage''))) }}
+
+            {{ glance_icon_color(2, pi_load_color(states(''sensor.home_assistant_pi_load''))) }}
+
+            {{ glance_icon_color(3, pi_temp_color(states(''sensor.system_monitor_processor_temperature''))) }}
+
+            '
       - type: tile
         entity: binary_sensor.rpi_power_status
         name: Power
