@@ -74,20 +74,21 @@
   - alias: Trigger at 8:00
     trigger: time
     at: 08:00:00
-  - alias: Trigger when the temperature rises above 5 degrees
+  - alias: Trigger when the temperature rises above the minimum
     trigger: numeric_state
     entity_id: weather.buienradar
     attribute: temperature
-    above: 5
-    id: temperature_above_5
+    above: input_number.shutters_minimum_temperature
+    id: temperature_above_minimum
   conditions:
   - condition: and
     conditions:
     - condition: numeric_state
       entity_id: weather.buienradar
       attribute: temperature
-      above: 5
-      below: 25
+      above: input_number.shutters_minimum_temperature
+      below: input_number.shutters_maximum_temperature
+      alias: The temperature is between the minimum and the maximum
     - condition: device
       device_id: ad05755c837a93408b2addf5f3428bd5
       domain: device_tracker
@@ -103,7 +104,7 @@
       - condition: not
         conditions:
         - condition: trigger
-          id: temperature_above_5
+          id: temperature_above_minimum
       - condition: time
         after: 08:00:00
   actions:
