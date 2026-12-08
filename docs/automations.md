@@ -8,8 +8,8 @@ All automations are created in the UI and stored in `automations.yaml`.
 | --- | --- | --- | --- |
 | HA Boot - Notify Discord | Home Assistant start | | Runs `script.ha_online_notify_discord` |
 | Shutters - Automate close | Phone leaves zone Goor; 30 minutes after sunset; midnight | | Sets each shutter to position 10 when it is above 10 |
-| Shutters - Automate open | Phone enters zone Home; 30 minutes after sunrise; 08:00; Buienradar temperature rises above 5 °C | Buienradar temperature between 5 and 25 °C, phone is home, before sunset, after 03:00; the temperature trigger only counts from 08:00 | Sets each shutter to position 75 when it is below 40 |
-| Shutters - Automate open (backup) | Disabled. Copy of the previous version: every 10 minutes between 08:00 and 10:00 instead of the 08:00 and temperature triggers | As above, without the 08:00 rule | As above |
+| Shutters - Automate open | Phone enters zone Home; 30 minutes after sunrise; 08:00; Buienradar temperature rises above `input_number.shutters_minimum_temperature` | Buienradar temperature between `input_number.shutters_minimum_temperature` and `input_number.shutters_maximum_temperature`, phone is home, before sunset, after 03:00; the temperature trigger only counts from 08:00 | Sets each shutter to position 75 when it is below 40 |
+| Shutters - Automate open (backup) | Disabled. Copy of the previous version: every 10 minutes between 08:00 and 10:00 instead of the 08:00 and temperature triggers | As above, without the 08:00 rule, with the fixed 5 and 25 °C instead of the helpers | As above |
 | Light - Turn on front door light at sunset | Sunset | | Turns the front entrance switch on |
 | Light - Turn off front door light at sunrise | Sunrise | | Turns the front entrance switch off |
 | Notifications - Dismiss failed login from trusted network | The "Login attempt failed" notification (`http-login`) is created or replaced | The address in the notification starts with the value of `input_text.login_notification_trusted_prefix` | Dismisses that notification |
@@ -36,8 +36,8 @@ All automations are created in the UI and stored in `automations.yaml`.
 Notes:
 
 - Shutter position 10 counts as closed, 75 as open. The "above 10" and "below 40" checks skip a shutter that is already in place.
-- The temperature condition keeps the shutters shut on hot days (sun shading) and on cold days (insulation).
-- The temperature trigger opens the shutters later in the day once it gets warmer than 5 °C. Before 08:00 it is ignored, so a warm night does not open them; the 08:00 trigger picks that case up.
+- The temperature condition keeps the shutters shut on hot days (sun shading) and on cold days (insulation). Both limits are helpers, set on the Home view under the shutters.
+- The temperature trigger opens the shutters later in the day once it gets warmer than the minimum. Before 08:00 it is ignored, so a warm night does not open them; the 08:00 trigger picks that case up.
 - The backup automation is kept disabled until the new triggers have proven themselves, see [open items](open-items.md).
 - Away mode follows the Proximity sensors `sensor.home_cerbrus_distance` and `sensor.home_cerbrus_direction_of_travel` ([ADR-0044](adr/0044-heating-follows-distance-and-direction.md)). Trips that stay within the away distance, such as to the stables, leave the heating alone. Heading home within the return distance (30 km) switches away mode off once the phone is 1 km closer than where it started heading home, so the house warms up during the trip, also straight from work. The kilometre filters out GPS jitter: the direction sensor keeps its last value between location updates, so a time limit would not. A change of direction inside a zone such as Work or Stables is ignored. Standing still changes nothing; turning away again cancels the wait. When the phone stops reporting its location while away, away mode stays on until it reports again. The Heating view shows the switch, and under Presence the distance, the direction of travel and both distance helpers.
 - The thermostat runs one program, Default; office days are handled by away mode. Vacation is chosen by hand and left alone.
@@ -90,6 +90,8 @@ Notes:
 | `input_select.heating_graph_period` | UI helper | Period of every graph on the Heating view, from 15 min to 48 h; picked from the pills at the top of the view |
 | `input_number.heating_away_distance` | UI helper | Distance from home in km beyond which moving away turns the heating's away mode on: 10 km, just past the stables |
 | `input_number.heating_return_distance` | UI helper | Distance from home in km within which heading home turns the heating's away mode off: 30 km |
+| `input_number.shutters_minimum_temperature` | UI helper | Buienradar temperature above which the shutters open: 5 °C |
+| `input_number.shutters_maximum_temperature` | UI helper | Buienradar temperature below which the shutters open: 25 °C |
 | `sensor.home_cerbrus_distance`, `sensor.home_cerbrus_direction_of_travel` | Proximity integration | Distance from zone Home in km and the direction of travel (`towards`, `away_from`, `stationary`, `arrived`) |
 | `input_text.login_notification_trusted_prefix` | UI helper | Start of the addresses whose failed login notification is dismissed and whose ban is lifted automatically |
 | `input_number.energy_price_electricity_purchase_fee`, `input_number.energy_price_gas_purchase_fee` | UI helpers | The supplier's purchase fee per kWh and per m³, including VAT |

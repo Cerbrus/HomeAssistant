@@ -21,7 +21,7 @@ Dashboards are edited in the UI (storage mode). A redacted clone of their config
 | Indexers - Prowlarr | `prowl-arr` | Admin | Iframe |
 | Nginx Proxy Manager | `nginx-proxy-manager` | Admin | Iframe |
 
-The Home view opens its middle column with the front door: the eufy camera card shows the doorbell's last still, starts a 60 second live view on its play button and lists the recordings on the HomeBase. Live view is never started automatically, since each start wakes the doorbell, and the card's settings tab is hidden.
+The Home view opens its middle column with the front door: the eufy camera card shows the doorbell's last still, starts a 60 second live view on its play button and lists the recordings on the HomeBase. Live view is never started automatically, since each start wakes the doorbell, and the card's settings tab is hidden. Under the shutters in the first column sit the two temperature helpers that decide whether the shutters open; tap one to change it.
 
 The Energy view has a Prices section for the dynamic contract: the all-in electricity price and the return price of this hour with a 24 hour trend, how this hour compares with the rest of the day, the cheapest and the most expensive hour, and today's gas price ([ADR-0024](adr/0024-energy-cost-energyzero-plus-markup.md)).
 
