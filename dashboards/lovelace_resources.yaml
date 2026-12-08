@@ -29,3 +29,6 @@ items:
 - id: 2267b9fed98045228ec3a7f00c557680
   url: /local/community/lovelace-card-mod/card-mod.js?v=190927524-v4.2.1
   type: module
+- id: 18c771862cd34565bb7d66088dfa4467
+  url: /local/community/range-slider-card/range-slider-card.js?v=1447559307-v0.3.1
+  type: module

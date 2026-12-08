@@ -36,7 +36,7 @@ All automations are created in the UI and stored in `automations.yaml`.
 Notes:
 
 - Shutter position 10 counts as closed, 75 as open. The "above 10" and "below 40" checks skip a shutter that is already in place.
-- The temperature condition keeps the shutters shut on hot days (sun shading) and on cold days (insulation). Both limits are helpers, set on the Home view under the shutters.
+- The temperature condition keeps the shutters shut on hot days (sun shading) and on cold days (insulation). Both limits are helpers, set with one two-handle slider on the Home view under the shutters ([ADR-0047](adr/0047-shutter-temperatures-range-slider-card.md)).
 - The temperature trigger opens the shutters later in the day once it gets warmer than the minimum. Before 08:00 it is ignored, so a warm night does not open them; the 08:00 trigger picks that case up.
 - The backup automation is kept disabled until the new triggers have proven themselves, see [open items](open-items.md).
 - Away mode follows the Proximity sensors `sensor.home_cerbrus_distance` and `sensor.home_cerbrus_direction_of_travel` ([ADR-0044](adr/0044-heating-follows-distance-and-direction.md)). Trips that stay within the away distance, such as to the stables, leave the heating alone. Heading home within the return distance (30 km) switches away mode off once the phone is 1 km closer than where it started heading home, so the house warms up during the trip, also straight from work. The kilometre filters out GPS jitter: the direction sensor keeps its last value between location updates, so a time limit would not. A change of direction inside a zone such as Work or Stables is ignored. Standing still changes nothing; turning away again cancels the wait. When the phone stops reporting its location while away, away mode stays on until it reports again. The Heating view shows the switch, and under Presence the distance, the direction of travel and both distance helpers.
@@ -90,8 +90,8 @@ Notes:
 | `input_select.heating_graph_period` | UI helper | Period of every graph on the Heating view, from 15 min to 48 h; picked from the pills at the top of the view |
 | `input_number.heating_away_distance` | UI helper | Distance from home in km beyond which moving away turns the heating's away mode on: 10 km, just past the stables |
 | `input_number.heating_return_distance` | UI helper | Distance from home in km within which heading home turns the heating's away mode off: 30 km |
-| `input_number.shutters_minimum_temperature` | UI helper | Buienradar temperature above which the shutters open: 5 °C |
-| `input_number.shutters_maximum_temperature` | UI helper | Buienradar temperature below which the shutters open: 25 °C |
+| `input_number.shutters_minimum_temperature` | UI helper | Buienradar temperature above which the shutters open: 0 °C; range -10 to 35 °C |
+| `input_number.shutters_maximum_temperature` | UI helper | Buienradar temperature below which the shutters open: 25 °C; range -10 to 35 °C |
 | `sensor.home_cerbrus_distance`, `sensor.home_cerbrus_direction_of_travel` | Proximity integration | Distance from zone Home in km and the direction of travel (`towards`, `away_from`, `stationary`, `arrived`) |
 | `input_text.login_notification_trusted_prefix` | UI helper | Start of the addresses whose failed login notification is dismissed and whose ban is lifted automatically |
 | `input_number.energy_price_electricity_purchase_fee`, `input_number.energy_price_gas_purchase_fee` | UI helpers | The supplier's purchase fee per kWh and per m³, including VAT |

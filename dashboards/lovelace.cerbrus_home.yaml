@@ -171,16 +171,13 @@ config:
         - type: cover-position
         grid_options:
           columns: 6
-      - type: glance
-        entities:
-        - entity: input_number.shutters_minimum_temperature
-          name: Open above
-        - entity: input_number.shutters_maximum_temperature
-          name: Open below
-        columns: 2
-        show_name: true
-        show_icon: true
-        show_state: true
+      - type: custom:range-slider-card
+        start_entity: input_number.shutters_minimum_temperature
+        end_entity: input_number.shutters_maximum_temperature
+        name: Open between
+        icon: mdi:thermometer
+        format: temperature
+        min_gap: 1
         grid_options:
           columns: full
       - type: heading
