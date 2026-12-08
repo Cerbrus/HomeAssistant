@@ -171,15 +171,26 @@ config:
         - type: cover-position
         grid_options:
           columns: 6
-      - type: custom:range-slider-card
+      - show_scale: true
+        show_ticks: true
+        show_icon: true
+        type: custom:range-slider-card
         start_entity: input_number.shutters_minimum_temperature
         end_entity: input_number.shutters_maximum_temperature
-        name: Open between
+        name: Open shutters between
         icon: mdi:thermometer
         format: temperature
         min_gap: 1
         grid_options:
           columns: full
+        max: 30
+        min: -10
+        small: false
+        step: 1
+        scale_unit: true
+        push: true
+        style: gradient
+        color_end: red
       - type: heading
         heading: Media
         icon: mdi:television

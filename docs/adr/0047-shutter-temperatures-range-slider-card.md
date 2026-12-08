@@ -23,4 +23,4 @@ The shutter temperatures are set with Range Slider Card (`baghamut/range-slider-
 
 - None of the two-handle cards was proven when this was chosen: Range Slider Card had no stars and under 50 downloads. If it stops working, the glance with the two helpers is the fallback.
 - Both helpers have the same range, -10 to 35 °C, so neither handle can set a value its helper refuses.
-- The card keeps the handles at least 1 °C apart. A value set elsewhere, such as in a helper's own dialog, is not checked against the other.
+- The card keeps the handles at least 1 °C apart; a handle pushes the other along. A value set elsewhere, such as in a helper's own dialog, is not checked against the other.
