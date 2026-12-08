@@ -1899,7 +1899,7 @@ config:
         show_name: true
         show_icon: true
         show_state: true
-        state_color: true
+        state_color: false
         grid_options:
           columns: full
         card_mod:
@@ -2089,7 +2089,7 @@ config:
         show_name: true
         show_icon: true
         show_state: true
-        state_color: true
+        state_color: false
         grid_options:
           columns: full
         card_mod:
@@ -2224,7 +2224,7 @@ config:
         show_name: true
         show_icon: true
         show_state: true
-        state_color: true
+        state_color: false
         grid_options:
           columns: full
         card_mod:
@@ -2356,7 +2356,7 @@ config:
         show_name: true
         show_icon: true
         show_state: true
-        state_color: true
+        state_color: false
         grid_options:
           columns: full
         card_mod:

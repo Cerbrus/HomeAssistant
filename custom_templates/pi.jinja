@@ -23,6 +23,6 @@
 
 {%- macro glance_icon_color(position, color) -%}
 {%- if color -%}
-.entity:nth-child({{ position }}) state-badge { color: {{ color }} !important; --state-icon-color: {{ color }}; --icon-primary-color: {{ color }}; }
+.entity:nth-child({{ position }}) { --state-icon-color: {{ color }}; }
 {%- endif -%}
 {%- endmacro -%}
