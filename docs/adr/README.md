@@ -53,6 +53,7 @@ One file per decision, numbered in the order the decisions were taken. A decisio
 | [0045](0045-heating-graphs-statistics-graph-chart-card.md) | 2026-12-05 | Draw the Heating view's graphs with Statistics Graph Chart Card | Recorded |
 | [0046](0046-apps-reach-each-other-on-the-pi-lan-address.md) | 2026-12-05 | Let apps reach each other on the Pi's LAN address | Recorded |
 | [0047](0047-shutter-temperatures-range-slider-card.md) | 2026-12-08 | Set the shutter temperatures with Range Slider Card | Recorded |
+| [0048](0048-graphs-statistics-graph-chart-card-on-every-view.md) | 2026-12-12 | Draw the graphs on every view with Statistics Graph Chart Card | Recorded |
 
 "Backfilled" ADRs were written on 2026-11-21 from the configuration and git history, and their rationale was confirmed by the owner afterwards; the date is when the decision took effect.
 

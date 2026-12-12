@@ -247,19 +247,6 @@ config:
           - 'off'
         grid_options:
           columns: full
-      - type: heading
-        heading: Weather
-        icon: mdi:weather-partly-cloudy
-        tap_action:
-          action: navigate
-          navigation_path: /cerbrus-home/weather
-      - type: weather-forecast
-        entity: weather.forecast_home
-        forecast_type: daily
-        show_current: true
-        show_forecast: true
-        grid_options:
-          columns: full
     - type: grid
       cards:
       - type: heading
@@ -341,6 +328,19 @@ config:
         - calendar.redacted_5
         grid_options:
           columns: full
+      - type: heading
+        heading: Weather
+        icon: mdi:weather-partly-cloudy
+        tap_action:
+          action: navigate
+          navigation_path: /cerbrus-home/weather
+      - type: weather-forecast
+        entity: weather.forecast_home
+        forecast_type: daily
+        show_current: true
+        show_forecast: true
+        grid_options:
+          columns: full
     show_icon_and_title: true
   - title: Energy
     path: energy
@@ -393,66 +393,222 @@ config:
         grid_options:
           columns: full
       - type: tile
-        entity: sensor.dsmr_reading_electricity_currently_delivered
-        name: Grid usage
-        icon: mdi:transmission-tower-import
-        color: orange
-        features:
-        - type: trend-graph
-          hours_to_show: 24
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.dsmr_reading_electricity_currently_returned
-        name: Grid return
-        icon: mdi:transmission-tower-export
-        color: green
-        features:
-        - type: trend-graph
-          hours_to_show: 24
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.solis_inverter_1002020226290079_solis_ac_output_total_power
-        name: Solar output
-        icon: mdi:solar-power
-        color: amber
-        features:
-        - type: trend-graph
-          hours_to_show: 24
-        grid_options:
-          columns: 6
-      - type: tile
         entity: sensor.dsmr_meter_stats_electricity_tariff
         name: Tariff
         icon: mdi:cash-clock
         grid_options:
-          columns: 6
+          columns: 12
+      - type: heading
+        heading: Power
+        icon: mdi:chart-line
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.energy_graph_period''].state] || 24'
+        entities:
+        - input_select.energy_graph_period
+        card:
+          type: custom:statistics-graph-chart-card
+          card_padding: '0'
+          styles: '.sgc-header-wrap { margin-left: 16px }
+
+            .sgc-state-wrap { margin-left: 6px; }
+
+            .sgc-plot-wrap { margin: -18px -2px 0 -4px;}'
+          card_icon_size: 20px
+          show_tooltip_total: false
+          hours_to_show: ${HOURS}
+          points_per_hour: ${Math.max(Math.round(60 / HOURS), 1)}
+          tooltip_match_axis: false
+          tooltip_order: default
+          height: 200
+          y_axis_number_format: comma
+          y_axis_font_size: 8
+          datetime_format: HH:mm
+          x_grid_style: dashed
+          y_grid_style: dashed
+          y_grid_width: 1
+          state_layout: horizontal
+          entities:
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.dsmr_reading_electricity_currently_delivered
+            name: Grid usage
+            color: var(--orange-color)
+            decimals: 2
+            show_fill: false
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.dsmr_reading_electricity_currently_returned
+            name: Grid return
+            color: var(--green-color)
+            decimals: 2
+            show_fill: false
+            invert: true
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.solis_inverter_1002020226290079_solis_ac_output_total_power
+            name: Solar
+            color: '#ffc107'
+            value_factor: -3
+            unit: kW
+            decimals: 2
+            show_fill: true
+            gradient: false
+            fill_opacity: 0.3
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.power_production_now
+            name: Forecast
+            color: var(--grey-color)
+            value_factor: -3
+            unit: kW
+            decimals: 2
+            show_fill: false
+            line_style: dashed
+          x_grid_opacity: 0.5
+          y_grid_opacity: 0.5
+        grid_options:
+          columns: full
+      - type: heading
+        heading: Phases
+        heading_style: subtitle
+        icon: mdi:sine-wave
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.energy_graph_period''].state] || 24'
+        entities:
+        - input_select.energy_graph_period
+        card:
+          type: custom:statistics-graph-chart-card
+          card_padding: '0'
+          styles: '.sgc-header-wrap { margin-left: 16px }
+
+            .sgc-state-wrap { margin-left: 6px; }
+
+            .sgc-plot-wrap { margin: -18px -2px 0 -4px;}'
+          card_icon_size: 20px
+          show_tooltip_total: false
+          hours_to_show: ${HOURS}
+          points_per_hour: ${Math.max(Math.round(60 / HOURS), 1)}
+          tooltip_match_axis: false
+          tooltip_order: default
+          height: 150
+          y_axis_number_format: comma
+          y_axis_font_size: 8
+          datetime_format: HH:mm
+          x_grid_style: dashed
+          y_grid_style: dashed
+          y_grid_width: 1
+          state_layout: horizontal
+          entities:
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.dsmr_reading_phase_currently_delivered_l1
+            name: L1
+            color: var(--blue-color)
+            decimals: 2
+            show_fill: false
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.dsmr_reading_phase_currently_delivered_l2
+            name: L2
+            color: var(--purple-color)
+            decimals: 2
+            show_fill: false
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.dsmr_reading_phase_currently_delivered_l3
+            name: L3
+            color: var(--teal-color)
+            decimals: 2
+            show_fill: false
+          x_grid_opacity: 0.5
+          y_grid_opacity: 0.5
+        grid_options:
+          columns: full
     - type: grid
       cards:
       - type: heading
         heading: Prices
         icon: mdi:currency-eur
-      - type: tile
-        entity: sensor.energy_price_electricity_all_in
-        name: Electricity now
-        icon: mdi:lightning-bolt
-        color: orange
-        features:
-        - type: trend-graph
-          hours_to_show: 24
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.energy_graph_period''].state] || 24'
+        entities:
+        - input_select.energy_graph_period
+        card:
+          type: custom:statistics-graph-chart-card
+          card_padding: '0'
+          styles: '.sgc-header-wrap { margin-left: 16px }
+
+            .sgc-state-wrap { margin-left: 6px; }
+
+            .sgc-plot-wrap { margin: -18px -2px 0 -4px;}'
+          card_icon_size: 20px
+          show_tooltip_total: false
+          hours_to_show: ${HOURS}
+          points_per_hour: ${Math.max(Math.round(60 / HOURS), 1)}
+          tooltip_match_axis: false
+          tooltip_order: default
+          height: 150
+          y_axis_number_format: comma
+          y_axis_font_size: 8
+          datetime_format: HH:mm
+          x_grid_style: dashed
+          y_grid_style: dashed
+          y_grid_width: 1
+          state_layout: horizontal
+          entities:
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.energy_price_electricity_all_in
+            name: Electricity
+            color: var(--orange-color)
+            graph_type: step
+            aggregate_func: last
+            decimals: 3
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.energy_price_electricity_return
+            name: Return
+            color: var(--green-color)
+            graph_type: step
+            aggregate_func: last
+            decimals: 3
+          x_grid_opacity: 0.5
+          y_grid_opacity: 0.5
         grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.energy_price_electricity_return
-        name: Return now
-        icon: mdi:transmission-tower-export
-        color: green
-        features:
-        - type: trend-graph
-          hours_to_show: 24
-        grid_options:
-          columns: 6
+          columns: full
       - type: tile
         entity: sensor.energyzero_today_energy_percentage_of_max
         name: Share of today's peak
@@ -595,53 +751,345 @@ config:
         color: red
         grid_options:
           columns: 12
-    - type: grid
-      cards:
-      - type: heading
-        heading: Last 24 hours
-        icon: mdi:chart-line
-      - type: history-graph
-        hours_to_show: 24
-        entities:
-        - entity: sensor.dsmr_reading_electricity_currently_delivered
-          name: Grid usage
-          color: orange
-        - entity: sensor.dsmr_reading_electricity_currently_returned
-          name: Grid return
-          color: green
-        grid_options:
-          columns: full
-      - type: history-graph
-        hours_to_show: 24
-        entities:
-        - entity: sensor.solis_inverter_1002020226290079_solis_ac_output_total_power
-          name: Solar output
-          color: amber
-        - entity: sensor.power_production_now
-          name: Solar forecast
-          color: grey
-        grid_options:
-          columns: full
-      - type: heading
-        heading: Phases
-        heading_style: subtitle
-        icon: mdi:sine-wave
-      - type: tile
-        entity: sensor.dsmr_reading_phase_currently_delivered_l1
-        name: L1
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.dsmr_reading_phase_currently_delivered_l2
-        name: L2
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.dsmr_reading_phase_currently_delivered_l3
-        name: L3
-        grid_options:
-          columns: 12
     show_icon_and_title: true
+    header:
+      layout: responsive
+      card:
+        type: heading
+        heading: Graph period
+        heading_style: subtitle
+        icon: mdi:chart-timeline-variant
+        badges:
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 15m
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 15 min
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state: 15 min
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 15m
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 15 min
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state_not: 15 min
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 30m
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 30 min
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state: 30 min
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 30m
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 30 min
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state_not: 30 min
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 1h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 1 h
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state: 1 h
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 1h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 1 h
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state_not: 1 h
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 2h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 2 h
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state: 2 h
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 2h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 2 h
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state_not: 2 h
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 4h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 4 h
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state: 4 h
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 4h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 4 h
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state_not: 4 h
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 6h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 6 h
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state: 6 h
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 6h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 6 h
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state_not: 6 h
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 12h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 12 h
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state: 12 h
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 12h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 12 h
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state_not: 12 h
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 24h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 24 h
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state: 24 h
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 24h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 24 h
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state_not: 24 h
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 48h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 48 h
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state: 48 h
+        - type: entity
+          entity: input_select.energy_graph_period
+          name: 48h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.energy_graph_period
+            data:
+              option: 48 h
+          visibility:
+          - condition: state
+            entity: input_select.energy_graph_period
+            state_not: 48 h
+        card_mod:
+          style: '.container { justify-content: flex-start !important; gap: 32px !important; }
+
+            '
+      badges_position: bottom
+      badges_wrap: wrap
   - title: Heating
     path: heating
     icon: mdi:home-thermometer
@@ -1549,26 +1997,59 @@ config:
         icon: mdi:progress-download
         grid_options:
           columns: 12
-      - type: tile
-        entity: sensor.transmission_download_speed
-        name: Download
-        icon: mdi:download
-        color: green
-        features:
-        - type: trend-graph
-          hours_to_show: 6
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.media_graph_period''].state] || 6'
+        entities:
+        - input_select.media_graph_period
+        card:
+          type: custom:statistics-graph-chart-card
+          card_padding: '0'
+          styles: '.sgc-header-wrap { margin-left: 16px }
+
+            .sgc-state-wrap { margin-left: 6px; }
+
+            .sgc-plot-wrap { margin: -18px -2px 0 -4px;}'
+          card_icon_size: 20px
+          show_tooltip_total: false
+          hours_to_show: ${HOURS}
+          points_per_hour: ${Math.max(Math.round(60 / HOURS), 1)}
+          tooltip_match_axis: false
+          tooltip_order: default
+          height: 150
+          y_axis_number_format: comma
+          y_axis_font_size: 8
+          datetime_format: HH:mm
+          x_grid_style: dashed
+          y_grid_style: dashed
+          y_grid_width: 1
+          state_layout: horizontal
+          entities:
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.transmission_download_speed
+            name: Download
+            color: var(--green-color)
+            data_source: history
+            decimals: 2
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.transmission_upload_speed
+            name: Upload
+            color: var(--red-color)
+            data_source: history
+            decimals: 2
+          x_grid_opacity: 0.5
+          y_grid_opacity: 0.5
         grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.transmission_upload_speed
-        name: Upload
-        icon: mdi:upload
-        color: red
-        features:
-        - type: trend-graph
-          hours_to_show: 6
-        grid_options:
-          columns: 6
+          columns: full
       - type: tile
         entity: sensor.transmission_active_torrents
         name: Active
@@ -1611,6 +2092,344 @@ config:
         entity: media_player.spotify
         grid_options:
           columns: full
+    header:
+      layout: responsive
+      card:
+        type: heading
+        heading: Graph period
+        heading_style: subtitle
+        icon: mdi:chart-timeline-variant
+        badges:
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 15m
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 15 min
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state: 15 min
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 15m
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 15 min
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state_not: 15 min
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 30m
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 30 min
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state: 30 min
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 30m
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 30 min
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state_not: 30 min
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 1h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 1 h
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state: 1 h
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 1h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 1 h
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state_not: 1 h
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 2h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 2 h
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state: 2 h
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 2h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 2 h
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state_not: 2 h
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 4h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 4 h
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state: 4 h
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 4h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 4 h
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state_not: 4 h
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 6h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 6 h
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state: 6 h
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 6h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 6 h
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state_not: 6 h
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 12h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 12 h
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state: 12 h
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 12h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 12 h
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state_not: 12 h
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 24h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 24 h
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state: 24 h
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 24h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 24 h
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state_not: 24 h
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 48h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 48 h
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state: 48 h
+        - type: entity
+          entity: input_select.media_graph_period
+          name: 48h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.media_graph_period
+            data:
+              option: 48 h
+          visibility:
+          - condition: state
+            entity: input_select.media_graph_period
+            state_not: 48 h
+        card_mod:
+          style: '.container { justify-content: flex-start !important; gap: 32px !important; }
+
+            '
+      badges_position: bottom
+      badges_wrap: wrap
   - title: System
     path: system
     icon: mdi:server-network
@@ -1689,15 +2508,55 @@ config:
       - type: heading
         heading: Network
         icon: mdi:lan
-      - type: history-graph
-        hours_to_show: 1
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.system_graph_period''].state] || 1'
         entities:
-        - entity: sensor.system_monitor_network_throughput_in_end0
-          name: Download
-          color: green
-        - entity: sensor.system_monitor_network_throughput_out_end0
-          name: Upload
-          color: red
+        - input_select.system_graph_period
+        card:
+          type: custom:statistics-graph-chart-card
+          card_padding: '0'
+          styles: '.sgc-header-wrap { margin-left: 16px }
+
+            .sgc-state-wrap { margin-left: 6px; }
+
+            .sgc-plot-wrap { margin: -18px -2px 0 -4px;}'
+          card_icon_size: 20px
+          show_tooltip_total: false
+          hours_to_show: ${HOURS}
+          points_per_hour: ${Math.max(Math.round(60 / HOURS), 1)}
+          tooltip_match_axis: false
+          tooltip_order: default
+          height: 150
+          y_axis_number_format: comma
+          y_axis_font_size: 8
+          datetime_format: HH:mm
+          x_grid_style: dashed
+          y_grid_style: dashed
+          y_grid_width: 1
+          state_layout: horizontal
+          entities:
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.system_monitor_network_throughput_in_end0
+            name: Download
+            color: var(--green-color)
+            decimals: 2
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.system_monitor_network_throughput_out_end0
+            name: Upload
+            color: var(--red-color)
+            decimals: 2
+          x_grid_opacity: 0.5
+          y_grid_opacity: 0.5
         grid_options:
           columns: full
       - type: heading
@@ -1824,7 +2683,343 @@ config:
     max_columns: 4
     cards: []
     header:
-      layout: start
+      layout: responsive
+      card:
+        type: heading
+        heading: Graph period
+        heading_style: subtitle
+        icon: mdi:chart-timeline-variant
+        badges:
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 15m
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 15 min
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state: 15 min
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 15m
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 15 min
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state_not: 15 min
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 30m
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 30 min
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state: 30 min
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 30m
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 30 min
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state_not: 30 min
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 1h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 1 h
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state: 1 h
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 1h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 1 h
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state_not: 1 h
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 2h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 2 h
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state: 2 h
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 2h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 2 h
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state_not: 2 h
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 4h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 4 h
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state: 4 h
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 4h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 4 h
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state_not: 4 h
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 6h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 6 h
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state: 6 h
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 6h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 6 h
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state_not: 6 h
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 12h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 12 h
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state: 12 h
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 12h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 12 h
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state_not: 12 h
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 24h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 24 h
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state: 24 h
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 24h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 24 h
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state_not: 24 h
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 48h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 48 h
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state: 48 h
+        - type: entity
+          entity: input_select.system_graph_period
+          name: 48h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.system_graph_period
+            data:
+              option: 48 h
+          visibility:
+          - condition: state
+            entity: input_select.system_graph_period
+            state_not: 48 h
+        card_mod:
+          style: '.container { justify-content: flex-start !important; gap: 32px !important; }
+
+            '
+      badges_position: bottom
+      badges_wrap: wrap
   - title: Pis
     path: pis
     icon: mdi:raspberry-pi
@@ -1832,7 +3027,343 @@ config:
     max_columns: 4
     show_icon_and_title: true
     header:
-      layout: start
+      layout: responsive
+      card:
+        type: heading
+        heading: Graph period
+        heading_style: subtitle
+        icon: mdi:chart-timeline-variant
+        badges:
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 15m
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 15 min
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state: 15 min
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 15m
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 15 min
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state_not: 15 min
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 30m
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 30 min
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state: 30 min
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 30m
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 30 min
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state_not: 30 min
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 1h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 1 h
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state: 1 h
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 1h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 1 h
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state_not: 1 h
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 2h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 2 h
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state: 2 h
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 2h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 2 h
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state_not: 2 h
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 4h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 4 h
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state: 4 h
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 4h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 4 h
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state_not: 4 h
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 6h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 6 h
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state: 6 h
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 6h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 6 h
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state_not: 6 h
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 12h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 12 h
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state: 12 h
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 12h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 12 h
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state_not: 12 h
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 24h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 24 h
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state: 24 h
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 24h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 24 h
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state_not: 24 h
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 48h
+          icon: mdi:check
+          color: primary
+          show_icon: true
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 48 h
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state: 48 h
+        - type: entity
+          entity: input_select.pis_graph_period
+          name: 48h
+          show_icon: false
+          show_state: true
+          state_content: name
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_option
+            target:
+              entity_id: input_select.pis_graph_period
+            data:
+              option: 48 h
+          visibility:
+          - condition: state
+            entity: input_select.pis_graph_period
+            state_not: 48 h
+        card_mod:
+          style: '.container { justify-content: flex-start !important; gap: 32px !important; }
+
+            '
+      badges_position: bottom
+      badges_wrap: wrap
     badges: []
     cards: []
     sections:
@@ -1856,28 +3387,59 @@ config:
           icon: mdi:raspberry-pi
           show_state: true
           show_icon: true
-      - type: tile
-        entity: sensor.server_pi_cpu
-        name: CPU
-        color: blue
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.pis_graph_period''].state] || 6'
+        entities:
+        - input_select.pis_graph_period
+        card:
+          type: custom:statistics-graph-chart-card
+          card_padding: '0'
+          styles: '.sgc-header-wrap { margin-left: 16px }
+
+            .sgc-state-wrap { margin-left: 6px; }
+
+            .sgc-plot-wrap { margin: -18px -2px 0 -4px;}'
+          card_icon_size: 20px
+          show_tooltip_total: false
+          hours_to_show: ${HOURS}
+          points_per_hour: ${Math.max(Math.round(60 / HOURS), 1)}
+          tooltip_match_axis: false
+          tooltip_order: default
+          height: 150
+          y_axis_number_format: comma
+          y_axis_font_size: 8
+          datetime_format: HH:mm
+          x_grid_style: dashed
+          y_grid_style: dashed
+          y_grid_width: 1
+          state_layout: horizontal
+          entities:
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.server_pi_cpu
+            name: CPU
+            color: var(--blue-color)
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.server_pi_memory
+            name: Memory
+            color: var(--purple-color)
+          x_grid_opacity: 0.5
+          y_grid_opacity: 0.5
         grid_options:
-          columns: 6
-        features:
-        - type: trend-graph
-          hours_to_show: 6
+          columns: full
       - type: tile
         entity: sensor.server_pi_cpu_temperature
         name: Temp
         color: orange
-        grid_options:
-          columns: 6
-        features:
-        - type: trend-graph
-          hours_to_show: 6
-      - type: tile
-        entity: sensor.server_pi_memory
-        name: Memory
-        color: purple
         grid_options:
           columns: 6
         features:
@@ -2046,28 +3608,59 @@ config:
           icon: mdi:raspberry-pi
           show_state: true
           show_icon: true
-      - type: tile
-        entity: sensor.pi_hole_1_cpu
-        name: CPU
-        color: blue
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.pis_graph_period''].state] || 6'
+        entities:
+        - input_select.pis_graph_period
+        card:
+          type: custom:statistics-graph-chart-card
+          card_padding: '0'
+          styles: '.sgc-header-wrap { margin-left: 16px }
+
+            .sgc-state-wrap { margin-left: 6px; }
+
+            .sgc-plot-wrap { margin: -18px -2px 0 -4px;}'
+          card_icon_size: 20px
+          show_tooltip_total: false
+          hours_to_show: ${HOURS}
+          points_per_hour: ${Math.max(Math.round(60 / HOURS), 1)}
+          tooltip_match_axis: false
+          tooltip_order: default
+          height: 150
+          y_axis_number_format: comma
+          y_axis_font_size: 8
+          datetime_format: HH:mm
+          x_grid_style: dashed
+          y_grid_style: dashed
+          y_grid_width: 1
+          state_layout: horizontal
+          entities:
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.pi_hole_1_cpu
+            name: CPU
+            color: var(--blue-color)
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.pi_hole_1_memory
+            name: Memory
+            color: var(--purple-color)
+          x_grid_opacity: 0.5
+          y_grid_opacity: 0.5
         grid_options:
-          columns: 6
-        features:
-        - type: trend-graph
-          hours_to_show: 6
+          columns: full
       - type: tile
         entity: sensor.pi_hole_1_cpu_temperature
         name: Temp
         color: orange
-        grid_options:
-          columns: 6
-        features:
-        - type: trend-graph
-          hours_to_show: 6
-      - type: tile
-        entity: sensor.pi_hole_1_memory
-        name: Memory
-        color: purple
         grid_options:
           columns: 6
         features:
@@ -2183,28 +3776,59 @@ config:
           icon: mdi:raspberry-pi
           show_state: true
           show_icon: true
-      - type: tile
-        entity: sensor.pi_hole_2_cpu
-        name: CPU
-        color: blue
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.pis_graph_period''].state] || 6'
+        entities:
+        - input_select.pis_graph_period
+        card:
+          type: custom:statistics-graph-chart-card
+          card_padding: '0'
+          styles: '.sgc-header-wrap { margin-left: 16px }
+
+            .sgc-state-wrap { margin-left: 6px; }
+
+            .sgc-plot-wrap { margin: -18px -2px 0 -4px;}'
+          card_icon_size: 20px
+          show_tooltip_total: false
+          hours_to_show: ${HOURS}
+          points_per_hour: ${Math.max(Math.round(60 / HOURS), 1)}
+          tooltip_match_axis: false
+          tooltip_order: default
+          height: 150
+          y_axis_number_format: comma
+          y_axis_font_size: 8
+          datetime_format: HH:mm
+          x_grid_style: dashed
+          y_grid_style: dashed
+          y_grid_width: 1
+          state_layout: horizontal
+          entities:
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.pi_hole_2_cpu
+            name: CPU
+            color: var(--blue-color)
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.pi_hole_2_memory
+            name: Memory
+            color: var(--purple-color)
+          x_grid_opacity: 0.5
+          y_grid_opacity: 0.5
         grid_options:
-          columns: 6
-        features:
-        - type: trend-graph
-          hours_to_show: 6
+          columns: full
       - type: tile
         entity: sensor.pi_hole_2_cpu_temperature
         name: Temp
         color: orange
-        grid_options:
-          columns: 6
-        features:
-        - type: trend-graph
-          hours_to_show: 6
-      - type: tile
-        entity: sensor.pi_hole_2_memory
-        name: Memory
-        color: purple
         grid_options:
           columns: 6
         features:
@@ -2312,30 +3936,59 @@ config:
           icon: mdi:raspberry-pi
           show_state: true
           show_icon: true
-      - type: tile
-        entity: sensor.system_monitor_processor_use
-        name: CPU
-        icon: mdi:cpu-64-bit
-        color: blue
-        features:
-        - type: trend-graph
-          hours_to_show: 6
+      - type: custom:config-template-card
+        variables:
+          HOURS: '({''15 min'': 0.25, ''30 min'': 0.5, ''1 h'': 1, ''2 h'': 2, ''4 h'': 4, ''6 h'': 6, ''12 h'': 12, ''24
+            h'': 24, ''48 h'': 48})[states[''input_select.pis_graph_period''].state] || 6'
+        entities:
+        - input_select.pis_graph_period
+        card:
+          type: custom:statistics-graph-chart-card
+          card_padding: '0'
+          styles: '.sgc-header-wrap { margin-left: 16px }
+
+            .sgc-state-wrap { margin-left: 6px; }
+
+            .sgc-plot-wrap { margin: -18px -2px 0 -4px;}'
+          card_icon_size: 20px
+          show_tooltip_total: false
+          hours_to_show: ${HOURS}
+          points_per_hour: ${Math.max(Math.round(60 / HOURS), 1)}
+          tooltip_match_axis: false
+          tooltip_order: default
+          height: 150
+          y_axis_number_format: comma
+          y_axis_font_size: 8
+          datetime_format: HH:mm
+          x_grid_style: dashed
+          y_grid_style: dashed
+          y_grid_width: 1
+          state_layout: horizontal
+          entities:
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.system_monitor_processor_use
+            name: CPU
+            color: var(--blue-color)
+          - hide_name: false
+            state_size: 18px
+            extrema_show_timestamp: false
+            show_extrema: never
+            name_position: below
+            entity: sensor.system_monitor_memory_usage
+            name: Memory
+            color: var(--purple-color)
+          x_grid_opacity: 0.5
+          y_grid_opacity: 0.5
         grid_options:
-          columns: 6
+          columns: full
       - type: tile
         entity: sensor.system_monitor_processor_temperature
         name: Temp
         color: orange
-        features:
-        - type: trend-graph
-          hours_to_show: 6
-        grid_options:
-          columns: 6
-      - type: tile
-        entity: sensor.system_monitor_memory_usage
-        name: Memory
-        icon: mdi:memory
-        color: purple
         features:
         - type: trend-graph
           hours_to_show: 6
