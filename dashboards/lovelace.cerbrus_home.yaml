@@ -231,8 +231,11 @@ config:
           navigation_path: /cerbrus-home/heating
         badges:
         - type: entity
-          entity: sensor.heating_zone_outdoor_temperature
-          icon: mdi:home-thermometer-outline
+          entity: weather.buienradar
+          icon: mdi:thermometer
+          show_state: true
+          show_icon: true
+          state_content: temperature
         - type: entity
           entity: sensor.heating_zone_indoor_humidity
       - type: thermostat

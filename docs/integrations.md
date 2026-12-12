@@ -29,7 +29,7 @@
 
 | Integration | Used for |
 | --- | --- |
-| Buienradar | Weather, temperature condition for the shutters, outdoor temperature on the Heating view (the Bosch value is whole degrees and updates slowly) |
+| Buienradar | Weather, temperature condition for the shutters, outdoor temperature on the Home and Heating views (the Bosch value is whole degrees and updates slowly) |
 | Met.no | Default weather entity |
 | Twente Milieu | Waste pickup dates |
 | Google Calendar | Calendars |
