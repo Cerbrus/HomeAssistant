@@ -981,3 +981,28 @@
           interruption-level: time-sensitive
         url: /cerbrus-home/pis
   mode: single
+- id: '1797083897355'
+  alias: Notifications - Heating unreachable
+  description: Notifies the phone when the Bosch thermostat has been unavailable for
+    30 minutes. It keeps heating on its own program without the cloud; a crossed-out
+    globe on its display usually clears after lifting it off its wall plate for a
+    moment.
+  triggers:
+  - alias: Thermostat has been unavailable for 30 minutes
+    trigger: state
+    entity_id: climate.heating_zone
+    to: unavailable
+    for:
+      minutes: 30
+  conditions: []
+  actions:
+  - alias: Notify the phone that the thermostat is unreachable
+    action: notify.mobile_app_iphone_michiel
+    data:
+      title: Thermostat unreachable
+      message: Home Assistant has had no data from the Bosch thermostat for 30 minutes.
+        It keeps heating on its program. If it shows a crossed-out globe, lift it
+        off its wall plate for a moment.
+      data:
+        url: /cerbrus-home/heating
+  mode: single
