@@ -5,7 +5,7 @@ import sys
 from collections import Counter
 from datetime import datetime, timedelta
 
-from proxy_common import locations, probes
+from proxy_common import blocked_since, locations, probes
 
 IP_BANS = "/config/ip_bans.yaml"
 TOP = 5
@@ -54,12 +54,18 @@ def main():
     midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
     day_ago = now - timedelta(hours=24)
 
-    today = 0
+    blocked = blocked_since()
+    today = Counter()
     last_hour = 0
     last_day = []
+    blocked_day = 0
     for probe in probes():
+        from_blocked = probe["a"] in blocked and probe["at"] >= blocked[probe["a"]]
         if probe["at"] >= midnight:
-            today += 1
+            today[from_blocked] += 1
+        if from_blocked:
+            blocked_day += probe["at"] >= day_ago
+            continue
         if probe["at"] >= now - timedelta(hours=1):
             last_hour += 1
         if probe["at"] >= day_ago:
@@ -71,9 +77,11 @@ def main():
         [row["name"] for row in addresses] + [probe["a"] for probe in last_day[::-1]], now
     )
     print(json.dumps({
-        "today": today,
+        "today": today[False],
+        "blocked_today": today[True],
         "last_hour": last_hour,
         "last_24h": len(last_day),
+        "blocked_24h": blocked_day,
         "top_address_count": addresses[0]["count"] if addresses else 0,
         "addresses_24h": len({probe["a"] for probe in last_day}),
         "hosts": top(Counter(probe["h"] for probe in last_day)),

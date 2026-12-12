@@ -6,6 +6,7 @@ PROXY = "https://proxy.cerbrus.nl"
 PROBE_LOG = f"{PROXY}/__probes"
 SECRETS = "/config/secrets.yaml"
 GEO_CACHE = "/config/.probe_geo_cache.json"
+BLOCKS = "/config/.proxy_blocks.json"
 GEO_LOOKUP = "http://ip-api.com/batch?fields=status,country,countryCode,city,query"
 GEO_BATCH = 100
 GEO_DAYS = 30
@@ -64,6 +65,18 @@ def login():
     if "token" not in answer:
         raise ProxyError("proxy API login gave no token")
     return answer["token"]
+
+
+def blocked_since():
+    try:
+        with open(BLOCKS, encoding="utf-8") as file:
+            blocked = json.load(file)["blocked"]
+    except (OSError, ValueError, KeyError):
+        return {}
+    return {
+        address: datetime.fromisoformat(block.get("first", block["since"]))
+        for address, block in blocked.items()
+    }
 
 
 def cached_places():

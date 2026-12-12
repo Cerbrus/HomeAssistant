@@ -23,8 +23,10 @@
     icon: mdi:shield-search
     value_template: "{{ value_json.today }}"
     json_attributes:
+      - blocked_today
       - last_hour
       - last_24h
+      - blocked_24h
       - top_address_count
       - addresses_24h
       - hosts

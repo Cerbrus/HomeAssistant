@@ -5,9 +5,8 @@ import json
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 
-from proxy_common import ProxyError, cached_places, call, login, probes
+from proxy_common import BLOCKS, ProxyError, cached_places, call, login, probes
 
-STATE = "/config/.proxy_blocks.json"
 ACCESS_LIST = "Blocked"
 GUARDED_HOSTS = {f"{name}.cerbrus.nl" for name in ("requests", "seerr", "pihole", "pihole1", "pihole2")}
 REFUSED = (401, 403)
@@ -20,14 +19,14 @@ VOLUME_WINDOW = timedelta(hours=24)
 
 def load():
     try:
-        with open(STATE, encoding="utf-8") as file:
+        with open(BLOCKS, encoding="utf-8") as file:
             return json.load(file)
     except (OSError, ValueError):
         return {"blocked": {}, "cleared": {}}
 
 
 def save(state):
-    with open(STATE, "w", encoding="utf-8") as file:
+    with open(BLOCKS, "w", encoding="utf-8") as file:
         json.dump(state, file)
 
 
@@ -123,6 +122,7 @@ def main():
         cleared[address] = now.isoformat()
 
     oldest = (now - BLOCK).isoformat()
+    expired = {address: block for address, block in wanted.items() if block["since"] < oldest}
     wanted = {address: block for address, block in wanted.items() if block["since"] >= oldest}
     cleared = {address: at for address, at in cleared.items() if at >= oldest}
 
@@ -130,7 +130,10 @@ def main():
     try:
         found = offenders({"cleared": cleared}, now)
         for address, offence in found.items():
-            wanted.setdefault(address, {**offence, "since": now.isoformat(timespec="seconds")})
+            since = now.isoformat(timespec="seconds")
+            if address in expired:
+                offence["first"] = expired[address].get("first", expired[address]["since"])
+            wanted.setdefault(address, {**offence, "since": since})
         if set(wanted) != set(state["blocked"]):
             write(wanted)
         state = {"blocked": wanted, "cleared": cleared}

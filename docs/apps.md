@@ -40,8 +40,8 @@ Four files in the `nginx/custom` folder of the proxy's configuration are not man
 
 Two more snippets log a request that no proxy host matches as it came in, before its redirect ([ADR-0036](adr/0036-log-requests-before-the-redirect.md)):
 
-- `server_redirect.conf` is included by the redirection host for unknown subdomains and writes its requests to the probe log.
-- `http.conf` holds a server block that catches every request that no proxy host and no redirection host claims: by address, with a foreign host name or without one. It logs the request and redirects to `https://error.cerbrus.nl/404`. It outranks the Default Site of the proxy's interface, so that setting no longer does anything.
+- `server_redirect.conf` is included by the wildcard proxy host for unknown subdomains (`*.cerbrus.nl`, in its custom configuration). It writes its redirects to the probe log, and closes the connection without an answer (444) for a 403: a blocked address or a request refused by Block Common Exploits ([ADR-0049](adr/0049-refuse-blocked-addresses-on-unknown-subdomains.md)). The host carries the access list "Blocked", has no certificate and forwards to a server block in `http.conf` that listens on the loopback address only and gives the 307 to `https://404.cerbrus.nl`.
+- `http.conf` holds a server block that catches every request that no proxy host and no redirection host claims: by address, with a foreign host name or without one. It logs the request and redirects to `https://error.cerbrus.nl/404`. It outranks the Default Site of the proxy's interface, so that setting no longer does anything. It cannot carry an access list, so a blocked address still gets this redirect.
 
 The pages those redirects end on, `404.cerbrus.nl/` and `error.cerbrus.nl/404`, are left out of the log.
 
@@ -51,7 +51,7 @@ The pages those redirects end on, `404.cerbrus.nl/` and `error.cerbrus.nl/404`, 
 
 Two more scripts talk to the proxy's API, with the login in `secrets.yaml` (`npm_identity`, `npm_secret`). `scripts/proxy_common.py` holds what the proxy scripts share.
 
-- `scripts/proxy_block.py` keeps the access list "Blocked" (deny entries, then allow all), which is set on every public proxy host. It adds an address after three refused logins on a guarded host name within an hour ([ADR-0034](adr/0034-block-password-guessing-at-the-proxy.md)) or 500 refused requests within 24 hours ([ADR-0039](adr/0039-block-probing-volume-at-the-proxy.md)), and removes it after seven days. Guarded are the host names of apps with a password login of their own: `requests` and `seerr` (Seerr) and `pihole`, `pihole1` and `pihole2` (the Pi-holes). Its own record is `.proxy_blocks.json` in the configuration folder, not in git.
+- `scripts/proxy_block.py` keeps the access list "Blocked" (deny entries, then allow all), which is set on every public proxy host and on the wildcard host for unknown subdomains. It adds an address after three refused logins on a guarded host name within an hour ([ADR-0034](adr/0034-block-password-guessing-at-the-proxy.md)) or 500 refused requests within 24 hours ([ADR-0039](adr/0039-block-probing-volume-at-the-proxy.md)), and removes it after seven days. Guarded are the host names of apps with a password login of their own: `requests` and `seerr` (Seerr) and `pihole`, `pihole1` and `pihole2` (the Pi-holes). Its own record is `.proxy_blocks.json` in the configuration folder, not in git.
 - `scripts/proxy_certificates.py` reads the certificate that every enabled host name serves ([ADR-0035](adr/0035-check-the-certificates-that-are-served.md)).
 
 A new public proxy host gets the access list "Blocked", an admin-only one "LAN only" ([ADR-0028](adr/0028-media-admin-apps-lan-only.md)).
