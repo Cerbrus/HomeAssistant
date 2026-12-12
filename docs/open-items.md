@@ -24,3 +24,4 @@ Loose ends that are known and not yet handled. Remove an item when it is handled
 ## Network
 
 - **Tuya address reservations** wait for the new modem ([ADR-0017](adr/0017-tuya-dynamic-leases-until-new-modem.md)).
+- **Blocked addresses on unknown subdomains** have not been seen getting a 444 yet; only a request refused by Block Common Exploits was tested. Check the probe log for status 444 from an address in `sensor.proxy_blocked_addresses` ([ADR-0049](adr/0049-refuse-blocked-addresses-on-unknown-subdomains.md)).
