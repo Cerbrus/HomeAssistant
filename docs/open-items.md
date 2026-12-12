@@ -16,6 +16,10 @@ Loose ends that are known and not yet handled. Remove an item when it is handled
 
 - **Energy price helpers** hold purchase fees from a comparison site and the published 2026 energy tax. Check the four `input_number.energy_price_*` values against an invoice, and whether the all-in gas price matches it ([ADR-0024](adr/0024-energy-cost-energyzero-plus-markup.md)).
 
+## Heating
+
+- **Bosch integration deprecations:** Home Assistant warns that the integration still uses the old temperature properties, which stop working in 2027.11, and reads `DeviceInfo` as a dict, which stops working in 2027.12. Update the integration before upgrading Home Assistant to 2027.11.
+
 ## Media
 
 - **Disk space sensors** of Radarr and Transmission read 0. Find out why before putting them on the Media view.
