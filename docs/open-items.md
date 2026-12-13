@@ -27,4 +27,5 @@ Loose ends that are known and not yet handled. Remove an item when it is handled
 
 ## Network
 
+- **Tailscale key** of the Home Assistant Pi expires on 2027-01-25; after that remote administration stops. Disable key expiry for the machine in Tailscale's admin console, or log it in again before then.
 - **Tuya address reservations** wait for the new modem ([ADR-0017](adr/0017-tuya-dynamic-leases-until-new-modem.md)).
