@@ -25,6 +25,7 @@
     json_attributes:
       - blocked_today
       - last_hour
+      - unblocked_hour
       - last_24h
       - blocked_24h
       - top_address_count

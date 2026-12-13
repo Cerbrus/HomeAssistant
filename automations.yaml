@@ -777,14 +777,18 @@
 - id: '1795652823793'
   alias: Security - Unusual probing volume
   description: 'Notifies the phone when probing goes far beyond the usual sweeps:
-    more than 5000 refused requests in total within an hour. A single busy address
-    is blocked by scripts/proxy_block.py instead. Informs only.'
+    more than 5000 refused requests within an hour from addresses that are not
+    blocked. A single busy address is blocked by scripts/proxy_block.py instead,
+    which takes up to a minute; the six minutes let the next count leave its burst
+    out. Informs only.'
   triggers:
-  - alias: The last hour passes 5000 refused requests
+  - alias: The last hour passes 5000 refused requests from addresses not blocked
     trigger: numeric_state
     entity_id: sensor.proxy_probes_today
-    attribute: last_hour
+    attribute: unblocked_hour
     above: 5000
+    for:
+      minutes: 6
   conditions:
   - alias: The sensor was already reporting before this change
     condition: template
@@ -795,8 +799,9 @@
     action: notify.mobile_app_iphone_michiel
     data:
       title: Unusual probing volume
-      message: '{{ state_attr(''sensor.proxy_probes_today'', ''last_hour'') }} requests
-        from outside were refused in the last hour.'
+      message: '{{ state_attr(''sensor.proxy_probes_today'', ''unblocked_hour'')
+        }} requests from addresses that are not blocked were refused in the last
+        hour.'
       data:
         url: /cerbrus-home/security
   mode: single

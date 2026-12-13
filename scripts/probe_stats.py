@@ -57,6 +57,7 @@ def main():
     blocked = blocked_since()
     today = Counter()
     last_hour = 0
+    unblocked_hour = 0
     last_day = []
     blocked_day = 0
     for probe in probes():
@@ -68,6 +69,7 @@ def main():
             continue
         if probe["at"] >= now - timedelta(hours=1):
             last_hour += 1
+            unblocked_hour += probe["a"] not in blocked
         if probe["at"] >= day_ago:
             last_day.append(probe)
 
@@ -80,6 +82,7 @@ def main():
         "today": today[False],
         "blocked_today": today[True],
         "last_hour": last_hour,
+        "unblocked_hour": unblocked_hour,
         "last_24h": len(last_day),
         "blocked_24h": blocked_day,
         "top_address_count": addresses[0]["count"] if addresses else 0,
