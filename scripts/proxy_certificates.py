@@ -14,7 +14,11 @@ UNREADABLE = -1
 
 def host_names():
     hosts = call("nginx/proxy-hosts", login())
-    return sorted({name for host in hosts if host["enabled"] for name in host["domain_names"]})
+    return sorted({
+        name
+        for host in hosts if host["enabled"]
+        for name in host["domain_names"] if not name.startswith("*.")
+    })
 
 
 def served(name, now):
