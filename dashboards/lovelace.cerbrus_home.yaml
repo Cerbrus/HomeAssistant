@@ -194,6 +194,13 @@ config:
       - type: heading
         heading: Media
         icon: mdi:television
+      - type: tile
+        entity: media_player.lg_tv
+        name: LG TV
+        features:
+        - type: media-player-volume-buttons
+        grid_options:
+          columns: 12
       - type: media-control
         entity: media_player.bedroom_tv
         visibility:
@@ -2087,6 +2094,10 @@ config:
         color: amber
         grid_options:
           columns: 12
+      - type: media-control
+        entity: media_player.lg_tv
+        grid_options:
+          columns: full
       - type: media-control
         entity: media_player.bedroom_tv
         grid_options:
