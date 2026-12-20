@@ -58,6 +58,7 @@ Notes:
 | Script | Purpose |
 | --- | --- |
 | `script.toggle_bathroom_fan` | Switches the fan's power off, waits one second, switches it on. Resets the fan's hardware timer; this is intended, see [devices.md](devices.md#bathroom-fan) |
+| `script.lg_tv_open_app` | Opens an app or input on the LG TV (field `source`, the name in the TV's source list). Turns the TV on first when it is off and waits up to 45 seconds for it; mode `restart`, so a second app tapped while the TV starts wins |
 | `script.ha_online_notify_discord` | Posts an embed to Discord with HA version, update status, addresses and disk usage |
 
 ## Climate
