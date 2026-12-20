@@ -201,6 +201,8 @@ config:
         - type: media-player-volume-buttons
         grid_options:
           columns: 12
+        icon_tap_action:
+          action: toggle
       - type: media-control
         entity: media_player.bedroom_tv
         visibility:
