@@ -1977,6 +1977,30 @@ config:
     - type: grid
       cards:
       - type: heading
+        heading: Now playing
+        icon: mdi:play-circle
+      - type: tile
+        entity: sensor.media_cerbrus
+        name: Plex watching
+        icon: mdi:plex
+        color: amber
+        grid_options:
+          columns: 12
+      - type: media-control
+        entity: media_player.lg_tv
+        grid_options:
+          columns: full
+      - type: media-control
+        entity: media_player.bedroom_tv
+        grid_options:
+          columns: full
+      - type: media-control
+        entity: media_player.spotify
+        grid_options:
+          columns: full
+    - type: grid
+      cards:
+      - type: heading
         heading: Upcoming
         icon: mdi:calendar-star
       - type: tile
@@ -2084,30 +2108,6 @@ config:
         icon: mdi:tortoise
         grid_options:
           columns: 6
-    - type: grid
-      cards:
-      - type: heading
-        heading: Now playing
-        icon: mdi:play-circle
-      - type: tile
-        entity: sensor.media_cerbrus
-        name: Plex watching
-        icon: mdi:plex
-        color: amber
-        grid_options:
-          columns: 12
-      - type: media-control
-        entity: media_player.lg_tv
-        grid_options:
-          columns: full
-      - type: media-control
-        entity: media_player.bedroom_tv
-        grid_options:
-          columns: full
-      - type: media-control
-        entity: media_player.spotify
-        grid_options:
-          columns: full
     header:
       layout: responsive
       card:
