@@ -2004,7 +2004,7 @@ config:
           columns: 3
           rows: auto
         card_mod:
-          style: 'ha-card { background: none; border: none; box-shadow: none; }'
+          style: 'ha-card { padding: 8px; }'
       - type: picture
         image: /local/icons/prime-video.webp?v=2
         alt_text: Prime Video
@@ -2019,7 +2019,7 @@ config:
           columns: 3
           rows: auto
         card_mod:
-          style: 'ha-card { background: none; border: none; box-shadow: none; }'
+          style: 'ha-card { padding: 8px; }'
       - type: picture
         image: /local/icons/spotify.webp?v=2
         alt_text: Spotify
@@ -2034,7 +2034,7 @@ config:
           columns: 3
           rows: auto
         card_mod:
-          style: 'ha-card { background: none; border: none; box-shadow: none; }'
+          style: 'ha-card { padding: 8px; }'
       - type: picture
         image: /local/icons/youtube.webp?v=2
         alt_text: YouTube
@@ -2049,7 +2049,7 @@ config:
           columns: 3
           rows: auto
         card_mod:
-          style: 'ha-card { background: none; border: none; box-shadow: none; }'
+          style: 'ha-card { padding: 8px; }'
       - type: media-control
         entity: media_player.bedroom_tv
         grid_options:
