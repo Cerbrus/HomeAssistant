@@ -1990,10 +1990,9 @@ config:
         entity: media_player.lg_tv
         grid_options:
           columns: full
-      - type: custom:mushroom-template-card
-        primary: Plex
-        picture: /local/icons/plex.webp
-        vertical: true
+      - type: picture
+        image: /local/icons/plex.webp?v=2
+        alt_text: Plex
         tap_action:
           action: perform-action
           perform_action: script.lg_tv_open_app
@@ -2003,11 +2002,12 @@ config:
           action: none
         grid_options:
           columns: 3
-          rows: 2
-      - type: custom:mushroom-template-card
-        primary: Prime Video
-        picture: /local/icons/prime-video.webp
-        vertical: true
+          rows: auto
+        card_mod:
+          style: 'ha-card { background: none; border: none; box-shadow: none; }'
+      - type: picture
+        image: /local/icons/prime-video.webp?v=2
+        alt_text: Prime Video
         tap_action:
           action: perform-action
           perform_action: script.lg_tv_open_app
@@ -2017,11 +2017,12 @@ config:
           action: none
         grid_options:
           columns: 3
-          rows: 2
-      - type: custom:mushroom-template-card
-        primary: Spotify
-        picture: /local/icons/spotify.webp
-        vertical: true
+          rows: auto
+        card_mod:
+          style: 'ha-card { background: none; border: none; box-shadow: none; }'
+      - type: picture
+        image: /local/icons/spotify.webp?v=2
+        alt_text: Spotify
         tap_action:
           action: perform-action
           perform_action: script.lg_tv_open_app
@@ -2031,11 +2032,12 @@ config:
           action: none
         grid_options:
           columns: 3
-          rows: 2
-      - type: custom:mushroom-template-card
-        primary: YouTube
-        picture: /local/icons/youtube.webp
-        vertical: true
+          rows: auto
+        card_mod:
+          style: 'ha-card { background: none; border: none; box-shadow: none; }'
+      - type: picture
+        image: /local/icons/youtube.webp?v=2
+        alt_text: YouTube
         tap_action:
           action: perform-action
           perform_action: script.lg_tv_open_app
@@ -2045,7 +2047,9 @@ config:
           action: none
         grid_options:
           columns: 3
-          rows: 2
+          rows: auto
+        card_mod:
+          style: 'ha-card { background: none; border: none; box-shadow: none; }'
       - type: media-control
         entity: media_player.bedroom_tv
         grid_options:
