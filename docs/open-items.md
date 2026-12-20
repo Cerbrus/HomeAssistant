@@ -28,4 +28,5 @@ Loose ends that are known and not yet handled. Remove an item when it is handled
 ## Network
 
 - **Tailscale key** of the Home Assistant Pi expires on 2027-01-25; after that remote administration stops. Disable key expiry for the machine in Tailscale's admin console, or log it in again before then.
+- **LG TV on a cable:** at the switch to the new network the TV moves from Wi-Fi to a cable and gets its address on the wired MAC. Change the MAC of the Wake on LAN entry behind `button.lg_tv_wake` to the wired one at the same time (the network guide has it), then turn the TV off and wake it from Home Assistant.
 - **Tuya address reservations** wait for the new modem ([ADR-0017](adr/0017-tuya-dynamic-leases-until-new-modem.md)).
