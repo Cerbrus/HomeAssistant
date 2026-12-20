@@ -1986,8 +1986,13 @@ config:
         color: amber
         grid_options:
           columns: 12
-      - type: media-control
+      - type: custom:mini-media-player
         entity: media_player.lg_tv
+        name: LG TV
+        artwork: cover
+        source: icon
+        hide:
+          power_state: false
         grid_options:
           columns: full
       - type: picture
@@ -2090,12 +2095,22 @@ config:
             ha-card:hover { box-shadow: 0 0 12px 2px #ff0000; }
 
             '
-      - type: media-control
+      - type: custom:mini-media-player
         entity: media_player.bedroom_tv
+        name: Bedroom TV
+        artwork: cover
+        source: icon
+        hide:
+          power_state: false
         grid_options:
           columns: full
-      - type: media-control
+      - type: custom:mini-media-player
         entity: media_player.spotify
+        name: Spotify
+        artwork: cover
+        source: full
+        hide:
+          power_state: false
         grid_options:
           columns: full
     - type: grid

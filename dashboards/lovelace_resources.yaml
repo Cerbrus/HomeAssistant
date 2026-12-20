@@ -32,3 +32,6 @@ items:
 - id: 18c771862cd34565bb7d66088dfa4467
   url: /local/community/range-slider-card/range-slider-card.js?v=1447559307-v0.3.1
   type: module
+- id: 9a968d15b9b24896b3cf8e1d644591cc
+  url: /local/community/mini-media-player/mini-media-player-bundle.js?v=148520838-v1.17.0
+  type: module

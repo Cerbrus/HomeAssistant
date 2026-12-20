@@ -56,6 +56,7 @@ One file per decision, numbered in the order the decisions were taken. A decisio
 | [0048](0048-graphs-statistics-graph-chart-card-on-every-view.md) | 2026-12-12 | Draw the graphs on every view with Statistics Graph Chart Card | Recorded |
 | [0049](0049-refuse-blocked-addresses-on-unknown-subdomains.md) | 2026-12-12 | Refuse blocked addresses on unknown subdomains and count them apart | Recorded |
 | [0050](0050-rate-limit-unknown-host-names.md) | 2026-12-14 | Rate limit unknown host names and leave blocked addresses out of the volume notification | Recorded |
+| [0051](0051-media-players-mini-media-player.md) | 2026-12-20 | Show the media players with Mini Media Player | Recorded |
 
 "Backfilled" ADRs were written on 2026-11-21 from the configuration and git history, and their rationale was confirmed by the owner afterwards; the date is when the decision took effect.
 
