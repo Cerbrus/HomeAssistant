@@ -2004,7 +2004,17 @@ config:
           columns: 3
           rows: auto
         card_mod:
-          style: 'ha-card { padding: 8px; }'
+          style: 'ha-card { padding: 8px; transition: transform .1s, border-color .2s, box-shadow .2s; }
+
+            ha-card:active { transform: scale(0.95); }
+
+            img { transition: transform .2s; }
+
+            ha-card:hover img { transform: scale(1.05); }
+
+            ha-card:hover { box-shadow: 0 0 12px 2px #e5a00d; }
+
+            '
       - type: picture
         image: /local/icons/prime-video.webp?v=2
         alt_text: Prime Video
@@ -2019,7 +2029,17 @@ config:
           columns: 3
           rows: auto
         card_mod:
-          style: 'ha-card { padding: 8px; }'
+          style: 'ha-card { padding: 8px; transition: transform .1s, border-color .2s, box-shadow .2s; }
+
+            ha-card:active { transform: scale(0.95); }
+
+            img { transition: transform .2s; }
+
+            ha-card:hover img { transform: scale(1.05); }
+
+            ha-card:hover { box-shadow: 0 0 12px 2px #0a7aff; }
+
+            '
       - type: picture
         image: /local/icons/spotify.webp?v=2
         alt_text: Spotify
@@ -2034,7 +2054,17 @@ config:
           columns: 3
           rows: auto
         card_mod:
-          style: 'ha-card { padding: 8px; }'
+          style: 'ha-card { padding: 8px; transition: transform .1s, border-color .2s, box-shadow .2s; }
+
+            ha-card:active { transform: scale(0.95); }
+
+            img { transition: transform .2s; }
+
+            ha-card:hover img { transform: scale(1.05); }
+
+            ha-card:hover { box-shadow: 0 0 12px 2px #1ed760; }
+
+            '
       - type: picture
         image: /local/icons/youtube.webp?v=2
         alt_text: YouTube
@@ -2049,7 +2079,17 @@ config:
           columns: 3
           rows: auto
         card_mod:
-          style: 'ha-card { padding: 8px; }'
+          style: 'ha-card { padding: 8px; transition: transform .1s, border-color .2s, box-shadow .2s; }
+
+            ha-card:active { transform: scale(0.95); }
+
+            img { transition: transform .2s; }
+
+            ha-card:hover img { transform: scale(1.05); }
+
+            ha-card:hover { box-shadow: 0 0 12px 2px #ff0000; }
+
+            '
       - type: media-control
         entity: media_player.bedroom_tv
         grid_options:
