@@ -777,10 +777,10 @@
 - id: '1795652823793'
   alias: Security - Unusual probing volume
   description: 'Notifies the phone when probing goes far beyond the usual sweeps:
-    more than 5000 refused requests within an hour from addresses that are not
-    blocked. A single busy address is blocked by scripts/proxy_block.py instead,
-    which takes up to a minute; the six minutes let the next count leave its burst
-    out. Informs only.'
+    more than 5000 refused requests within an hour from addresses that are not blocked.
+    A single busy address is blocked by scripts/proxy_block.py instead, which takes
+    up to a minute; the six minutes let the next count leave its burst out. Informs
+    only.'
   triggers:
   - alias: The last hour passes 5000 refused requests from addresses not blocked
     trigger: numeric_state
@@ -799,9 +799,8 @@
     action: notify.mobile_app_iphone_michiel
     data:
       title: Unusual probing volume
-      message: '{{ state_attr(''sensor.proxy_probes_today'', ''unblocked_hour'')
-        }} requests from addresses that are not blocked were refused in the last
-        hour.'
+      message: '{{ state_attr(''sensor.proxy_probes_today'', ''unblocked_hour'') }}
+        requests from addresses that are not blocked were refused in the last hour.'
       data:
         url: /cerbrus-home/security
   mode: single
@@ -1010,4 +1009,17 @@
         off its wall plate for a moment.
       data:
         url: /cerbrus-home/heating
+  mode: single
+- id: '1797800427935'
+  alias: Media - Wake LG TV
+  description: The TV does not listen on the network in standby, so a turn on request
+    sends a Wake on LAN packet.
+  triggers:
+  - trigger: webostv.turn_on
+    entity_id: media_player.lg_tv
+  conditions: []
+  actions:
+  - action: button.press
+    target:
+      entity_id: button.lg_tv_wake
   mode: single
