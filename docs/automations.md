@@ -29,6 +29,7 @@ All automations are created in the UI and stored in `automations.yaml`.
 | Notifications - Waste pickup tomorrow | 19:00 | A Twente Milieu pickup date is tomorrow | Notifies the phone which bins go out |
 | Media - Remove fake downloads | Every minute | | Runs `shell_command.arr_guard`; writes a logbook entry when something was removed |
 | Media - Protect indexers | 04:30 | | Runs `shell_command.arr_guard_indexers`; writes a logbook entry when an indexer was changed |
+| Media - Wake LG TV | Turn on requested for `media_player.lg_tv` | | Presses `button.lg_tv_wake` |
 | Media - Search missing | Monday 03:00 | | Runs `shell_command.arr_guard_search`, which starts a search for all missing monitored items in Sonarr and Radarr; writes a logbook entry |
 | Herinnering energieleverancier 5 januari 2027 | 09:00 | The date is 4 or 5 January 2027 | Notifies the phone to compare energy suppliers again. One-off; delete it afterwards |
 | Herinnering NS abonnement opzeggen 16 december 2026 | 09:00 | The date is 16 December 2026 | Notifies the phone to cancel the NS subscription. One-off; delete it afterwards |

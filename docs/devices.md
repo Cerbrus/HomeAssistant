@@ -15,6 +15,7 @@
 | Living Room | Shutter - Back | Tuya Local | `cover.shutter_back` |
 | Living Room | Shutter - Front | Tuya Local | `cover.shutter_front` |
 | Living Room | Living Room TV | Google Cast, Android TV Remote | Chromecast. `media_player.living_room_tv` (Cast: playback and casting), `media_player.living_room_tv_remote` and `remote.living_room_tv` (Android TV Remote: remote control, apps) |
+| Living Room | LG TV | LG webOS TV, Wake on LAN | 55UJ634V-ZD, an older webOS model. `media_player.lg_tv` (power off, volume, sources, apps), `switch.lg_tv_screen` (disabled by the integration), `button.lg_tv_wake`. In standby the TV does not listen on the network, so turning it on sends a Wake on LAN packet (automation Media - Wake LG TV); this needs **Mobile TV On** switched on in the TV's settings |
 | Living Room | HomeBase | Anker eufy Home Security | HomeBase 2: alarm panel, siren, storage |
 | Front of house | Lights - Front Entrance | Tuya Local | Switched at sunset and sunrise |
 | Front of house | Doorbell | Anker eufy Home Security | Video Doorbell Dual, behind the HomeBase. `camera.doorbell`, `event.doorbell_doorbell`, `event.doorbell_detection` |

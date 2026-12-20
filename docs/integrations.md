@@ -13,6 +13,8 @@
 | MQTT | Core | UI | Mosquitto broker |
 | Forecast.Solar | Core | UI | Solar production forecast |
 | Google Cast, Android TV Remote | Core | UI | Living room TV (Chromecast) |
+| LG webOS TV | Core | UI | LG TV in the living room |
+| Wake on LAN | Core | UI | Turning the LG TV on from standby (`button.lg_tv_wake`) |
 | Spotify | Core | UI | Music playback |
 | OctoPrint | Core | UI | 3D printer, unavailable while the printer is off |
 | IPP | Core | UI | Printer ink levels |
