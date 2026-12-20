@@ -12,7 +12,7 @@
 | DSMR Reader | Core, over MQTT | UI | Smart meter: electricity and gas |
 | MQTT | Core | UI | Mosquitto broker |
 | Forecast.Solar | Core | UI | Solar production forecast |
-| Google Cast, Android TV Remote | Core | UI | Living room TV (Chromecast) |
+| Google Cast, Android TV Remote | Core | UI | Bedroom TV (Chromecast) |
 | LG webOS TV | Core | UI | LG TV in the living room |
 | Wake on LAN | Core | UI | Turning the LG TV on from standby (`button.lg_tv_wake`) |
 | Spotify | Core | UI | Music playback |

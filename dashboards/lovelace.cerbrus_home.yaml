@@ -195,19 +195,19 @@ config:
         heading: Media
         icon: mdi:television
       - type: media-control
-        entity: media_player.living_room_tv
+        entity: media_player.bedroom_tv
         visibility:
         - condition: state
-          entity: media_player.living_room_tv
+          entity: media_player.bedroom_tv
           state_not: 'off'
         - condition: state
-          entity: media_player.living_room_tv
+          entity: media_player.bedroom_tv
           state_not: unavailable
         grid_options:
           columns: full
       - type: tile
-        entity: media_player.living_room_tv_remote
-        name: TV
+        entity: media_player.bedroom_tv_remote
+        name: Bedroom TV
         features:
         - type: media-player-volume-buttons
         grid_options:
@@ -2088,7 +2088,7 @@ config:
         grid_options:
           columns: 12
       - type: media-control
-        entity: media_player.living_room_tv
+        entity: media_player.bedroom_tv
         grid_options:
           columns: full
       - type: media-control
