@@ -1023,3 +1023,70 @@
     target:
       entity_id: button.lg_tv_wake
   mode: single
+- id: '1797895214851'
+  alias: Notifications - Network device offline
+  description: 'Notifies the phone when an access point or network switch has not
+    answered a ping for five minutes. Skipped while the internet is down: the push
+    could not leave the house, and Notifications - Internet was down reports that
+    afterwards.'
+  triggers:
+  - alias: An access point or switch is offline for five minutes
+    trigger: state
+    entity_id:
+    - binary_sensor.access_point_living_room
+    - binary_sensor.access_point_attic
+    - binary_sensor.switch_meter_cupboard
+    - binary_sensor.switch_attic
+    to: 'off'
+    for:
+      minutes: 5
+  conditions:
+  - alias: The internet is up
+    condition: state
+    entity_id: binary_sensor.internet
+    state: 'on'
+  actions:
+  - alias: Notify which devices are offline
+    action: notify.mobile_app_iphone_michiel
+    data:
+      title: Network device offline
+      message: '{{ expand(''binary_sensor.access_point_living_room'', ''binary_sensor.access_point_attic'',
+        ''binary_sensor.switch_meter_cupboard'', ''binary_sensor.switch_attic'') |
+        selectattr(''state'', ''eq'', ''off'') | map(attribute=''name'') | join(''\n'')
+        }}'
+      data:
+        tag: network-device-offline
+        push:
+          interruption-level: time-sensitive
+        url: /cerbrus-home/system
+  mode: queued
+  max: 4
+- id: '1797895215313'
+  alias: Notifications - Internet was down
+  description: Notifies the phone afterwards how long the internet was down, once
+    it has been back for a minute. Outages shorter than two minutes are left out.
+  triggers:
+  - alias: The internet is back for a minute
+    trigger: state
+    entity_id: binary_sensor.internet
+    from: 'off'
+    to: 'on'
+    for:
+      minutes: 1
+  conditions:
+  - alias: The outage lasted at least two minutes
+    condition: template
+    value_template: '{{ (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds()
+      >= 120 }}'
+  actions:
+  - alias: Notify how long the internet was down
+    action: notify.mobile_app_iphone_michiel
+    data:
+      title: Internet was down
+      message: '{% set start = trigger.from_state.last_changed %}{% set end = trigger.to_state.last_changed
+        %}Down for {{ ((end - start).total_seconds() / 60) | round }} minutes, from
+        {{ (start | as_local).strftime(''%a %H:%M'') }} to {{ (end | as_local).strftime(''%a
+        %H:%M'') }}.'
+      data:
+        url: /cerbrus-home/system
+  mode: single
