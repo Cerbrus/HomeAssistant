@@ -2690,6 +2690,54 @@ config:
           y_grid_opacity: 0.5
         grid_options:
           columns: full
+      - type: tile
+        entity: binary_sensor.internet
+        name: Internet
+        icon: mdi:web
+        grid_options:
+          columns: 6
+        color: green
+      - type: tile
+        entity: sensor.internet_round_trip_time_average
+        name: Latency
+        icon: mdi:timer-outline
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.gateway
+        name: Gateway
+        icon: mdi:router-network
+        grid_options:
+          columns: 12
+        color: green
+      - type: tile
+        entity: binary_sensor.access_point_living_room
+        name: AP living room
+        icon: mdi:access-point
+        grid_options:
+          columns: 6
+        color: green
+      - type: tile
+        entity: binary_sensor.access_point_attic
+        name: AP attic
+        icon: mdi:access-point
+        grid_options:
+          columns: 6
+        color: green
+      - type: tile
+        entity: binary_sensor.switch_meter_cupboard
+        name: Switch cupboard
+        icon: mdi:switch
+        grid_options:
+          columns: 6
+        color: green
+      - type: tile
+        entity: binary_sensor.switch_attic
+        name: Switch attic
+        icon: mdi:switch
+        grid_options:
+          columns: 6
+        color: green
       - type: heading
         heading: Config repository
         icon: mdi:git

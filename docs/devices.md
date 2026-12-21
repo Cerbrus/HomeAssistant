@@ -28,6 +28,9 @@
 | Network | Pi-hole 1 | Pi-hole | Entities `*.network_pi_hole_1_*`, blocking switch `switch.network_pi_hole_1` |
 | Network | Pi-hole 2 | Pi-hole | Entities `*.network_pi_hole_2_*`, blocking switch `switch.network_pi_hole_2` |
 | Network | Pi-hole display | Generic Camera | `camera.pi_hole_display`, shown top left on the System view; a tap opens the picture, a long press draws a new one through `rest_command.pi_hole_display_refresh` |
+| Network | Internet, Gateway | Ping | `binary_sensor.internet`, `sensor.internet_round_trip_time_average`, `binary_sensor.gateway` |
+| Network | Access point - Living Room, Access point - Attic | Ping | UniFi U7 Lite. `binary_sensor.access_point_living_room`, `binary_sensor.access_point_attic` |
+| Network | Switch - Meter cupboard, Switch - Attic | Ping | TP-Link T1600G-28TS and TL-SG108E. `binary_sensor.switch_meter_cupboard`, `binary_sensor.switch_attic` |
 | Media | Plex server, Radarr, Sonarr, Transmission | Plex Media Server, Radarr, Sonarr, Transmission | Service devices of the media apps |
 | No area | EasyControl gateway, heating zone, boiler, hot water tank | Bosch | |
 | No area | Solar inverter | SolisCloud | |

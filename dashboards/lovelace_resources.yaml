@@ -15,10 +15,10 @@ items:
   url: /local/community/power-flow-card-plus/power-flow-card-plus.js?v=618081815-v0.6.2
   type: module
 - id: e129224fc7904526b1743baca9a61575
-  url: /eufy_home_security/eufy-camera-card.js?v=9ffbc2d8
+  url: /eufy_home_security/eufy-camera-card.js?v=1ec20987
   type: module
 - id: 68743930758645e7b76ef2d904154d13
-  url: /eufy_home_security/eufy-homebase-card.js?v=563dd3b3
+  url: /eufy_home_security/eufy-homebase-card.js?v=27a1cbba
   type: module
 - id: a091658de4f242d0bf860ef394f1e8e5
   url: /local/community/config-template-card/config-template-card.js?v=172177543-2.4.0

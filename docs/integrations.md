@@ -19,6 +19,7 @@
 | OctoPrint | Core | UI | 3D printer, unavailable while the printer is off |
 | IPP | Core | UI | Printer ink levels |
 | Pi-hole | Core | UI | One entry per Pi-hole (Pi-hole 1 and Pi-hole 2): DNS statistics and the blocking switch. The combined Pi-hole Card on the System view pauses blocking on both through it |
+| Ping | Core | UI | One entry each for the internet (a public DNS server), the gateway, both access points and both network switches: whether they answer, checked every 30 seconds, plus the average latency to the internet ([ADR-0052](adr/0052-watch-the-network-with-ping.md)) |
 | Generic Camera | Core | UI | The screen of the e-paper display on the Pi-hole as a picture, drawn by the display itself with fresh numbers at most every 2 minutes |
 | Raspberry Pi GPIO | Marketplace | `_yaml/switch.yaml` | Cooling fan switch |
 | Plex Media Server | Core | UI | Number of active streams; a media player per client while it plays |
