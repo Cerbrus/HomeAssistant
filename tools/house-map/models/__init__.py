@@ -1,4 +1,4 @@
-from . import bathroom, decoration, laundry, office, seating, storage
+from . import bathroom, decoration, laundry, office, seating, stairs, storage
 from .symbols import symbols
 
 MODELS = {
@@ -26,8 +26,11 @@ MODELS = {
     "shower-niche": bathroom.shower_niche(),
     "side-desk": office.side_desk(),
     "sofa": seating.sofa(),
-    "stair-trim": decoration.stair_trim(),
+    "stair-trim": stairs.parapet_trim(),
     "storage-rack": storage.storage_rack(),
+    "stringer-garden": stairs.stringer_garden(),
+    "stringer-side": stairs.stringer_side(),
+    "stringer-street": stairs.stringer_street(),
     "sword": decoration.sword(),
     "tap": bathroom.tap(),
     "track-light": decoration.track_light(),

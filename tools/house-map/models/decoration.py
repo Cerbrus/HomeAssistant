@@ -104,11 +104,6 @@ def sword():
     return model(30, 6, 134.2, parts)
 
 
-def stair_trim():
-    outline = [[0, 0], [13, 0], [13, 137], [2, 137], [2, 91], [0, 91]]
-    return model(13, 137, 4, [{"extrude": {"polygon": outline, "height": 4}, "position": [0, 0, 0], "concave": True}])
-
-
 def hat(colour):
     return model(30, 12, 30, [disc(15, 15, 15, 0, 1.5, colour), disc(15, 15, 8.5, 1.5, 11, colour, 0.8)])
 

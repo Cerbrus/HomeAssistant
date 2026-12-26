@@ -62,6 +62,8 @@ INFO = {"tap_action": {"action": "more-info"}}
 HEAT = {"entity": "climate.heating_zone", "activeColor": "#ff8a50", "tap_action": {"action": "more-info"}}
 TOGGLE = {"tap_action": {"action": "toggle"}, "hold_action": {"action": "more-info"}, "activeColor": "#ffd54f"}
 
+STAIR_WOOD, ALUMINIUM, ANTHRACITE = "#c2a27a", "#c3c8cd", "#3a3f45"
+
 f = Floor("first")
 f.shell()
 for rect in ((349, 30, 359, 299), (349, 289, 627, 299), (391, 289, 401, 529), (30, 388, 401, 398), (396, 519, 522, 529), (512, 519, 522, 575), (512, 565, 627, 575), (526, 299, 536, 354), (526, 344, 627, 354), (64, 346, 68, 388), (30, 346, 68, 350), (593, 299, 597, 344)):
@@ -116,10 +118,12 @@ f.put("block", 536, 320, 593, 322, 172, 2, "#8b8f94")
 
 f.put("block", 412, 310, 480, 450, 0, 1, "#1d1e20")
 for y, h in ((321, 14), (344, 11), (364, 12), (385, 11), (405, 11), (425, 14)): f.put("block", 412, y, 480, y + h, .2, 1.3, "#b7a468")
-f.put("block", 522, 430, 531, 565, -26, 116, W)
-f.put("stair-trim", 520, 428, 533, 565, 90, 4, OAK)
-f.put("block", 520, 428, 533, 431, 0, 90, OAK)
-f.put("block", 529, 354, 531, 430, -26, 25.5, W)
+f.put("block", 522, 458.5, 531, 565, -26, 116, W)
+f.put("block", 522, 449.5, 531, 458.5, -26, 116, ANTHRACITE, id="stair-pole-top")
+f.put("stair-trim", 520, 446.5, 533, 565, 90, 4, OAK)
+f.put("block", 520, 446.5, 533, 449.5, 0, 90, OAK)
+f.put("block", 529, 354, 531, 449.5, -30, 29.5, STAIR_WOOD)
+f.put("block", 527, 354, 531.3, 446.5, -.5, 1, ALUMINIUM)
 f.put("block", 531, 344, 627, 354, -26, 25.4, W)
 f.put("block", 531, 557, 627, 565, -26, 20, W)
 f.put("block", 531, 555, 627, 565, -6, 6, OAK)
@@ -211,6 +215,11 @@ g.raw("tap", 539, 953, 4, 13, 86, 16, chrome, id="tap-toilet", angle=270)
 g.raw("block", 588, 962, 52, 24, 142, 3, OAK, id="toilet-sill")
 g.raw("block", 553, 999, 34, 9, 88, 34, "#26292d", id="mailbox", outside="always")
 g.raw("block", 524, 999, 9, 9, 196, 12, "#c9a24a", **OUT)
+
+for name, x, y, w, angle in (("street", 590, 861.7, 100, 0), ("side", 638.7, 764, 198, 90), ("garden", 590, 666.3, 100, 0)):
+    kind = f"stringer-{name}"
+    g.raw(kind, x, y, w, 3, 0, MODELS[kind]["size"]["height"], ANTHRACITE, id=kind, angle=angle)
+g.raw("block", X(526.5), Y(454), 9, 9, 0, 249, ANTHRACITE, id="stair-pole")
 
 u = Floor("outside-first")
 u.raw("block", 176, 996.5, 285, 3, -19, 88, green, **OUT)

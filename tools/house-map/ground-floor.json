@@ -41,7 +41,7 @@
     {"id": "o4", "type": "door", "x": 464, "y": 27.5, "length": 99, "angle": 0, "motion": "fixed"},
     {"id": "o5", "type": "door", "x": 461, "y": 980, "length": 97, "angle": 0, "motion": "fixed"},
     {"id": "o6", "type": "door", "x": 508, "y": 330, "length": 117, "angle": 0, "motion": "slide", "inactiveColor": "#2b2f35", "panes": {"rows": 4}, "offset": -17.5},
-    {"id": "o7", "type": "door", "x": 467, "y": 660, "length": 84, "angle": 0, "motion": "fixed", "inactiveColor": "#3a3f45", "panes": {"rows": 4}},
+    {"id": "o7", "type": "door", "x": 492.5, "y": 660, "length": 84, "angle": 0, "motion": "fixed", "inactiveColor": "#3a3f45", "panes": {"rows": 4}},
     {"id": "o8", "type": "door", "x": 515.5, "y": 918, "length": 84, "angle": 90, "motion": "fixed", "inactiveColor": "#3a3f45"},
     {"id": "o9", "type": "door", "x": 539, "y": 715, "length": 76, "angle": 90, "motion": "fixed", "inactiveColor": "#3a3f45"},
     {"id": "o0a", "type": "window", "x": 75.5, "y": 330, "length": 53, "angle": 0, "motion": "fixed", "shutterEntity": "cover.shutter_back", "showShutterIcon": false, "tap_action": {"action": "more-info"}, "sill": 0.22, "openingHeight": 175},

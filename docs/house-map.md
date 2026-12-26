@@ -11,7 +11,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | `www/house-map.js` | The built renderer with the furniture models in it. Generated, never edited by hand |
 | `tools/house-map/house.py` | The generator: first floor, attic, outside, roof and markers |
 | `tools/house-map/ground-floor.json` | The ground floor and the card's options, in the card's own format |
-| `tools/house-map/models/` | The furniture models by theme (`seating`, `storage`, `office`, `bathroom`, `laundry`, `decoration`). `__init__.py` lists them all, `parts.py` has the helpers and shared colours, `symbols.py` the 2D symbols |
+| `tools/house-map/models/` | The furniture models by theme (`seating`, `storage`, `office`, `bathroom`, `laundry`, `stairs`, `decoration`). `__init__.py` lists them all, `parts.py` has the helpers and shared colours, `symbols.py` the 2D symbols |
 | `tools/house-map/src/orbit.js` | Hooks into the card: camera, gestures, buttons, markers, floor changes |
 | `tools/house-map/src/house.js` | Turns the card's configuration into walls, openings, furniture and roof |
 | `tools/house-map/src/sketch.js` | Collects faces and edges into geometry |
@@ -67,6 +67,8 @@ Things that look like mistakes but are right:
 
 - The floor heating's pipes run from the shower to the bathroom only through the shower's door opening, never under the wall with the washbasin.
 - The stairwell has a ledge with an oak shelf on the bathroom side only.
+- The door between the hall and the kitchen fills the whole gap between the meter cupboard and the cupboard under the stairs.
+- The gray pole, the end of the half-wall and the point where the steps come together are in one place.
 - The oak trim on the wall at the top of the stairs runs on past the start of the bathroom wall, to the end of the stairwell.
 - The mailbox is drawn on the ground floor too; the other outside pieces are not.
 
