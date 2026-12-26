@@ -24,6 +24,8 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 
 - Drag to turn and tilt, scroll or pinch to zoom, drag with the middle button, Shift or two fingers to move. A tap on a room zooms to it, a second tap goes back. The rotate buttons turn a quarter; Reset view returns to the start.
 - **Normal** draws see-through walls, **Solid walls** draws them closed and cuts the outer walls between the viewer and the rooms to half their height; an inner wall that ends at a lowered outer wall slopes down to it over 125 cm (`RAMP` in `house.js`), **Line art** draws lines only.
+- In **Normal** the walls of a floor are merged into one shape (`buildShell` in `house.js`), so nothing shows where walls meet. This needs walls that run along `x` or `y`; a slanted wall is not supported there.
+- Faces that can never be seen are left out: undersides, and faces of furniture that lie inside or against another part of the same model (`bury` in `house.js`). Small round parts get fewer sides, and the lines of **Line art** are only prepared once that style is opened.
 - The stairs, the cupboard under them and the doors of the meter cupboard and the boiler cabinet are solid, and turn see-through while the view is within 45 degrees of looking straight at the cupboard behind them (`reveal`, below).
 - Changing floors keeps the angle and moves the centre of rotation to that floor. The floors below stay visible.
 - The browser remembers the style, and the view of each floor.

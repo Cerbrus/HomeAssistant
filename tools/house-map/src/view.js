@@ -377,12 +377,19 @@ export class View {
 
   veil({ sketch, reveal, seeThrough }) {
     const faded = [glassy(), glassy()];
-    const [body, clear, lines] = [drawn(sketch.opaque.geometry(), this.solid, 4), drawn(sketch.clear.geometry(), faded[1], 4), drawn(sketch.edgeGeometry(), this.ink, 3)];
+    const [body, clear, lines] = [drawn(sketch.opaque.geometry(), this.solid, 4), drawn(sketch.clear.geometry(), faded[1], 4), this.strokes(sketch)];
     const mask = drawn(body.geometry, this.mask, 3);
     return { reveal, seeThrough, shown: 1, faded, body, clear, mask, whole: this.solid, meshes: [body, clear, lines, mask] };
   }
 
+  strokes(sketch) {
+    const mesh = drawn(new BufferGeometry(), this.ink, 3);
+    this.unwritten.push([mesh, sketch]);
+    return mesh;
+  }
+
   load({ sketch, walls, veils, radius, tall }) {
+    this.unwritten = [];
     for (const { geometry } of [this.opaque, this.clear, this.wavy, this.handles, this.lines, ...this.shell.children, ...(this.veils ?? []).flatMap(({ meshes }) => meshes), ...this.picks.children].filter(Boolean)) geometry.dispose();
     const { properties } = this.renderer;
     for (const material of [...this.walls.flatMap(({ materials }) => Object.values(materials)), ...(this.veils ?? []).flatMap(({ faded }) => faded), ...this.mirrors.map(({ material }) => material)]) {
@@ -397,7 +404,7 @@ export class View {
     this.opaque = drawn(sketch.opaque.geometry(), this.solid, 0);
     this.clear = drawn(sketch.clear.geometry(), this.glass, 2);
     this.clear.geometry.setIndex(Array.from({ length: sketch.clear.count }, (_, i) => i));
-    this.lines = drawn(sketch.edgeGeometry(), this.ink, 3);
+    this.lines = this.strokes(sketch);
     this.wavy = this.rippled(sketch, this.ripples);
     this.handles = drawn(sketch.front.geometry(), this.front, 1.5);
     this.veils = veils.map((veil) => this.veil(veil));
@@ -503,6 +510,7 @@ export class View {
     this.wavy.material = lineArt ? this.paper : this.ripples;
     this.wavy.visible = !solid;
     this.lines.visible = lineArt;
+    if (lineArt) for (const [mesh, sketch] of this.unwritten.splice(0)) mesh.geometry = sketch.edgeGeometry();
     this.handles.material = lineArt ? this.paper : this.front;
     this.handles.visible = !solid;
     for (const { always, materials, parts } of this.walls) {

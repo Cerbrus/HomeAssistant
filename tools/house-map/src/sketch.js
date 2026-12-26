@@ -30,6 +30,7 @@ const unit = (v) => v.map((n) => n / (Math.hypot(...v) || 1));
 export const triangles = (points) => ShapeUtils.triangulateShape(points.map(([x, y]) => new Vector2(x, y)), []);
 
 const LAYER = 2e-7;
+const UNDERSIDE = -0.96;
 
 class Stream {
   constructor(size, moving = []) {
@@ -150,6 +151,7 @@ export class Sketch {
   }
 
   face(flat, normal, colour, alpha = 1, shading = normal, faces = alpha < 1 ? this.clear : this.main) {
+    if (normal[2] < UNDERSIDE) return;
     const points = flat.map((p) => this.raised(p));
     const first = faces.count;
     const foot = this.foot === undefined ? Math.min(...points.map((p) => p[2])) : this.foot + this.base;
@@ -177,12 +179,12 @@ export class Sketch {
     this.edges.push(...this.raised(from), ...this.raised(to), ...left, ...right, dot(left, right) < 0.8 ? 1 : 0, ...this.tone);
   }
 
-  solid(bottom, top, colour, { alpha = 1, lines = true, concave = false, lining, sides, back = false, cover = colour } = {}) {
+  solid(bottom, top, colour, { alpha = 1, lines = true, concave = false, lining, sides, open = false, back = false, cover = colour } = {}) {
     const next = (i) => (i + 1) % bottom.length;
     const cap = unit(top.reduce((sum, p, i) => sum.map((v, k) => v + cross(p, top[next(i)])[k]), [0, 0, 0]));
     if (top.reduce((sum, p, i) => sum + dot(minus(p, bottom[i]), cap), 0) < 0) {
       const { length } = bottom;
-      this.solid([...bottom].reverse(), [...top].reverse(), colour, { alpha, lines, concave, lining, cover, back, sides: sides && bottom.map((_, i) => sides[(2 * length - 2 - i) % length]) });
+      this.solid([...bottom].reverse(), [...top].reverse(), colour, { alpha, lines, concave, lining, cover, open, back, sides: sides && bottom.map((_, i) => sides[(2 * length - 2 - i) % length]) });
       return;
     }
     this.order++;
@@ -202,7 +204,7 @@ export class Sketch {
       if (concave) for (const corner of triangles(top.map((p) => plane.map((k) => p[k])))) this.face(corner.map((i) => points[i]), normal, cover, alpha);
       else this.face(points, normal, cover, alpha);
     };
-    if (concave || !lining) end(top, cap);
+    if (!open && (concave || !lining)) end(top, cap);
     if (back) end(bottom, cap.map((n) => -n));
     bottom.forEach((p, i) => {
       const side = [p, bottom[next(i)], top[next(i)], top[i]];
@@ -212,16 +214,17 @@ export class Sketch {
     this.foot = undefined;
   }
 
-  mesh(points, quads, colour) {
+  mesh(points, quads, colour, buried) {
     this.order++;
     const raised = points.map((p) => this.raised(p));
     const foot = Math.min(...raised.map((p) => p[2]));
     const normals = quads.map(([a, b, c, d]) => unit(cross(minus(points[c], points[a]), minus(points[d], points[b]))));
     const smooth = points.map(() => [0, 0, 0]);
     quads.forEach((quad, i) => quad.forEach((k) => { smooth[k] = smooth[k].map((v, axis) => v + normals[i][axis]); }));
+    const seen = normals.map((normal, i) => !buried?.[i] && normal[2] >= UNDERSIDE);
     const sides = new Map();
     quads.forEach((quad, i) => {
-      for (const k of [0, 1, 2, 0, 2, 3].map((corner) => quad[corner])) {
+      if (seen[i]) for (const k of [0, 1, 2, 0, 2, 3].map((corner) => quad[corner])) {
         this.caught?.push(...raised[k]);
         this.main.position.push(...raised[k]);
         this.main.normal.push(...unit(smooth[k]));
@@ -233,8 +236,8 @@ export class Sketch {
       quad.forEach((from, k) => {
         const to = quad[(k + 1) % 4];
         const other = sides.get(`${to} ${from}`);
-        if (other) this.edge(points[from], points[to], other, normals[i]);
-        else sides.set(`${from} ${to}`, normals[i]);
+        if (other === undefined) sides.set(`${from} ${to}`, i);
+        else if (seen[i] || seen[other]) this.edge(points[from], points[to], normals[other], normals[i]);
       });
     });
   }
