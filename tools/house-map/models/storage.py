@@ -1,0 +1,118 @@
+from .parts import BIRCH, OAK, OAK_SHELF, OFF_WHITE, STEEL, box, model
+
+
+def bookcase():
+    d, h, t = 35, 202, 2.5
+    parts = []
+    for x, w, doors in ((0, 90, True), (90, 60, False), (150, 90, True)):
+        parts += [
+            box(x, 0, 0, t, d - 2, h),
+            box(x + w - t, 0, 0, t, d - 2, h),
+            box(x + t, 0, 0, w - 2 * t, 1, h),
+            box(x + t, 1, h - 5, w - 2 * t, d - 3, 5),
+            box(x + t, 1, 0, w - 2 * t, d - 3, 8),
+        ]
+        parts += [box(x + t, 1, z, w - 2 * t, d - 4, t) for z in ((92, 127, 160) if doors else (33, 60, 92, 127, 160))]
+        if not doors:
+            continue
+        for left in (x + 0.4, x + w / 2 + 0.2):
+            wide = w / 2 - 0.6
+            parts += [box(left, d - 2, 8, wide, 1.4, 85)]
+            parts += [
+                box(a, d - 0.6, z, b, 0.6, c)
+                for a, z, b, c in (
+                    (left, 8, 5, 85),
+                    (left + wide - 5, 8, 5, 85),
+                    (left + 5, 8, wide - 10, 5),
+                    (left + 5, 88, wide - 10, 5),
+                )
+            ]
+        parts += [box(x + w / 2 + s, d, 84, 1.2, 1.5, 6, "#8b8f94") for s in (-4, 2.8)]
+    return model(240, d, h, parts)
+
+
+def storage_rack():
+    w, d, h = 80, 40, 180
+    parts = [box(x, y, 0, 2.5, 4, h, OFF_WHITE) for x in (0, w - 2.5) for y in (0, d - 4)]
+    levels = (8, 42, 76, 110, 144, h - 5)
+    parts += [box(2.5, 0, z, w - 5, d, 2.5, OFF_WHITE) for z in levels]
+    parts += [box(x, 3, z + 2.5, 34, d - 5, 20, "#e4e9ec", alpha=0.32) for z in levels[:-1] for x in (4.5, 41.5)]
+    parts += [
+        box(x - 0.5, 2.5, z + 22.5, 35, d - 4, 1.5, "#eaeff2", alpha=0.5) for z in levels[:-1] for x in (4.5, 41.5)
+    ]
+    return model(w, d, h, parts)
+
+
+def cube_cabinet():
+    w, d, h, t, black = 40, 40, 147, 3, "#23262b"
+    parts = [box(0, 0, 0, t, d, h, black), box(w - t, 0, 0, t, d, h, black), box(t, 0, 0, w - 2 * t, 1.5, h, "#1a1c1f")]
+    parts += [box(t, 1.5, z, w - 2 * t, d - 1.5, t, black) for z in (0, 28.8, 57.6, 86.4, 115.2, h - t)]
+    parts += [box(t + 0.4, d - 3, z + t + 0.4, w - 2 * t - 0.8, 2, 25, "#2c3036") for z in (0, 28.8)]
+    return model(w, d, h, parts)
+
+
+def bedside():
+    w, d, h, t = 40, 40, 55, 4
+    parts = [
+        box(0, 0, h - t, w, d, t, OFF_WHITE),
+        box(0, 0, 0, t, d, h - t, OFF_WHITE),
+        box(w - t, 0, 0, t, d, h - t, OFF_WHITE),
+        box(t, 0, 8, w - 2 * t, 1, h - t - 8, OFF_WHITE),
+    ]
+    parts += [box(t, 1, 35, w - 2 * t, d - 4, t / 2, OFF_WHITE), box(t, 1, 8, w - 2 * t, d - 2, t, OFF_WHITE)]
+    return model(w, d, h, parts)
+
+
+def printer_cabinet():
+    inner = "#b9a679"
+    parts = [
+        box(0, 0, 67, 40, 50, 3, BIRCH),
+        box(0, 0, 0, 2.5, 50, 67, BIRCH),
+        box(37.5, 0, 0, 2.5, 50, 67, BIRCH),
+        box(2.5, 0, 0, 35, 1, 67, inner),
+        box(2.5, 1, 3, 35, 48, 2, BIRCH),
+        box(2.5, 1, 50, 35, 47, 1.6, inner),
+    ]
+    parts += [
+        box(2.8, 47.6, 52, 34.4, 2, 14.6, "#f1f2f3"),
+        box(13, 50.6, 59, 14, 1, 1.2, "#a9aeb3"),
+        box(13, 49.6, 59, 1.2, 1.2, 1.2, "#a9aeb3"),
+        box(25.8, 49.6, 59, 1.2, 1.2, 1.2, "#a9aeb3"),
+    ]
+    return model(40, 50, 70, parts)
+
+
+def wall_basket():
+    w, d, h, t = 42, 30, 90, 2.5
+    parts = [box(x, y, 0, t, t, h, STEEL) for x in (0, w - t) for y in (0, d - t)]
+    parts += [box(0, y, z, w, t, t, STEEL) for y in (0, d - t) for z in (0, 26, h - t)]
+    parts += [box(x, 0, z, t, d, t, STEEL) for x in (0, w - t) for z in (0, 26, h - t)]
+    parts += [
+        box(t, t, 1, w - 2 * t, d - 2 * t, 1.5, OAK),
+        box(t, t, 26.5, w - 2 * t, d - 2 * t, 1.2, "#a8cfc6"),
+        box(t, t, h - 2, w - 2 * t, d - 2 * t, 1.5, OAK),
+    ]
+    return model(w, d, h, parts)
+
+
+def vitrine():
+    w, d, h, chrome = 37, 43, 163, "#b4babf"
+    parts = [
+        box(0, 0, 0, w, d, 5),
+        box(0, 0, h - 5, w, d, 5),
+        box(0.8, 0.8, 5, w - 1.6, d - 1.6, h - 10, "#bfe3ee", alpha=0.16),
+    ]
+    parts += [box(x, y, 5, 1, 1, h - 10, chrome) for x in (1.2, w - 2.2) for y in (1.2, d - 2.2)]
+    parts += [box(1.6, 1.6, z, w - 3.2, d - 3.2, 0.8, "#a9d6d0", alpha=0.55) for z in (43, 81, 119)]
+    return model(w, d, h, parts)
+
+
+def wall_rack():
+    w, d, h, t = 145, 25, 37, 3
+    posts = [0, 34, 87, w - t]
+    parts = [box(x, y, 0, t, t, h, STEEL) for x in posts for y in (0, d - t)]
+    parts += [box(t, y, z, w - 2 * t, t, t, STEEL) for y in (0, d - t) for z in (0, h - t)]
+    parts += [box(x, t, z, t, d - 2 * t, t, STEEL) for x in posts for z in (0, h - t)]
+    parts += [box(t, t, z, w - 2 * t, d - 2 * t, 1.5, OAK_SHELF) for z in (1, h - 2.5)]
+    parts += [box(37, 1, 3, 50, d - 1.5, h - 6, OAK_SHELF), box(38.5, d - 0.5, 4.5, 47, 1, h - 9, OAK_SHELF)]
+    return model(w, d, h, parts)

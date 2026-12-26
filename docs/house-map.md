@@ -9,9 +9,9 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | Path | Contents |
 | --- | --- |
 | `www/house-map.js` | The built renderer with the furniture models in it. Generated, never edited by hand |
-| `tools/house-map/house.py` | The generator: first floor, attic, outside, roof, markers, and most furniture models |
+| `tools/house-map/house.py` | The generator: first floor, attic, outside, roof and markers |
 | `tools/house-map/ground-floor.json` | The ground floor and the card's options, in the card's own format |
-| `tools/house-map/models.py` | The remaining furniture models and the helpers `box`, `disc` and `symbol` |
+| `tools/house-map/models/` | The furniture models by theme (`seating`, `storage`, `office`, `bathroom`, `laundry`, `decoration`). `__init__.py` lists them all, `parts.py` has the helpers and shared colours, `symbols.py` the 2D symbols |
 | `tools/house-map/src/orbit.js` | Hooks into the card: camera, gestures, buttons, markers, floor changes |
 | `tools/house-map/src/house.js` | Turns the card's configuration into walls, openings, furniture and roof |
 | `tools/house-map/src/sketch.js` | Collects faces and edges into geometry |
@@ -52,7 +52,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Opening | `type: passage` | A gap without a door |
 | Wall | `leftColor`, `rightColor` | Colour of one side, such as the shower's tiles |
 
-A furniture `type` is a model name. A model has a `size` (`width`, `depth`, `height`) and `parts`: `box`, `cylinder`, `extrude` (a floor shape pulled up), `disc` and `profile` (upright shapes with a `y` range), or `repeat` with a `step`. Options per part: `position`, `color`, `alpha`, `taper` (size of the top relative to the bottom), `lean` (shift of the top), `concave` (needed for shapes with a dent), `plain` (front only, no lines), `hidden` (invisible but clickable). A part without a `color` takes the colour of the piece. A new model also needs a 2D symbol in the card's `symbols`; `house.py` makes one for every model in `NEW`.
+A furniture `type` is a model name. A model has a `size` (`width`, `depth`, `height`) and `parts`: `box`, `cylinder`, `extrude` (a floor shape pulled up), `disc` and `profile` (upright shapes with a `y` range), or `repeat` with a `step`. Options per part: `position`, `color`, `alpha`, `taper` (size of the top relative to the bottom), `lean` (shift of the top), `concave` (needed for shapes with a dent), `plain` (front only, no lines), `hidden` (invisible but clickable). A part without a `color` takes the colour of the piece. A new model is a function in the module of its theme plus a line in `MODELS` in `models/__init__.py`. It gets a rectangle as its 2D symbol, unless `OUTLINES` in `models/symbols.py` has a better shape. The models of the card's own types (`chair`, `sofa`) keep the card's symbol.
 
 ## Measurements
 
@@ -74,7 +74,7 @@ Things that look like mistakes but are right:
 Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 
 1. Once, or after an update of Easy Floorplan: `npm install`, `npx playwright install chromium`, and copy the installed card, which the check runs against: `ssh <user@pi> cat /homeassistant/www/community/easy-floorplan/easy-floorplan-card.js > build/easy-floorplan-card.js`.
-2. Change `house.py`, `models.py`, `ground-floor.json` or `src/`.
+2. Change `house.py`, `models/`, `ground-floor.json` or `src/`.
 3. `npm run build` writes `www/house-map.js` and `build/config.json`.
 4. `npm run check` clicks through all floors and compares the result with `check.txt`. After an intended change: `npm run check -- --update`.
 5. Look at it: `npm run render -- shots.json "Solid walls"` writes `build/shots/<name>.png` for each entry of a list like `[{"name": "desk", "floor": "first-floor", "turn": 180, "tilt": 30, "zoom": 7, "target": [230, 940, 90]}]`. `target` is the point in the middle of the picture; the style can be left out.
@@ -88,4 +88,6 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 
 ## After an update of Easy Floorplan
 
-The renderer hooks into internals of the card (`_displayConfig`, `_resetView`, `_zoomStep`, `_rotation`, `_furnitureControl`, `_onOpeningAction` and others), which can change without notice. Repeat step 1 above with the new version and run `npm run check` before relying on it. When the hooks fail, the card's own 3D view is the fallback: remove `freeRotation` from the card.
+The renderer hooks into internals of the card (`_displayConfig`, `_resetView`, `_zoomStep`, `_rotation`, `_furnitureControl`, `_onOpeningAction` and others), which can change without notice. Repeat step 1 above with the new version and run `npm run check` before relying on it. The check also covers the fallback below.
+
+When a hook the renderer needs is gone, or drawing the map fails, the renderer switches itself off until the page is reloaded and the card's own 3D view takes over: simple blocks, quarter turns and an empty House view. The browser console then has a warning starting with `House map: 3D renderer switched off`, with the reason. A hook that still exists but works differently can go unnoticed, so the check stays necessary. To switch the renderer off by hand, remove `freeRotation` from the card.

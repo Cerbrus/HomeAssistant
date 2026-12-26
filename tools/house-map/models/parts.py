@@ -1,0 +1,33 @@
+BLACK, STEEL = "#17181b", "#1f2023"
+OAK, OAK_SHELF = "#c79f6b", "#c4986a"
+BIRCH, OFF_WHITE = "#d9c79c", "#eceef0"
+
+
+def box(x, y, z, w, d, h, color=None, **more):
+    return {"box": [w, d, h], "position": [x, y, z], **({"color": color} if color else {}), **more}
+
+
+def disc(x, z, r, y0, y1, color, taper=1):
+    return {"disc": r, "position": [x, 0, z], "y": [y0, y1], "color": color, "taper": taper}
+
+
+def panel(x, z, w, h, y, color):
+    return {
+        "profile": [
+            [round(x, 2), round(z, 2)],
+            [round(x + w, 2), round(z, 2)],
+            [round(x + w, 2), round(z + h, 2)],
+            [round(x, 2), round(z + h, 2)],
+        ],
+        "y": [y - 0.1, y],
+        "color": color,
+        "plain": True,
+    }
+
+
+def points(text):
+    return [tuple(int(value) for value in point.split(",")) for point in text.split()]
+
+
+def model(width, depth, height, parts):
+    return {"size": {"width": width, "depth": depth, "height": height}, "parts": parts}
