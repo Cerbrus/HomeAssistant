@@ -66,7 +66,7 @@
 <rect class="rug" x="130" y="560" width="160" height="240" rx="2"/><circle class="coffee" cx="222" cy="680" r="28"/><circle class="coffee" cx="212" cy="736" r="35"/>
 <g class="couch" transform="translate(115,800)"><rect width="230" height="96" rx="8"/><rect class="cushion" x="20" y="3" width="94" height="68" rx="5"/><rect class="cushion" x="116" y="3" width="94" height="68" rx="5"/></g>
 <g class="couch" transform="translate(133,568) rotate(90)"><rect width="230" height="96" rx="8"/><rect class="cushion" x="20" y="3" width="94" height="68" rx="5"/><rect class="cushion" x="116" y="3" width="94" height="68" rx="5"/></g>
-<rect class="lack" x="60" y="798" width="55" height="55"/><circle class="candle" cx="87.5" cy="825.5" r="21"/><circle class="candle" cx="87.5" cy="825.5" r="11"/>
+<rect class="lack" x="60" y="798" width="55" height="55"/><circle class="candle" cx="87.5" cy="825.5" r="13.7"/><circle class="candle" cx="87.5" cy="825.5" r="6.8"/>
 <rect class="chair" x="61" y="353" width="42" height="42"/>
 <rect class="chair" x="131" y="353" width="42" height="42"/>
 <rect class="chair" x="61" y="490" width="42" height="42"/>
