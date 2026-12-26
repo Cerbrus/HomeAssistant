@@ -1432,6 +1432,30 @@ config:
               - 42
               - 30
               - 90
+        wall-lantern:
+          name: wall-lantern
+          category: other
+          size:
+            w: 16
+            h: 11
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 16
+              depth: 11
+              height: 33
+            parts:
+            - box:
+              - 16
+              - 11
+              - 33
         wall-rack:
           name: wall rack
           category: other
@@ -3126,27 +3150,17 @@ config:
           elevation:
             from: 45
           outside: true
-        - id: toilet-slit-brick
+        - id: toilet-window-tile
           type: block
           x: 588
-          y: 990
-          w: 12
-          h: 11
-          height3d: 9
+          y: 990.5
+          w: 13
+          h: 13
+          height3d: 3
           color: '#5f3b31'
           elevation:
-            from: 145
-        - id: toilet-slit-sill
-          type: block
-          x: 588
-          y: 990
-          w: 12
-          h: 12
-          height3d: 10
-          color: '#f0f1f2'
-          elevation:
-            from: 154
-        - id: outside-ground-f7
+            from: 142.5
+        - id: outside-ground-f6
           type: block
           x: 464
           y: 6
@@ -3211,16 +3225,34 @@ config:
           elevation:
             from: 88
           outside: always
-        - id: outside-ground-f13
-          type: block
+        - id: lantern-front
+          type: wall-lantern
           x: 524
-          y: 999
-          w: 9
-          h: 9
-          height3d: 12
-          color: '#c9a24a'
+          y: 1000.5
+          w: 16
+          h: 11
+          height3d: 33
+          color: '#dfe3e4'
           elevation:
-            from: 196
+            from: 179
+          entity: switch.front_door_light
+          tap_action:
+            action: toggle
+          hold_action:
+            action: more-info
+          activeColor: '#ffd54f'
+          outside: true
+        - id: lantern-back
+          type: wall-lantern
+          x: 400
+          y: 6.5
+          w: 16
+          h: 11
+          height3d: 33
+          color: '#dfe3e4'
+          elevation:
+            from: 179
+          angle: 180
           outside: true
         - id: stringer-street
           type: stringer-street
