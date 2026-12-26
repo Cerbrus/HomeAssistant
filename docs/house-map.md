@@ -62,7 +62,7 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - Depth of the built-in cupboard next to the stairs (45 cm), which follows from putting the stairwell's walls above each other
 - Heights of the glass plates in the two display cabinets
 - Size of the ThinkPad dock
-- The candle in the living room (43 cm high, plate 34 cm wide), calculated from photos with its 55 cm table as the ruler
+- The candle in the living room (50 cm high, plate 40 cm wide), calculated from photos with its 55 cm table as the ruler
 - Thickness of the gray pole at the stairs (9 cm) and height of the gray boards along the steps
 
 Things that look like mistakes but are right:
