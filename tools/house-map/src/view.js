@@ -37,11 +37,32 @@ const INK_FRAGMENT = `
 varying vec3 colour;
 void main() { gl_FragColor = vec4(colour, 1.0); }`;
 
+const WALLPAPER = `
+varying vec4 cloth;
+float speck(vec2 at) { return fract(sin(dot(at, vec2(12.9898, 78.233))) * 43758.5453); }
+float grain(vec2 at) {
+  vec2 cell = floor(at);
+  vec2 part = smoothstep(0.0, 1.0, fract(at));
+  return mix(mix(speck(cell), speck(cell + vec2(1.0, 0.0)), part.x), mix(speck(cell + vec2(0.0, 1.0)), speck(cell + vec2(1.0, 1.0)), part.x), part.y);
+}
+float wallpaper() {
+  vec2 at = vec2(cloth.x + cloth.y, cloth.z);
+  float near = clamp(1.3 - 1.4 * max(fwidth(at.x), fwidth(at.y)), 0.0, 1.0);
+  float stains = grain(at * vec2(0.05, 0.035)) + 0.6 * grain(at * vec2(0.16, 0.11)) - 0.8;
+  float threads = grain(at * vec2(1.1, 0.16)) + grain(at * vec2(0.3, 0.9)) - 1.0;
+  return 1.0 + cloth.w * (0.1 * stains + 0.13 * near * threads);
+}`;
+
 const layered = (material, crop) => Object.assign(material, {
   onBeforeCompile(shader) {
     shader.vertexShader = shader.vertexShader
-      .replace("void main() {", "attribute float bias;\nvoid main() {")
+      .replace("void main() {", "attribute float bias; attribute float weave; varying vec4 cloth;\nvoid main() {\ncloth = vec4(position, weave);")
       .replace("#include <project_vertex>", "#include <project_vertex>\ngl_Position.z -= bias;");
+    if (material.isMeshLambertMaterial) {
+      shader.fragmentShader = shader.fragmentShader
+        .replace("void main() {", `${WALLPAPER}\nvoid main() {`)
+        .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= wallpaper();");
+    }
     if (!crop) return;
     shader.uniforms.crop = crop;
     shader.vertexShader = shader.vertexShader

@@ -2,13 +2,16 @@ import MODELS from "../build/models.json";
 import { Sketch, rgb } from "./sketch.js";
 
 const RAD = Math.PI / 180;
-const WALL = "#c3c8ce";
+const WALL = "#dcdddb";
 const BRICK = "#96604c";
 const TILE = { even: "#b8613f", odd: "#ae5a3a", ridge: "#9a4e33" };
 const SEE_THROUGH = 0.35;
+const FINISH_OPACITY = 0.65;
+const WALL_SIDES = ["right", "end", "left", "start"];
 const STOREY_OVERLAP = 0.3;
 const CORNER_TUCK = 0.2;
 const ROOF_GRIP = 6;
+const SLIT_DEPTH = 4;
 const IDLE = new Set(["off", "unavailable", "unknown", "idle", "closed", "not_home"]);
 
 export const activity = (entity) => entity?.attributes.hvac_action ?? entity?.state;
@@ -87,7 +90,7 @@ function buildOpening(sketch, opening, height, states, solid = false) {
   const tone = position > 0 ? [...rgb(opening.shutterActiveColor ?? opening.activeColor ?? "#4fc3f7"), 1] : undefined;
   if (opening.leaf) buildLeaf(sketch, opening, at, z0, z1);
   else if (opening.panes) {
-    const { rows = 1, columns = 1, stile = 12, bar = 9 } = opening.panes;
+    const { rows = 1, columns = 1, stile = 12, bar = 9, glass = "#a9cdf0", alpha = 0.22 } = opening.panes;
     const colour = rgb(opening.inactiveColor ?? "#cfd4da");
     const wide = (opening.length - 2 * stile - (columns - 1) * bar) / columns;
     const tall = (z1 - z0 - 2 * stile - (rows - 1) * bar) / rows;
@@ -101,7 +104,7 @@ function buildOpening(sketch, opening, height, states, solid = false) {
       const left = -half + stile + column * (wide + bar);
       for (let row = 0; row < rows; row++) {
         const low = z0 + stile + row * (tall + bar);
-        sketch.pane(at(left), at(left + wide), low, low + tall, rgb("#a9cdf0"), 0.22);
+        sketch.pane(at(left), at(left + wide), low, low + tall, rgb(glass), alpha);
         if (column) sketch.prism(slab(at(left - bar), at(left), 2), low, low + tall, colour);
       }
     }
@@ -160,17 +163,40 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
   const tall = wall.height ?? height;
   const holes = holesIn(wall, openings, scale);
   const colour = rgb(WALL);
-  const [right, left] = [wall.rightColor, wall.leftColor].map((finish) => (finish ? rgb(finish) : colour));
-  const finish = [right, colour, left, colour];
+  const reach = (value) => (value - (u[0] ? wall.x1 : wall.y1)) / (u[0] || u[1]);
+  const finishes = (wall.finishes ?? []).map(({ side, color, from, to, top = Infinity, wallpaper }) => {
+    const ends = [from === undefined ? -Infinity : reach(from), to === undefined ? Infinity : reach(to)].sort((p, q) => p - q);
+    return { side: WALL_SIDES.indexOf(side), ends, top, colour: rgb(color), weave: wallpaper ? 1 : 0 };
+  });
   const roof = pitch && crown(pitch);
+  const finished = (index, from, to, z0, z1) => {
+    const own = finishes.filter(({ side }) => side === index);
+    const between = (values, low, high) => [low, ...values.filter((v) => v > low && v < high).sort((p, q) => p - q), high];
+    const out = index ? -half : half;
+    const normal = [-u[1] * Math.sign(out), u[0] * Math.sign(out), 0];
+    const columns = between(own.flatMap(({ ends }) => ends), from, to);
+    const rows = between(own.map(({ top }) => top), z0, z1);
+    for (const [i, a] of columns.slice(0, -1).entries()) {
+      for (const [k, low] of rows.slice(0, -1).entries()) {
+        const [b, high] = [columns[i + 1], rows[k + 1]];
+        const match = own.find(({ ends, top }) => a >= ends[0] && b <= ends[1] && high <= top);
+        sketch.weave = match?.weave ?? 0;
+        sketch.face([[...at(a, out), low], [...at(b, out), low], [...at(b, out), high], [...at(a, out), high]], normal, match?.colour ?? colour, match ? Math.max(alpha, FINISH_OPACITY) : alpha);
+      }
+    }
+    sketch.weave = 0;
+  };
   const box = (from, to, z0, z1, open) => {
     if (to - from < 0.01 || z1 - z0 < 0.01) return;
     const base = slab(at(from), at(to), half);
     const front = outward && (outward[0] * -u[1] + outward[1] * u[0] > 0 ? 0 : 2);
     const outside = [front, closed || from < 0 ? 3 : front, closed || to > long ? 1 : front];
-    const sides = [0, 1, 2, 3].map((i) => (i === open ? null : outward && outside.includes(i) ? rgb(BRICK) : finish[i]));
+    const brick = (i) => outward && outside.includes(i);
+    const special = [0, 2].filter((i) => !brick(i) && finishes.some(({ side }) => side === i));
+    const sides = [0, 1, 2, 3].map((i) => (i === open || special.includes(i) ? null : brick(i) ? rgb(BRICK) : (i % 2 && finishes.find(({ side }) => side === i)?.colour) || colour));
     const top = roof && z1 === tall ? base.map((p) => [...p, roof.at(p[1]) + (closed ? ROOF_GRIP : 0)]) : base.map((p) => [...p, z1]);
     sketch.solid(base.map((p) => [...p, z0]), top, colour, { alpha, lines: !!roof, sides, cover: outward && closed ? rgb(BRICK) : colour });
+    for (const index of special) finished(index, from, to, z0, z1);
   };
   const rise = (from, to, z0) => {
     const ridge = roof && u[1] ? (roof.middle - wall.y1) / u[1] : from;
@@ -188,6 +214,13 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
       if (hole.z0 > 0) line([...p, hole.z0], [...q, hole.z0]);
     }
   }
+  const cheeks = ({ opening, from, to, z0, z1 }) => {
+    const out = outward[0] * -u[1] + outward[1] * u[0] > 0 ? 1 : -1;
+    const middle = (from + to) / 2;
+    for (const [a, b] of [[from, middle - opening.slit / 2], [middle + opening.slit / 2, to]]) {
+      sketch.prism([at(a, out * SLIT_DEPTH), at(b, out * SLIT_DEPTH), at(b, out * half), at(a, out * half)], z0, z1, rgb(BRICK), alpha, false);
+    }
+  };
   const overlap = alpha < 1 ? 0 : 0.1;
   const tuck = outward ? CORNER_TUCK : 0;
   const stops = [tuck - half, ...holes.flatMap((hole) => [hole.from, hole.to]), long + half - tuck];
@@ -195,6 +228,7 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
   for (const hole of holes) {
     box(hole.from - overlap, hole.to + overlap, 0, hole.z0);
     rise(hole.from - overlap, hole.to + overlap, hole.z1);
+    if (hole.opening.slit && outward) cheeks(hole);
   }
 }
 

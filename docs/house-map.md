@@ -11,7 +11,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | `www/house-map.js` | The built renderer with the furniture models in it. Generated, never edited by hand |
 | `tools/house-map/house.py` | The generator: first floor, attic, outside, roof and markers |
 | `tools/house-map/ground-floor.json` | The ground floor and the card's options, in the card's own format |
-| `tools/house-map/models/` | The furniture models by theme (`seating`, `storage`, `office`, `bathroom`, `laundry`, `stairs`, `candle`, `decoration`). `__init__.py` lists them all, `parts.py` has the helpers and shared colours, `symbols.py` the 2D symbols |
+| `tools/house-map/models/` | The furniture models by theme (`seating`, `storage`, `office`, `bathroom`, `laundry`, `kitchen` with the utility room, `heating`, `stairs`, `candle`, `decoration`). `__init__.py` lists them all, `parts.py` has the helpers and shared colours, `symbols.py` the 2D symbols |
 | `tools/house-map/src/orbit.js` | Hooks into the card: camera, gestures, buttons, markers, floor changes |
 | `tools/house-map/src/house.js` | Turns the card's configuration into walls, openings, furniture and roof |
 | `tools/house-map/src/sketch.js` | Collects faces and edges into geometry |
@@ -48,9 +48,10 @@ These keys are ours; Easy Floorplan does not know them.
 | Furniture | `outside` | `true`: only drawn when looking at a higher floor or the whole house. `"always"`: also on its own floor. Never in 2D |
 | Furniture | `flat` | Only in 2D |
 | Marker | `facing` | Direction `[x, y]` of its wall; the marker hides when the wall faces away |
-| Opening | `leaf`, `offset`, `panes` | A panelled door with glass, its place in the wall, the number of panes |
+| Opening | `leaf`, `offset`, `panes` | A panelled door with glass, its place in the wall, the number of panes with the `glass` colour and its `alpha` |
+| Opening | `slit` | Width in cm that the outer brickwork leaves open; the rest of the window sits behind the bricks |
 | Opening | `type: passage` | A gap without a door |
-| Wall | `leftColor`, `rightColor` | Colour of one side, such as the shower's tiles |
+| Wall | `finishes` | List of paint, tiles or wallpaper: `side` (`left` or `right` when going from the first point to the second, `start`, `end`), `color`, and optionally `from` and `to` (plan coordinate along the wall), `top` (height) and `wallpaper: true` for the woven pattern. Drawn stronger than the wall itself in the Normal style |
 
 A furniture `type` is a model name. A model has a `size` (`width`, `depth`, `height`) and `parts`: `box`, `cylinder`, `extrude` (a floor shape pulled up), `disc` and `profile` (upright shapes with a `y` range), or `repeat` with a `step`. Options per part: `position`, `color`, `alpha`, `taper` (size of the top relative to the bottom), `lean` (shift of the top), `concave` (needed for shapes with a dent), `plain` (front only, no lines), `hidden` (invisible but clickable). A part without a `color` takes the colour of the piece. A new model is a function in the module of its theme plus a line in `MODELS` in `models/__init__.py`. It gets a rectangle as its 2D symbol, unless `OUTLINES` in `models/symbols.py` has a better shape. The models of the card's own types (`chair`, `sofa`) keep the card's symbol.
 
@@ -58,10 +59,12 @@ A furniture `type` is a model name. A model has a `size` (`width`, `depth`, `hei
 
 Walls, floors and most furniture come from measurements by the owner or photos. These are estimates; replace them when the real size is known:
 
-- Widths of the bookcases in the den (90, 60 and 90 cm; the depth of 35 cm is measured)
+- Width of the sliding door and its opening (117 cm, from the drawings; a photo shows it narrower) and of the door of the built-in cupboard in the den (55 cm, from the drawings)
+- Heights of the shelves of the bookcases in the den, except the one on the doors (100 cm, measured)
 - Depth of the built-in cupboard next to the stairs (45 cm), which follows from putting the stairwell's walls above each other
 - Heights of the glass plates in the two display cabinets
 - Size of the ThinkPad dock
+- Calculated from photos: the height of the green paint in the living room (172 cm), the size and place of the lamp above the dining table and of the painting, the outer opening of the toilet window (12 cm), the lowered ceiling above the kitchen worktop
 - The candle in the living room (50 cm high, plate 40 cm wide), calculated from photos with its 55 cm table as the ruler
 - Thickness of the gray pole at the stairs (9 cm) and height of the gray boards along the steps
 
@@ -70,6 +73,9 @@ Things that look like mistakes but are right:
 - The floor heating's pipes run from the shower to the bathroom only through the shower's door opening, never under the wall with the washbasin.
 - The stairwell has a ledge with an oak shelf on the bathroom side only.
 - The door between the hall and the kitchen fills the whole gap between the meter cupboard and the cupboard under the stairs.
+- The brickwork covers most of the toilet window from the outside; from the inside the whole window shows.
+- The coat rack stands on one pole; the cupboard wall carries its other end.
+- The sliding door is drawn gray while it is still black; it will be painted like the other doors.
 - The gray pole, the end of the half-wall and the point where the steps come together are in one place.
 - The oak trim on the wall at the top of the stairs runs on past the start of the bathroom wall, to the end of the stairwell.
 - The mailbox is drawn on the ground floor too; the other outside pieces are not.

@@ -2,33 +2,34 @@ from .parts import BIRCH, OAK, OAK_SHELF, OFF_WHITE, STEEL, box, model
 
 
 def bookcase():
-    d, h, t = 35, 202, 2.5
+    d, h, t = 35, 202, 2
     parts = []
-    for x, w, doors in ((0, 90, True), (90, 60, False), (150, 90, True)):
+    for x, w, doors in ((0, 80, True), (80, 60, False), (140, 80, True)):
         parts += [
-            box(x, 0, 0, t, d - 2, h),
-            box(x + w - t, 0, 0, t, d - 2, h),
+            box(x, 0, 0, t, d, h),
+            box(x + w - t, 0, 0, t, d, h),
             box(x + t, 0, 0, w - 2 * t, 1, h),
-            box(x + t, 1, h - 5, w - 2 * t, d - 3, 5),
-            box(x + t, 1, 0, w - 2 * t, d - 3, 8),
+            box(x + t, 1, h - 5, w - 2 * t, d - 1.5, 5),
+            box(x + t, 1, 0, w - 2 * t, d - 1.5, 8),
         ]
-        parts += [box(x + t, 1, z, w - 2 * t, d - 4, t) for z in ((92, 127, 160) if doors else (33, 60, 92, 127, 160))]
+        levels = (98, 133, 160) if doors else (41, 68, 98, 133, 160)
+        parts += [box(x + t, 1, z, w - 2 * t, d - 1.5, t) for z in levels]
         if not doors:
             continue
-        for left in (x + 0.4, x + w / 2 + 0.2):
-            wide = w / 2 - 0.6
-            parts += [box(left, d - 2, 8, wide, 1.4, 85)]
+        for left in (x + t + 0.5, x + w / 2 + 0.2):
+            wide = (w - 2 * t - 1) / 2 - 0.2
+            parts += [box(left, d - 2, 8.3, wide, 1.4, 89.4)]
             parts += [
                 box(a, d - 0.6, z, b, 0.6, c)
                 for a, z, b, c in (
-                    (left, 8, 5, 85),
-                    (left + wide - 5, 8, 5, 85),
-                    (left + 5, 8, wide - 10, 5),
-                    (left + 5, 88, wide - 10, 5),
+                    (left, 8.3, 5, 89.4),
+                    (left + wide - 5, 8.3, 5, 89.4),
+                    (left + 5, 8.3, wide - 10, 5),
+                    (left + 5, 92.7, wide - 10, 5),
                 )
             ]
-        parts += [box(x + w / 2 + s, d, 84, 1.2, 1.5, 6, "#8b8f94") for s in (-4, 2.8)]
-    return model(240, d, h, parts)
+        parts += [box(x + w / 2 + s, d, 88, 1.2, 1.5, 6, "#8b8f94") for s in (-4, 2.8)]
+    return model(220, d, h, parts)
 
 
 def storage_rack():
@@ -115,4 +116,30 @@ def wall_rack():
     parts += [box(x, t, z, t, d - 2 * t, t, STEEL) for x in posts for z in (0, h - t)]
     parts += [box(t, t, z, w - 2 * t, d - 2 * t, 1.5, OAK_SHELF) for z in (1, h - 2.5)]
     parts += [box(37, 1, 3, 50, d - 1.5, h - 6, OAK_SHELF), box(38.5, d - 0.5, 4.5, 47, 1, h - 9, OAK_SHELF)]
+    return model(w, d, h, parts)
+
+
+def coat_rack():
+    w, d, h, pipe = 101, 38, 193, "#17181b"
+    edge = [[w, 30], [88, 30.5], [74, 32.5], [58, 36], [44, 38], [28, 37.5], [12, 36], [1, 36]]
+    post = lambda x, y, z, tall, r=1.7: {
+        "cylinder": {"radius": r, "height": tall},
+        "position": [x - r, y - r, z],
+        "color": pipe,
+    }
+    parts = [
+        {"extrude": {"polygon": [[0, 0], [w, 0], *edge], "height": 5}, "position": [0, 0, 188], "concave": True},
+        post(8, 28, 0, 188),
+        post(8, 28, 0, 1.2, 4.5),
+        post(8, 28, 186.5, 1.5, 4.5),
+        post(8, 28, 170.5, 6, 2.6),
+        post(8, 8, 172, 16),
+        post(8, 8, 186.5, 1.5, 4.5),
+        post(94, 26, 172, 16),
+        post(94, 26, 186.5, 1.5, 4.5),
+        box(8, 26.5, 172, w - 8, 3, 3, pipe),
+        box(6.5, 0, 172, 3, 28, 3, pipe),
+        box(w - 1.2, 23.5, 169, 1.2, 9, 9, pipe),
+        box(3.5, 0, 169, 9, 1.2, 9, pipe),
+    ]
     return model(w, d, h, parts)

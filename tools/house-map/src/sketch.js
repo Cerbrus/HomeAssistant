@@ -32,19 +32,20 @@ class Faces {
     this.color = [];
     this.bias = [];
     this.foot = [];
+    this.weave = [];
     this.centres = [];
   }
 
   append(other, order) {
     const first = this.bias.length;
-    for (const name of ["position", "normal", "color", "foot"]) for (const value of other[name]) this[name].push(value);
+    for (const name of ["position", "normal", "color", "foot", "weave"]) for (const value of other[name]) this[name].push(value);
     for (const value of other.bias) this.bias.push(value + order * LAYER);
     for (const entry of other.centres) this.centres.push({ ...entry, first: first + entry.first });
   }
 
   geometry() {
     const geometry = new BufferGeometry();
-    for (const [name, size] of [["position", 3], ["normal", 3], ["color", this.channels], ["bias", 1], ["foot", 1]]) {
+    for (const [name, size] of [["position", 3], ["normal", 3], ["color", this.channels], ["bias", 1], ["foot", 1], ["weave", 1]]) {
       geometry.setAttribute(name, new Float32BufferAttribute(this[name], size));
     }
     return geometry;
@@ -60,6 +61,7 @@ export class Sketch {
     this.tone = PLAIN;
     this.order = 0;
     this.base = 0;
+    this.weave = 0;
   }
 
   append(other) {
@@ -106,6 +108,7 @@ export class Sketch {
         faces.color.push(...colour, ...(alpha < 1 ? [alpha] : []));
         faces.bias.push(this.order * LAYER);
         faces.foot.push(foot);
+        faces.weave.push(this.weave);
       }
     }
     if (alpha > 0 && alpha < 1) {

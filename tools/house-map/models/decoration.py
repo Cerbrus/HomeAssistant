@@ -1,7 +1,7 @@
 import math
 from itertools import pairwise
 
-from .parts import box, disc, model, panel, points
+from .parts import box, model, panel, points
 
 
 def sword():
@@ -104,8 +104,114 @@ def sword():
     return model(30, 6, 134.2, parts)
 
 
-def hat(colour):
-    return model(30, 12, 30, [disc(15, 15, 15, 0, 1.5, colour), disc(15, 15, 8.5, 1.5, 11, colour, 0.8)])
+def hat(brim, crown, dent, colours, extras=lambda spot: []):
+    scale = 16.3
+    left, low = min(x for x, _ in brim), max(y for _, y in brim)
+    spot = lambda points: [[round((x - left) / scale, 2), round((low - y) / scale, 2)] for x, y in points]
+    centre = [sum(p[k] for p in crown) / len(crown) for k in (0, 1)]
+    around = lambda shape, size: [[centre[k] + (p[k] - centre[k]) * size for k in (0, 1)] for p in shape]
+    width = max(x for x, _ in brim) - left
+    height = low - min(y for _, y in brim)
+    layers = (
+        (brim, 0, 1.5, colours[0], 1),
+        (around(crown, 1.08), 1.5, 3.5, colours[1], 0.96),
+        (crown, 1.5, 10, colours[2], 0.8),
+        (around(dent, 0.74), 10, 10.1, colours[3], 1),
+    )
+    parts = [
+        {"profile": spot(shape), "y": [near, far], "color": colour, "taper": taper, "concave": True}
+        for shape, near, far, colour, taper in layers
+    ]
+    return model(round(width / scale, 1), 12, round(height / scale, 1), parts + extras(spot))
+
+
+def feather_hat():
+    brim = points(
+        "200,367 270,368 340,400 400,460 440,540 445,620 425,700 385,770 330,820 260,847 190,830 120,785 75,710 "
+        "52,610 55,520 85,440 140,390"
+    )
+    crown = points(
+        "160,392 230,395 300,420 350,470 380,540 378,620 350,690 300,740 240,770 170,745 110,690 70,600 58,520 90,440"
+    )
+    dent = points("130,470 190,450 260,480 290,560 240,640 170,690 130,640 105,560")
+
+    def feather(spot):
+        plume = points("262,425 285,435 312,480 330,535 355,585 340,592 312,560 285,505 268,460")
+        tip = points("355,585 378,622 366,628 340,592")
+        return [
+            {"profile": spot(shape), "y": [10.2, 10.5], "color": colour, "concave": True}
+            for shape, colour in ((plume, "#8a5a37"), (tip, "#c9c4bb"))
+        ]
+
+    return hat(brim, crown, dent, ("#2c3524", "#7c7b48", "#323c29", "#283020"), feather)
+
+
+def leather_hat():
+    brim = points(
+        "640,292 730,276 820,288 890,335 940,420 968,500 968,600 950,690 915,780 850,830 760,848 660,845 590,790 "
+        "545,680 505,580 493,480 510,400 570,330"
+    )
+    crown = points(
+        "735,385 800,395 850,440 880,510 878,590 850,660 800,725 768,740 720,715 660,660 610,590 600,510 625,440 680,395"
+    )
+    dent = points("740,435 800,470 820,540 800,610 765,705 720,650 670,580 665,500 700,445")
+    cords = lambda spot: [box(x, 0.3, -21, 0.5, 0.5, 21.5, "#1c1d20") for x in (20.6, 21.6)]
+    return hat(brim, crown, dent, ("#1a1b1e", "#a39c80", "#24262a", "#34363b"), cords)
+
+
+def felt_hat():
+    brim = points(
+        "1140,272 1240,265 1320,285 1385,335 1420,410 1433,500 1425,610 1395,710 1340,780 1270,815 1180,822 "
+        "1080,815 1040,770 1012,680 1015,600 1040,480 1070,370 1110,300"
+    )
+    crown = points(
+        "1215,352 1290,375 1360,430 1393,500 1385,580 1350,650 1300,710 1240,742 1180,725 1120,660 1095,570 "
+        "1110,470 1155,390"
+    )
+    dent = points("1290,430 1350,470 1340,550 1290,690 1240,600 1205,520 1230,450")
+    cords = lambda spot: [box(x, 0.3, -20, 0.5, 0.5, 20.5, "#3a2418") for x in (10.2, 12)]
+    return hat(brim, crown, dent, ("#5b5335", "#3f2617", "#675e3d", "#554d31"), cords)
+
+
+def highland_cow():
+    w, d, h = 150, 3, 50
+    layers = (
+        ("914,500 1500,500 1500,213 1307,282 1163,303 1037,340", "#2b2a2c"),
+        ("215,285 493,326 535,46 442,7 231,10 99,171", "#6a6666"),
+        ("964,225 1284,258 1492,201 1500,0 870,0 917,119", "#5e5a5a"),
+        ("8,160 203,221 253,90 209,13 3,14", "#807b7c"),
+        ("1102,148 1183,193 1297,190 1302,88 1274,10 1187,9", "#857f7f"),
+        ("1329,21 1426,81 1484,82 1499,5 1347,0", "#8d8888"),
+        ("68,492 166,494 280,424 368,378 543,434 576,397 375,328 311,349 205,443", "#8d8984"),
+        ("909,448 991,429 1136,372 1262,449 1416,491 1281,417 1157,333 1099,332 999,383 918,396", "#8d8984"),
+        (
+            "467,370 566,458 737,499 889,473 1002,368 956,267 872,190 869,4 800,6 636,9 522,2 536,166 559,263",
+            "#343234",
+        ),
+        (
+            "570,436 653,482 753,500 857,475 906,421 894,302 886,203 855,87 786,87 713,104 617,71 577,148 560,300",
+            "#b5b0a9",
+        ),
+        ("635,74 717,76 796,83 838,38 808,8 711,4 636,9", "#cbc6c1"),
+        ("666,79 703,76 696,37 668,44", "#232224"),
+        ("763,72 796,83 793,48 772,48", "#232224"),
+        ("688,479 702,480 687,94 669,97", "#77736e"),
+        ("772,490 785,488 768,95 749,98", "#77736e"),
+        ("833,468 846,464 835,106 818,103", "#77736e"),
+        ("613,451 627,454 623,96 606,105", "#77736e"),
+    )
+    parts = [box(0, 0, 0, w, 2, h, "#454345")]
+    parts += [
+        {
+            "profile": [[x / 10, y / 10] for x, y in points(shape)],
+            "y": [2, round(2.05 + 0.05 * i, 2)],
+            "color": colour,
+            "concave": True,
+            "plain": True,
+        }
+        for i, (shape, colour) in enumerate(layers)
+    ]
+    return model(w, d, h, parts)
 
 
 def tv_foot():

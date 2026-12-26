@@ -62,16 +62,21 @@ INFO = {"tap_action": {"action": "more-info"}}
 HEAT = {"entity": "climate.heating_zone", "activeColor": "#ff8a50", "tap_action": {"action": "more-info"}}
 TOGGLE = {"tap_action": {"action": "toggle"}, "hold_action": {"action": "more-info"}, "activeColor": "#ffd54f"}
 
-STAIR_WOOD, ALUMINIUM, ANTHRACITE = "#c2a27a", "#c3c8cd", "#3a3f45"
+STAIR_WOOD, ALUMINIUM, ANTHRACITE, WHITE = "#c2a27a", "#c3c8cd", "#3a3f45", "#f1f1ef"
 
 f = Floor("first")
 f.shell()
-for rect in ((349, 30, 359, 299), (349, 289, 627, 299), (391, 289, 401, 529), (30, 388, 401, 398), (396, 519, 522, 529), (512, 519, 522, 575), (512, 565, 627, 575), (526, 299, 536, 354), (526, 344, 627, 354), (64, 346, 68, 388), (30, 346, 68, 350), (593, 299, 597, 344)):
+for rect in ((349, 30, 359, 299), (349, 289, 627, 299), (396, 519, 522, 529), (512, 519, 522, 575), (512, 565, 627, 575), (526, 299, 536, 354), (526, 344, 627, 354), (593, 299, 597, 344)):
     f.between(*rect)
+SAGE, WALLPAPER = "#98a191", "#928f82"
+f.between(391, 289, 401, 529, finishes=[{"side": "right", "color": WALLPAPER, "from": Y(299), "to": Y(388), "wallpaper": True}])
+f.between(30, 388, 401, 398, finishes=[{"side": "left", "color": WALLPAPER, "wallpaper": True}])
+f.between(64, 346, 68, 388, finishes=[{"side": "left", "color": SAGE}])
+f.between(30, 346, 68, 350, finishes=[{"side": "left", "color": SAGE}, {"side": "end", "color": SAGE}])
 TILES = "#7c776c"
-f.between(301, 519, 311, 657, leftColor=TILES)
-f.between(391, 597, 401, 657, rightColor=TILES)
-f.between(301, 519, 401, 529, rightColor=TILES)
+f.between(301, 519, 311, 657, finishes=[{"side": "left", "color": TILES}])
+f.between(391, 597, 401, 657, finishes=[{"side": "right", "color": TILES}])
+f.between(301, 519, 401, 529, finishes=[{"side": "right", "color": TILES}])
 for rect in ((428, 289, 514, 299), (537, 289, 592, 299), (391, 304, 401, 386), (391, 404, 401, 492), (417, 519, 505, 529)):
     f.door(*rect)
 f.window(31, 258, 330, 3, .28, 150)
@@ -97,8 +102,10 @@ for x in (68, 118, 168, 218):
     f.put("block", x + .4, 329, x + 49.6, 388, 0, 201, W)
     f.put("block", x + (45 if x % 100 == 68 else 3), 328, x + (47 if x % 100 == 68 else 5), 329, 92, 5, "#8b8f94")
 f.put("block", 30, 304, 58, 346, 0, 72, "#6f757c")
-for y, kind in ((328, "hat-black"), (300, "hat-brown"), (272, "hat-tan")): f.put(kind, 30, y - 15, 42, y + 15, 165, 30, angle=270)
-f.put("block", 36, 34, 262, 44, 12, 45, "#7a5548", **HEAT)
+for y, middle, kind in ((329, 177.5, "hat-feather"), (299, 180, "hat-leather"), (269, 181, "hat-felt")):
+    size = MODELS[kind]["size"]
+    f.put(kind, 30, y - size["width"] / 2, 42, y + size["width"] / 2, round(middle - size["height"] / 2, 1), size["height"], angle=270)
+f.put("radiator-wide", 36, 34, 262, 44, 12, 45, WHITE, **HEAT)
 f.put("block", 31, 22, 258, 50, 66, 3, W)
 f.put("block", 268, 71, 270, 73, 0, 0.1, W)
 f.furniture.pop()
@@ -106,10 +113,10 @@ f.put("block", 305, 94, 319, 108, 0, 4, "#f7f7f7", id="ics-2000")
 f.put("round", 145, 189, 185, 229, 243, 7, "#2b2d31", entity="light.lamp", activeColor="#ffd54f")
 f.put("round", 148, 192, 182, 226, 242, 2, "#f1efe6", entity="light.lamp", activeColor="#ffe9a8")
 
-f.put("bookcase", 359, 38, 394, 278, 0, 202, W, angle=270)
+f.put("bookcase", 359, 58, 394, 278, 0, 202, W, angle=270)
 f.put("block", 569, 80, 627, 180, 0, 201, W)
 for y in (80, 130): f.put("block", 567, y + .4, 569, y + 49.6, 4, 196, "#23262b")
-f.put("block", 396, 34, 618, 44, 12, 45, "#7a5548", **HEAT)
+f.put("radiator-wide", 396, 34, 618, 44, 12, 45, WHITE, **HEAT)
 f.put("block", 398, 22, 625, 50, 66, 3, W)
 f.put("round", 473, 205, 513, 245, 243, 7, "#2b2d31")
 f.put("round", 476, 208, 510, 242, 242, 2, "#f1efe6")
@@ -150,7 +157,7 @@ f.put("block", 219, 635, 225.5, 638.4, 75.2, 1.5, "#1b1c1f", id="pi-hole-2-box")
 f.put("block", 219.6, 635.4, 223.8, 638, 76.7, .15, "#f4f6f7", id="pi-hole-2-screen")
 f.put("block", 208, 637, 210, 646, 75.2, 1.4, "#b3282d")
 f.put("sewing-machine", 85, 609, 137, 629, 74, 31, angle=180)
-f.put("block", 36, 643, 294, 653, 12, 45, "#7a5548", **HEAT)
+f.put("radiator-wide", 36, 643, 294, 653, 12, 45, WHITE, angle=180, **HEAT)
 f.put("block", 30, 637, 300, 665, 66, 3, W)
 f.put("round", 160, 485, 200, 525, 243, 7, "#2b2d31", entity="switch.lights_office", activeColor="#ffd54f")
 f.put("round", 163, 488, 197, 522, 242, 2, "#f1efe6", entity="switch.lights_office", activeColor="#ffe9a8")
@@ -206,7 +213,9 @@ g.raw("block", 499.5, 162, 353, 316, 248, 29, "#5a6268", **OUT)
 g.raw("block", 499.5, 163, 341, 306, 277, 1, "#7b8084", **OUT)
 g.raw("block", 192, 1001, 300, 12, 230, 26, white, **OUT)
 g.raw("block", 167, 309, 250, 12, 230, 26, white, **OUT)
-g.raw("block", 192, 1000, 300, 12, 57, 3, "#5f3b31", **OUT)
+g.raw("block", 192, 1000, 300, 12, 45, 3, "#5f3b31", **OUT)
+g.raw("block", 588, 990, 12, 11, 145, 9, "#5f3b31", id="toilet-slit-brick")
+g.raw("block", 588, 990, 12, 12, 154, 10, white, id="toilet-slit-sill")
 g.raw("block", 464, 6, 112, 12, 214, 22, white, **OUT)
 chrome = "#c3c8cd"
 g.raw("tap", 621, 560, 5, 20, 92, 26, chrome, id="tap-kitchen", angle=90)
