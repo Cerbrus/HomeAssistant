@@ -17,16 +17,16 @@ def upright(x):
 
 
 def office_desk():
-    curve = [[160 * t / 2.3, 100 - 12.5 * 4 * t * (1 - t)] for t in (i / 14 for i in range(15))]
+    curve = [[160 * t / 2.4, 100 - 12.5 * 4 * t * (1 - t)] for t in (i / 14 for i in range(15))]
     front = [[round(x, 1), round(y, 1)] for x, y in curve[::-1]]
-    return [{"polygon": [[0, 0], [100, 0], [100, 100], *front]}, upright(69.6)]
+    return [{"polygon": [[0, 0], [100, 0], [100, 100], *front]}, upright(66.7)]
 
 
 OUTLINES = {
     "bed": [BODY, upright(2), {"rect": [4, 10, 19, 34]}, {"rect": [4, 56, 19, 34]}, upright(25)],
     "bookcase": [BODY, upright(36.4), upright(63.6)],
     "drip-candle": [{"circle": [50, 50, 50]}, {"circle": [40, 57, 30]}, {"circle": [35, 56, 6]}],
-    "floor-heating": [{"polygon": [[0, 0], [70, 0], [70, 36], [100, 36], [100, 100], [0, 100]]}],
+    "floor-heating": [{"polygon": [[0, 0], [65, 0], [65, 36], [100, 36], [100, 100], [0, 100]]}],
     "front-dryer": [BODY, DRUM],
     "front-washer": [BODY, DRUM],
     "laptop": [BODY, {"line": [0, 50, 100, 50]}],

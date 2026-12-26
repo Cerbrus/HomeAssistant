@@ -2,7 +2,7 @@ from .parts import BEECH, BIRCH, box, model, panel
 
 
 def office_desk():
-    w, d, seam = 230, 80, 160
+    w, d, seam = 240, 80, 160
     front = [[seam * t, d - 10 * 4 * t * (1 - t)] for t in (i / 14 for i in range(15))]
     metal = "#8f959b"
     parts = [

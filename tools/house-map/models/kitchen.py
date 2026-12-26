@@ -13,7 +13,7 @@ def kitchen_units():
         box(0, 2, 92, 2, 68, 14, GRANITE),
         box(w - 2, 2, 92, 2, 68, 14, GRANITE),
     ]
-    fronts = [(0, 124, 13, 35.5), (0, 124, 51.5, 35), (124, 62, 13, 70), (186, 62, 13, 73.5), (248, 62, 13, 73.5)]
+    fronts = [(0, 124, 13, 35.5), (0, 124, 51.5, 35), (124, 62, 13, 73.5), (186, 62, 13, 73.5), (248, 62, 13, 73.5)]
     parts += [box(x + seam, 66, z, wide - 2 * seam, 2, tall, texture="concrete") for x, wide, z, tall in fronts]
     return model(w, d, 106, parts)
 

@@ -64,7 +64,7 @@ await button("First");
 note("turn and tilt stay, centre moves up:", await camera());
 await aim(0, 35);
 for (const id of ["light-bedroom", "light-office", "fan-toilet", "pi-hole-2", "printer"]) await marker(id);
-await tap("floor heating", 531, 910, 1);
+await tap("floor heating", 400, 930, 1);
 await aim(0, 90);
 await tap("desk without an entity", 100, 750, 74);
 await button("Attic");

@@ -3,6 +3,7 @@ import { DETAILS, Sketch, rgb, textured } from "./sketch.js";
 
 const RAD = Math.PI / 180;
 const WALL = "#dcdddb";
+const CUT = textured(rgb("#b9bab8"), "cut");
 const BRICK = textured(rgb("#96604c"), "brick");
 const COLUMN = 7;
 const TILE = { even: "#b8613f", odd: "#ae5a3a", ridge: "#9a4e33" };
@@ -238,7 +239,7 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
   const tall = wall.height ?? height;
   const holes = holesIn(wall, openings, scale);
   const colour = rgb(WALL);
-  const masonry = wall.brick ? textured(rgb(wall.brick), "brick") : BRICK;
+  const masonry = wall.indoors ? colour : wall.brick ? textured(rgb(wall.brick), "brick") : BRICK;
   const cover = outward && closed ? masonry : colour;
   const reach = (value) => (value - (u[0] ? wall.x1 : wall.y1)) / (u[0] || u[1]);
   const finishes = (wall.finishes ?? []).map(({ side, color, from, to, top = Infinity, texture }) => {
@@ -273,7 +274,7 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
     const outside = [front, closed || from < 0 ? 3 : front, closed || to > long ? 1 : front];
     const brick = (i) => outward && outside.includes(i);
     const special = [0, 2].filter((i) => !brick(i) && finishes.some(({ side }) => side === i));
-    const sides = [0, 1, 2, 3].map((i) => (open.includes(i) || special.includes(i) ? null : brick(i) ? masonry : (i % 2 && finishes.find(({ side }) => side === i)?.colour) || colour));
+    const sides = [0, 1, 2, 3].map((i) => (open.includes(i) || special.includes(i) ? null : brick(i) ? (wall.shared && i === front ? CUT : masonry) : (i % 2 && finishes.find(({ side }) => side === i)?.colour) || colour));
     const top = z1 === tall ? topped(base) : base.map((p) => [...p, z1]);
     sketch.solid(base.map((p) => [...p, z0]), top, colour, { alpha, lines: !!roof, sides, cover });
     for (const index of special) finished(index, from, to, z0, z1);
@@ -460,6 +461,9 @@ function solidWalls(floor, { base = 0, height, inner = height, states, fixed = f
 }
 
 const drawn = new WeakMap();
+const PREPARE_DELAY = 600;
+const PREPARE_PAUSE = 25;
+const PREPARE_MS = 6;
 const UPRIGHT = DETAILS - 1;
 const GRAINED = new Set(["wood", "birch"]);
 
@@ -470,51 +474,64 @@ function grainOf(bottom, top, grain, angle = 0) {
   return Math.abs(z) > Math.hypot(x, y) ? UPRIGHT : Math.round((((Math.atan2(y, x) + Math.PI) % Math.PI) / Math.PI) * UPRIGHT) % UPRIGHT;
 }
 
+function pieceOf(piece, states, symbols) {
+  const model = symbols[piece.type];
+  if (!model || piece.flat) return undefined;
+  const state = activity(states[piece.entity]);
+  const on = state !== undefined && !IDLE.has(state);
+  if (drawn.get(piece)?.on === on) return drawn.get(piece).own;
+  const own = new Sketch();
+  drawn.set(piece, { on, own });
+  const colour = rgb((on && piece.activeColor) || piece.color || "#9e9e9e");
+  const c = Math.cos((piece.angle ?? 0) * RAD);
+  const s = Math.sin((piece.angle ?? 0) * RAD);
+  const lift = piece.elevation?.from ?? 0;
+  const tall = (piece.height3d ?? model.size.height) / model.size.height;
+  const place = ([x, y, z]) => {
+    const dx = (x / model.size.width - 0.5) * piece.w;
+    const dy = (y / model.size.depth - 0.5) * piece.h;
+    return [piece.x + dx * c - dy * s, piece.y + dx * s + dy * c, lift + z * tall];
+  };
+  const [leanX = 0, leanY = 0] = piece.lean ?? [];
+  const build = () => {
+    for (const part of modelParts(model, piece.taper)) {
+      const texture = part.texture ?? (part.color || on ? undefined : piece.texture);
+      const base = part.color ? rgb(part.color) : colour;
+      if (part.quads) {
+        own.mesh(part.points.map(place), part.quads, textured(base, texture));
+        continue;
+      }
+      const bottom = part.bottom.map(place);
+      const top = part.top.map(place).map(([x, y, z]) => [x + leanX, y + leanY, z]);
+      own.solid(bottom, top, textured(base, texture, GRAINED.has(texture) ? grainOf(bottom, top, part.grain, piece.angle) : 0), { alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.plain && part.bottom.map(() => null), concave: part.concave, back: part.back, lining: piece.lining && rgb(piece.lining) });
+      if (part.mirror) own.mirror(top, [-s, c, 0]);
+    }
+  };
+  own.toned(on && piece.activeColor ? [...colour, 1] : undefined, () => own.pick("furniture", piece, build));
+  return own;
+}
+
 function furnish(sketch, floor, states, symbols, { active, outside, veilFor }) {
   for (const area of floor.areas ?? []) {
     sketch.floor(area.points.map((p) => [p.x, p.y]), textured(rgb(area.color ?? "#777"), area.texture));
   }
   for (const piece of floor.furniture ?? []) {
-    const model = symbols[piece.type];
-    if (!model || piece.flat || (piece.outside === true && !outside)) continue;
-    const state = activity(states[piece.entity]);
-    const on = state !== undefined && !IDLE.has(state);
-    const key = `${sketch.base} ${active} ${on}`;
-    const target = active && piece.reveal ? veilFor(piece.reveal) : sketch;
-    if (drawn.get(piece)?.key === key) {
-      target.append(drawn.get(piece).own);
-      continue;
-    }
-    const own = Object.assign(new Sketch(), { base: sketch.base });
-    drawn.set(piece, { key, own });
-    const colour = rgb((on && piece.activeColor) || piece.color || "#9e9e9e");
-    const c = Math.cos((piece.angle ?? 0) * RAD);
-    const s = Math.sin((piece.angle ?? 0) * RAD);
-    const lift = piece.elevation?.from ?? 0;
-    const tall = (piece.height3d ?? model.size.height) / model.size.height;
-    const place = ([x, y, z]) => {
-      const dx = (x / model.size.width - 0.5) * piece.w;
-      const dy = (y / model.size.depth - 0.5) * piece.h;
-      return [piece.x + dx * c - dy * s, piece.y + dx * s + dy * c, lift + z * tall];
-    };
-    const [leanX = 0, leanY = 0] = piece.lean ?? [];
-    const build = () => {
-      for (const part of modelParts(model, piece.taper)) {
-        const texture = part.texture ?? (part.color || on ? undefined : piece.texture);
-        const base = part.color ? rgb(part.color) : colour;
-        if (part.quads) {
-          own.mesh(part.points.map(place), part.quads, textured(base, texture));
-          continue;
-        }
-        const bottom = part.bottom.map(place);
-        const top = part.top.map(place).map(([x, y, z]) => [x + leanX, y + leanY, z]);
-        own.solid(bottom, top, textured(base, texture, GRAINED.has(texture) ? grainOf(bottom, top, part.grain, piece.angle) : 0), { alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.plain && part.bottom.map(() => null), concave: part.concave, back: part.back, lining: piece.lining && rgb(piece.lining) });
-        if (part.mirror && active) own.mirror(top, [-s, c, 0]);
-      }
-    };
-    own.toned(on && piece.activeColor ? [...colour, 1] : undefined, () => (active ? own.pick("furniture", piece, build) : build()));
-    target.append(own);
+    const own = (piece.outside !== true || outside) && pieceOf(piece, states, symbols);
+    if (own) (active && piece.reveal ? veilFor(piece.reveal) : sketch).append(own, active);
   }
+}
+
+const symbolsOf = (config) => ({ ...Object.fromEntries(Object.entries(config.symbols ?? {}).map(([k, v]) => [k, v.model3d]).filter(([, v]) => v)), ...MODELS });
+
+export function prepare(config, states) {
+  const symbols = symbolsOf(config);
+  const waiting = (config.floors ?? []).flatMap((floor) => floor.furniture ?? []);
+  const next = () => {
+    const end = performance.now() + PREPARE_MS;
+    while (waiting.length && performance.now() < end) pieceOf(waiting.shift(), states, symbols);
+    if (waiting.length) setTimeout(next, PREPARE_PAUSE);
+  };
+  setTimeout(next, PREPARE_DELAY);
 }
 
 function buildRoof(sketch, { pitch, sides: [left, right], overhang, thickness, courses, panels }, alpha) {
@@ -558,7 +575,7 @@ export function storeysOf(floors, floor) {
 
 export function buildHouse(config, floor, states) {
   const sketch = new Sketch();
-  const symbols = { ...Object.fromEntries(Object.entries(config.symbols ?? {}).map(([k, v]) => [k, v.model3d]).filter(([, v]) => v)), ...MODELS };
+  const symbols = symbolsOf(config);
   const { base, below } = storeysOf(config.floors ?? [], floor);
   const wallHeight = config.wallHeight ?? 60;
   const height = floor.height ?? wallHeight;
@@ -575,7 +592,7 @@ export function buildHouse(config, floor, states) {
     enter(entry);
     furnish(sketch, entry.storey, states, symbols, { active: entry.active, outside: !entry.active || floor.whole, veilFor });
   }
-  sketch.furnished = { vertices: sketch.opaque.bias.length, faces: sketch.clear.centres.length };
+  sketch.furnished = { vertices: sketch.opaque.count, faces: sketch.clear.centres.length };
   const walls = [];
   for (const entry of storeys) {
     const { storey, at, active } = entry;
@@ -591,7 +608,7 @@ export function buildHouse(config, floor, states) {
     }
     if (!pitch) outlineWalls(sketch, [...own, ...own.flatMap(columnsOf)], reach);
     const solid = solidWalls(storey, { base: at, height: reach, inner: active ? reach : storey.storey - 1, states, fixed: !active, always: !clear });
-    if (!clear) for (const wall of solid) for (const edge of wall.sketch.edges) sketch.edges.push(edge);
+    if (!clear) for (const wall of solid) sketch.edges.append(wall.sketch.edges);
     walls.push(...solid);
   }
   if (floor.roof) {

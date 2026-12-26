@@ -143,6 +143,10 @@ vec3 bitumen(vec3 base, vec2 at, vec2 pixel) {
   float seam = joint(fract(at.x / 100.0) * 100.0, 100.0, 1.2, pixel.x);
   return base * (1.0 + 0.5 * fine + 0.28 * coarse + 0.1 * clouds(at * 0.5)) * (1.0 - 0.4 * seam);
 }
+vec3 cut(vec3 base, vec2 at, vec2 pixel) {
+  float along = (at.x + at.y) * 0.7071;
+  return base * (1.0 + 0.04 * clouds(at)) * (1.0 - 0.42 * joint(fract(along / 16.0) * 16.0, 16.0, 1.6, max(pixel.x, pixel.y)));
+}
 vec3 dressed(vec3 base) {
   vec3 spot = cloth.xyz;
   vec4 spread = vec4(spot, spot.x + spot.y);
@@ -169,6 +173,7 @@ vec3 dressed(vec3 base) {
   if (kind == 10) return cladding(base, spot.x, max(pixels.x, 1e-4));
   if (kind == 11) return wood(base, spot, detail, near, 0.22);
   if (kind == 12) return lying ? bitumen(base, at, pixel) : base;
+  if (kind == 14) return lying ? base : cut(base, at, pixel);
   return base * fabric(at, near);
 }`;
 
@@ -379,9 +384,11 @@ export class View {
 
   load({ sketch, walls, veils, radius, tall }) {
     for (const { geometry } of [this.opaque, this.clear, this.wavy, this.handles, this.lines, ...this.shell.children, ...(this.veils ?? []).flatMap(({ meshes }) => meshes), ...this.picks.children].filter(Boolean)) geometry.dispose();
-    for (const { materials } of this.walls) Object.values(materials).forEach((material) => material.dispose());
-    for (const { faded } of this.veils ?? []) faded.forEach((material) => material.dispose());
-    for (const { mesh, material, target } of this.mirrors) [mesh.geometry, material, target].forEach((made) => made.dispose());
+    const { properties } = this.renderer;
+    for (const material of [...this.walls.flatMap(({ materials }) => Object.values(materials)), ...(this.veils ?? []).flatMap(({ faded }) => faded), ...this.mirrors.map(({ material }) => material)]) {
+      if (properties.get(material).currentProgram?.usedTimes !== 1) material.dispose();
+    }
+    for (const { mesh, target } of this.mirrors) [mesh.geometry, target].forEach((made) => made.dispose());
     this.mirrors = sketch.mirrors.map((mirror) => this.mirror(mirror));
     this.reach = (radius + tall) * 3;
     this.centres = sketch.clear.centres;
@@ -389,7 +396,7 @@ export class View {
     this.furnished = sketch.furnished;
     this.opaque = drawn(sketch.opaque.geometry(), this.solid, 0);
     this.clear = drawn(sketch.clear.geometry(), this.glass, 2);
-    this.clear.geometry.setIndex(Array.from(sketch.clear.bias, (_, i) => i));
+    this.clear.geometry.setIndex(Array.from({ length: sketch.clear.count }, (_, i) => i));
     this.lines = drawn(sketch.edgeGeometry(), this.ink, 3);
     this.wavy = this.rippled(sketch, this.ripples);
     this.handles = drawn(sketch.front.geometry(), this.front, 1.5);

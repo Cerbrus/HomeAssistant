@@ -1,4 +1,4 @@
-import { BufferGeometry, Float32BufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, ShapeUtils, Vector2 } from "three";
+import { BufferAttribute, BufferGeometry, Float32BufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, ShapeUtils, Vector2 } from "three";
 
 const UP = [0, 0, 1];
 const PLAIN = [0, 0, 0, 0];
@@ -16,7 +16,7 @@ export function rgb(css) {
   return colours.get(css);
 }
 
-const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered"];
+const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered", "cut"];
 export const DETAILS = 64;
 export const textured = (colour, name, detail = 0) => Object.assign([...colour], { weave: TEXTURES.indexOf(name || "plain") + detail / DETAILS });
 
@@ -29,33 +29,74 @@ export const triangles = (points) => ShapeUtils.triangulateShape(points.map(([x,
 
 const LAYER = 2e-7;
 
-class Faces {
-  constructor(channels) {
-    this.channels = channels;
-    this.position = [];
-    this.normal = [];
-    this.color = [];
-    this.bias = [];
-    this.foot = [];
-    this.weave = [];
-    this.centres = [];
+class Stream {
+  constructor(size, moving = []) {
+    Object.assign(this, { size, moving, parts: [], loose: [], packed: 0 });
   }
 
-  append(other, order) {
-    const first = this.bias.length;
-    for (const name of ["position", "normal", "color", "foot", "weave"]) for (const value of other[name]) this[name].push(value);
-    for (const value of other.bias) this.bias.push(value + order * LAYER);
-    for (const entry of other.centres) this.centres.push({ ...entry, first: first + entry.first });
+  get count() {
+    return (this.packed + this.loose.length) / this.size;
+  }
+
+  push(...values) {
+    this.loose.push(...values);
+  }
+
+  add(data, shift) {
+    this.parts.push({ data, shift });
+    this.packed += data.length;
+  }
+
+  append(other, shift = 0) {
+    if (this.loose.length) this.add(Float32Array.from(this.loose), 0);
+    this.loose = [];
+    if (other.count) this.add(other.pack(), shift);
+  }
+
+  pack() {
+    if (!this.loose.length && this.parts.length === 1 && !this.parts[0].shift) return this.parts[0].data;
+    const { loose, moving, parts, size } = this;
+    const all = new Float32Array(this.packed + loose.length);
+    let at = 0;
+    for (const { data, shift } of [...parts, { data: loose, shift: 0 }]) {
+      all.set(data, at);
+      if (shift) for (const first of moving) for (let i = at + first; i < at + data.length; i += size) all[i] += shift;
+      at += data.length;
+    }
+    Object.assign(this, { parts: [{ data: all, shift: 0 }], loose: [], packed: all.length });
+    return all;
+  }
+}
+
+const ATTRIBUTES = ["position", "normal", "color", "bias", "foot", "weave"];
+
+class Faces {
+  constructor(channels) {
+    Object.assign(this, {
+      position: new Stream(3, [2]), normal: new Stream(3), color: new Stream(channels), bias: new Stream(1, [0]), foot: new Stream(1, [0]), weave: new Stream(1), centres: [],
+    });
+  }
+
+  get count() {
+    return this.bias.count;
+  }
+
+  append(other, order, lift) {
+    const first = this.count;
+    const shifts = { position: lift, foot: lift, bias: order * LAYER };
+    for (const name of ATTRIBUTES) this[name].append(other[name], shifts[name]);
+    for (const { centre: [x, y, z], ...entry } of other.centres) this.centres.push({ ...entry, centre: [x, y, z + lift], first: first + entry.first });
   }
 
   geometry() {
     const geometry = new BufferGeometry();
-    for (const [name, size] of [["position", 3], ["normal", 3], ["color", this.channels], ["bias", 1], ["foot", 1], ["weave", 1]]) {
-      geometry.setAttribute(name, new Float32BufferAttribute(this[name], size));
-    }
+    for (const name of ATTRIBUTES) geometry.setAttribute(name, new BufferAttribute(this[name].pack(), this[name].size));
     return geometry;
   }
 }
+
+const INK_LAYOUT = [["from", 3], ["to", 3], ["left", 3], ["right", 3], ["hard", 1], ["tone", 4]];
+const INK_STRIDE = INK_LAYOUT.reduce((sum, [, size]) => sum + size, 0);
 
 export class Sketch {
   constructor() {
@@ -64,7 +105,7 @@ export class Sketch {
     this.rippled = new Faces(3);
     this.front = new Faces(3);
     this.main = this.opaque;
-    this.edges = [];
+    this.edges = new Stream(INK_STRIDE, [2, 5]);
     this.picks = [];
     this.mirrors = [];
     this.tone = PLAIN;
@@ -72,14 +113,11 @@ export class Sketch {
     this.base = 0;
   }
 
-  append(other) {
-    this.opaque.append(other.opaque, this.order);
-    this.clear.append(other.clear, this.order);
-    this.rippled.append(other.rippled, this.order);
-    this.front.append(other.front, this.order);
-    for (const value of other.edges) this.edges.push(value);
-    this.picks.push(...other.picks);
-    this.mirrors.push(...other.mirrors.map((mirror) => ({ ...mirror, bias: mirror.bias + this.order * LAYER })));
+  append(other, active) {
+    for (const name of ["opaque", "clear", "rippled", "front"]) this[name].append(other[name], this.order, this.base);
+    this.edges.append(other.edges, this.base);
+    if (active) this.picks.push(...other.picks);
+    if (active) this.mirrors.push(...other.mirrors.map((mirror) => ({ ...mirror, bias: mirror.bias + this.order * LAYER })));
     this.order += other.order;
   }
 
@@ -111,7 +149,7 @@ export class Sketch {
 
   face(flat, normal, colour, alpha = 1, shading = normal, faces = alpha < 1 ? this.clear : this.main) {
     const points = flat.map((p) => this.raised(p));
-    const first = faces.bias.length;
+    const first = faces.count;
     const foot = this.foot === undefined ? Math.min(...points.map((p) => p[2])) : this.foot + this.base;
     for (let i = 1; i + 1 < points.length; i++) {
       const [a, b, c] = [points[0], points[i], points[i + 1]];
@@ -129,7 +167,7 @@ export class Sketch {
     }
     if (alpha > 0 && faces === this.clear) {
       const centre = [0, 1, 2].map((k) => points.reduce((sum, p) => sum + p[k], 0) / points.length);
-      faces.centres.push({ centre, first, count: faces.bias.length - first });
+      faces.centres.push({ centre, first, count: faces.count - first });
     }
   }
 
@@ -224,15 +262,13 @@ export class Sketch {
     const geometry = new InstancedBufferGeometry();
     geometry.setAttribute("corner", new Float32BufferAttribute([0, -1, 0, 1, 1, 1, 1, -1], 2));
     geometry.setIndex([0, 1, 2, 0, 2, 3]);
-    const layout = [["from", 3], ["to", 3], ["left", 3], ["right", 3], ["hard", 1], ["tone", 4]];
-    const stride = layout.reduce((sum, [, size]) => sum + size, 0);
-    const buffer = new InstancedInterleavedBuffer(new Float32Array(this.edges), stride);
+    const buffer = new InstancedInterleavedBuffer(this.edges.pack(), INK_STRIDE);
     let offset = 0;
-    for (const [name, size] of layout) {
+    for (const [name, size] of INK_LAYOUT) {
       geometry.setAttribute(name, new InterleavedBufferAttribute(buffer, size, offset));
       offset += size;
     }
-    geometry.instanceCount = this.edges.length / stride;
+    geometry.instanceCount = this.edges.count;
     return geometry;
   }
 }

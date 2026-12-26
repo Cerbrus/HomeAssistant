@@ -27,6 +27,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 - The stairs, the cupboard under them and the doors of the meter cupboard and the boiler cabinet are solid, and turn see-through while the view is within 45 degrees of looking straight at the cupboard behind them (`reveal`, below).
 - Changing floors keeps the angle and moves the centre of rotation to that floor. The floors below stay visible.
 - The browser remembers the style, and the view of each floor.
+- Furniture is built once and kept (`pieceOf` in `house.js`); a floor switch only copies it into the scene. After loading, `prepare` builds the furniture of the other floors in small steps while nothing else happens. A piece is built again only when its entity turns on or off.
 - Without WebGL, and in 2D, the card's own drawing is used.
 
 ## Coordinates
@@ -56,13 +57,15 @@ These keys are ours; Easy Floorplan does not know them.
 | Wall | `cove` | Lowered part of the ceiling on the right side of the wall: `from`, `to`, `low` (height of its underside), `depth` and `lights`. It is drawn and hidden with its wall |
 | Wall | `columns` | Brick columns on its outside: `side` (`left` or `right`, as for `finishes`), `from` and `to` (plan coordinate along the wall). They are as high as the wall, and are lowered with it |
 | Wall | `brick` | Colour of its bricks when they differ from the house, as on the extension |
+| Wall | `shared` | `true`: its outside borders the neighbours, so it is drawn as a cut surface (gray with slanted lines) instead of brick. `house.py` sets it on both side walls of every floor, except on the extension |
+| Wall | `indoors` | `true`: an outer wall with a room on both sides, so without bricks, as between the kitchen and the utility room |
 | Opening | `hammered` | `true`: a window with bumpy glass, as in the bathroom and the toilet |
 | Opening | `sills` | List of window sills and tiles that are lowered and hidden together with the wall: `width`, `depth`, `shift` (from the middle of the wall towards `+y`), `low`, `tall`, `color` and `texture`. The same sill as furniture gets `flat` for the 2D drawing |
-| Opening | `lining` | Closes a part of the window on the inside: `from`, `to`, `color` and `texture`. The front window upstairs runs on behind the shower wall |
+| Opening | `lining` | Closes a part of the window on the inside: `from`, `to`, `color` and `texture`. The front window upstairs ends behind the wall between the office and the shower |
 | Model part | `soft` | A cushion of `[width, depth, height]` with `round` (radius per direction), and optionally `bulge` and `folds` in cm. Made with `soft()` in `models/parts.py` |
 | Model part | `grain` | Direction of the wood grain in degrees, `0` along the width of the model |
 | Model part | `mirror` | `true` on a `panel()`: reflects the room |
-| Furniture, area, model part, finish | `texture` | `brick`, `roof`, `planks`, `wood`, `birch` (wood with a soft grain), `concrete`, `tiles`, `herringbone`, `fabric`, `cladding` (upright boards), `bitumen` or `wallpaper`; see below |
+| Furniture, area, model part, finish | `texture` | `brick`, `roof`, `planks`, `wood`, `birch` (wood with a soft grain), `concrete`, `tiles`, `herringbone`, `fabric`, `cladding` (upright boards), `bitumen`, `cut` (slanted lines) or `wallpaper`; see below |
 | Wall | `slopeWith` | `{"w2": "w1"}`: where this wall meets outer wall `w2`, it slopes down when `w1` is lowered instead |
 | Opening | `type: passage` | A gap without a door |
 | Wall | `finishes` | List of paint, tiles or wallpaper: `side` (`left` or `right` when going from the first point to the second, `start`, `end`), `color`, and optionally `from` and `to` (plan coordinate along the wall), `top` (height) and `texture`. Drawn stronger than the wall itself in the Normal style |
@@ -96,6 +99,8 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - Heights in the built-in cupboard in the den: ceiling 217 cm, shelf 166 cm, rod 156 cm
 - The candle in the living room (50 cm high, plate 40 cm wide), calculated from photos with its 55 cm table as the ruler
 - Sizes of the bricks, planks and tiles
+- The wall between the office and the shower (22 cm): 12 cm of blocks plus metal studs with the pipes. The studs are what is left of the width of the house after the measured sizes: 45 cm next to the desk, desk 240 cm, shower 90 cm, wall of the washbasin 9 cm, bathroom 194 cm
+- The piece of wall between the bathroom door and the office wall (34 cm): roughly 41 cm was measured, but the 13 cm on the other side and the door (75 cm) leave this much
 - Thickness of the gray pole at the stairs (9 cm) and height of the gray boards along the steps
 
 Things that look like mistakes but are right:

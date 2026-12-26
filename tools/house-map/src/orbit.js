@@ -1,4 +1,4 @@
-import { activity, buildHouse, inside, span, storeysOf } from "./house.js";
+import { activity, buildHouse, inside, prepare, span, storeysOf } from "./house.js";
 import { View } from "./view.js";
 
 const TAG = "easy-floorplan-card";
@@ -237,6 +237,7 @@ class Orbit {
       const climb = (floor.base ?? 0) - (this.floor?.base ?? 0);
       const scale = this.arrived && this.fit;
       this.key = key;
+      if (card._config !== this.config) prepare(card._config, states);
       this.config = card._config;
       this.floor = floor;
       this.scene = buildHouse(card._config, floor, states);
