@@ -26,6 +26,7 @@ MODELS = {
     "shower-niche": bathroom.shower_niche(),
     "side-desk": office.side_desk(),
     "sofa": seating.sofa(),
+    "stair-trim": decoration.stair_trim(),
     "storage-rack": storage.storage_rack(),
     "sword": decoration.sword(),
     "tap": bathroom.tap(),

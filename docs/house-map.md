@@ -67,6 +67,7 @@ Things that look like mistakes but are right:
 
 - The floor heating's pipes run from the shower to the bathroom only through the shower's door opening, never under the wall with the washbasin.
 - The stairwell has a ledge with an oak shelf on the bathroom side only.
+- The oak trim on the wall at the top of the stairs runs on past the start of the bathroom wall, to the end of the stairwell.
 - The mailbox is drawn on the ground floor too; the other outside pieces are not.
 
 ## Changing the map
