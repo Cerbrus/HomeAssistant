@@ -319,6 +319,30 @@ config:
               - 63
               - 68
               - 225
+        boiler-cabinet-doors:
+          name: boiler-cabinet-doors
+          category: other
+          size:
+            w: 62.2
+            h: 0.8
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 62.2
+              depth: 0.8
+              height: 216
+            parts:
+            - box:
+              - 62.2
+              - 0.8
+              - 216
         bookcase:
           name: bookcase
           category: other
@@ -502,7 +526,7 @@ config:
           category: other
           size:
             w: 66
-            h: 260
+            h: 250
           parts:
           - rect:
             - 0
@@ -514,12 +538,12 @@ config:
             units: cm
             size:
               width: 66
-              depth: 260
+              depth: 250
               height: 82
             parts:
             - box:
               - 66
-              - 260
+              - 250
               - 82
         doorbell:
           name: doorbell
@@ -1714,6 +1738,30 @@ config:
               - 4
               - 16
               - 20
+        television:
+          name: television
+          category: other
+          size:
+            w: 124
+            h: 6
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 124
+              depth: 6
+              height: 72
+            parts:
+            - box:
+              - 124
+              - 6
+              - 72
         thermostat:
           name: thermostat
           category: other
@@ -2208,6 +2256,8 @@ config:
           x2: 625
           y2: 330
           thickness: 30
+          slopeWith:
+            w2: w1
         - id: w7
           x1: 352.5
           y1: 599.5
@@ -3200,17 +3250,18 @@ config:
           elevation:
             from: 0
         - id: f47
-          type: block
+          type: television
           x: 382
           y: 750
-          w: 6
-          h: 124
+          w: 124
+          h: 6
           height3d: 72
-          color: '#10151b'
+          color: '#1d2329'
           elevation:
             from: 62
+          angle: 90
           entity: media_player.lg_tv
-          activeColor: '#4fc3f7'
+          activeColor: '#2f8fe0'
         - id: f48
           type: block
           x: 379
@@ -3720,7 +3771,7 @@ config:
           angle: 270
         - id: modem-gateway
           type: modem-gateway
-          x: 381
+          x: 386.5
           y: 944
           w: 16
           h: 16
@@ -3728,7 +3779,7 @@ config:
           color: '#9e9e9e'
           elevation:
             from: 0
-          angle: 4
+          angle: 0
         - id: thermostat
           type: thermostat
           x: 361
@@ -3898,10 +3949,10 @@ config:
             action: more-info
         - id: door-canopy
           type: door-canopy
-          x: 522
+          x: 512
           y: 1028
           w: 66
-          h: 260
+          h: 250
           height3d: 82
           color: '#1f3a2e'
           elevation:
@@ -3951,6 +4002,50 @@ config:
           color: '#f0f1f2'
           elevation:
             from: 48
+          outside: true
+        - id: outside-ground-f30
+          type: block
+          x: 322.5
+          y: 178
+          w: 13
+          h: 152
+          height3d: 22
+          color: '#f0f1f2'
+          elevation:
+            from: 216
+          outside: true
+        - id: outside-ground-f31
+          type: block
+          x: 324.5
+          y: 178
+          w: 1.5
+          h: 142
+          height3d: 22
+          color: '#dfe2e4'
+          elevation:
+            from: 194
+          outside: true
+        - id: outside-ground-f32
+          type: block
+          x: 326.5
+          y: 104.5
+          w: 5
+          h: 5
+          height3d: 114
+          color: '#f0f1f2'
+          elevation:
+            from: 102
+          outside: true
+        - id: outside-ground-f33
+          type: block
+          x: 326.5
+          y: 251.5
+          w: 5
+          h: 5
+          height3d: 114
+          color: '#f0f1f2'
+          elevation:
+            from: 102
           outside: true
         - id: lantern-front
           type: wall-lantern
@@ -4044,7 +4139,40 @@ config:
             - 1
             - 0
             opacity: 0.16
-        - id: outside-ground-f36
+        - id: outside-ground-f40
+          type: block
+          x: 25.2
+          y: 998
+          w: 29.6
+          h: 8
+          height3d: 275
+          color: '#96604c'
+          elevation:
+            from: 0
+          outside: true
+        - id: outside-ground-f41
+          type: block
+          x: 651.8
+          y: 998
+          w: 35.6
+          h: 8
+          height3d: 275
+          color: '#96604c'
+          elevation:
+            from: 0
+          outside: true
+        - id: outside-ground-f42
+          type: block
+          x: 25.2
+          y: 312
+          w: 29.6
+          h: 8
+          height3d: 275
+          color: '#96604c'
+          elevation:
+            from: 0
+          outside: true
+        - id: outside-ground-f43
           type: round
           x: 324.5
           y: 296
@@ -4071,15 +4199,16 @@ config:
             - 0
             opacity: 0
         - id: boiler-cabinet-door
-          type: block
-          x: 571.5
+          type: boiler-cabinet-doors
+          x: 572.2
           y: 283.5
-          w: 1.6
-          h: 62.2
+          w: 62.2
+          h: 0.8
           height3d: 216
           color: '#e4e6e8'
           elevation:
             from: 9
+          angle: 90
           reveal:
             facing:
             - -1
@@ -4107,7 +4236,7 @@ config:
             action: more-info
         - id: i1
           entity: binary_sensor.gateway
-          x: 381
+          x: 386.5
           y: 944
           elevation:
             from: 32
@@ -4126,7 +4255,7 @@ config:
             action: more-info
         - id: i2
           entity: binary_sensor.internet
-          x: 381
+          x: 386.5
           y: 944
           elevation:
             from: 6
@@ -5976,9 +6105,53 @@ config:
             from: 262
           outside: true
         - id: outside-first-f6
+          type: block
+          x: 25.2
+          y: 998
+          w: 29.6
+          h: 8
+          height3d: 275
+          color: '#96604c'
+          elevation:
+            from: 0
+          outside: true
+        - id: outside-first-f7
+          type: block
+          x: 651.8
+          y: 998
+          w: 35.6
+          h: 8
+          height3d: 275
+          color: '#96604c'
+          elevation:
+            from: 0
+          outside: true
+        - id: outside-first-f8
+          type: block
+          x: 25.2
+          y: 312
+          w: 29.6
+          h: 8
+          height3d: 275
+          color: '#96604c'
+          elevation:
+            from: 0
+          outside: true
+        - id: outside-first-f9
+          type: block
+          x: 654.8
+          y: 312
+          w: 29.6
+          h: 8
+          height3d: 272
+          color: '#96604c'
+          elevation:
+            from: 3
+          outside: true
+        - id: outside-first-f10
           type: round
-          x: 660
-          y: 1000
+          x: 657
+          y: 1007
           w: 8
           h: 8
           height3d: 537
@@ -5986,7 +6159,7 @@ config:
           elevation:
             from: -275
           outside: true
-        - id: outside-first-f7
+        - id: outside-first-f11
           type: round
           x: 318
           y: 309
@@ -6389,19 +6562,19 @@ config:
         furniture:
         - id: house-f0
           type: block
-          x: 33
+          x: 26.4
           y: 655
-          w: 46
+          w: 40
           h: 48
-          height3d: 100
-          color: '#7d4a3b'
+          height3d: 92
+          color: '#96604c'
           elevation:
-            from: 760
+            from: 768
         - id: house-f1
           type: block
-          x: 33
+          x: 26.4
           y: 655
-          w: 52
+          w: 44
           h: 54
           height3d: 5
           color: '#8f9296'
@@ -6409,7 +6582,7 @@ config:
             from: 860
         - id: house-f2
           type: round
-          x: 33
+          x: 21
           y: 655
           w: 18
           h: 18
@@ -6419,19 +6592,19 @@ config:
             from: 865
         - id: house-f3
           type: block
-          x: 640
+          x: 653.6
           y: 655
-          w: 52
+          w: 40
           h: 48
-          height3d: 100
-          color: '#7d4a3b'
+          height3d: 92
+          color: '#96604c'
           elevation:
-            from: 760
+            from: 768
         - id: house-f4
           type: block
-          x: 640
+          x: 653.6
           y: 655
-          w: 58
+          w: 44
           h: 54
           height3d: 5
           color: '#8f9296'
@@ -6439,7 +6612,7 @@ config:
             from: 860
         - id: house-f5
           type: round
-          x: 640
+          x: 659
           y: 655
           w: 18
           h: 18
