@@ -51,7 +51,7 @@ The House dashboard is one full-width view with a 3D map of the house: ground fl
 | Thermostat | Measured temperature, with the set temperature next to it | Thermostat |
 | Living room windows | The shutters, closed as far as they really are | Shutter details |
 | Chromecast | Marker behind the TV | Details |
-| TV, office printer, 3D printer | The TV's screen lights up when it is on; a printer is grey when it is unavailable | Details |
+| TV, office printer, 3D printer | The TV's screen turns blue when it is on; a printer is grey when it is unavailable | Details |
 | Solar inverter | Current solar power | Details |
 | Smart meter | Power taken from the grid now | Details |
 | Boiler | Supply temperature | Details |

@@ -54,6 +54,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Opening | `slit` | Width in cm that the outer brickwork leaves open; the rest of the window sits behind the bricks |
 | Furniture, wall, opening | `reveal` | Fades to `opacity` while the viewer is within 45 degrees of the direction `facing` `[x, y]`; only on the floor that is shown, never in Line art |
 | Wall | `cove` | Lowered part of the ceiling on the right side of the wall: `from`, `to`, `low` (height of its underside), `depth` and `lights`. It is drawn and hidden with its wall |
+| Wall | `slopeWith` | `{"w2": "w1"}`: where this wall meets outer wall `w2`, it slopes down when `w1` is lowered instead |
 | Opening | `type: passage` | A gap without a door |
 | Wall | `finishes` | List of paint, tiles or wallpaper: `side` (`left` or `right` when going from the first point to the second, `start`, `end`), `color`, and optionally `from` and `to` (plan coordinate along the wall), `top` (height) and `wallpaper: true` for the woven pattern. Drawn stronger than the wall itself in the Normal style |
 
@@ -69,7 +70,7 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - Heights of the glass plates in the two display cabinets
 - Size of the ThinkPad dock
 - Calculated from photos: the height of the green paint in the living room (172 cm), the size and place of the lamp above the dining table and of the painting, the outer opening of the toilet window (12 cm), the lowered ceiling above the kitchen worktop
-- Calculated from photos with the bricks as the ruler: places and heights of the lamps, mailbox, doorbell and canopy outside. The depth of the mailbox (16 cm) and of the canopy (66 cm) is a guess
+- Calculated from photos with the bricks as the ruler: places and heights of the lamps, mailbox, doorbell and canopy (250 cm wide) outside, and the brick columns at the corners. The depth of the mailbox (16 cm), of the canopy (66 cm) and of the columns (7 cm) is a guess
 - Sizes and exact places of the devices: access points, gateway, HomeBase, thermostat, 3D printer, inverter, boiler, hot water tank and everything in the meter cupboard. They were placed from photos
 - Heights in the built-in cupboard in the den: ceiling 217 cm, shelf 166 cm, rod 156 cm
 - The candle in the living room (50 cm high, plate 40 cm wide), calculated from photos with its 55 cm table as the ruler
@@ -91,6 +92,9 @@ Things that look like mistakes but are right:
 - The Chromecast hangs behind the TV.
 - The worktop with the 3D printer runs on to the back wall, but the drawers below it stop earlier.
 - The mailbox and the doorbell are drawn on the ground floor too; the other outside pieces are not.
+- The chimneys on the roof are shared with the neighbours: only our half is drawn, with our own pipe close to the neighbours' side.
+- The shutter of the side window of the utility room is worked by hand, so it is always drawn rolled up.
+- The wall between the kitchen and the utility room stays at full height until the back wall is lowered.
 - The chimneys are hollow and black inside; they do not enter the ground floor.
 
 ## Changing the map

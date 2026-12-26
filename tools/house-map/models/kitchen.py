@@ -18,24 +18,41 @@ def kitchen_units():
     return model(w, d, 106, parts)
 
 
+GROOVE = "#a9adb0"
+
+
 def utility_units():
-    w, d, h, inner = 128, 62, 89, "#a9adb0"
-    parts = [box(0, 0, 0, w, 56, 10, inner), box(0, 0, 10, w, 60, h - 10, inner)]
+    w, d, h = 128, 62, 89
+    parts = [
+        box(0, 0, 0, w, 56, 10),
+        box(0, 0, 10, w, 59.6, h - 10),
+        box(0.4, 59.6, 10.4, w - 0.8, 0.4, h - 11, GROOVE),
+    ]
     parts += [box(0.4, 60, 11, 63.2, 2, 36), box(0.4, 60, 50.5, 63.2, 2, 35.5), box(64.4, 60, 11, 63.2, 2, 75)]
     return model(w, d, h, parts)
 
 
 def utility_drawers():
-    w, d, h, inner = 60, 38, 89, "#a9adb0"
-    parts = [box(0, 0, 0, w, 32, 10, inner), box(0, 0, 10, w, 36, h - 10, inner)]
+    w, d, h = 60, 38, 89
+    parts = [
+        box(0, 0, 0, w, 32, 10),
+        box(0, 0, 10, w, 35.6, h - 10),
+        box(0.4, 35.6, 10.4, w - 0.8, 0.4, h - 11, GROOVE),
+    ]
     parts += [box(0.4, 36, 11, w - 0.8, 2, 36), box(0.4, 36, 50.5, w - 0.8, 2, 35.5)]
     return model(w, d, h, parts)
 
 
 def tall_cabinet():
-    w, d, h, inner = 62, 68, 225, "#a9adb0"
-    parts = [box(0, 0, 0, w, 62, 8, inner), box(0, 0, 8, w, 66, h - 8, inner)]
+    w, d, h = 62, 68, 225
+    parts = [box(0, 0, 0, w, 62, 8), box(0, 0, 8, w, 65.6, h - 8), box(0.4, 65.6, 8.4, w - 0.8, 0.4, h - 9, GROOVE)]
     parts += [box(0.4, 66, 9, w - 0.8, 2, 88), box(0.4, 66, 100.5, w - 0.8, 2, h - 100.5)]
+    return model(w, d, h, parts)
+
+
+def boiler_cabinet_doors():
+    w, d, h = 62.2, 0.8, 216
+    parts = [box(0, 0, 88, w, 0.3, 3.5, GROOVE), box(0, 0, 0, w, d, 88), box(0, 0, 91.5, w, d, h - 91.5)]
     return model(w, d, h, parts)
 
 

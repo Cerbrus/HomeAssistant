@@ -343,10 +343,11 @@ function solidWalls(floor, { base = 0, height, inner = height, states, fixed = f
         return along > -depth && along < length + depth && off <= depth + half + ROOF_GRIP && Math.abs(u[0] * (at(1)[0] - at(0)[0]) + u[1] * (at(1)[1] - at(0)[1])) < 0.26;
       });
       if (!outer) return [];
+      const leader = walls.find(({ id }) => id === wall.slopeWith?.[outer.id]);
       const [nx, ny] = outwards.get(outer);
       const depth = trace(outer).half;
       const face = nx * outer.x1 + ny * outer.y1 - depth;
-      return [{ outer, plane: [-nx, -ny, face], cuts: Array.from({ length: RAMP_STEPS + 1 }, (_, i) => end + step * ((RAMP * i) / RAMP_STEPS - (face - nx * x - ny * y))) }];
+      return [{ outer: leader ?? outer, plane: [-nx, -ny, face], cuts: Array.from({ length: RAMP_STEPS + 1 }, (_, i) => end + step * ((RAMP * i) / RAMP_STEPS - (face - nx * x - ny * y))) }];
     });
   };
   const meets = (a, b) => {

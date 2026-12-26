@@ -137,11 +137,11 @@ def fuse_box():
         for i in range(1, 12)
     ]
 
-    def breaker(x, z, units=1, lever="#17191c"):
-        wide = units * unit
+    def breaker(x, z, units=1, lever="#17191c", grip=None):
+        wide, held = units * unit, (grip or units) * unit
         return [
             box(x + 0.15, d + 0.5, z, wide - 0.3, 0.7, 6.4, body),
-            box(x + 0.45, d + 1.2, z + 2.6, wide - 0.9, 1.1, 1.5, lever),
+            box(x + 0.45, d + 1.2, z + 2.6, held - 0.9, 1.1, 1.5, lever),
             box(x + 0.4, d + 1.2, z + 4.9, wide - 0.8, 0.1, 0.8, "#3d6fa8"),
         ]
 
@@ -149,7 +149,7 @@ def fuse_box():
         parts += breaker(left + i * unit, 27)
     for i in range(8, 12):
         parts += breaker(right + i * unit, 27)
-    parts += breaker(left, 11) + breaker(right + 7 * unit, 11) + breaker(right + 8 * unit, 11, 4, "#d2362f")
+    parts += breaker(left, 11) + breaker(right + 7 * unit, 11, 2, grip=1) + breaker(right + 9 * unit, 11, 3, "#d2362f")
     bell = left + 10 * unit
     parts += [
         box(bell + 0.1, d + 0.5, 11, 2 * unit - 0.2, 0.9, 6.4, "#f7f8f8"),

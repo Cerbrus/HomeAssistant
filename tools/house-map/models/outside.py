@@ -55,12 +55,14 @@ def doorbell():
 
 
 def door_canopy():
-    out, wide, h, wood = 66, 260, 82, "#1f3a2e"
+    out, wide, h, wood = 66, 250, 82, "#1f3a2e"
     under = lambda x: round(72 - 0.5 * x, 2)
-    brackets, rafters = (37, 126, 247), (3, 37, 81.5, 126, 186.5, 247)
+    brackets, rafters = (22.5, 111, 232.5), (22.5, 66.75, 111, 171.75, 232.5)
     side = lambda shape, y, color=wood: {"profile": shape, "y": [y, y + 6], "color": color}
-    parts = [box(0, 3, 62, 3.5, wide - 6, under(3.5) - 62, wood)]
-    parts.append({"profile": [[58, 33], [62, 33], [62, under(62)], [58, under(58)]], "y": [3, wide - 3], "color": wood})
+    parts = [box(0, 22.5, 62, 3.5, 216, under(3.5) - 62, wood)]
+    parts.append(
+        {"profile": [[58, 33], [62, 33], [62, under(62)], [58, under(58)]], "y": [12, wide - 12], "color": wood}
+    )
     parts += [
         side([[3.5, under(3.5) - 7], [58, under(58) - 7], [58, under(58)], [3.5, under(3.5)]], y) for y in rafters
     ]

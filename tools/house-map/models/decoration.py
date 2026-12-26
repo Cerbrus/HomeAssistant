@@ -214,6 +214,11 @@ def highland_cow():
     return model(w, d, h, parts)
 
 
+def television():
+    w, d, h = 124, 6, 72
+    return model(w, d, h, [box(0, 0, 0, w, d - 0.4, h, "#0b0c0e"), box(1.5, d - 0.4, 2, w - 3, 0.4, h - 3.5)])
+
+
 def tv_foot():
     def arc(a, b, bulge, steps=12):
         return [

@@ -232,7 +232,7 @@ g.raw("block", 588, 990.5, 13, 13, 142.5, 3, "#5f3b31", id="toilet-window-tile")
 g.raw("block", 438.5, 6, 112, 12, 214, 22, white, **OUT)
 chrome = "#c3c8cd"
 for kind, x, y, w, d, low, angle in (
-    ("wall-access-point", 41.7, 372, 17, 3.4, 17.5, 270), ("home-base", 56, 926, 11, 11, 0, 270), ("modem-gateway", 381, 944, 16, 16, 0, 4), ("thermostat", 361, 614.1, 10.1, 2.2, 151, 0),
+    ("wall-access-point", 41.7, 372, 17, 3.4, 17.5, 270), ("home-base", 56, 926, 11, 11, 0, 270), ("modem-gateway", 386.5, 944, 16, 16, 0, 0), ("thermostat", 361, 614.1, 10.1, 2.2, 151, 0),
     ("rack-switch", 420, 739.6, 4.4, 18, 155, 270), ("fuse-box", 418.2, 707, 55.4, 14.3, 108, 270), ("chromecast", 385.8, 737.6, 16, 1.6, 95, 270), ("smart-meter", 416.5, 697, 20, 11, 70, 270), ("gas-meter", 420.5, 700, 28, 18.4, 16, 270),
 ): g.raw(kind, x, y, w, d, low, MODELS[kind]["size"]["height"], id=kind, angle=angle)
 for name, x in (("server-pi", 414.6), ("home-assistant-pi", 417.8), ("pi-hole-1", 421)): g.raw("raspberry-pi", x, 712, 10, 3.2, 158, 7, "#1c1e21", id=name, angle=270)
@@ -242,8 +242,11 @@ g.raw("tap", 539, 953, 4, 13, 86, 16, chrome, id="tap-toilet", angle=270)
 g.raw("block", 588, 962, 52, 24, 142, 3, OAK, id="toilet-sill")
 g.raw("mailbox", 391, 1003, 35, 16, 76, 46, "#2f3541", id="mailbox", outside="always")
 g.raw("doorbell", 408, 996.4, 5.3, 2.8, 136, 16, "#1b1d20", id="doorbell", entity="image.doorbell_last_event", outside="always", **INFO)
-g.raw("door-canopy", 522, 1028, 66, 260, 172, 82, green, id="door-canopy", angle=90, **OUT)
+g.raw("door-canopy", 512, 1028, 66, 250, 172, 82, green, id="door-canopy", angle=90, **OUT)
 for x, y in ((44.5, 997.5), (339.5, 997.5), (47.5, 312.5), (286.5, 312.5)): g.raw("block", x, y, 5, 5, 48, 182, white, **OUT)
+g.raw("block", 322.5, 178, 13, 152, 216, 22, white, **OUT)
+g.raw("block", 324.5, 178, 1.5, 142, 194, 22, "#dfe2e4", **OUT)
+for y in (104.5, 251.5): g.raw("block", 326.5, y, 5, 5, 102, 114, white, **OUT)
 g.raw("wall-lantern", 549, 1000.5, 16, 11, 159, 33, "#dfe3e4", id="lantern-front", entity="switch.front_door_light", **TOGGLE, **OUT)
 g.raw("wall-lantern", 343, 6.5, 16, 11, 166, 33, "#dfe3e4", id="lantern-back", angle=180, **OUT)
 
@@ -259,15 +262,19 @@ u.raw("block", X(144.5), 309, 242, 12, 217, 26, white, **OUT)
 u.raw("block", X(511.5), 309, 242, 12, 217, 26, white, **OUT)
 u.raw("block", 340, 1020, 664, 14, 262, 11, zinc, **OUT)
 u.raw("block", 340, 290, 664, 14, 262, 11, zinc, **OUT)
-for x, y in ((660, 1000), (318, 309)): u.raw("round", x, y, 8, 8, -275, 537, "#dfe2e4", **OUT)
+BRICK = "#96604c"
+for x0, x1, y, low in ((10.4, 40, 998, 0), (634, 669.6, 998, 0), (10.4, 40, 312, 0), (640, 669.6, 312, 278)):
+    if not low: g.raw("block", (x0 + x1) / 2, y, x1 - x0, 8, 0, 275, BRICK, **OUT)
+    start = max(low - 275, 0)
+    u.raw("block", (x0 + x1) / 2, y, x1 - x0, 8, start, 275 - start, BRICK, **OUT)
+for x, y in ((657, 1007), (318, 309)): u.raw("round", x, y, 8, 8, -275, 537, "#dfe2e4", **OUT)
 g.raw("round", 324.5, 296, 8, 8, 0, 248, "#dfe2e4", **OUT)
 
 h = Floor("house")
-chimney = "#7d4a3b"
-for x, w in ((33, 46), (640, 52)):
-    h.raw("block", x, 655, w, 48, 760, 100, chimney)
-    h.raw("block", x, 655, w + 6, 54, 860, 5, "#8f9296")
-    h.raw("round", x, 655, 18, 18, 865, 16, "#6b6f73")
+for x, pipe in ((26.4, 21), (653.6, 659)):
+    h.raw("block", x, 655, 40, 48, 768, 92, BRICK)
+    h.raw("block", x, 655, 44, 54, 860, 5, "#8f9296")
+    h.raw("round", pipe, 655, 18, 18, 865, 16, "#6b6f73")
 h.raw("block", 340, 655, 660, 680, 0, 1, "#b8613f", flat=True, id="roof-plan")
 h.raw("block", 499.5, 162, 341, 306, 0, 1, "#7b8084", flat=True, id="flat-roof-plan")
 h.raw("block", 340, 655, 660, 6, 0, 1, "#9a4e33", flat=True, id="ridge-plan")
@@ -304,7 +311,7 @@ for piece in g.furniture:
 for part in ground['walls'] + ground['openings']:
     if part['id'] in ('w12', 'o9'): part['reveal'] = {**METER, "opacity": .16}
 g.raw("block", 448, 705.5, 4, 54, 7, 196, "#3a3f45", id="meter-cupboard-door", reveal={**METER, "opacity": 0})
-g.raw("block", 571.5, 283.5, 1.6, 62.2, 9, 216, "#e4e6e8", id="boiler-cabinet-door", reveal={**BOILER, "opacity": 0})
+g.raw("boiler-cabinet-doors", 572.2, 283.5, 62.2, 0.8, 9, 216, "#e4e6e8", id="boiler-cabinet-door", angle=90, reveal={**BOILER, "opacity": 0})
 house_items = []
 for item in ground['items']:
     if item['id'] in ('shutter-back', 'shutter-front', 'i8', 'i12'):
