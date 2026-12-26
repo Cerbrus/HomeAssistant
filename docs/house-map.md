@@ -65,6 +65,7 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - Heights of the glass plates in the two display cabinets
 - Size of the ThinkPad dock
 - Calculated from photos: the height of the green paint in the living room (172 cm), the size and place of the lamp above the dining table and of the painting, the outer opening of the toilet window (12 cm), the lowered ceiling above the kitchen worktop
+- Height of the wall lamps outside (179 cm to their underside) and the distance of the back one from its door
 - The candle in the living room (50 cm high, plate 40 cm wide), calculated from photos with its 55 cm table as the ruler
 - Thickness of the gray pole at the stairs (9 cm) and height of the gray boards along the steps
 

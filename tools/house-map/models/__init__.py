@@ -49,6 +49,7 @@ MODELS = {
     "utility-units": kitchen.utility_units(),
     "vitrine": storage.vitrine(),
     "wall-basket": storage.wall_basket(),
+    "wall-lantern": decoration.wall_lantern(),
     "wall-rack": storage.wall_rack(),
     "wall-tap": bathroom.wall_tap(),
     "wall-toilet": bathroom.wall_toilet(),

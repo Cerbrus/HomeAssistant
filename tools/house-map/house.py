@@ -223,7 +223,8 @@ g.raw("wall-tap", 361, 279, 16, 24, 98, 12, chrome, id="tap-utility-room", angle
 g.raw("tap", 539, 953, 4, 13, 86, 16, chrome, id="tap-toilet", angle=270)
 g.raw("block", 588, 962, 52, 24, 142, 3, OAK, id="toilet-sill")
 g.raw("block", 553, 999, 34, 9, 88, 34, "#26292d", id="mailbox", outside="always")
-g.raw("block", 524, 999, 9, 9, 196, 12, "#c9a24a", **OUT)
+g.raw("wall-lantern", 524, 1000.5, 16, 11, 179, 33, "#dfe3e4", id="lantern-front", entity="switch.front_door_light", **TOGGLE, **OUT)
+g.raw("wall-lantern", 400, 6.5, 16, 11, 179, 33, "#dfe3e4", id="lantern-back", angle=180, **OUT)
 
 for name, x, y, w, angle in (("street", 590, 861.7, 100, 0), ("side", 638.7, 764, 198, 90), ("garden", 590, 666.3, 100, 0)):
     kind = f"stringer-{name}"
