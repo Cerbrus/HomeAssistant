@@ -143,3 +143,17 @@ def coat_rack():
         box(3.5, 0, 169, 9, 1.2, 9, pipe),
     ]
     return model(w, d, h, parts)
+
+
+def window_sill(width, depth, start, end, reach):
+    shape = [
+        [start, 0],
+        [end, 0],
+        [end, reach],
+        [width, reach],
+        [width, reach + depth],
+        [0, reach + depth],
+        [0, reach],
+        [start, reach],
+    ]
+    return model(width, reach + depth, 4, [{"extrude": {"polygon": shape, "height": 4}, "concave": True}])

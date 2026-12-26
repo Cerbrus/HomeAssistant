@@ -1,7 +1,7 @@
 import math
 from itertools import pairwise
 
-from .parts import box, disc, model, panel, points
+from .parts import box, model, panel, points
 
 
 def sword():
@@ -243,23 +243,3 @@ def track_light():
             },
         ]
     return model(22, 68, 16, parts)
-
-
-def wall_lantern():
-    w, d, h, black = 16, 11, 33, "#17181b"
-    parts = [
-        box(0, 0, 0, w, 0.8, h, black),
-        box(0, 0.8, 0, w, d - 0.8, 7, black),
-        box(0, 0.8, h - 1.5, w, d - 0.8, 1.5, black),
-        disc(w / 2, 3, 1.1, d, d + 0.6, "#8d9195"),
-        {"cylinder": {"radius": 1.7, "height": 5.5}, "position": [w / 2 - 1.7, 3.6, 7], "color": black},
-        {"cylinder": {"radius": 2.2, "height": 3}, "position": [w / 2 - 2.2, 3.1, 12.5], "taper": 1.4},
-        {"cylinder": {"radius": 3.1, "height": 4.5}, "position": [w / 2 - 3.1, 2.2, 15.5], "taper": 0.7},
-    ]
-    parts += [box(x, d - 1.2, 7, 1.2, 1.2, h - 8.5, black) for x in (0, w - 1.2)]
-    parts += [
-        box(1.2, d - 0.7, 7, w - 2.4, 0.4, h - 8.5, alpha=0.25),
-        box(0.3, 0.8, 7, 0.4, d - 2, h - 8.5, alpha=0.25),
-        box(w - 0.7, 0.8, 7, 0.4, d - 2, h - 8.5, alpha=0.25),
-    ]
-    return model(w, d, h, parts)

@@ -48,8 +48,10 @@ These keys are ours; Easy Floorplan does not know them.
 | Furniture | `outside` | `true`: only drawn when looking at a higher floor or the whole house. `"always"`: also on its own floor. Never in 2D |
 | Furniture | `flat` | Only in 2D |
 | Marker | `facing` | Direction `[x, y]` of its wall; the marker hides when the wall faces away |
-| Opening | `leaf`, `offset`, `panes` | A panelled door with glass, its place in the wall, the number of panes with the `glass` colour and its `alpha` |
+| Opening | `leaf`, `offset`, `panes` | A panelled door with glass (`panes`) and optionally a panel `between` them, its place in the wall, the number of panes of a glass door |
+| Opening | `shutterOffset` | Distance in cm from the middle of the wall to its shutter, towards `+y` |
 | Opening | `slit` | Width in cm that the outer brickwork leaves open; the rest of the window sits behind the bricks |
+| Wall | `cove` | Lowered part of the ceiling on the right side of the wall: `from`, `to`, `low` (height of its underside), `depth` and `lights`. It is drawn and hidden with its wall |
 | Opening | `type: passage` | A gap without a door |
 | Wall | `finishes` | List of paint, tiles or wallpaper: `side` (`left` or `right` when going from the first point to the second, `start`, `end`), `color`, and optionally `from` and `to` (plan coordinate along the wall), `top` (height) and `wallpaper: true` for the woven pattern. Drawn stronger than the wall itself in the Normal style |
 
@@ -59,13 +61,13 @@ A furniture `type` is a model name. A model has a `size` (`width`, `depth`, `hei
 
 Walls, floors and most furniture come from measurements by the owner or photos. These are estimates; replace them when the real size is known:
 
-- Width of the sliding door and its opening (117 cm, from the drawings; a photo shows it narrower) and of the door of the built-in cupboard in the den (55 cm, from the drawings)
+- Calculated from photos: the place of the sliding door (84 cm, measured), of the back door, and of the wall between the landing and the built-in cupboard in the den, which follows from the 78 cm of its door
 - Heights of the shelves of the bookcases in the den, except the one on the doors (100 cm, measured)
 - Depth of the built-in cupboard next to the stairs (45 cm), which follows from putting the stairwell's walls above each other
 - Heights of the glass plates in the two display cabinets
 - Size of the ThinkPad dock
 - Calculated from photos: the height of the green paint in the living room (172 cm), the size and place of the lamp above the dining table and of the painting, the outer opening of the toilet window (12 cm), the lowered ceiling above the kitchen worktop
-- Height of the wall lamps outside (179 cm to their underside) and the distance of the back one from its door
+- Calculated from photos with the bricks as the ruler: places and heights of the lamps, mailbox, doorbell and canopy outside. The depth of the mailbox (16 cm) and of the canopy (68 cm) is a guess
 - The candle in the living room (50 cm high, plate 40 cm wide), calculated from photos with its 55 cm table as the ruler
 - Thickness of the gray pole at the stairs (9 cm) and height of the gray boards along the steps
 
@@ -79,7 +81,8 @@ Things that look like mistakes but are right:
 - The sliding door is drawn gray while it is still black; it will be painted like the other doors.
 - The gray pole, the end of the half-wall and the point where the steps come together are in one place.
 - The oak trim on the wall at the top of the stairs runs on past the start of the bathroom wall, to the end of the stairwell.
-- The mailbox is drawn on the ground floor too; the other outside pieces are not.
+- The mailbox and the doorbell are drawn on the ground floor too; the other outside pieces are not.
+- The chimneys are hollow and black inside; they do not enter the ground floor.
 
 ## Changing the map
 

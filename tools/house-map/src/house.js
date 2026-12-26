@@ -12,6 +12,7 @@ const STOREY_OVERLAP = 0.3;
 const CORNER_TUCK = 0.2;
 const ROOF_GRIP = 6;
 const SLIT_DEPTH = 4;
+const GROOVE = 0.6;
 const IDLE = new Set(["off", "unavailable", "unknown", "idle", "closed", "not_home"]);
 
 export const activity = (entity) => entity?.attributes.hvac_action ?? entity?.state;
@@ -55,7 +56,7 @@ const slab = (a, b, half) => {
 function buildLeaf(sketch, { leaf, length }, at, z0, z1) {
   const { outside, inside, frame, out, glass, panels, handle } = leaf;
   const half = length / 2;
-  const bar = (from, to, low, high, near, far, colour) => sketch.prism([at(from, out * near), at(to, out * near), at(to, out * far), at(from, out * far)], low, high, rgb(colour));
+  const bar = (from, to, low, high, near, far, colour, shade = 1) => sketch.prism([at(from, out * near), at(to, out * near), at(to, out * far), at(from, out * far)], low, high, rgb(colour).map((v) => v * shade));
   bar(-half, 5 - half, z0, z1, -4, 4, frame);
   bar(half - 5, half, z0, z1, -4, 4, frame);
   bar(5 - half, half - 5, z1 - 5, z1, -4, 4, frame);
@@ -66,9 +67,14 @@ function buildLeaf(sketch, { leaf, length }, at, z0, z1) {
     bar(left, right, z0 + 1, low, near, far, colour);
     bar(left, right, high, top, near, far, colour);
     for (let i = 0; i < stiles.length; i += 2) bar(stiles[i], stiles[i + 1], low, high, near, far, colour);
-    const face = near < 0 ? [-3.3, -2.5] : [2.5, 3.3];
+    const [face, rim] = near < 0 ? [[-3.3, -2.5], [-2.8, -2.5]] : [[2.5, 3.3], [2.5, 2.8]];
     const tall = (low - z0 - 20) / panels;
-    for (let i = 0; i < panels; i++) bar(left + 9, right - 9, z0 + 11 + i * tall, z0 + 9.5 + (i + 1) * tall, ...face, colour);
+    const raised = (from, to, bottom, up) => {
+      bar(from - 0.8, to + 0.8, bottom - 0.8, up + 0.8, ...rim, colour, GROOVE);
+      bar(from, to, bottom, up, ...face, colour);
+    };
+    for (let i = 0; i < panels; i++) raised(left + 9, right - 9, z0 + 11 + i * tall, z0 + 9.5 + (i + 1) * tall);
+    if (glass.between) raised(...glass.between, low, high);
     const grip = handle > 0 ? right - 5 : left + 5;
     bar(grip - 1.5, grip + 1.5, 98, 116, ...(near < 0 ? [-4, -2.5] : [2.5, 4]), "#c3c8cd");
     bar(Math.min(grip, grip - handle * 12), Math.max(grip, grip - handle * 12), 108, 110, ...(near < 0 ? [-7, -5.5] : [5.5, 7]), "#c3c8cd");
@@ -80,7 +86,7 @@ function buildOpening(sketch, opening, height, states, solid = false) {
   if (opening.type === "passage") return;
   const c = Math.cos((opening.angle ?? 0) * RAD);
   const s = Math.sin((opening.angle ?? 0) * RAD);
-  const { offset = 0 } = opening;
+  const { offset = 0, shutterOffset = 0 } = opening;
   const at = (d, shift = 0) => [opening.x + d * c - (offset + shift) * s, opening.y + d * s + (offset + shift) * c];
   const half = opening.length / 2;
   const { z0, z1 } = span(opening, height);
@@ -90,7 +96,7 @@ function buildOpening(sketch, opening, height, states, solid = false) {
   const tone = position > 0 ? [...rgb(opening.shutterActiveColor ?? opening.activeColor ?? "#4fc3f7"), 1] : undefined;
   if (opening.leaf) buildLeaf(sketch, opening, at, z0, z1);
   else if (opening.panes) {
-    const { rows = 1, columns = 1, stile = 12, bar = 9, glass = "#a9cdf0", alpha = 0.22 } = opening.panes;
+    const { rows = 1, columns = 1, stile = 12, bar = 9 } = opening.panes;
     const colour = rgb(opening.inactiveColor ?? "#cfd4da");
     const wide = (opening.length - 2 * stile - (columns - 1) * bar) / columns;
     const tall = (z1 - z0 - 2 * stile - (rows - 1) * bar) / rows;
@@ -104,7 +110,7 @@ function buildOpening(sketch, opening, height, states, solid = false) {
       const left = -half + stile + column * (wide + bar);
       for (let row = 0; row < rows; row++) {
         const low = z0 + stile + row * (tall + bar);
-        sketch.pane(at(left), at(left + wide), low, low + tall, rgb(glass), alpha);
+        sketch.pane(at(left), at(left + wide), low, low + tall, rgb("#a9cdf0"), 0.22);
         if (column) sketch.prism(slab(at(left - bar), at(left), 2), low, low + tall, colour);
       }
     }
@@ -121,7 +127,7 @@ function buildOpening(sketch, opening, height, states, solid = false) {
     sketch.prism(slab(at(-half), at(half), 2), z0, z1, rgb(opening.inactiveColor ?? "#cfd4da"), solid ? 1 : 0.55);
   }
   if (cover && position < 100) {
-    sketch.toned(tone, () => sketch.prism(slab(at(-half + 1), at(half - 1), 4), z1 - ((z1 - z0) * (100 - position)) / 100, z1, rgb("#8793a1"), solid ? 1 : 0.92));
+    sketch.toned(tone, () => sketch.prism(slab(at(-half, shutterOffset), at(half, shutterOffset), 1.5), z1 - ((z1 - z0) * (100 - position)) / 100, z1, rgb("#8793a1"), solid ? 1 : 0.92));
   }
 }
 
@@ -221,6 +227,16 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
       sketch.prism([at(a, out * SLIT_DEPTH), at(b, out * SLIT_DEPTH), at(b, out * half), at(a, out * half)], z0, z1, rgb(BRICK), alpha, false);
     }
   };
+  const { cove } = wall;
+  if (cove && !closed) {
+    const [from, to] = [reach(cove.from), reach(cove.to)];
+    const ring = [at(from, half), at(to, half), at(to, half + cove.depth), at(from, half + cove.depth)];
+    for (const light of cove.lights) {
+      const [x, y] = at(reach(light), half + cove.depth / 2);
+      sketch.prism(circle(4).map(([a, b]) => [x + a - 4, y + b - 4]), cove.low - 0.4, cove.low, rgb("#f7f2e2"));
+    }
+    sketch.solid(ring.map((p) => [...p, cove.low]), ring.map((p) => [...p, tall]), colour, { alpha, sides: [null] });
+  }
   const overlap = alpha < 1 ? 0 : 0.1;
   const tuck = outward ? CORNER_TUCK : 0;
   const stops = [tuck - half, ...holes.flatMap((hole) => [hole.from, hole.to]), long + half - tuck];

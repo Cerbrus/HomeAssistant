@@ -18,14 +18,6 @@ def kitchen_units():
     return model(w, d, 106, parts)
 
 
-def soffit():
-    w, d, h = 310, 35, 42
-    spots = [
-        {"cylinder": {"radius": 4, "height": 0.4}, "position": [x, 14, 0], "color": "#f7f2e2"} for x in (152, 208, 266)
-    ]
-    return model(w, d, h, [box(0, 0, 0.4, w, d, h - 0.4, alpha=0.4), *spots])
-
-
 def utility_units():
     w, d, h, inner = 128, 62, 89, "#a9adb0"
     parts = [box(0, 0, 0, w, 56, 10, inner), box(0, 0, 10, w, 60, h - 10, inner)]
@@ -56,8 +48,8 @@ def utility_sink():
 
 
 def sliding_rail():
-    w, d, h, door = 217, 7, 22, 117
+    w, d, h = 183, 7, 22
     parts = [box(0, 2, 5, w, 1, 5)]
-    for x in (14, door - 20):
+    for x in (14, 70):
         parts += [box(x, 5.4, 0, 6, 0.8, 16), disc(x + 3, 15, 4.5, 2, 5, "#101113")]
     return model(w, d, h, parts)

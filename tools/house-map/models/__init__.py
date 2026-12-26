@@ -1,4 +1,4 @@
-from . import bathroom, candle, decoration, heating, kitchen, laundry, office, seating, stairs, storage
+from . import bathroom, candle, decoration, heating, kitchen, laundry, office, outside, seating, stairs, storage
 from .symbols import symbols
 
 MODELS = {
@@ -9,6 +9,8 @@ MODELS = {
     "cube-cabinet": storage.cube_cabinet(),
     "desk-lamp": office.desk_lamp(),
     "director": seating.director(),
+    "door-canopy": outside.door_canopy(),
+    "doorbell": outside.doorbell(),
     "drip-candle": candle.drip_candle(),
     "floor-heating": bathroom.floor_heating(),
     "front-dryer": laundry.front_dryer(),
@@ -21,6 +23,7 @@ MODELS = {
     "kitchen-radiator": heating.kitchen_radiator(),
     "kitchen-units": kitchen.kitchen_units(),
     "laptop": office.laptop(),
+    "mailbox": outside.mailbox(),
     "monitor": office.monitor(),
     "office-chair": seating.office_chair(),
     "office-desk": office.office_desk(),
@@ -32,9 +35,10 @@ MODELS = {
     "sewing-machine": office.sewing_machine(),
     "shower-niche": bathroom.shower_niche(),
     "side-desk": office.side_desk(),
+    "sill-back": storage.window_sill(250, 25, 9, 245, 12),
+    "sill-front": storage.window_sill(298, 22, 4, 296, 12),
     "sliding-rail": kitchen.sliding_rail(),
     "sofa": seating.sofa(),
-    "soffit": kitchen.soffit(),
     "stair-trim": stairs.parapet_trim(),
     "storage-rack": storage.storage_rack(),
     "stringer-garden": stairs.stringer_garden(),
@@ -49,7 +53,7 @@ MODELS = {
     "utility-units": kitchen.utility_units(),
     "vitrine": storage.vitrine(),
     "wall-basket": storage.wall_basket(),
-    "wall-lantern": decoration.wall_lantern(),
+    "wall-lantern": outside.wall_lantern(),
     "wall-rack": storage.wall_rack(),
     "wall-tap": bathroom.wall_tap(),
     "wall-toilet": bathroom.wall_toilet(),

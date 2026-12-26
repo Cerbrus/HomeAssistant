@@ -66,18 +66,23 @@ STAIR_WOOD, ALUMINIUM, ANTHRACITE, WHITE = "#c2a27a", "#c3c8cd", "#3a3f45", "#f1
 
 f = Floor("first")
 f.shell()
-for rect in ((349, 30, 359, 299), (349, 289, 627, 299), (396, 519, 522, 529), (512, 519, 522, 575), (512, 565, 627, 575), (526, 299, 536, 354), (526, 344, 627, 354), (593, 299, 597, 344)):
+SAGE, WALLPAPER, SOOT = "#98a191", "#928f82", "#121314"
+f.walls[0]["finishes"] = [{"side": "left", "color": SOOT, "from": Y(354), "to": Y(388)}]
+f.walls[2]["finishes"] = [{"side": "right", "color": SOOT, "from": Y(299), "to": Y(344)}]
+for rect in ((349, 30, 359, 299), (396, 519, 522, 529), (512, 519, 522, 575), (512, 565, 627, 575), (505, 299, 515, 344)):
     f.between(*rect)
-SAGE, WALLPAPER = "#98a191", "#928f82"
+f.between(349, 289, 627, 299, finishes=[{"side": "right", "color": SOOT, "from": X(601), "to": X(627)}])
+f.between(505, 344, 627, 354, finishes=[{"side": "left", "color": SOOT, "from": X(601), "to": X(627)}])
+f.between(593, 299, 601, 344, finishes=[{"side": "left", "color": SOOT}])
 f.between(391, 289, 401, 529, finishes=[{"side": "right", "color": WALLPAPER, "from": Y(299), "to": Y(388), "wallpaper": True}])
-f.between(30, 388, 401, 398, finishes=[{"side": "left", "color": WALLPAPER, "wallpaper": True}])
-f.between(64, 346, 68, 388, finishes=[{"side": "left", "color": SAGE}])
-f.between(30, 346, 68, 350, finishes=[{"side": "left", "color": SAGE}, {"side": "end", "color": SAGE}])
+f.between(30, 388, 401, 398, finishes=[{"side": "left", "color": SOOT, "from": X(30), "to": X(60)}, {"side": "left", "color": WALLPAPER, "wallpaper": True}])
+f.between(60, 354, 68, 388, finishes=[{"side": "left", "color": SAGE}, {"side": "right", "color": SOOT}])
+f.between(30, 346, 68, 354, finishes=[{"side": "left", "color": SAGE}, {"side": "right", "color": SOOT}, {"side": "end", "color": SAGE}])
 TILES = "#7c776c"
 f.between(301, 519, 311, 657, finishes=[{"side": "left", "color": TILES}])
 f.between(391, 597, 401, 657, finishes=[{"side": "right", "color": TILES}])
 f.between(301, 519, 401, 529, finishes=[{"side": "right", "color": TILES}])
-for rect in ((428, 289, 514, 299), (537, 289, 592, 299), (391, 304, 401, 386), (391, 404, 401, 492), (417, 519, 505, 529)):
+for rect in ((419, 289, 505, 299), (515, 289, 593, 299), (391, 304, 401, 386), (391, 404, 401, 492), (417, 519, 505, 529)):
     f.door(*rect)
 f.window(31, 258, 330, 3, .28, 150)
 f.window(398, 625, 330, 3, .28, 150)
@@ -120,8 +125,10 @@ f.put("radiator-wide", 396, 34, 618, 44, 12, 45, WHITE, **HEAT)
 f.put("block", 398, 22, 625, 50, 66, 3, W)
 f.put("round", 473, 205, 513, 245, 243, 7, "#2b2d31")
 f.put("round", 476, 208, 510, 242, 242, 2, "#f1efe6")
-f.put("block", 536, 302, 593, 344, 185, 3, W)
-f.put("block", 536, 320, 593, 322, 172, 2, "#8b8f94")
+f.put("block", 515, 302, 593, 344, 185, 3, W)
+f.put("block", 515, 320, 593, 322, 172, 2, "#8b8f94")
+f.put("block", 30, 354, 60, 388, 0, .5, SOOT, id="chimney-bedroom")
+f.put("block", 601, 299, 627, 344, 0, .5, SOOT, id="chimney-den")
 
 f.put("block", 412, 310, 480, 450, 0, 1, "#1d1e20")
 for y, h in ((321, 14), (344, 11), (364, 12), (385, 11), (405, 11), (425, 14)): f.put("block", 412, y, 480, y + h, .2, 1.3, "#b7a468")
@@ -215,15 +222,18 @@ g.raw("block", 192, 1001, 300, 12, 230, 26, white, **OUT)
 g.raw("block", 167, 309, 250, 12, 230, 26, white, **OUT)
 g.raw("block", 192, 1000, 300, 12, 45, 3, "#5f3b31", **OUT)
 g.raw("block", 588, 990.5, 13, 13, 142.5, 3, "#5f3b31", id="toilet-window-tile")
-g.raw("block", 464, 6, 112, 12, 214, 22, white, **OUT)
+g.raw("block", 438.5, 6, 112, 12, 214, 22, white, **OUT)
 chrome = "#c3c8cd"
 g.raw("tap", 621, 560, 5, 20, 92, 26, chrome, id="tap-kitchen", angle=90)
 g.raw("wall-tap", 361, 279, 16, 24, 98, 12, chrome, id="tap-utility-room", angle=270)
 g.raw("tap", 539, 953, 4, 13, 86, 16, chrome, id="tap-toilet", angle=270)
 g.raw("block", 588, 962, 52, 24, 142, 3, OAK, id="toilet-sill")
-g.raw("block", 553, 999, 34, 9, 88, 34, "#26292d", id="mailbox", outside="always")
-g.raw("wall-lantern", 524, 1000.5, 16, 11, 179, 33, "#dfe3e4", id="lantern-front", entity="switch.front_door_light", **TOGGLE, **OUT)
-g.raw("wall-lantern", 400, 6.5, 16, 11, 179, 33, "#dfe3e4", id="lantern-back", angle=180, **OUT)
+g.raw("mailbox", 391, 1003, 35, 16, 76, 46, "#2f3541", id="mailbox", outside="always")
+g.raw("doorbell", 408, 996.4, 5.3, 2.8, 136, 16, "#1b1d20", id="doorbell", entity="image.doorbell_last_event", outside="always", **INFO)
+g.raw("door-canopy", 508, 1029, 68, 232, 172, 80, "#1b1d20", id="door-canopy", angle=90, **OUT)
+for x, y in ((44.5, 997.5), (339.5, 997.5), (47.5, 312.5), (286.5, 312.5)): g.raw("block", x, y, 5, 5, 48, 182, white, **OUT)
+g.raw("wall-lantern", 549, 1000.5, 16, 11, 159, 33, "#dfe3e4", id="lantern-front", entity="switch.front_door_light", **TOGGLE, **OUT)
+g.raw("wall-lantern", 343, 6.5, 16, 11, 166, 33, "#dfe3e4", id="lantern-back", angle=180, **OUT)
 
 for name, x, y, w, angle in (("street", 590, 861.7, 100, 0), ("side", 638.7, 764, 198, 90), ("garden", 590, 666.3, 100, 0)):
     kind = f"stringer-{name}"
@@ -262,7 +272,7 @@ DOOR = {"outside": green, "inside": "#eef0f1", "frame": "#f0f1f2"}
 for opening in ground['openings']:
     half = opening['length'] / 2
     if opening['id'] == 'o4': opening.update(offset=-6, leaf={**DOOR, "out": -1, "panels": 5, "handle": -1, "glass": {"low": 84, "high": 192, "panes": [[17 - half, half - 17]]}})
-    if opening['id'] == 'o5': opening.update(offset=6, leaf={**DOOR, "out": 1, "panels": 1, "handle": 1, "glass": {"low": 92, "high": 192, "panes": [[18 - half, -7], [7, half - 18]]}})
+    if opening['id'] == 'o5': opening.update(offset=6, leaf={**DOOR, "out": 1, "panels": 1, "handle": 1, "glass": {"low": 92, "high": 192, "panes": [[-34, -12], [12, 34]], "between": [-4.5, 4.5]}})
 ground['furniture'] = [{**p, 'type': 'vitrine', 'w': 37, 'height3d': 163, 'elevation': {'from': 0}, 'color': '#e4e6e8'} if p['id'] == 'f43' else p for p in ground['furniture'] if p['id'] not in ('f42', 'f44')]
 ground['areas'] = [e for e in ground['areas'] if e['name'] != 'Meter cupboard'] 
 ground['areas'].append({"id": "meter-cupboard", "name": "Meter cupboard", "points": [{"x": x, "y": y} for x, y in ((408, 660), (453, 660), (453, 749), (408, 749))], "color": "#8f9296", "opacity": 1, "labelSize": 8})
