@@ -247,6 +247,882 @@ config:
                 - - 0
                   - 0
                 height: 216
+        bedside:
+          name: bedside
+          category: other
+          size:
+            w: 40
+            h: 40
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 40
+              depth: 40
+              height: 55
+            parts:
+            - box:
+              - 40
+              - 40
+              - 55
+        bookcase:
+          name: bookcase
+          category: other
+          size:
+            w: 240
+            h: 35
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          - line:
+            - 37.5
+            - 0
+            - 37.5
+            - 100
+          - line:
+            - 62.5
+            - 0
+            - 62.5
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 240
+              depth: 35
+              height: 202
+            parts:
+            - box:
+              - 240
+              - 35
+              - 202
+        cube-cabinet:
+          name: cube-cabinet
+          category: other
+          size:
+            w: 40
+            h: 40
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 40
+              depth: 40
+              height: 147
+            parts:
+            - box:
+              - 40
+              - 40
+              - 147
+        desk-lamp:
+          name: desk-lamp
+          category: other
+          size:
+            w: 60
+            h: 40
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 60
+              depth: 40
+              height: 71.1
+            parts:
+            - box:
+              - 60
+              - 40
+              - 71.1
+        director:
+          name: director
+          category: other
+          size:
+            w: 56
+            h: 48
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 56
+              depth: 48
+              height: 90
+            parts:
+            - box:
+              - 56
+              - 48
+              - 90
+        floor-heating:
+          name: floor-heating
+          category: other
+          size:
+            w: 287
+            h: 128
+          parts:
+          - polygon:
+            - - 0
+              - 0
+            - - 70
+              - 0
+            - - 70
+              - 36
+            - - 100
+              - 36
+            - - 100
+              - 100
+            - - 0
+              - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 287
+              depth: 128
+              height: 1.4
+            parts:
+            - box:
+              - 287
+              - 128
+              - 1.4
+        front-dryer:
+          name: dryer
+          category: other
+          size:
+            w: 61
+            h: 65
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          - circle:
+            - 50
+            - 50
+            - 32
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 61
+              depth: 65
+              height: 85
+            parts:
+            - box:
+              - 61
+              - 65
+              - 85
+        front-washer:
+          name: washing machine
+          category: other
+          size:
+            w: 61
+            h: 65
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          - circle:
+            - 50
+            - 50
+            - 32
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 61
+              depth: 65
+              height: 85
+            parts:
+            - box:
+              - 61
+              - 65
+              - 85
+        hat-black:
+          name: hat-black
+          category: other
+          size:
+            w: 30
+            h: 12
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 30
+              depth: 12
+              height: 30
+            parts:
+            - box:
+              - 30
+              - 12
+              - 30
+        hat-brown:
+          name: hat-brown
+          category: other
+          size:
+            w: 30
+            h: 12
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 30
+              depth: 12
+              height: 30
+            parts:
+            - box:
+              - 30
+              - 12
+              - 30
+        hat-tan:
+          name: hat-tan
+          category: other
+          size:
+            w: 30
+            h: 12
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 30
+              depth: 12
+              height: 30
+            parts:
+            - box:
+              - 30
+              - 12
+              - 30
+        keyboard:
+          name: keyboard
+          category: other
+          size:
+            w: 31
+            h: 21
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 31
+              depth: 21
+              height: 0.85
+            parts:
+            - box:
+              - 31
+              - 21
+              - 0.85
+        laptop:
+          name: laptop
+          category: other
+          size:
+            w: 31.2
+            h: 22
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          - line:
+            - 0
+            - 50
+            - 100
+            - 50
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 31.2
+              depth: 22
+              height: 42.5
+            parts:
+            - box:
+              - 31.2
+              - 22
+              - 42.5
+        monitor:
+          name: monitor
+          category: other
+          size:
+            w: 53
+            h: 22
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 53
+              depth: 22
+              height: 45
+            parts:
+            - box:
+              - 53
+              - 22
+              - 45
+        office-chair:
+          name: office-chair
+          category: other
+          size:
+            w: 60
+            h: 60
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 60
+              depth: 60
+              height: 126
+            parts:
+            - box:
+              - 60
+              - 60
+              - 126
+        office-desk:
+          name: office-desk
+          category: other
+          size:
+            w: 230
+            h: 80
+          parts:
+          - polygon:
+            - - 0
+              - 0
+            - - 100
+              - 0
+            - - 100
+              - 100
+            - - 69.6
+              - 100
+            - - 64.6
+              - 96.7
+            - - 59.6
+              - 93.9
+            - - 54.7
+              - 91.6
+            - - 49.7
+              - 89.8
+            - - 44.7
+              - 88.5
+            - - 39.8
+              - 87.8
+            - - 34.8
+              - 87.5
+            - - 29.8
+              - 87.8
+            - - 24.8
+              - 88.5
+            - - 19.9
+              - 89.8
+            - - 14.9
+              - 91.6
+            - - 9.9
+              - 93.9
+            - - 5
+              - 96.7
+            - - 0
+              - 100
+          - line:
+            - 69.6
+            - 0
+            - 69.6
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 230
+              depth: 80
+              height: 74
+            parts:
+            - box:
+              - 230
+              - 80
+              - 74
+        printer:
+          name: printer
+          category: other
+          size:
+            w: 40
+            h: 44
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 40
+              depth: 44
+              height: 13.9
+            parts:
+            - box:
+              - 40
+              - 44
+              - 13.9
+        printer-cabinet:
+          name: printer-cabinet
+          category: other
+          size:
+            w: 40
+            h: 50
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 40
+              depth: 50
+              height: 70
+            parts:
+            - box:
+              - 40
+              - 50
+              - 70
+        rain-shower:
+          name: rain-shower
+          category: other
+          size:
+            w: 38
+            h: 42
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 38
+              depth: 42
+              height: 212
+            parts:
+            - box:
+              - 38
+              - 42
+              - 212
+        sewing-machine:
+          name: sewing-machine
+          category: other
+          size:
+            w: 52
+            h: 20
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 52
+              depth: 20
+              height: 31
+            parts:
+            - box:
+              - 52
+              - 20
+              - 31
+        shower-niche:
+          name: shower-niche
+          category: other
+          size:
+            w: 92
+            h: 5
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 92
+              depth: 5
+              height: 32
+            parts:
+            - box:
+              - 92
+              - 5
+              - 32
+        side-desk:
+          name: side-desk
+          category: other
+          size:
+            w: 140
+            h: 75
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 140
+              depth: 75
+              height: 148
+            parts:
+            - box:
+              - 140
+              - 75
+              - 148
+        stair-trim:
+          name: stair-trim
+          category: other
+          size:
+            w: 13
+            h: 137
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 13
+              depth: 137
+              height: 4
+            parts:
+            - box:
+              - 13
+              - 137
+              - 4
+        storage-rack:
+          name: storage-rack
+          category: other
+          size:
+            w: 80
+            h: 40
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 80
+              depth: 40
+              height: 180
+            parts:
+            - box:
+              - 80
+              - 40
+              - 180
+        sword:
+          name: sword
+          category: other
+          size:
+            w: 30
+            h: 6
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 30
+              depth: 6
+              height: 134.2
+            parts:
+            - box:
+              - 30
+              - 6
+              - 134.2
+        tap:
+          name: tap
+          category: other
+          size:
+            w: 4
+            h: 16
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 4
+              depth: 16
+              height: 20
+            parts:
+            - box:
+              - 4
+              - 16
+              - 20
+        track-light:
+          name: track light
+          category: other
+          size:
+            w: 22
+            h: 68
+          parts:
+          - line:
+            - 50
+            - 0
+            - 50
+            - 100
+          - circle:
+            - 50
+            - 4
+            - 4
+          - circle:
+            - 50
+            - 27
+            - 4
+          - circle:
+            - 50
+            - 50
+            - 4
+          - circle:
+            - 50
+            - 73
+            - 4
+          - circle:
+            - 50
+            - 96
+            - 4
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 22
+              depth: 68
+              height: 16
+            parts:
+            - box:
+              - 22
+              - 68
+              - 16
+        tv-foot:
+          name: TV foot
+          category: other
+          size:
+            w: 60
+            h: 17
+          parts:
+          - polyline:
+            - - 0
+              - 100
+            - - 15
+              - 52
+            - - 35
+              - 14
+            - - 50
+              - 6
+            - - 65
+              - 14
+            - - 85
+              - 52
+            - - 100
+              - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 60
+              depth: 17
+              height: 17
+            parts:
+            - box:
+              - 60
+              - 17
+              - 17
+        vitrine:
+          name: vitrine
+          category: other
+          size:
+            w: 37
+            h: 43
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 37
+              depth: 43
+              height: 163
+            parts:
+            - box:
+              - 37
+              - 43
+              - 163
+        wall-basket:
+          name: wall-basket
+          category: other
+          size:
+            w: 42
+            h: 30
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 42
+              depth: 30
+              height: 90
+            parts:
+            - box:
+              - 42
+              - 30
+              - 90
+        wall-rack:
+          name: wall rack
+          category: other
+          size:
+            w: 145
+            h: 25
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          - line:
+            - 25
+            - 0
+            - 25
+            - 100
+          - line:
+            - 61
+            - 0
+            - 61
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 145
+              depth: 25
+              height: 37
+            parts:
+            - box:
+              - 145
+              - 25
+              - 37
+        wall-tap:
+          name: wall-tap
+          category: other
+          size:
+            w: 16
+            h: 24
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 16
+              depth: 24
+              height: 12
+            parts:
+            - box:
+              - 16
+              - 24
+              - 12
         wall-toilet:
           name: toilet
           category: bath
@@ -344,858 +1220,6 @@ config:
               - 0
               - 0
               - 7
-        front-washer:
-          name: washing machine
-          category: other
-          size:
-            w: 61
-            h: 65
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          - circle:
-            - 50
-            - 50
-            - 32
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 61
-              depth: 65
-              height: 85
-            parts:
-            - box:
-              - 61
-              - 65
-              - 85
-        front-dryer:
-          name: dryer
-          category: other
-          size:
-            w: 61
-            h: 65
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          - circle:
-            - 50
-            - 50
-            - 32
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 61
-              depth: 65
-              height: 85
-            parts:
-            - box:
-              - 61
-              - 65
-              - 85
-        wall-rack:
-          name: wall rack
-          category: other
-          size:
-            w: 145
-            h: 25
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          - line:
-            - 25
-            - 0
-            - 25
-            - 100
-          - line:
-            - 61
-            - 0
-            - 61
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 145
-              depth: 25
-              height: 37
-            parts:
-            - box:
-              - 145
-              - 25
-              - 37
-        tv-foot:
-          name: TV foot
-          category: other
-          size:
-            w: 60
-            h: 17
-          parts:
-          - polyline:
-            - - 0
-              - 100
-            - - 15
-              - 52
-            - - 35
-              - 14
-            - - 50
-              - 6
-            - - 65
-              - 14
-            - - 85
-              - 52
-            - - 100
-              - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 60
-              depth: 17
-              height: 17
-            parts:
-            - box:
-              - 60
-              - 17
-              - 17
-        track-light:
-          name: track light
-          category: other
-          size:
-            w: 22
-            h: 68
-          parts:
-          - line:
-            - 50
-            - 0
-            - 50
-            - 100
-          - circle:
-            - 50
-            - 4
-            - 4
-          - circle:
-            - 50
-            - 27
-            - 4
-          - circle:
-            - 50
-            - 50
-            - 4
-          - circle:
-            - 50
-            - 73
-            - 4
-          - circle:
-            - 50
-            - 96
-            - 4
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 22
-              depth: 68
-              height: 16
-            parts:
-            - box:
-              - 22
-              - 68
-              - 16
-        floor-heating:
-          name: floor-heating
-          category: other
-          size:
-            w: 287
-            h: 128
-          parts:
-          - polygon:
-            - - 0
-              - 0
-            - - 70
-              - 0
-            - - 70
-              - 36
-            - - 100
-              - 36
-            - - 100
-              - 100
-            - - 0
-              - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 287
-              depth: 128
-              height: 1.4
-            parts:
-            - box:
-              - 287
-              - 128
-              - 1.4
-        cube-cabinet:
-          name: cube-cabinet
-          category: other
-          size:
-            w: 40
-            h: 40
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 40
-              depth: 40
-              height: 147
-            parts:
-            - box:
-              - 40
-              - 40
-              - 147
-        bedside:
-          name: bedside
-          category: other
-          size:
-            w: 40
-            h: 40
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 40
-              depth: 40
-              height: 55
-            parts:
-            - box:
-              - 40
-              - 40
-              - 55
-        office-chair:
-          name: office-chair
-          category: other
-          size:
-            w: 60
-            h: 60
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 60
-              depth: 60
-              height: 126
-            parts:
-            - box:
-              - 60
-              - 60
-              - 126
-        sword:
-          name: sword
-          category: other
-          size:
-            w: 30
-            h: 6
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 30
-              depth: 6
-              height: 134.2
-            parts:
-            - box:
-              - 30
-              - 6
-              - 134.2
-        printer:
-          name: printer
-          category: other
-          size:
-            w: 40
-            h: 44
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 40
-              depth: 44
-              height: 13.9
-            parts:
-            - box:
-              - 40
-              - 44
-              - 13.9
-        vitrine:
-          name: vitrine
-          category: other
-          size:
-            w: 37
-            h: 43
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 37
-              depth: 43
-              height: 163
-            parts:
-            - box:
-              - 37
-              - 43
-              - 163
-        printer-cabinet:
-          name: printer-cabinet
-          category: other
-          size:
-            w: 40
-            h: 50
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 40
-              depth: 50
-              height: 70
-            parts:
-            - box:
-              - 40
-              - 50
-              - 70
-        keyboard:
-          name: keyboard
-          category: other
-          size:
-            w: 31
-            h: 21
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 31
-              depth: 21
-              height: 0.85
-            parts:
-            - box:
-              - 31
-              - 21
-              - 0.85
-        desk-lamp:
-          name: desk-lamp
-          category: other
-          size:
-            w: 60
-            h: 40
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 60
-              depth: 40
-              height: 71.1
-            parts:
-            - box:
-              - 60
-              - 40
-              - 71.1
-        sewing-machine:
-          name: sewing-machine
-          category: other
-          size:
-            w: 52
-            h: 20
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 52
-              depth: 20
-              height: 31
-            parts:
-            - box:
-              - 52
-              - 20
-              - 31
-        rain-shower:
-          name: rain-shower
-          category: other
-          size:
-            w: 38
-            h: 42
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 38
-              depth: 42
-              height: 212
-            parts:
-            - box:
-              - 38
-              - 42
-              - 212
-        shower-niche:
-          name: shower-niche
-          category: other
-          size:
-            w: 92
-            h: 5
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 92
-              depth: 5
-              height: 32
-            parts:
-            - box:
-              - 92
-              - 5
-              - 32
-        wall-tap:
-          name: wall-tap
-          category: other
-          size:
-            w: 16
-            h: 24
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 16
-              depth: 24
-              height: 12
-            parts:
-            - box:
-              - 16
-              - 24
-              - 12
-        bookcase:
-          name: bookcase
-          category: other
-          size:
-            w: 240
-            h: 35
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          - line:
-            - 37.5
-            - 0
-            - 37.5
-            - 100
-          - line:
-            - 62.5
-            - 0
-            - 62.5
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 240
-              depth: 35
-              height: 202
-            parts:
-            - box:
-              - 240
-              - 35
-              - 202
-        storage-rack:
-          name: storage-rack
-          category: other
-          size:
-            w: 80
-            h: 40
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 80
-              depth: 40
-              height: 180
-            parts:
-            - box:
-              - 80
-              - 40
-              - 180
-        director:
-          name: director
-          category: other
-          size:
-            w: 56
-            h: 48
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 56
-              depth: 48
-              height: 90
-            parts:
-            - box:
-              - 56
-              - 48
-              - 90
-        office-desk:
-          name: office-desk
-          category: other
-          size:
-            w: 230
-            h: 80
-          parts:
-          - polygon:
-            - - 0
-              - 0
-            - - 100
-              - 0
-            - - 100
-              - 100
-            - - 69.6
-              - 100
-            - - 64.6
-              - 96.7
-            - - 59.6
-              - 93.9
-            - - 54.7
-              - 91.6
-            - - 49.7
-              - 89.8
-            - - 44.7
-              - 88.5
-            - - 39.8
-              - 87.8
-            - - 34.8
-              - 87.5
-            - - 29.8
-              - 87.8
-            - - 24.8
-              - 88.5
-            - - 19.9
-              - 89.8
-            - - 14.9
-              - 91.6
-            - - 9.9
-              - 93.9
-            - - 5
-              - 96.7
-            - - 0
-              - 100
-          - line:
-            - 69.6
-            - 0
-            - 69.6
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 230
-              depth: 80
-              height: 74
-            parts:
-            - box:
-              - 230
-              - 80
-              - 74
-        side-desk:
-          name: side-desk
-          category: other
-          size:
-            w: 140
-            h: 75
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 140
-              depth: 75
-              height: 148
-            parts:
-            - box:
-              - 140
-              - 75
-              - 148
-        monitor:
-          name: monitor
-          category: other
-          size:
-            w: 53
-            h: 22
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 53
-              depth: 22
-              height: 45
-            parts:
-            - box:
-              - 53
-              - 22
-              - 45
-        laptop:
-          name: laptop
-          category: other
-          size:
-            w: 31.2
-            h: 22
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          - line:
-            - 0
-            - 50
-            - 100
-            - 50
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 31.2
-              depth: 22
-              height: 42.5
-            parts:
-            - box:
-              - 31.2
-              - 22
-              - 42.5
-        wall-basket:
-          name: wall-basket
-          category: other
-          size:
-            w: 42
-            h: 30
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 42
-              depth: 30
-              height: 90
-            parts:
-            - box:
-              - 42
-              - 30
-              - 90
-        hat-brown:
-          name: hat-brown
-          category: other
-          size:
-            w: 30
-            h: 12
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 30
-              depth: 12
-              height: 30
-            parts:
-            - box:
-              - 30
-              - 12
-              - 30
-        hat-black:
-          name: hat-black
-          category: other
-          size:
-            w: 30
-            h: 12
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 30
-              depth: 12
-              height: 30
-            parts:
-            - box:
-              - 30
-              - 12
-              - 30
-        hat-tan:
-          name: hat-tan
-          category: other
-          size:
-            w: 30
-            h: 12
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 30
-              depth: 12
-              height: 30
-            parts:
-            - box:
-              - 30
-              - 12
-              - 30
-        tap:
-          name: tap
-          category: other
-          size:
-            w: 4
-            h: 16
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 4
-              depth: 16
-              height: 20
-            parts:
-            - box:
-              - 4
-              - 16
-              - 20
       rotation: 270
       card_mod:
         style: ".fp-iso-furniture .fp-iso-top {\n  fill: color-mix(in srgb, var(--fp-iso-color, #9e9e9e) 88%, white) !important;\n\
@@ -3865,11 +3889,11 @@ config:
           elevation:
             from: -26
         - id: first-f44
-          type: block
+          type: stair-trim
           x: 539
-          y: 783.5
+          y: 806.3
           w: 13
-          h: 91
+          h: 137
           height3d: 4
           color: '#c79f6b'
           elevation:
