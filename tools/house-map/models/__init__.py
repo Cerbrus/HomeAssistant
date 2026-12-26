@@ -1,4 +1,4 @@
-from . import bathroom, decoration, laundry, office, seating, stairs, storage
+from . import bathroom, candle, decoration, laundry, office, seating, stairs, storage
 from .symbols import symbols
 
 MODELS = {
@@ -8,6 +8,7 @@ MODELS = {
     "cube-cabinet": storage.cube_cabinet(),
     "desk-lamp": office.desk_lamp(),
     "director": seating.director(),
+    "drip-candle": candle.drip_candle(),
     "floor-heating": bathroom.floor_heating(),
     "front-dryer": laundry.front_dryer(),
     "front-washer": laundry.front_washer(),

@@ -24,6 +24,7 @@ def office_desk():
 
 OUTLINES = {
     "bookcase": [BODY, upright(37.5), upright(62.5)],
+    "drip-candle": [{"circle": [50, 50, 50]}, {"circle": [40, 57, 30]}, {"circle": [35, 56, 6]}],
     "floor-heating": [{"polygon": [[0, 0], [70, 0], [70, 36], [100, 36], [100, 100], [0, 100]]}],
     "front-dryer": [BODY, DRUM],
     "front-washer": [BODY, DRUM],

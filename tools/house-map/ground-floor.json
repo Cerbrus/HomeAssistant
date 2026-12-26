@@ -72,7 +72,7 @@
     {"id": "f14-leg-3", "type": "block", "x": 122.5, "y": 895.5, "w": 5, "h": 5, "height3d": 40, "color": "#23262b", "elevation": {"from": 0}},
     {"id": "f14-leg-4", "type": "block", "x": 72.5, "y": 895.5, "w": 5, "h": 5, "height3d": 40, "color": "#23262b", "elevation": {"from": 0}},
     {"id": "f14", "type": "block", "x": 97.5, "y": 870.5, "w": 55, "h": 55, "height3d": 5, "color": "#23262b", "elevation": {"from": 40}},
-    {"id": "f15", "type": "round", "x": 97.5, "y": 870.5, "w": 27.3, "h": 27.3, "height3d": 36, "color": "#d9cfc0", "elevation": {"from": 45}, "taper": 0.5},
+    {"id": "f15", "type": "drip-candle", "x": 97.5, "y": 870.5, "w": 34, "h": 34, "height3d": 43.5, "color": "#6f7180", "elevation": {"from": 45}},
     {"id": "f16", "type": "round", "x": 210.3, "y": 712.5, "w": 3, "h": 3, "height3d": 35.5, "color": "#23262b", "elevation": {"from": 2}, "lean": [6.9, 4.0]},
     {"id": "f17", "type": "round", "x": 253.7, "y": 712.5, "w": 3, "h": 3, "height3d": 35.5, "color": "#23262b", "elevation": {"from": 2}, "lean": [-6.9, 4.0]},
     {"id": "f18", "type": "round", "x": 232.0, "y": 750.0, "w": 3, "h": 3, "height3d": 35.5, "color": "#23262b", "elevation": {"from": 2}, "lean": [0, -8.0]},
