@@ -1,0 +1,91 @@
+# House map
+
+The House dashboard (`house-map`) shows the house in 3D: ground floor, first floor, attic and the whole house with its roof. [Easy Floorplan](https://github.com/irori-org/easy-floorplan) is the card: it holds the plan, the markers, the actions and the 2D view. Our own renderer, `www/house-map.js`, replaces the card's 3D view with a three.js one that turns freely ([ADR-0054](adr/0054-house-map-in-3d-with-our-own-renderer.md)).
+
+What each marker shows and does is in [dashboards.md](dashboards.md#house).
+
+## Files
+
+| Path | Contents |
+| --- | --- |
+| `www/house-map.js` | The built renderer with the furniture models in it. Generated, never edited by hand |
+| `tools/house-map/house.py` | The generator: first floor, attic, outside, roof, markers, and most furniture models |
+| `tools/house-map/ground-floor.json` | The ground floor and the card's options, in the card's own format |
+| `tools/house-map/models.py` | The remaining furniture models and the helpers `box`, `disc` and `symbol` |
+| `tools/house-map/src/orbit.js` | Hooks into the card: camera, gestures, buttons, markers, floor changes |
+| `tools/house-map/src/house.js` | Turns the card's configuration into walls, openings, furniture and roof |
+| `tools/house-map/src/sketch.js` | Collects faces and edges into geometry |
+| `tools/house-map/src/view.js` | three.js scene, shaders, wall cropping, hit testing |
+| `tools/house-map/check.mjs`, `check.txt` | Automatic check in a headless browser and its expected result |
+| `tools/house-map/render.mjs`, `stage.mjs` | Pictures from any angle, and the test page both scripts share |
+| `tools/house-map/build/` | Build output, ignored by git: `config.json` (the dashboard), `models.json`, the unminified renderer |
+
+## Using the map
+
+- Drag to turn and tilt, scroll or pinch to zoom, drag with the middle button, Shift or two fingers to move. A tap on a room zooms to it, a second tap goes back. The rotate buttons turn a quarter; Reset view returns to the start.
+- **Normal** draws see-through walls, **Solid walls** draws them closed and cuts the outer walls between the viewer and the rooms to half their height, **Line art** draws lines only.
+- Changing floors keeps the angle and moves the centre of rotation to that floor. The floors below stay visible.
+- The browser remembers the style, and the view of each floor.
+- Without WebGL, and in 2D, the card's own drawing is used.
+
+## Coordinates
+
+- Centimetres. `x` runs to the right, `y` towards the street, height upwards. The plan is 680 × 1000.
+- `base` is the height of a floor above the ground floor: 0, 275 and 550. Heights of furniture and markers count from their own floor.
+- Window sills are a fraction of `wallHeight` (250) on every floor.
+- `house.py` places things in the units of the measured drawings (`f.put`, `f.between`, `f.area`), which `X()` and `Y()` convert to the plan. `f.raw` takes plan coordinates and the middle of the piece.
+- A model is drawn with its front towards `+y`. Angle 0 faces the street, 90 faces `-x`, 180 the garden, 270 `+x`.
+
+## What the renderer adds to the card's configuration
+
+These keys are ours; Easy Floorplan does not know them.
+
+| Where | Key | Meaning |
+| --- | --- | --- |
+| Card | `freeRotation: true` | Turns our renderer on for this card. Other Easy Floorplan cards are left alone |
+| Floor | `base`, `storey`, `height`, `pitch` | Height above the ground floor, distance to the next floor, wall height, slope of the walls under the roof |
+| Floor | `whole`, `roof` | The view of the whole house, and its roof with tiles and solar panels |
+| Furniture | `outside` | `true`: only drawn when looking at a higher floor or the whole house. `"always"`: also on its own floor. Never in 2D |
+| Furniture | `flat` | Only in 2D |
+| Marker | `facing` | Direction `[x, y]` of its wall; the marker hides when the wall faces away |
+| Opening | `leaf`, `offset`, `panes` | A panelled door with glass, its place in the wall, the number of panes |
+| Opening | `type: passage` | A gap without a door |
+| Wall | `leftColor`, `rightColor` | Colour of one side, such as the shower's tiles |
+
+A furniture `type` is a model name. A model has a `size` (`width`, `depth`, `height`) and `parts`: `box`, `cylinder`, `extrude` (a floor shape pulled up), `disc` and `profile` (upright shapes with a `y` range), or `repeat` with a `step`. Options per part: `position`, `color`, `alpha`, `taper` (size of the top relative to the bottom), `lean` (shift of the top), `concave` (needed for shapes with a dent), `plain` (front only, no lines), `hidden` (invisible but clickable). A part without a `color` takes the colour of the piece. A new model also needs a 2D symbol in the card's `symbols`; `house.py` makes one for every model in `NEW`.
+
+## Measurements
+
+Walls, floors and most furniture come from measurements by the owner or photos. These are estimates; replace them when the real size is known:
+
+- Widths of the bookcases in the den (90, 60 and 90 cm; the depth of 35 cm is measured)
+- Depth of the built-in cupboard next to the stairs (45 cm), which follows from putting the stairwell's walls above each other
+- Heights of the glass plates in the two display cabinets
+- Size of the ThinkPad dock
+
+Things that look like mistakes but are right:
+
+- The floor heating's pipes run from the shower to the bathroom only through the shower's door opening, never under the wall with the washbasin.
+- The stairwell has a ledge with an oak shelf on the bathroom side only.
+- The mailbox is drawn on the ground floor too; the other outside pieces are not.
+
+## Changing the map
+
+Needs Python 3 and Node.js. Run everything in `tools/house-map`.
+
+1. Once, or after an update of Easy Floorplan: `npm install`, `npx playwright install chromium`, and copy the installed card, which the check runs against: `ssh <user@pi> cat /homeassistant/www/community/easy-floorplan/easy-floorplan-card.js > build/easy-floorplan-card.js`.
+2. Change `house.py`, `models.py`, `ground-floor.json` or `src/`.
+3. `npm run build` writes `www/house-map.js` and `build/config.json`.
+4. `npm run check` clicks through all floors and compares the result with `check.txt`. After an intended change: `npm run check -- --update`.
+5. Look at it: `npm run render -- shots.json "Solid walls"` writes `build/shots/<name>.png` for each entry of a list like `[{"name": "desk", "floor": "first-floor", "turn": 180, "tilt": 30, "zoom": 7, "target": [230, 940, 90]}]`. `target` is the point in the middle of the picture; the style can be left out.
+
+## Publishing
+
+1. Commit and push; the Git pull app brings `www/house-map.js` to the Pi.
+2. Raise the number in the dashboard resource `/local/house-map.js?v=N`, or browsers keep the old file.
+3. When `build/config.json` changed, paste it over the House dashboard in its raw configuration editor (JSON is valid there). Changes made in the card's visual editor are lost by that, so make them in the source instead.
+4. Run the dashboard export ([dashboards.md](dashboards.md#clone)) and commit it.
+
+## After an update of Easy Floorplan
+
+The renderer hooks into internals of the card (`_displayConfig`, `_resetView`, `_zoomStep`, `_rotation`, `_furnitureControl`, `_onOpeningAction` and others), which can change without notice. Repeat step 1 above with the new version and run `npm run check` before relying on it. When the hooks fail, the card's own 3D view is the fallback: remove `freeRotation` from the card.

@@ -1,0 +1,418 @@
+import MODELS from "../build/models.json";
+import { Sketch, rgb } from "./sketch.js";
+
+const RAD = Math.PI / 180;
+const WALL = "#c3c8ce";
+const BRICK = "#96604c";
+const TILE = { even: "#b8613f", odd: "#ae5a3a", ridge: "#9a4e33" };
+const SEE_THROUGH = 0.35;
+const STOREY_OVERLAP = 0.3;
+const CORNER_TUCK = 0.2;
+const ROOF_GRIP = 6;
+const IDLE = new Set(["off", "unavailable", "unknown", "idle", "closed", "not_home"]);
+
+export const activity = (entity) => entity?.attributes.hvac_action ?? entity?.state;
+
+export const inside = (points, x, y) => points.reduce((odd, p, i) => {
+  const q = points[(i + 1) % points.length];
+  return p.y > y !== q.y > y && x < ((q.x - p.x) * (y - p.y)) / (q.y - p.y) + p.x ? !odd : odd;
+}, false);
+
+const circle = (r) => Array.from({ length: 28 }, (_, i) => [r + r * Math.cos((i * Math.PI) / 14), r + r * Math.sin((i * Math.PI) / 14)]);
+
+function modelParts(model, narrowing = 1) {
+  const parts = [];
+  const add = (part, offset) => {
+    if (part.repeat) {
+      for (let i = 0; i < part.repeat; i++) add(part.part, offset.map((v, k) => v + i * part.step[k]));
+      return;
+    }
+    const { taper = narrowing, lean = [0, 0] } = part;
+    const at = (part.position ?? [0, 0, 0]).map((v, k) => v + offset[k]);
+    const upright = part.profile ?? (part.disc && circle(part.disc).map((p) => p.map((v) => v - part.disc)));
+    const flat = upright ? upright.map(([x, z]) => [x + at[0], z + at[2]])
+      : (part.box ? [[0, 0], [part.box[0], 0], [part.box[0], part.box[1]], [0, part.box[1]]]
+        : part.cylinder ? circle(part.cylinder.radius) : part.extrude.polygon).map(([x, y]) => [x + at[0], y + at[1]]);
+    const centre = [0, 1].map((k) => flat.reduce((sum, p) => sum + p[k], 0) / flat.length);
+    const far = flat.map((p) => p.map((v, k) => centre[k] + (v - centre[k]) * taper + lean[k]));
+    const [from, to] = upright ? part.y : [at[2], at[2] + (part.box?.[2] ?? part.cylinder?.height ?? part.extrude.height)];
+    const place = (level) => ([u, v]) => (upright ? [u, level, v] : [u, v, level]);
+    parts.push({ bottom: flat.map(place(from)), top: far.map(place(to)), alpha: part.hidden ? 0 : part.alpha ?? (part.material === "glass" ? 0.3 : 1), color: part.color, concave: part.concave, hidden: part.hidden, plain: part.plain, back: Boolean(upright) && !part.plain });
+  };
+  model.parts.forEach((part) => add(part, [0, 0, 0]));
+  return parts;
+}
+
+const slab = (a, b, half) => {
+  const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const n = [(-(b[1] - a[1]) / long) * half, ((b[0] - a[0]) / long) * half];
+  return [[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]];
+};
+
+function buildLeaf(sketch, { leaf, length }, at, z0, z1) {
+  const { outside, inside, frame, out, glass, panels, handle } = leaf;
+  const half = length / 2;
+  const bar = (from, to, low, high, near, far, colour) => sketch.prism([at(from, out * near), at(to, out * near), at(to, out * far), at(from, out * far)], low, high, rgb(colour));
+  bar(-half, 5 - half, z0, z1, -4, 4, frame);
+  bar(half - 5, half, z0, z1, -4, 4, frame);
+  bar(5 - half, half - 5, z1 - 5, z1, -4, 4, frame);
+  const [left, right, top] = [5.4 - half, half - 5.4, z1 - 5.4];
+  const { low, high, panes } = glass;
+  const stiles = [left, ...panes.flat(), right];
+  for (const [near, far, colour] of [[0, 2.5, outside], [-2.5, 0, inside]]) {
+    bar(left, right, z0 + 1, low, near, far, colour);
+    bar(left, right, high, top, near, far, colour);
+    for (let i = 0; i < stiles.length; i += 2) bar(stiles[i], stiles[i + 1], low, high, near, far, colour);
+    const face = near < 0 ? [-3.3, -2.5] : [2.5, 3.3];
+    const tall = (low - z0 - 20) / panels;
+    for (let i = 0; i < panels; i++) bar(left + 9, right - 9, z0 + 11 + i * tall, z0 + 9.5 + (i + 1) * tall, ...face, colour);
+    const grip = handle > 0 ? right - 5 : left + 5;
+    bar(grip - 1.5, grip + 1.5, 98, 116, ...(near < 0 ? [-4, -2.5] : [2.5, 4]), "#c3c8cd");
+    bar(Math.min(grip, grip - handle * 12), Math.max(grip, grip - handle * 12), 108, 110, ...(near < 0 ? [-7, -5.5] : [5.5, 7]), "#c3c8cd");
+  }
+  for (const [from, to] of panes) sketch.pane(at(from), at(to), low, high, rgb("#a9cdf0"), 0.35);
+}
+
+function buildOpening(sketch, opening, height, states, solid = false) {
+  if (opening.type === "passage") return;
+  const c = Math.cos((opening.angle ?? 0) * RAD);
+  const s = Math.sin((opening.angle ?? 0) * RAD);
+  const { offset = 0 } = opening;
+  const at = (d, shift = 0) => [opening.x + d * c - (offset + shift) * s, opening.y + d * s + (offset + shift) * c];
+  const half = opening.length / 2;
+  const { z0, z1 } = span(opening, height);
+  sketch.pick("opening", opening, () => sketch.prism(slab(at(-half), at(half), 6), z0, z1, [0, 0, 0], 0, false));
+  const cover = states[opening.shutterEntity];
+  const position = cover ? cover.attributes.current_position ?? (cover.state === "closed" ? 0 : 100) : 0;
+  const tone = position > 0 ? [...rgb(opening.shutterActiveColor ?? opening.activeColor ?? "#4fc3f7"), 1] : undefined;
+  if (opening.leaf) buildLeaf(sketch, opening, at, z0, z1);
+  else if (opening.panes) {
+    const { rows = 1, columns = 1, stile = 12, bar = 9 } = opening.panes;
+    const colour = rgb(opening.inactiveColor ?? "#cfd4da");
+    const wide = (opening.length - 2 * stile - (columns - 1) * bar) / columns;
+    const tall = (z1 - z0 - 2 * stile - (rows - 1) * bar) / rows;
+    sketch.prism(slab(at(-half), at(-half + stile), 2), z0, z1, colour);
+    sketch.prism(slab(at(half - stile), at(half), 2), z0, z1, colour);
+    for (let row = 0; row <= rows; row++) {
+      const low = row ? z0 + stile + row * tall + (row - 1) * bar : z0;
+      sketch.prism(slab(at(-half + stile), at(half - stile), 2), low, low + (row && row < rows ? bar : stile), colour);
+    }
+    for (let column = 0; column < columns; column++) {
+      const left = -half + stile + column * (wide + bar);
+      for (let row = 0; row < rows; row++) {
+        const low = z0 + stile + row * (tall + bar);
+        sketch.pane(at(left), at(left + wide), low, low + tall, rgb("#a9cdf0"), 0.22);
+        if (column) sketch.prism(slab(at(left - bar), at(left), 2), low, low + tall, colour);
+      }
+    }
+  } else if (opening.type === "window" || opening.motion === "slide") {
+    const frame = rgb(opening.inactiveColor ?? "#dfe9f3");
+    const bar = 4;
+    sketch.prism(slab(at(-half), at(-half + bar), 3), z0, z1, frame);
+    sketch.prism(slab(at(half - bar), at(half), 3), z0, z1, frame);
+    if (opening.motion === "slide") sketch.prism(slab(at(-bar / 2), at(bar / 2), 3), z0, z1, frame);
+    sketch.prism(slab(at(-half + bar), at(half - bar), 3), z0, z0 + bar, frame);
+    sketch.toned(tone, () => sketch.prism(slab(at(-half + bar), at(half - bar), 3), z1 - bar, z1, frame));
+    sketch.pane(at(-half + bar), at(half - bar), z0 + bar, z1 - bar, rgb("#a9cdf0"), 0.22);
+  } else {
+    sketch.prism(slab(at(-half), at(half), 2), z0, z1, rgb(opening.inactiveColor ?? "#cfd4da"), solid ? 1 : 0.55);
+  }
+  if (cover && position < 100) {
+    sketch.toned(tone, () => sketch.prism(slab(at(-half + 1), at(half - 1), 4), z1 - ((z1 - z0) * (100 - position)) / 100, z1, rgb("#8793a1"), solid ? 1 : 0.92));
+  }
+}
+
+export function span(opening, height) {
+  const z0 = opening.type === "window" ? height * (opening.sill ?? 0.35) : 0;
+  const top = opening.openingHeight ?? (opening.type === "window" ? height * 0.85 - z0 : Math.min(210, height * 0.85));
+  return { z0, z1: Math.min(height, z0 + top) };
+}
+
+function trace(wall) {
+  const long = Math.hypot(wall.x2 - wall.x1, wall.y2 - wall.y1);
+  const u = [(wall.x2 - wall.x1) / (long || 1), (wall.y2 - wall.y1) / (long || 1)];
+  const half = (wall.thickness ?? 8) / 2;
+  return { long, u, half, at: (d, out = 0) => [wall.x1 + u[0] * d - u[1] * out, wall.y1 + u[1] * d + u[0] * out] };
+}
+
+function holesIn(wall, openings, height) {
+  const { long, u, half } = trace(wall);
+  return openings
+    .map((o) => {
+      const along = (o.x - wall.x1) * u[0] + (o.y - wall.y1) * u[1];
+      const off = Math.abs((o.x - wall.x1) * u[1] - (o.y - wall.y1) * u[0]);
+      const parallel = Math.abs(Math.sin((o.angle ?? 0) * RAD - Math.atan2(u[1], u[0]))) < 0.26;
+      return { opening: o, from: along - o.length / 2, to: along + o.length / 2, hit: parallel && off < half + 6, ...span(o, height) };
+    })
+    .filter((h) => h.hit && h.to > 0 && h.from < long)
+    .sort((p, q) => p.from - q.from);
+}
+
+const crown = ({ eave, ridge, from, to }) => {
+  const middle = (from + to) / 2;
+  const slope = (ridge - eave) / (middle - from);
+  return { middle, slope, at: (y) => ridge - Math.abs(y - middle) * slope };
+};
+
+function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, closed = false, scale = height } = {}) {
+  const { long, u, half, at } = trace(wall);
+  if (!long) return;
+  const tall = wall.height ?? height;
+  const holes = holesIn(wall, openings, scale);
+  const colour = rgb(WALL);
+  const [right, left] = [wall.rightColor, wall.leftColor].map((finish) => (finish ? rgb(finish) : colour));
+  const finish = [right, colour, left, colour];
+  const roof = pitch && crown(pitch);
+  const box = (from, to, z0, z1, open) => {
+    if (to - from < 0.01 || z1 - z0 < 0.01) return;
+    const base = slab(at(from), at(to), half);
+    const front = outward && (outward[0] * -u[1] + outward[1] * u[0] > 0 ? 0 : 2);
+    const outside = [front, closed || from < 0 ? 3 : front, closed || to > long ? 1 : front];
+    const sides = [0, 1, 2, 3].map((i) => (i === open ? null : outward && outside.includes(i) ? rgb(BRICK) : finish[i]));
+    const top = roof && z1 === tall ? base.map((p) => [...p, roof.at(p[1]) + (closed ? ROOF_GRIP : 0)]) : base.map((p) => [...p, z1]);
+    sketch.solid(base.map((p) => [...p, z0]), top, colour, { alpha, lines: !!roof, sides, cover: outward && closed ? rgb(BRICK) : colour });
+  };
+  const rise = (from, to, z0) => {
+    const ridge = roof && u[1] ? (roof.middle - wall.y1) / u[1] : from;
+    if (ridge > from && ridge < to) [[from, ridge, 1], [ridge, to, 3]].forEach(([a, b, open]) => box(a, b, z0, tall, open));
+    else box(from, to, z0, tall);
+  };
+  for (const hole of holes) {
+    const [a, b, c, d] = slab(at(hole.from), at(hole.to), half);
+    for (const [p, q, side] of [[a, b, 1], [d, c, -1]]) {
+      const normal = [-u[1] * side, u[0] * side, 0];
+      const line = (from, to) => sketch.edge(from, to, normal, [0, 0, 0]);
+      line([...p, hole.z0], [...p, hole.z1]);
+      line([...q, hole.z0], [...q, hole.z1]);
+      line([...p, hole.z1], [...q, hole.z1]);
+      if (hole.z0 > 0) line([...p, hole.z0], [...q, hole.z0]);
+    }
+  }
+  const overlap = alpha < 1 ? 0 : 0.1;
+  const tuck = outward ? CORNER_TUCK : 0;
+  const stops = [tuck - half, ...holes.flatMap((hole) => [hole.from, hole.to]), long + half - tuck];
+  for (let i = 0; i < stops.length; i += 2) rise(stops[i], stops[i + 1], 0);
+  for (const hole of holes) {
+    box(hole.from - overlap, hole.to + overlap, 0, hole.z0);
+    rise(hole.from - overlap, hole.to + overlap, hole.z1);
+  }
+}
+
+function outlineWalls(sketch, walls, height) {
+  const blocks = walls.flatMap((wall) => {
+    const long = Math.hypot(wall.x2 - wall.x1, wall.y2 - wall.y1);
+    if (!long) return [];
+    const u = [(wall.x2 - wall.x1) / long, (wall.y2 - wall.y1) / long];
+    const half = (wall.thickness ?? 8) / 2;
+    const ring = [[-half, -half], [long + half, -half], [long + half, half], [-half, half]]
+      .map(([x, y]) => [wall.x1 + u[0] * x - u[1] * y, wall.y1 + u[1] * x + u[0] * y]);
+    return [{ ring, tall: wall.height ?? height }];
+  });
+  const sides = ({ ring }) => ring.map((p, i) => {
+    const q = ring[(i + 1) % 4];
+    const long = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    return { p, q, long, d: [(q[0] - p[0]) / long, (q[1] - p[1]) / long], n: [(q[1] - p[1]) / long, (p[0] - q[0]) / long] };
+  });
+  const above = ({ p, n }, [x, y]) => (x - p[0]) * n[0] + (y - p[1]) * n[1];
+  const corners = new Map();
+  blocks.forEach((block, index) => {
+    const others = blocks.map((other, i) => ({ i, tall: other.tall, sides: sides(other) })).filter(({ i, tall }) => i !== index && tall >= block.tall);
+    for (const side of sides(block)) {
+      const cuts = [0, side.long];
+      for (const edge of others.flatMap((o) => o.sides)) {
+        const [from, to] = [above(edge, side.p), above(edge, side.q)];
+        if (Math.abs(from - to) > 1e-6) cuts.push((side.long * from) / (from - to));
+      }
+      const stops = cuts.filter((t) => t >= 0 && t <= side.long).sort((a, b) => a - b);
+      const at = (t) => side.p.map((v, k) => v + side.d[k] * t);
+      stops.slice(1).forEach((to, i) => {
+        if (to - stops[i] < 0.05) return;
+        const centre = at((to + stops[i]) / 2);
+        const hidden = others.some((other) => {
+          const reach = other.sides.map((edge) => above(edge, centre));
+          if (reach.some((v) => v > 0.05)) return false;
+          const shared = other.sides.find((_, k) => reach[k] > -0.05);
+          return !shared || shared.n[0] * side.n[0] + shared.n[1] * side.n[1] < 0 || other.i < index;
+        });
+        if (hidden) return;
+        const [a, b] = [at(stops[i]), at(to)];
+        const normal = [...side.n, 0];
+        sketch.edge([...a, block.tall], [...b, block.tall], [0, 0, 1], normal);
+        sketch.edge([...a, 0], [...b, 0], [0, 0, -1], normal);
+        for (const point of [a, b]) {
+          const key = `${point.map((v) => Math.round(v * 5))}:${block.tall}`;
+          corners.set(key, { point, tall: block.tall, normals: [...(corners.get(key)?.normals ?? []), normal] });
+        }
+      });
+    }
+  });
+  for (const { point, tall, normals } of corners.values()) {
+    const other = normals.find((n) => Math.abs(n[0] * normals[0][1] - n[1] * normals[0][0]) > 0.05);
+    if (other) sketch.edge([...point, 0], [...point, tall], normals[0], other);
+  }
+}
+
+function outwardOf(walls) {
+  const crosses = ([x, y], [dx, dy]) => walls.some((wall) => {
+    const [ex, ey] = [wall.x2 - wall.x1, wall.y2 - wall.y1];
+    const spread = dx * ey - dy * ex;
+    const [px, py] = [wall.x1 - x, wall.y1 - y];
+    const along = (px * dy - py * dx) / spread;
+    return Math.abs(spread) > 1e-6 && along >= 0 && along <= 1 && (px * ey - py * ex) / spread > 0;
+  });
+  const indoors = (point) => [[1, 0], [-1, 0], [0, 1], [0, -1]].every((direction) => crosses(point, direction));
+  return (wall) => {
+    const { long, u, half, at } = trace(wall);
+    const beside = (side) => [0.1, 0.3, 0.5, 0.7, 0.9].some((part) => indoors(at(long * part, side * (half + 10))));
+    const [ahead, behind] = [beside(1), beside(-1)];
+    return ahead === behind ? undefined : [-u[1], u[0]].map((v) => (ahead ? -v : v));
+  };
+}
+
+function solidWalls(floor, { base = 0, height, inner = height, states, fixed = false, always = false }) {
+  const openings = floor.openings ?? [];
+  const walls = (floor.walls ?? []).filter((wall) => trace(wall).long);
+  const outwardFor = outwardOf(walls);
+  return walls.map((wall) => {
+    const outward = outwardFor(wall);
+    const reach = wall.height ?? (outward ? height : inner);
+    const tall = floor.pitch ? Math.max(...[wall.y1, wall.y2, Math.min(Math.max(wall.y1, wall.y2), Math.max(Math.min(wall.y1, wall.y2), crown(floor.pitch).middle))].map(crown(floor.pitch).at)) : reach;
+    const owned = holesIn(wall, openings, floor.wallHeight).map(({ opening }) => opening);
+    const sketch = new Sketch();
+    sketch.base = base;
+    buildWall(sketch, wall, openings, reach, { outward, pitch: floor.pitch, closed: fixed, scale: floor.wallHeight });
+    for (const opening of owned) buildOpening(sketch, opening, floor.wallHeight, states, true);
+    return { sketch, tall, owned, outward, fixed, always };
+  });
+}
+
+const drawn = new WeakMap();
+
+function furnish(sketch, floor, states, symbols, { active, outside }) {
+  for (const area of floor.areas ?? []) {
+    sketch.floor(area.points.map((p) => [p.x, p.y]), rgb(area.color ?? "#777"));
+  }
+  for (const piece of floor.furniture ?? []) {
+    const model = symbols[piece.type];
+    if (!model || piece.flat || (piece.outside === true && !outside)) continue;
+    const state = activity(states[piece.entity]);
+    const on = state !== undefined && !IDLE.has(state);
+    const key = `${sketch.base} ${active} ${on}`;
+    if (drawn.get(piece)?.key === key) {
+      sketch.append(drawn.get(piece).own);
+      continue;
+    }
+    const own = Object.assign(new Sketch(), { base: sketch.base });
+    drawn.set(piece, { key, own });
+    const colour = rgb((on && piece.activeColor) || piece.color || "#9e9e9e");
+    const c = Math.cos((piece.angle ?? 0) * RAD);
+    const s = Math.sin((piece.angle ?? 0) * RAD);
+    const lift = piece.elevation?.from ?? 0;
+    const tall = (piece.height3d ?? model.size.height) / model.size.height;
+    const place = ([x, y, z]) => {
+      const dx = (x / model.size.width - 0.5) * piece.w;
+      const dy = (y / model.size.depth - 0.5) * piece.h;
+      return [piece.x + dx * c - dy * s, piece.y + dx * s + dy * c, lift + z * tall];
+    };
+    const [leanX = 0, leanY = 0] = piece.lean ?? [];
+    const build = () => {
+      for (const part of modelParts(model, piece.taper)) {
+        const top = part.top.map(place).map(([x, y, z]) => [x + leanX, y + leanY, z]);
+        own.solid(part.bottom.map(place), top, part.color ? rgb(part.color) : colour, { alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.plain && part.bottom.map(() => null), concave: part.concave, back: part.back, lining: piece.lining && rgb(piece.lining) });
+      }
+    };
+    own.toned(on && piece.activeColor ? [...colour, 1] : undefined, () => (active ? own.pick("furniture", piece, build) : build()));
+    sketch.append(own);
+  }
+}
+
+function buildRoof(sketch, { pitch, sides: [left, right], overhang, thickness, courses, panels }, alpha) {
+  const { middle, slope, at } = crown(pitch);
+  const run = middle - pitch.from + overhang;
+  const slice = (x0, x1, side, near, far, low, high) => {
+    const ring = [[near, low], [far, low], [far, high], [near, high]].map(([out, [a, b]]) => [middle + side * out, at(middle + out) + (out === near ? a : b)]);
+    return [x0, x1].map((x) => ring.map(([y, z]) => [x, y, z]));
+  };
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < courses; i++) {
+      const [near, far] = [i, i + 1].map((step) => (run * step) / courses);
+      const [start, end] = slice(left, right, side, near, far, [0, 0], [thickness, thickness + 3]);
+      sketch.solid(start, end, rgb(i % 2 ? TILE.odd : TILE.even), { alpha, lines: i === courses - 1 });
+    }
+  }
+  const { ridge } = pitch;
+  const cap = [[middle - 11, ridge + thickness - 6], [middle + 11, ridge + thickness - 6], [middle + 6, ridge + thickness + 6], [middle - 6, ridge + thickness + 6]];
+  sketch.solid(cap.map(([y, z]) => [left, y, z]), cap.map(([y, z]) => [right, y, z]), rgb(TILE.ridge), { alpha });
+  if (!panels) return;
+  const flat = 1 / Math.hypot(1, slope);
+  for (let row = 0; row < panels.rows; row++) {
+    for (let column = 0; column < panels.columns; column++) {
+      const x = panels.x + column * (panels.width + panels.gap);
+      const down = panels.top + row * (panels.height + panels.gap);
+      const plate = (rim, low, high, colour) => {
+        const [start, end] = slice(x + rim, x + panels.width - rim, 1, (down + rim) * flat, (down + panels.height - rim) * flat, [thickness + low, thickness + low], [thickness + high, thickness + high]);
+        sketch.solid(start, end, rgb(colour), { lines: rim === 0 });
+      };
+      plate(0, 7, 11, "#0f1114");
+      plate(2.5, 11, 11.3, "#1c2430");
+    }
+  }
+}
+
+export function storeysOf(floors, floor) {
+  if (floor.whole) return { base: 0, below: floors.filter((f) => f.base !== undefined) };
+  const base = floor.base ?? 0;
+  return { base, below: floors.filter((f) => f.base < base) };
+}
+
+export function buildHouse(config, floor, states) {
+  const sketch = new Sketch();
+  const symbols = { ...Object.fromEntries(Object.entries(config.symbols ?? {}).map(([k, v]) => [k, v.model3d]).filter(([, v]) => v)), ...MODELS };
+  const { base, below } = storeysOf(config.floors ?? [], floor);
+  const wallHeight = config.wallHeight ?? 60;
+  const height = floor.height ?? wallHeight;
+  const storeys = [...below.map((storey) => ({ storey, at: storey.base - base })), { storey: floor, at: 0, active: true }]
+    .map((entry) => ({ ...entry, storey: { ...entry.storey, wallHeight } }));
+  const enter = ({ at }) => Object.assign(sketch, { base: at, order: 0 });
+  for (const entry of storeys) {
+    enter(entry);
+    furnish(sketch, entry.storey, states, symbols, { active: entry.active, outside: !entry.active || floor.whole });
+  }
+  sketch.furnished = { vertices: sketch.opaque.bias.length, faces: sketch.clear.centres.length };
+  const walls = [];
+  for (const entry of storeys) {
+    const { storey, at, active } = entry;
+    const { pitch } = storey;
+    const own = storey.walls ?? [];
+    const openings = storey.openings ?? [];
+    const clear = active || floor.whole;
+    const reach = active ? wallHeight : storey.storey + STOREY_OVERLAP;
+    enter(entry);
+    if (clear) {
+      for (const opening of openings) buildOpening(sketch, opening, wallHeight, states);
+      for (const wall of own) buildWall(sketch, wall, openings, reach, { alpha: config.wallOpacity ?? 1, pitch });
+    }
+    if (!pitch) outlineWalls(sketch, own, reach);
+    const solid = solidWalls(storey, { base: at, height: reach, inner: active ? reach : storey.storey - 1, states, fixed: !active, always: !clear });
+    if (!clear) for (const wall of solid) for (const edge of wall.sketch.edges) sketch.edges.push(edge);
+    walls.push(...solid);
+  }
+  if (floor.roof) {
+    const shell = new Sketch();
+    for (const [target, alpha] of [[sketch, SEE_THROUGH], [shell, 1]]) {
+      target.base = floor.roof.base;
+      buildRoof(target, floor.roof, alpha);
+    }
+    walls.push({ sketch: shell, tall: height, owned: [], fixed: true, always: false });
+  }
+  const around = (walls) => {
+    const extent = (start, end, side) => walls.flatMap((w) => [w[start], w[end]].map((v) => v + (side * (w.thickness ?? 8)) / 2));
+    return walls.length
+      ? [Math.min(...extent("x1", "x2", -1)), Math.max(...extent("x1", "x2", 1)), Math.min(...extent("y1", "y2", -1)), Math.max(...extent("y1", "y2", 1))]
+      : [0, config.width, 0, config.height];
+  };
+  const box = around(storeys.flatMap(({ storey }) => storey.walls ?? []));
+  const core = around((floor.whole ? storeys.at(-2)?.storey : floor)?.walls ?? []);
+  const low = Math.min(...storeys.map(({ at }) => at));
+  return { sketch, walls, height, low, tall: height - low, box, centre: [(core[0] + core[1]) / 2, (core[2] + core[3]) / 2, height / 2], radius: Math.hypot(box[1] - box[0], box[3] - box[2]) / 2 + 3 };
+}

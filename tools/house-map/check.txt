@@ -1,0 +1,29 @@
+Ground 6 labels, 22 markers
+First 6 labels, 13 markers
+Attic 2 labels, 4 markers
+House 0 labels, 4 markers
+tap radiator at the back: info climate.heating_zone
+tap window in front of the radiator, from the other side: info cover.shutter_back
+turn and tilt stay, centre moves up: 180 60 1 340 655 125
+marker light-bedroom: call homeassistant.toggle {"entity_id":"light.lamp"}
+marker light-office: call homeassistant.toggle {"entity_id":"switch.lights_office"}
+marker fan-toilet: call script.turn_on {"entity_id":"script.toggle_bathroom_fan"}
+marker pi-hole-2: nothing
+marker printer: info sensor.canon_ts5100_series
+tap floor heating: info climate.heating_zone
+tap desk without an entity: nothing
+marker switch-attic: info binary_sensor.switch_attic
+marker access-point-attic: info binary_sensor.access_point_attic
+marker house-shutter-front: info cover.shutter_front
+marker house-i12: call homeassistant.toggle {"entity_id":"switch.front_door_light"}
+tap front window: info cover.shutter_front
+tap side wall in front of the back window: nothing
+tap roof: nothing
+back shutter seen from the front: hidden
+tap back window: info cover.shutter_back
+front entrance light seen from the back: hidden
+reset: 360 35 1 340 503.5 125
+drag: 330.6 46.1 1 340 503.5 125
+3D in the 2D view: off
+stored: house-map-style:/cerbrus-home/pis house-map-view:/cerbrus-home/pis:ground-floor
+errors: none

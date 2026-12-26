@@ -11,6 +11,7 @@ Documentation of the Home Assistant setup this repository configures. Snapshot t
 | [devices.md](devices.md) | Floors, areas, devices, people and zones |
 | [automations.md](automations.md) | Automations, scripts, helpers, template sensors |
 | [dashboards.md](dashboards.md) | Dashboards and sidebar |
+| [house-map.md](house-map.md) | The 3D house map: source, coordinates, building and publishing |
 | [open-items.md](open-items.md) | Known loose ends and unanswered questions |
 | [`../dashboards/`](../dashboards) | Redacted clone of the dashboards |
 | [adr/](adr/README.md) | Architecture decision records |

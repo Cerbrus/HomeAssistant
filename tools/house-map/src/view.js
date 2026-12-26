@@ -1,0 +1,201 @@
+import {
+  ColorManagement, DirectionalLight, DoubleSide, Group, HemisphereLight, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial,
+  OrthographicCamera, Plane, Raycaster, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer,
+} from "three";
+import { rgb } from "./sketch.js";
+
+ColorManagement.enabled = false;
+
+const FLOOR = new Plane(new Vector3(0, 1, 0), 0);
+const PLAN = new Matrix4().makeBasis(new Vector3(1, 0, 0), new Vector3(0, 0, 1), new Vector3(0, 1, 0));
+const LINE_WIDTH = 1.3;
+const SIDE_LIGHT = { bright: 0.85, dark: 0.63 };
+const TOP_LIGHT = 0.26;
+const CROP = 0.5;
+const CROP_MS = 350;
+const HIDDEN_DEPTH = 45;
+
+const INK_VERTEX = `
+attribute vec2 corner; attribute vec3 from; attribute vec3 to; attribute vec3 left; attribute vec3 right; attribute float hard; attribute vec4 tone;
+uniform vec3 ink; uniform vec2 pixel;
+varying vec3 colour;
+void main() {
+  colour = mix(ink, tone.rgb, tone.a);
+  vec4 near = vec4(0.0, 0.0, 1.2, 0.0);
+  vec4 a = projectionMatrix * (modelViewMatrix * vec4(from, 1.0) + near);
+  vec4 b = projectionMatrix * (modelViewMatrix * vec4(to, 1.0) + near);
+  float l = (modelViewMatrix * vec4(left, 0.0)).z;
+  float r = (modelViewMatrix * vec4(right, 0.0)).z;
+  bool shown = max(l, r) > 0.001 && (hard > 0.5 || min(l, r) <= 0.001);
+  vec2 along = (b.xy - a.xy) / pixel;
+  float size = length(along);
+  vec2 unit = size > 0.001 ? along / size : vec2(1.0, 0.0);
+  vec2 shift = (vec2(-unit.y, unit.x) * corner.y + unit * (corner.x * 2.0 - 1.0) * 0.5) * pixel;
+  gl_Position = shown ? mix(a, b, corner.x) + vec4(shift, 0.0, 0.0) : vec4(2.0, 2.0, 2.0, 1.0);
+}`;
+const INK_FRAGMENT = `
+varying vec3 colour;
+void main() { gl_FragColor = vec4(colour, 1.0); }`;
+
+const layered = (material, crop) => Object.assign(material, {
+  onBeforeCompile(shader) {
+    shader.vertexShader = shader.vertexShader
+      .replace("void main() {", "attribute float bias;\nvoid main() {")
+      .replace("#include <project_vertex>", "#include <project_vertex>\ngl_Position.z -= bias;");
+    if (!crop) return;
+    shader.uniforms.crop = crop;
+    shader.vertexShader = shader.vertexShader
+      .replace("void main() {", "attribute float foot; uniform float crop;\nvoid main() {")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.z = min(transformed.z, crop);")
+      .replace("gl_Position.z -= bias;", "gl_Position.z -= bias;\nif (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);");
+  },
+  customProgramCacheKey: () => (crop ? "cropped" : "whole"),
+});
+
+const lit = (crop) => layered(new MeshLambertMaterial({ vertexColors: true }), crop);
+const glassy = (crop) => layered(new MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false }), crop);
+const drawn = (geometry, material, renderOrder) => Object.assign(new Mesh(geometry, material), { renderOrder, frustumCulled: false });
+
+const world = ([x, y, z]) => new Vector3(x, z, y);
+
+export class View {
+  constructor(canvas) {
+    this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+    this.renderer.outputColorSpace = LinearSRGBColorSpace;
+    this.camera = new OrthographicCamera();
+    this.raycaster = new Raycaster();
+    this.side = new HemisphereLight(0xffffff, 0xffffff, Math.PI);
+    this.side.color.setScalar(SIDE_LIGHT.bright);
+    this.side.groundColor.setScalar(SIDE_LIGHT.dark);
+    this.solid = lit();
+    this.glass = glassy();
+    this.paper = layered(new MeshBasicMaterial());
+    this.ink = new ShaderMaterial({ vertexShader: INK_VERTEX, fragmentShader: INK_FRAGMENT, side: DoubleSide, uniforms: { ink: { value: [0, 0, 0] }, pixel: { value: new Vector2() } } });
+    this.house = this.group();
+    this.picks = this.group();
+    this.shell = new Group();
+    this.walls = [];
+    this.scene = new Scene().add(this.side, new DirectionalLight(0xffffff, TOP_LIGHT * Math.PI), this.house);
+  }
+
+  group() {
+    const group = new Group();
+    group.matrixAutoUpdate = false;
+    group.matrix.copy(PLAN);
+    return group;
+  }
+
+  load({ sketch, walls, radius, tall }) {
+    for (const { geometry } of [this.opaque, this.clear, this.lines, ...this.shell.children, ...this.picks.children].filter(Boolean)) geometry.dispose();
+    for (const { materials } of this.walls) materials.forEach((material) => material.dispose());
+    this.reach = (radius + tall) * 3;
+    this.centres = sketch.clear.centres;
+    this.order = undefined;
+    this.furnished = sketch.furnished;
+    this.opaque = drawn(sketch.opaque.geometry(), this.solid, 0);
+    this.clear = drawn(sketch.clear.geometry(), this.glass, 2);
+    this.clear.geometry.setIndex(Array.from(sketch.clear.bias, (_, i) => i));
+    this.lines = drawn(sketch.edgeGeometry(), this.ink, 3);
+    this.walls = walls.map((wall) => {
+      const crop = { value: wall.tall + wall.sketch.base };
+      const materials = [lit(crop), glassy(crop)];
+      return { ...wall, crop, materials, meshes: [drawn(wall.sketch.opaque.geometry(), materials[0], 0), drawn(wall.sketch.clear.geometry(), materials[1], 2)].filter(({ geometry }) => geometry.attributes.position.count) };
+    });
+    this.settled = false;
+    this.shell.clear().add(...this.walls.flatMap(({ meshes }) => meshes));
+    this.house.clear().add(this.opaque, this.clear, this.lines, this.shell);
+    this.picks.clear().add(...sketch.picks.map(({ geometry, ...pick }) => Object.assign(new Mesh(geometry), { userData: pick })));
+    this.picks.updateMatrixWorld(true);
+  }
+
+  aim({ right, down, ray }, target, scale, [width, height]) {
+    const { camera, side } = this;
+    this.size = [width, height];
+    this.ray = ray;
+    const [x, y, z] = [world(right), world(down).negate(), world(ray)];
+    camera.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(x, y, z));
+    camera.position.copy(world(target)).addScaledVector(z, this.reach);
+    const [w, h] = [width / 2 / scale, height / 2 / scale];
+    Object.assign(camera, { left: -w, right: w, top: h, bottom: -h, near: 0, far: 2 * this.reach });
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    side.position.copy(x);
+  }
+
+  cropped({ outward, tall }) {
+    if (!outward) return false;
+    const facing = outward[0] * this.ray[0] + outward[1] * this.ray[1];
+    return facing > 0 && tall * facing > HIDDEN_DEPTH * this.ray[2];
+  }
+
+  cutaway() {
+    const now = performance.now();
+    const instant = !this.settled || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const share = Math.min(now - this.stepped, 32) / CROP_MS;
+    this.stepped = now;
+    this.settled = true;
+    let moving = false;
+    for (const wall of this.walls.filter(({ fixed }) => !fixed)) {
+      const goal = wall.tall * (this.cropped(wall) ? CROP : 1);
+      const step = instant ? wall.tall : wall.tall * (1 - CROP) * share;
+      wall.crop.value += Math.max(-step, Math.min(step, goal - wall.crop.value));
+      moving ||= wall.crop.value !== goal;
+    }
+    return moving;
+  }
+
+  sort(count) {
+    const depth = ({ centre }) => centre.reduce((sum, v, i) => sum + v * this.ray[i], 0);
+    const order = this.centres.slice(0, count).map((face) => [depth(face), face]).sort(([a], [b]) => a - b).map(([, face]) => face);
+    if (order.length === this.order?.length && order.every((face, i) => face === this.order[i])) return;
+    this.order = order;
+    const { index } = this.clear.geometry;
+    let at = 0;
+    for (const { first, count } of order) for (let i = 0; i < count; i++) index.array[at++] = first + i;
+    index.needsUpdate = true;
+    this.clear.geometry.setDrawRange(0, at);
+  }
+
+  draw({ style, paper, ink }) {
+    const { renderer } = this;
+    if (renderer.getContext().isContextLost()) return false;
+    const lineArt = style === "line-art";
+    const solid = style === "solid";
+    const [width, height] = this.size;
+    const [pw, ph] = [Math.round(width * devicePixelRatio), Math.round(height * devicePixelRatio)];
+    if (renderer.domElement.width !== pw || renderer.domElement.height !== ph) renderer.setSize(pw, ph, false);
+    this.opaque.material = lineArt ? this.paper : this.solid;
+    this.clear.material = lineArt ? this.paper : this.glass;
+    this.lines.visible = lineArt;
+    for (const { always, materials, meshes } of this.walls) {
+      meshes.forEach((mesh, i) => Object.assign(mesh, { visible: solid || always, material: lineArt ? this.paper : materials[mesh.renderOrder ? 1 : 0] }));
+    }
+    this.solidWalls = solid;
+    this.opaque.geometry.setDrawRange(0, solid ? this.furnished.vertices : Infinity);
+    this.settled &&= solid;
+    const moving = solid && this.cutaway();
+    this.paper.color.setRGB(...rgb(paper));
+    this.ink.uniforms.ink.value = rgb(ink);
+    this.ink.uniforms.pixel.value.set(LINE_WIDTH / width, LINE_WIDTH / height);
+    this.sort(solid ? this.furnished.faces : undefined);
+    renderer.render(this.scene, this.camera);
+    return moving;
+  }
+
+  project(at) {
+    const { x, y } = world(at).project(this.camera);
+    return [((x + 1) / 2) * this.size[0], ((1 - y) / 2) * this.size[1]];
+  }
+
+  under([x, y]) {
+    this.raycaster.setFromCamera(new Vector2((2 * x) / this.size[0], (-2 * y) / this.size[1]), this.camera);
+    const hidden = ({ fixed, outward, crop }, height) => (fixed ? !outward || outward[0] * this.ray[0] + outward[1] * this.ray[1] <= 0 : this.solidWalls && height > crop.value);
+    const cropped = (opening, height) => this.walls.some((wall) => wall.owned.includes(opening) && hidden(wall, height));
+    return this.raycaster.intersectObjects(this.picks.children, false).filter(({ object, point }) => !cropped(object.userData.ref, point.y)).map(({ object }) => object.userData);
+  }
+
+  ground() {
+    const spot = this.raycaster.ray.intersectPlane(FLOOR, new Vector3());
+    return spot && [spot.x, spot.z];
+  }
+}

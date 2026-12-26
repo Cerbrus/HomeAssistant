@@ -58,7 +58,8 @@ One file per decision, numbered in the order the decisions were taken. A decisio
 | [0050](0050-rate-limit-unknown-host-names.md) | 2026-12-14 | Rate limit unknown host names and leave blocked addresses out of the volume notification | Recorded |
 | [0051](0051-media-players-mini-media-player.md) | 2026-12-20 | Show the media players with Mini Media Player | Recorded |
 | [0052](0052-watch-the-network-with-ping.md) | 2026-12-22 | Watch the network with Ping until the gateway is replaced | Recorded |
-| [0053](0053-house-map-with-ha-floorplan.md) | 2026-12-26 | Draw the house map ourselves and show it with ha-floorplan | Recorded |
+| [0053](0053-house-map-with-ha-floorplan.md) | 2026-12-26 | Draw the house map ourselves and show it with ha-floorplan (superseded by 0054) | Recorded |
+| [0054](0054-house-map-in-3d-with-our-own-renderer.md) | 2026-12-26 | Show the house map in 3D with Easy Floorplan and our own renderer | Recorded |
 
 "Backfilled" ADRs were written on 2026-11-21 from the configuration and git history, and their rationale was confirmed by the owner afterwards; the date is when the decision took effect.
 

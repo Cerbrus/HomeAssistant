@@ -1,0 +1,646 @@
+import { activity, buildHouse, inside, span, storeysOf } from "./house.js";
+import { View } from "./view.js";
+
+const TAG = "easy-floorplan-card";
+const THRESHOLD = 6;
+const TURN_PER_WIDTH = 220;
+const TILT_PER_HEIGHT = 130;
+const START_TILT = 35;
+const ZOOM_STEP = 1.5;
+const ZOOM_RANGE = [0.3, 10];
+const HOLD_MS = 500;
+const DOUBLE_MS = 250;
+const GESTURES = ["tap", "hold", "double_tap"];
+const RAD = Math.PI / 180;
+const STYLE = `
+:host([fill-page]) ha-card { height: calc(100dvh - var(--header-height, 56px) - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px)) !important; }
+:host([fill-page]) .stage { aspect-ratio: auto !important; flex: 1 1 0 !important; }
+:host([orbit]) .stage { overflow: clip; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+:host([fill-page]) :is(.stage, .plan, .plan-zoom):focus-visible { outline: none; }
+:host([orbit]) .plan { touch-action: none !important; cursor: inherit !important; background: none !important; }
+:host([orbit]) .plan.line-art { --fp-line-ink: var(--orbit-ink); --fp-skin-bg: var(--orbit-paper); --card-background-color: var(--orbit-paper); --secondary-text-color: var(--orbit-ink); --fp-skin-badge-bg: var(--orbit-paper); }
+:host([orbit]) .line-art .area-label { text-shadow: 0 0 3px var(--orbit-paper), 0 0 3px var(--orbit-paper); }
+:host(:not([orbit])) .orbit-solid { display: none !important; }
+:host([orbit-target]) .stage { cursor: pointer; }
+:host([orbit-drag]) .stage { cursor: grabbing; }
+:host([orbit]) .plan-zoom { transform: none !important; transition: none !important; }
+:host([orbit]) .plan-zoom .items { --fp-inv-zoom: 1 !important; }
+:host([orbit]) .plan-zoom svg:not(.items svg) { display: none !important; }
+:host([orbit]) .items > * { will-change: translate; }
+:host([orbit]) .view-rotation output { contain: strict; height: 1.2em; }
+:host([orbit]) .plan-zoom .fp-furniture-link, :host([orbit]) .plan-zoom .shutter-mark { display: none; }
+.orbit-canvas, .orbit-keys { position: absolute; display: none; pointer-events: none; }
+:host([orbit]) :is(.orbit-canvas, .orbit-keys) { display: block; }
+.orbit-keys button { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; pointer-events: none; }
+.orbit-keys button:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); }`;
+
+const shaped = (config) => !!config?.action && config.action !== "none";
+
+const within = (value, low, high) => Math.max(low, Math.min(high, value));
+
+class Orbit {
+  constructor(card) {
+    this.card = card;
+    this.pointers = new Map();
+    this.camera = { turn: 0, tilt: START_TILT, zoom: 1 };
+    const root = card.shadowRoot;
+    root.append(Object.assign(document.createElement("style"), { textContent: STYLE }));
+    this.canvas = Object.assign(document.createElement("canvas"), { className: "orbit-canvas" });
+    this.keys = Object.assign(document.createElement("div"), { className: "orbit-keys" });
+    for (const type of ["mousedown", "pointerdown", "pointermove", "pointerup", "pointercancel", "click", "keydown"]) {
+      root.addEventListener(type, (ev) => this[type](ev), true);
+    }
+    root.addEventListener("wheel", (ev) => this.wheel(ev), { capture: true, passive: false });
+    this.canvas.addEventListener("webglcontextrestored", () => this.schedule());
+    this.button = Object.assign(document.createElement("button"), { type: "button", className: "orbit-solid", textContent: "Solid walls" });
+    this.button.addEventListener("click", () => this.choose("solid"));
+    this.choose(localStorage.getItem(this.styleKey) ?? this.style);
+    this.resize = new ResizeObserver(() => {
+      this.measure();
+      this.schedule();
+    });
+    const instead = (owner, name, mine) => {
+      const original = owner[name];
+      owner[name] = (...args) => (this.on ? mine(original, args) : original.apply(owner, args));
+    };
+    const strip = (plan) => ({ ...plan, walls: [], openings: [], furniture: [] });
+    const indoors = (plan) => ({ ...plan, furniture: (plan.furniture ?? []).filter((piece) => !piece.outside) });
+    const display = card._displayConfig;
+    card._displayConfig = () => {
+      const config = display.call(card);
+      const shown = this.on ? strip : indoors;
+      return { ...shown(config), ...(config.floors && { floors: config.floors.map(shown) }) };
+    };
+    instead(card, "_onPanDown", () => {});
+    instead(card, "_onPlanWheel", () => {});
+    instead(card, "_zoomStep", (_, [step]) => this.zoomTo(this.goal.zoom * ZOOM_STEP ** step));
+    instead(card, "_resetView", (original) => {
+      original.call(card);
+      this.solid = false;
+      this.room = undefined;
+      this.before = undefined;
+      this.glide({ ...this.home(), turn: Math.round(this.camera.turn / 360) * 360, tilt: START_TILT });
+      this.remember();
+    });
+    instead(card._rotation, "turn", (_, [step]) => {
+      const { turn } = this.goal;
+      this.glide({ turn: (step > 0 ? Math.floor(turn / 90 + 1e-6) + 1 : Math.ceil(turn / 90 - 1e-6) - 1) * 90 });
+      this.remember();
+    });
+  }
+
+  get on() {
+    const { card } = this;
+    return card._config?.freeRotation === true && (card._viewOverride ?? card._config.view) === "3d" && this.start();
+  }
+
+  get styleKey() {
+    return `house-map-style:${location.pathname}`;
+  }
+
+  get style() {
+    const { card } = this;
+    if ((card._appearanceOverride ?? card._config.appearance) === "line-art") return "line-art";
+    return this.solid ? "solid" : "normal";
+  }
+
+  choose(style) {
+    const appearance = style === "line-art" ? style : "normal";
+    this.solid = style === "solid";
+    this.card._appearanceOverride = appearance === (this.card._config.appearance ?? "normal") ? undefined : appearance;
+    this.card.requestUpdate();
+  }
+
+  offer() {
+    const [plain, lineArt] = this.card.shadowRoot.querySelectorAll('.view-segment[aria-label="Appearance"] button:not(.orbit-solid)');
+    if (!plain) return;
+    if (this.button.nextSibling !== lineArt) {
+      plain.addEventListener("click", () => this.choose("normal"));
+      lineArt.before(this.button);
+    }
+    const { style } = this;
+    this.button.setAttribute("aria-pressed", style === "solid");
+    plain.setAttribute("aria-pressed", style === "normal" || (style === "solid" && !this.on));
+    if (style !== (localStorage.getItem(this.styleKey) ?? "normal")) localStorage.setItem(this.styleKey, style);
+  }
+
+  get goal() {
+    return { ...this.camera, ...this.gliding?.to };
+  }
+
+  get memory() {
+    return `house-map-view:${location.pathname}:${this.floor.id}`;
+  }
+
+  get depths() {
+    const { low, height, tall } = this.scene;
+    return [low - tall, height + tall];
+  }
+
+  home() {
+    return { zoom: 1, target: [...this.scene.centre] };
+  }
+
+  remember() {
+    const { turn, tilt, zoom, target } = { ...this.goal, ...this.before };
+    localStorage.setItem(this.memory, JSON.stringify({ turn: turn % 360, tilt, zoom, target }));
+  }
+
+  recall() {
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(this.memory)) ?? {};
+    } catch {}
+    const { zoom, target } = this.home();
+    const number = (value, fallback, low, high) => within(Number.isFinite(value) ? value : fallback, low, high);
+    const [x0, x1, y0, y1] = this.scene.box;
+    const limits = [[x0, x1], [y0, y1], this.depths];
+    return {
+      turn: number(saved.turn, 0, -360, 360),
+      tilt: number(saved.tilt, START_TILT, 0, 90),
+      zoom: number(saved.zoom, zoom, ...ZOOM_RANGE),
+      target: limits.map((limit, i) => number(saved.target?.[i], target[i], ...limit)),
+    };
+  }
+
+  start() {
+    if (this.view) return true;
+    if (this.failed) return false;
+    try {
+      this.view = new View(this.canvas);
+    } catch {
+      this.failed = true;
+    }
+    return !this.failed;
+  }
+
+  sync() {
+    const { card } = this;
+    const zoom = card.shadowRoot.querySelector(".plan-zoom");
+    const on = !!zoom && this.on;
+    card.toggleAttribute("orbit", on);
+    card.toggleAttribute("fill-page", card._config.freeRotation === true);
+    this.offer();
+    if (!on) {
+      if (!this.anchors) return;
+      this.camera = this.goal;
+      this.halt();
+      for (const { el } of this.anchors) Object.assign(el.style, { translate: "", visibility: "" });
+      if (this.degrees) this.degrees.data = String((card._config.rotation ?? 0) % 360);
+      this.anchors = undefined;
+      return;
+    }
+    if (this.canvas.parentNode !== zoom) {
+      zoom.prepend(this.canvas, this.keys);
+      this.resize.disconnect();
+      this.resize.observe(zoom);
+      this.resize.observe(card.shadowRoot.querySelector(".stage"));
+    }
+    const floor = card._activeFloor(card._config);
+    const states = card.hass?.states ?? {};
+    const shown = [floor, ...storeysOf(card._config.floors ?? [], floor).below];
+    const watched = shown.flatMap((f) => [...(f.furniture ?? []).map((piece) => piece.entity), ...(f.openings ?? []).map((o) => o.shutterEntity)]).filter(Boolean);
+    const key = JSON.stringify([floor.id, ...new Set(watched)].map((id) => [id, activity(states[id]), states[id]?.attributes.current_position]));
+    let journey;
+    if (key !== this.key || card._config !== this.config) {
+      const moved = floor.id !== this.floor?.id;
+      const climb = (floor.base ?? 0) - (this.floor?.base ?? 0);
+      const scale = this.arrived && this.fit;
+      this.key = key;
+      this.config = card._config;
+      this.floor = floor;
+      this.scene = buildHouse(card._config, floor, states);
+      this.view.load(this.scene);
+      this.label();
+      if (moved) {
+        const { turn, tilt, zoom, target } = { ...this.goal, ...this.before };
+        this.room = undefined;
+        this.before = undefined;
+        this.halt();
+        if (this.arrived) {
+          this.camera = { turn, tilt, zoom: (zoom * scale) / this.fit, target: [target[0], target[1], target[2] - climb] };
+          journey = { zoom, target: this.home().target };
+        } else this.camera = this.recall();
+        this.arrived = true;
+      }
+    }
+    this.measure();
+    if (journey) this.glide(journey);
+    this.follow();
+    this.draw();
+    if (!this.drag?.active) this.readout();
+  }
+
+  follow() {
+    const id = this.card._zoomedAreaId;
+    if (id === this.room) return;
+    const area = (this.floor.areas ?? []).find((a) => a.id === id);
+    if (area) {
+      this.before ??= { zoom: this.goal.zoom, target: this.goal.target };
+      const centre = middle(area.points);
+      const radius = Math.max(...area.points.map((p) => Math.hypot(p.x - centre[0], p.y - centre[1]))) + 30;
+      this.glide({ zoom: within(Math.min(...this.size) / (2 * radius) / this.fit, ...ZOOM_RANGE), target: [...centre, this.scene.height / 4] });
+    } else if (this.before) {
+      this.glide(this.before);
+      this.before = undefined;
+    }
+    this.room = id;
+  }
+
+  label() {
+    const { card, floor } = this;
+    const names = card.hass?.states ?? {};
+    const name = (id) => names[id]?.attributes.friendly_name ?? id;
+    const targets = [
+      ...(floor.openings ?? []).map((ref) => ({ kind: "opening", ref, at: [ref.x, ref.y, Object.values(span(ref, this.scene.height)).reduce((a, b) => a + b) / 2], name: name(ref.entity ?? ref.shutterEntity) ?? ref.type })),
+      ...(floor.furniture ?? []).map((ref) => ({ kind: "furniture", ref, at: [ref.x, ref.y, (ref.elevation?.from ?? 0) + (ref.height3d ?? 0) / 2] })),
+      ...(floor.areas ?? []).filter((a) => GESTURES.some((g) => shaped(a[`${g}_action`]))).map((ref) => ({ kind: "area", ref, at: [...middle(ref.points), 0], name: ref.name })),
+    ];
+    this.stops = targets.flatMap((target) => {
+      const control = this.control(target);
+      if (!control) return [];
+      const el = Object.assign(document.createElement("button"), { type: "button" });
+      el.setAttribute("aria-label", target.name ?? control.name ?? target.ref.id);
+      el.addEventListener("click", () => control.run("tap"));
+      return [{ el, at: target.at, x: 0, y: 0 }];
+    });
+    this.keys.replaceChildren(...this.stops.map(({ el }) => el));
+  }
+
+  control({ kind, ref }) {
+    const { card } = this;
+    if (kind === "opening") {
+      const press = Object.fromEntries(GESTURES.map((g) => [g, shaped(card._openingPress(ref, g)?.config)]));
+      if (!GESTURES.some((g) => press[g])) return undefined;
+      return { hold: press.hold, twice: press.double_tap, run: (action) => card._onOpeningAction({ detail: { action } }, ref) };
+    }
+    if (kind === "furniture") {
+      const control = card._furnitureControl(ref, card._config, card._config.floors ?? [this.floor], this.floor.id);
+      return control && { hold: control.hasHold, twice: control.hasDoubleClick, name: control.name, run: (action) => control.onAction({ detail: { action } }) };
+    }
+    const { hasHold, hasDoubleClick } = card._areaGestures(ref);
+    return { hold: hasHold, twice: hasDoubleClick, run: (action) => card._onAreaAction({ detail: { action } }, ref) };
+  }
+
+  measure() {
+    if (!this.floor || !this.card.hasAttribute("orbit")) return;
+    const root = this.card.shadowRoot;
+    const plan = this.canvas.parentNode.getBoundingClientRect();
+    const stage = root.querySelector(".stage").getBoundingClientRect();
+    this.offset = [stage.left - plan.left, stage.top - plan.top];
+    this.size = [stage.width, stage.height];
+    const page = getComputedStyle(this.card);
+    const backdrop = getComputedStyle(root.querySelector("ha-card")).backgroundColor;
+    this.paper = /^(transparent|rgba\(.*, 0\))$/.test(backdrop) ? page.getPropertyValue("--primary-background-color").trim() || "#fff" : backdrop;
+    this.ink = page.getPropertyValue("--primary-text-color").trim() || "#28343e";
+    this.card.style.setProperty("--orbit-paper", this.paper);
+    this.card.style.setProperty("--orbit-ink", this.ink);
+    const box = { left: `${this.offset[0]}px`, top: `${this.offset[1]}px`, width: `${stage.width}px`, height: `${stage.height}px` };
+    Object.assign(this.canvas.style, box);
+    const items = new Map((this.floor.items ?? []).map((i) => [i.id, [i.x, i.y, i.elevation?.from ?? 0]]));
+    const facing = new Map((this.floor.items ?? []).map((i) => [i.id, i.facing]));
+    const texts = new Map((this.floor.texts ?? []).map((t) => [t.id, [t.x, t.y, 0]]));
+    const areas = [...(this.floor.areas ?? [])];
+    const areaOf = (el) => {
+      const at = areas.findIndex((a) => a.name === el.textContent.trim());
+      return at < 0 ? undefined : [...middle(areas.splice(at, 1)[0].points), 0];
+    };
+    const from = (value, size, offset) => (value.endsWith("%") ? (parseFloat(value) / 100) * size : offset());
+    this.anchors = [
+      ...[...root.querySelectorAll(".items .item[data-id]")].map((el) => [el, items.get(el.dataset.id)]),
+      ...[...root.querySelectorAll(".items .text[data-id]")].map((el) => [el, texts.get(el.dataset.id)]),
+      ...[...root.querySelectorAll(".items .area-label")].map((el) => [el, areaOf(el)]),
+    ].filter(([, at]) => at).map(([el, at]) => ({
+      el, at, facing: facing.get(el.dataset.id), x: from(el.style.left, plan.width, () => el.offsetLeft), y: from(el.style.top, plan.height, () => el.offsetTop),
+    }));
+    this.degrees = [...(root.querySelector(".view-rotation output")?.childNodes ?? [])].find((n) => n.nodeType === 3 && /^\d+$/.test(n.data));
+    for (const button of root.querySelectorAll(".view-reset, .zoom-steps button")) button.disabled = false;
+  }
+
+  schedule() {
+    this.frame ||= requestAnimationFrame(() => {
+      this.frame = 0;
+      if (this.on && this.scene) this.draw();
+    });
+  }
+
+  get fit() {
+    const { radius, tall } = this.scene;
+    const [w, h] = this.size;
+    return Math.min(w / (2 * radius), h / (2 * (radius * Math.sin(START_TILT * RAD) + (tall / 2) * Math.cos(START_TILT * RAD) + 6)));
+  }
+
+  axes({ turn, tilt } = this.camera) {
+    const angle = ((this.card._config.rotation ?? 0) + 45 + turn) * RAD;
+    const [c, s, up, flat] = [Math.cos(angle), Math.sin(angle), Math.sin(tilt * RAD), Math.cos(tilt * RAD)];
+    return { c, s, up, flat, right: [c, -s, 0], down: [s * up, c * up, -flat], ray: [s * flat, c * flat, up] };
+  }
+
+  aim() {
+    this.view.aim(this.axes(), this.camera.target, this.fit * this.camera.zoom, this.size);
+  }
+
+  draw() {
+    const { view, offset, paper, ink, style } = this;
+    if (!this.size?.every(Boolean)) return;
+    this.aim();
+    if (view.draw({ style, paper, ink })) this.schedule();
+    for (const { el, at, facing, x, y } of [...this.anchors, ...this.stops]) {
+      if (facing) el.style.visibility = facing[0] * view.ray[0] + facing[1] * view.ray[1] > 0 ? "" : "hidden";
+      const [left, top] = view.project(at);
+      el.style.translate = `${(offset[0] + left - x).toFixed(2)}px ${(offset[1] + top - y).toFixed(2)}px`;
+    }
+  }
+
+  readout() {
+    const degrees = String(((Math.round((this.card._config.rotation ?? 0) + this.camera.turn) % 360) + 360) % 360);
+    if (this.degrees && this.degrees.data !== degrees) this.degrees.data = degrees;
+  }
+
+  halt() {
+    cancelAnimationFrame(this.gliding?.frame);
+    this.gliding = undefined;
+  }
+
+  glide(to) {
+    const goal = { ...this.goal, ...to };
+    this.halt();
+    const from = { ...this.camera };
+    const began = performance.now();
+    const time = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 400;
+    const glide = { to: goal };
+    this.gliding = glide;
+    const step = () => {
+      const t = time ? Math.min(1, (performance.now() - began) / time) : 1;
+      const ease = 1 - (1 - t) ** 3;
+      const mix = (a, b) => a + (b - a) * ease;
+      this.camera = {
+        turn: mix(from.turn, goal.turn),
+        tilt: mix(from.tilt, goal.tilt),
+        zoom: from.zoom * (goal.zoom / from.zoom) ** ease,
+        target: from.target.map((v, i) => mix(v, goal.target[i])),
+      };
+      this.draw();
+      if (t < 1) glide.frame = requestAnimationFrame(step);
+      else {
+        this.gliding = undefined;
+        this.readout();
+      }
+    };
+    step();
+  }
+
+  zoomTo(zoom) {
+    this.glide({ zoom: within(zoom, ...ZOOM_RANGE) });
+    this.remember();
+  }
+
+  local(ev) {
+    const box = this.canvas.getBoundingClientRect();
+    return [ev.clientX - box.left - box.width / 2, ev.clientY - box.top - box.height / 2];
+  }
+
+  shift(dx, dy) {
+    const { right, down } = this.axes();
+    const scale = this.fit * this.camera.zoom;
+    const [x0, x1, y0, y1] = this.scene.box;
+    const target = this.camera.target.map((v, i) => v - (right[i] * dx + down[i] * dy) / scale);
+    this.camera.target = [within(target[0], x0, x1), within(target[1], y0, y1), within(target[2], ...this.depths)];
+  }
+
+  scaleAt([x, y], factor) {
+    const zoom = within(this.camera.zoom * factor, ...ZOOM_RANGE);
+    const real = zoom / this.camera.zoom;
+    this.camera.zoom = zoom;
+    this.shift(x * (1 - real), y * (1 - real));
+  }
+
+  pivot() {
+    const { ray } = this.axes();
+    if (ray[2] < 0.2) return;
+    const lift = (this.scene.height / 2 - this.camera.target[2]) / ray[2];
+    this.camera.target = this.camera.target.map((v, i) => v + ray[i] * lift);
+  }
+
+  find(ev) {
+    this.aim();
+    let blocker;
+    for (const pick of this.view.under(this.local(ev))) {
+      const control = this.control(pick);
+      if (control) return { control, exact: true };
+      if (pick.kind !== "furniture") continue;
+      blocker = pick.ref;
+      break;
+    }
+    const spot = blocker ? [blocker.x, blocker.y] : this.view.ray[2] > 0.02 && this.view.ground();
+    const area = spot && (this.floor.areas ?? []).find((a) => inside(a.points, spot[0], spot[1]));
+    return area && { control: this.control({ kind: "area", ref: area }) };
+  }
+
+  aims(ev) {
+    const path = ev.composedPath();
+    return path.some((el) => el.classList?.contains("stage")) && !path.some((el) => el.localName === "button");
+  }
+
+  mousedown(ev) {
+    if (ev.button !== 1 || !this.on || !this.aims(ev)) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+  }
+
+  pointerdown(ev) {
+    this.swallow = false;
+    if (!this.on || !this.scene || !this.aims(ev)) return;
+    if (ev.isPrimary) this.pointers.clear();
+    this.pointers.set(ev.pointerId, this.local(ev));
+    if (this.pointers.size === 2) {
+      this.release();
+      this.halt();
+      this.pinching = true;
+      this.grab(ev);
+      return;
+    }
+    if (this.pointers.size > 2 || (ev.pointerType === "mouse" && ev.button > 1)) return;
+    const middle = ev.pointerType === "mouse" && ev.button === 1;
+    if (middle) ev.stopPropagation();
+    this.drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, pan: middle || ev.shiftKey, type: ev.pointerType };
+    if (middle || ev.composedPath().some((el) => el.classList?.contains("item"))) return;
+    const press = this.find(ev);
+    if (!press) return;
+    this.drag.press = press.control;
+    if (press.control.hold) {
+      this.holding = setTimeout(() => {
+        if (this.drag && !this.drag.active) this.drag.held = true;
+      }, HOLD_MS);
+    }
+  }
+
+  grab(ev) {
+    this.card.toggleAttribute("orbit-drag", true);
+    for (const id of this.pointers.keys()) {
+      try {
+        this.canvas.closest(".plan").setPointerCapture(id);
+      } catch {}
+    }
+    ev.stopPropagation();
+  }
+
+  pointermove(ev) {
+    const { drag } = this;
+    if (this.pinching && this.pointers.has(ev.pointerId)) {
+      const spread = () => {
+        const [a, b] = [...this.pointers.values()];
+        return { middle: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], size: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1 };
+      };
+      const was = spread();
+      this.pointers.set(ev.pointerId, this.local(ev));
+      const now = spread();
+      this.shift(now.middle[0] - was.middle[0], now.middle[1] - was.middle[1]);
+      this.scaleAt(now.middle, now.size / was.size);
+      this.schedule();
+      return;
+    }
+    if (!drag) {
+      if (ev.pointerType === "mouse" && this.on && this.scene) this.hover(ev);
+      return;
+    }
+    if (ev.pointerId !== drag.id) return;
+    if (drag.type === "mouse" && ev.buttons === 0) {
+      this.release();
+      return;
+    }
+    const [dx, dy] = [ev.clientX - drag.x, ev.clientY - drag.y];
+    if (!drag.active) {
+      if (Math.hypot(dx, dy) < THRESHOLD) return;
+      this.halt();
+      if (!drag.pan) this.pivot();
+      Object.assign(drag, { active: true, x: ev.clientX, y: ev.clientY, turn: this.camera.turn, tilt: this.camera.tilt });
+      this.grab(ev);
+      return;
+    }
+    ev.stopPropagation();
+    if (drag.pan) {
+      this.shift(dx, dy);
+      Object.assign(drag, { x: ev.clientX, y: ev.clientY });
+    } else {
+      this.camera.turn = drag.turn - (dx / this.size[0]) * TURN_PER_WIDTH;
+      this.camera.tilt = within(drag.tilt + (dy / this.size[1]) * TILT_PER_HEIGHT, 0, 90);
+    }
+    this.schedule();
+  }
+
+  hover(ev) {
+    const marker = ev.composedPath().some((el) => el.classList?.contains("item"));
+    this.card.toggleAttribute("orbit-target", !marker && this.aims(ev) && !!this.find(ev)?.exact);
+  }
+
+  pointerup(ev) {
+    this.pointers.delete(ev.pointerId);
+    if (this.pinching) {
+      if (this.pointers.size) return;
+      this.pinching = false;
+      this.card.removeAttribute("orbit-drag");
+      this.remember();
+      this.skip();
+      return;
+    }
+    const { drag } = this;
+    if (drag?.id !== ev.pointerId) return;
+    const up = ev.type === "pointerup";
+    if (up && drag.active) this.skip();
+    else if (up && drag.press) this.press(drag.press, drag.held);
+    this.release();
+  }
+
+  pointercancel(ev) {
+    this.pointerup(ev);
+  }
+
+  press(control, held) {
+    clearTimeout(this.waiting?.timer);
+    if (held) control.run("hold");
+    else if (!control.twice) control.run("tap");
+    else if (this.waiting) {
+      this.waiting = undefined;
+      control.run("double_tap");
+    } else {
+      this.waiting = { timer: setTimeout(() => {
+        this.waiting = undefined;
+        control.run("tap");
+      }, DOUBLE_MS) };
+    }
+  }
+
+  skip() {
+    this.swallow = true;
+    setTimeout(() => (this.swallow = false), 0);
+  }
+
+  release() {
+    clearTimeout(this.holding);
+    if (this.drag?.active) {
+      this.readout();
+      this.remember();
+    }
+    this.drag = undefined;
+    this.card.removeAttribute("orbit-drag");
+  }
+
+  wheel(ev) {
+    if (!this.on || !this.scene || !this.aims(ev)) return;
+    ev.preventDefault();
+    this.halt();
+    const lines = ev.deltaMode === 1 ? 16 : 1;
+    this.scaleAt(this.local(ev), Math.exp(-ev.deltaY * lines * (ev.ctrlKey ? 0.01 : 0.0015)));
+    this.schedule();
+    clearTimeout(this.settling);
+    this.settling = setTimeout(() => this.remember(), 300);
+  }
+
+  keydown(ev) {
+    if (ev.key !== "Escape" || !this.on || this.card._zoomedAreaId !== undefined || !this.scene) return;
+    this.glide(this.home());
+    this.remember();
+  }
+
+  click(ev) {
+    if (!this.swallow) return;
+    this.swallow = false;
+    ev.stopPropagation();
+    ev.preventDefault();
+  }
+}
+
+function middle(points) {
+  let [area, x, y] = [0, 0, 0];
+  points.forEach((p, i) => {
+    const q = points[(i + 1) % points.length];
+    const cross = p.x * q.y - q.x * p.y;
+    area += cross;
+    x += (p.x + q.x) * cross;
+    y += (p.y + q.y) * cross;
+  });
+  return [x / (3 * area), y / (3 * area)];
+}
+
+customElements.whenDefined(TAG).then(() => {
+  const proto = customElements.get(TAG).prototype;
+  const { updated } = proto;
+  const orbits = new WeakMap();
+  proto.updated = function (...args) {
+    updated?.apply(this, args);
+    if (!this.shadowRoot || !this._config) return;
+    if (!orbits.has(this)) {
+      orbits.set(this, new Orbit(this));
+      this.requestUpdate();
+    }
+    orbits.get(this).sync();
+  };
+  const refresh = (root) => {
+    for (const el of root.querySelectorAll("*")) {
+      if (el.localName === TAG) el.requestUpdate();
+      if (el.shadowRoot) refresh(el.shadowRoot);
+    }
+  };
+  refresh(document);
+});

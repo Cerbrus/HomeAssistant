@@ -1,6 +1,6 @@
 # ADR-0053: Draw the house map ourselves and show it with ha-floorplan
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0054](0054-house-map-in-3d-with-our-own-renderer.md)
 - **Date:** 2026-12-26
 - **Origin:** Recorded at decision time
 
