@@ -97,7 +97,7 @@
 <rect class="gap" x="608" y="899" width="22" height="21"/>
 <rect class="wall" x="604" y="895" width="4" height="25"/>
 <rect class="wall" x="604" y="895" width="26" height="4"/>
-<rect class="sink" x="589" y="851" width="11" height="36"/><ellipse class="sink" cx="572" cy="869" rx="22" ry="15"/>
+<path class="sink" d="M600 851 H568 A18 18 0 0 0 568 887 H600 Z"/><path class="line" d="M594 851 V887"/>
 <g id="access-point-living-room" class="device" transform="translate(46,337)"><title>Access point living room</title><circle class="hit" r="22"/><circle class="mark" r="15"/><path class="glyph" d="M-8 -2 A11 11 0 0 1 8 -2 M-4.5 2 A6 6 0 0 1 4.5 2"/><circle class="ink" cy="6" r="1.8"/></g>
 <path class="unit" d="M339 -2 H379 V80 H403 V208 H339 Z"/>
 <rect class="unit" x="562" y="82" width="68" height="188"/>

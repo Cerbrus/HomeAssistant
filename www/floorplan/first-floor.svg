@@ -83,7 +83,7 @@
 <rect class="unit" x="401" y="597" width="42" height="60"/>
 <rect class="sink" x="402" y="598" width="40" height="58"/><rect class="basin" x="415" y="604" width="24" height="46" rx="3"/><circle class="line" cx="430" cy="627" r="2.5"/><path class="spout" d="M408 627 H421"/><circle class="spoutbase" cx="408" cy="627" r="3.5"/>
 <rect class="unit" x="597" y="529" width="30" height="128"/>
-<rect class="sink" x="585" y="574" width="12" height="38"/><ellipse class="sink" cx="567" cy="593" rx="24" ry="17"/>
+<path class="sink" d="M597 575 H562 A18 18 0 0 0 562 611 H597 Z"/><path class="line" d="M591 575 V611"/>
 <rect id="radiator-bathroom" class="floorheat" x="446" y="540" width="90" height="107"/>
 <text class="label" x="185" y="290">Bedroom</text>
 <text class="label" x="478" y="170">Den</text>
