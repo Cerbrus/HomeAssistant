@@ -93,7 +93,6 @@
     {"id": "f31", "type": "block", "x": 200.0, "y": 487.5, "w": 8, "h": 57, "height3d": 6, "color": "#23262b", "elevation": {"from": 0}},
     {"id": "f32", "type": "chair", "x": 87.0, "y": 533.0, "w": 42, "h": 42, "height3d": 82, "color": "#9a5b38", "elevation": {"from": 0}, "angle": 180},
     {"id": "f33", "type": "chair", "x": 143.0, "y": 533.0, "w": 42, "h": 42, "height3d": 82, "color": "#9a5b38", "elevation": {"from": 0}, "angle": 180},
-    {"id": "f34", "type": "chair", "x": 209.0, "y": 487.0, "w": 42, "h": 42, "height3d": 82, "color": "#9a5b38", "elevation": {"from": 0}, "angle": 90},
     {"id": "f35", "type": "block", "x": 130.0, "y": 487.5, "w": 180, "h": 95, "height3d": 4, "color": "#c79f6b", "elevation": {"from": 72}},
     {"id": "f36", "type": "block", "x": 58.0, "y": 595.0, "w": 20, "h": 20, "height3d": 2, "color": "#c6cacd", "elevation": {"from": 0}},
     {"id": "f37", "type": "block", "x": 58.0, "y": 595.0, "w": 2, "h": 2, "height3d": 143, "color": "#c6cacd", "elevation": {"from": 2}},
