@@ -57,6 +57,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Wall | `columns` | Brick columns on its outside: `side` (`left` or `right`, as for `finishes`), `from` and `to` (plan coordinate along the wall). They are as high as the wall, and are lowered with it |
 | Wall | `brick` | Colour of its bricks when they differ from the house, as on the extension |
 | Opening | `hammered` | `true`: a window with bumpy glass, as in the bathroom and the toilet |
+| Opening | `sills` | List of window sills and tiles that are lowered and hidden together with the wall: `width`, `depth`, `shift` (from the middle of the wall towards `+y`), `low`, `tall`, `color` and `texture`. The same sill as furniture gets `flat` for the 2D drawing |
 | Opening | `lining` | Closes a part of the window on the inside: `from`, `to`, `color` and `texture`. The front window upstairs runs on behind the shower wall |
 | Model part | `soft` | A cushion of `[width, depth, height]` with `round` (radius per direction), and optionally `bulge` and `folds` in cm. Made with `soft()` in `models/parts.py` |
 | Model part | `grain` | Direction of the wood grain in degrees, `0` along the width of the model |

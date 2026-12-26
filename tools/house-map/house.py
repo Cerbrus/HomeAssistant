@@ -97,7 +97,7 @@ OFFICE_WINDOW = (46, 143.3, 240.7, 338)
 for left, right in zip(OFFICE_WINDOW, OFFICE_WINDOW[1:]):
     f.openings.append({"id": f.name("o"), "type": "window", "x": round((left + right) / 2, 2), "y": 980, "length": round(right - left, 2), "angle": 0, "motion": "fixed", "sill": .28, "openingHeight": 150})
 f.openings[-1]["lining"] = {"from": X(301), "to": 338, "color": TILES, "texture": "tiles"}
-f.window(470, 552, 980, 1, .56, 78, hammered=True)
+f.window(470, 552, 980, 1, .56, 78, hammered=True, sills=[{"width": 82.4, "depth": 16.8, "shift": -15.5, "low": 138, "tall": 3, "color": OAK, "texture": "wood"}])
 f.area("Bedroom", [(30, 30), (354, 30), (354, 294), (396, 294), (396, 393), (30, 393)])
 f.area("Den", [(354, 30), (627, 30), (627, 294), (354, 294)])
 f.area("Office", [(30, 393), (396, 393), (396, 524), (306, 524), (306, 657), (30, 657)])
@@ -194,7 +194,7 @@ f.put("block", 598, 575, 627, 657, 0, 115, "#1f2422", texture="herringbone")
 f.put("block", 596, 575, 627, 657, 115, 4, OAK)
 f.put("block", 597, 607, 598, 627, 92, 14, "#c3c8ce")
 f.put("wall-toilet", 545, 599, 598, 635, 0, 43, "#f4f5f6", angle=90)
-f.put("block", 470, 648, 552, 665, 138, 3, OAK)
+f.put("block", 470, 648, 552, 665, 138, 3, OAK, flat=True)
 f.put("floor-heating", 311, 529, 598, 657, .1, 1.4, "#d9d6cc", **HEAT)
 f.put("round", 377, 531, 391, 545, 246, 3, W, entity="switch.bathroom_fan", activeColor="#4fc3f7")
 f.put("round", 606, 578, 620, 592, 246, 3, W, entity="switch.bathroom_fan", activeColor="#4fc3f7")
@@ -237,7 +237,6 @@ for x, y, w, d in ((499.5, 6, 355, 6), (499.5, 317, 355, 6), (325, 161.5, 6, 305
 g.raw("block", 192, 1001, 300, 12, 230, 26, white, **OUT)
 g.raw("block", 167, 309, 250, 12, 230, 26, white, **OUT)
 g.raw("block", 192, 1000, 300, 12, 45, 3, "#5f3b31", **OUT)
-g.raw("block", 588, 990.5, 13, 13, 142.5, 3, "#5f3b31", id="toilet-window-tile")
 g.raw("block", 438.5, 6, 112, 12, 214, 22, white, **OUT)
 chrome = "#c3c8cd"
 for kind, x, y, w, d, low, angle in (
@@ -248,7 +247,7 @@ for name, x in (("server-pi", 414.6), ("home-assistant-pi", 417.8), ("pi-hole-1"
 g.raw("tap", 621, 560, 5, 20, 92, 26, chrome, id="tap-kitchen", angle=90)
 g.raw("wall-tap", 361, 279, 16, 24, 98, 12, chrome, id="tap-utility-room", angle=270)
 g.raw("tap", 539, 953, 4, 13, 86, 16, chrome, id="tap-toilet", angle=270)
-g.raw("block", 588, 962, 52, 24, 142, 3, OAK, id="toilet-sill")
+g.raw("block", 588, 962, 52, 24, 142, 3, OAK, id="toilet-sill", flat=True)
 g.raw("mailbox", 391, 1003, 35, 16, 76, 46, "#2f3541", id="mailbox", outside="always")
 g.raw("doorbell", 408, 996.4, 5.3, 2.8, 136, 16, "#1b1d20", id="doorbell", entity="image.doorbell_last_event", outside="always", **INFO)
 g.raw("door-canopy", 512, 1028, 66, 250, 172, 82, green, id="door-canopy", angle=90, **OUT)
@@ -297,7 +296,7 @@ for piece in ground['furniture']:
 DOOR = {"outside": green, "inside": "#eef0f1", "frame": "#f0f1f2"}
 for opening in ground['openings']:
     half = opening['length'] / 2
-    if opening['id'] == 'o3': opening['hammered'] = True
+    if opening['id'] == 'o3': opening.update(hammered=True, sills=[{"width": 13, "depth": 13, "shift": 10.5, "low": 142.5, "tall": 3, "color": "#5f3b31"}, {"width": 52, "depth": 24, "shift": -18, "low": 142, "tall": 3, "color": OAK, "texture": "wood"}])
     if opening['id'] == 'o4': opening.update(offset=-6, leaf={**DOOR, "out": -1, "panels": 5, "handle": -1, "glass": {"low": 84, "high": 192, "panes": [[17 - half, half - 17]]}})
     if opening['id'] == 'o5': opening.update(offset=6, leaf={**DOOR, "out": 1, "panels": 1, "handle": 1, "glass": {"low": 92, "high": 192, "panes": [[-34, -12], [12, 34]], "between": [-4.5, 4.5], "patterned": True}})
 TEXTURES = {'f0': 'fabric', 'f12': 'fabric', 'f13': 'fabric', 'f82': 'herringbone'}
@@ -305,7 +304,9 @@ for piece in ground['furniture']:
     if piece['id'] in TEXTURES: piece['texture'] = TEXTURES[piece['id']]
     if piece['type'] == 'winding': piece['color'] = STAIR_WOOD
 for area in ground['areas']: area.update({'texture': 'tiles', 'color': '#7d7c79'} if area['name'] == 'Toilet' else {'texture': 'planks', 'color': PLANKS})
-for index in (2, 3): ground['walls'][index]['brick'] = '#b5573a'
+ground['walls'][4]['y1'] = 330
+ground['walls'].append({'id': 'w4-extension', 'x1': 655, 'y1': 27, 'x2': 655, 'y2': 300.4, 'thickness': 30})
+for wall in (ground['walls'][2], ground['walls'][3], ground['walls'][-1]): wall['brick'] = '#b5573a'
 ground['walls'][5]['columns'] = COLUMNS['front']
 ground['walls'][1]['columns'] = COLUMNS['back'][:1]
 ground['furniture'] = [{**p, 'type': 'vitrine', 'w': 37, 'height3d': 163, 'elevation': {'from': 0}, 'color': '#e4e6e8'} if p['id'] == 'f43' else p for p in ground['furniture'] if p['id'] not in ('f42', 'f44')]
