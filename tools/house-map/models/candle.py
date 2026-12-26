@@ -23,20 +23,11 @@ def wax(x, y, radii, low, high, color, taper=1, lean=(0, 0), **more):
     return {"extrude": shape, "position": [0, 0, low], "color": color, "taper": taper, "lean": list(lean), **more}
 
 
-def speckles():
-    spots = [(15.2 + i % 3 * 0.4, i * 2.4) for i in range(24)]
-    return [
-        wax(PLATE + r * math.cos(a), PLATE + r * math.sin(a), [0.22] * 4, 1.6, 1.65, "#c9cacd", plain=True)
-        for r, a in spots
-    ]
-
-
 def drip_candle():
     x, y = 13.5, 19.5
     parts = [
-        wax(PLATE, PLATE, [15.2] * 28, 0, 1.5, "#66686f", PLATE / 15.2),
-        wax(PLATE, PLATE, [16.3] * 28, 1.5, 1.6, "#484a50"),
-        *speckles(),
+        wax(PLATE, PLATE, [15.2] * 28, 0, 1.5, "#45474d", PLATE / 15.2),
+        wax(PLATE, PLATE, [16.3] * 28, 1.5, 1.6, "#2e3035"),
         wax(PLATE, PLATE, POOL, 1.6, 2, LEAD, concave=True),
         wax(22.5, 20.5, [5, 4, 5.4, 4.4, 5.2, 3.8, 4.8], 2, 2.4, CHALK, concave=True),
         wax(19.5, 9.5, [4.2, 3.2, 4.4, 3.4, 4, 3], 2, 2.4, ASH, concave=True),
