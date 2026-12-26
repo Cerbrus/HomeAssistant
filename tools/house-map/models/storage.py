@@ -84,7 +84,7 @@ def printer_cabinet():
 
 
 def wall_basket():
-    w, d, h, t = 42, 30, 90, 2.5
+    w, d, h, t = 56, 30, 90, 2.5
     parts = [box(x, y, 0, t, t, h, STEEL) for x in (0, w - t) for y in (0, d - t)]
     parts += [box(0, y, z, w, t, t, STEEL) for y in (0, d - t) for z in (0, 26, h - t)]
     parts += [box(x, 0, z, t, d, t, STEEL) for x in (0, w - t) for z in (0, 26, h - t)]

@@ -17,10 +17,6 @@ def kitchen_radiator():
     parts = [{"repeat": 8, "step": [4.9, 0, 0], "part": box(0, 3, 0, 3.7, 5, h)}]
     parts += [box(0, 1, z, w, 2, 4) for z in (6, h - 10)]
     parts += [box(x, 0, z, 2, 1, 4, black) for x in (4, w - 6) for z in (6, h - 10)]
-    for z in (90, 134):
-        parts += [
-            box(0, 12.5, z, w, 1.5, 3, black),
-            box(0, 8, z, 1.5, 4.5, 3, black),
-            box(w - 1.5, 8, z, 1.5, 4.5, 3, black),
-        ]
+    for x, z in ((0, 90), (w - 1.5, 134)):
+        parts += [box(0, 12.5, z, w, 1.5, 3, black), box(x, 8, z, 1.5, 4.5, 3, black)]
     return model(w, d, h, parts)

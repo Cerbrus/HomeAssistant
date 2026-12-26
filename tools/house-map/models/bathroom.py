@@ -1,7 +1,7 @@
 import math
 from itertools import pairwise
 
-from .parts import box, model, points
+from .parts import box, disc, model, points
 
 TOILET_WIDTH, TOILET_DEPTH = 36, 53
 
@@ -49,6 +49,16 @@ def rain_shower():
     return model(38, 42, 212, parts)
 
 
+def glass_knob():
+    r, chrome = 1.5, "#c3c8cd"
+    parts = [
+        disc(r, r, r, 0, 3.4, chrome),
+        disc(r, r, 1, 3.4, 5.7, chrome),
+        disc(r, r, r, 5.7, 9.1, chrome),
+    ]
+    return model(3, 9.1, 3, parts)
+
+
 def shower_niche():
     black = "#121315"
     parts = [
@@ -84,11 +94,11 @@ PIPE = points(
     "515,473 239,473 239,443 545,443 545,580 638,580 638,428 647,428"
 )
 
-PIPE_SCALE = [(95, 272.5), (411, 176.5), (647, 98.5), (677, 89.5), (962, 0)]
+PIPE_SCALE = [(95, 264.6), (411, 176), (647, 98.5), (677, 89.5), (962, 0)]
 
 
 def floor_heating():
-    w, d, r = 272.5, 128, 5
+    w, d, r = 264.6, 128, 5
 
     def across(x):
         for (a, p), (b, q) in pairwise(PIPE_SCALE):
@@ -118,7 +128,7 @@ def floor_heating():
     parts = [
         {"extrude": {"polygon": ring, "height": 1.4}, "position": [0, 0, 0], "concave": True},
         {
-            "extrude": {"polygon": [[0, 0], [176.5, 0], [176.5, 46], [w, 46], [w, d], [0, d]], "height": 0.1},
+            "extrude": {"polygon": [[0, 0], [176, 0], [176, 46], [w, 46], [w, d], [0, d]], "height": 0.1},
             "position": [0, 0, 0],
             "concave": True,
             "hidden": True,

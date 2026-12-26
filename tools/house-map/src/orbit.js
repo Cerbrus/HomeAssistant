@@ -16,8 +16,8 @@ const METHODS = ["_activeFloor", "_areaGestures", "_displayConfig", "_furnitureC
 const FIELDS = ["_appearanceOverride", "_viewOverride", "_zoomedAreaId"];
 const STYLE = `
 :host([fill-page]) ha-card { height: calc(100dvh - var(--header-height, 56px) - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px)) !important; }
-:host([fill-page]) .stage { aspect-ratio: auto !important; flex: 1 1 0 !important; }
-:host([orbit]) .stage { overflow: clip; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+:host([fill-page]) .stage { aspect-ratio: auto !important; flex: 1 1 0 !important; overflow: clip; }
+:host([orbit]) .stage { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 :host([fill-page]) :is(.stage, .plan, .plan-zoom):focus-visible { outline: none; }
 :host([orbit]) .plan { touch-action: none !important; cursor: inherit !important; background: none !important; }
 :host([orbit]) .plan.line-art { --fp-line-ink: var(--orbit-ink); --fp-skin-bg: var(--orbit-paper); --card-background-color: var(--orbit-paper); --secondary-text-color: var(--orbit-ink); --fp-skin-badge-bg: var(--orbit-paper); }

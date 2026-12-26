@@ -44,6 +44,7 @@ MODELS = {
     "hat-leather": decoration.leather_hat(),
     "highland-cow": decoration.highland_cow(),
     "home-base": devices.home_base(),
+    "glass-knob": bathroom.glass_knob(),
     "ics-2000": devices.ics_2000(),
     "inverter": devices.inverter(),
     "keyboard": office.keyboard(),
