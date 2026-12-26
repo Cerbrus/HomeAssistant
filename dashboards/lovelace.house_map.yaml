@@ -2217,6 +2217,10 @@ config:
           x2: 334
           y2: 330
           thickness: 30
+          columns:
+          - side: left
+            from: 10
+            to: 40
         - id: w2
           x1: 339
           y1: 22
@@ -2250,6 +2254,13 @@ config:
           x2: 655
           y2: 980
           thickness: 30
+          columns:
+          - side: right
+            from: 10
+            to: 40
+          - side: right
+            from: 634
+            to: 670
         - id: w6
           x1: 364
           y1: 330
@@ -2267,7 +2278,7 @@ config:
           finishes:
           - side: right
             color: '#928f82'
-            wallpaper: true
+            texture: wallpaper
         - id: w8
           x1: 403
           y1: 612
@@ -2277,11 +2288,11 @@ config:
           finishes:
           - side: right
             color: '#928f82'
-            wallpaper: true
+            texture: wallpaper
           - side: left
             color: '#928f82'
             from: 746
-            wallpaper: true
+            texture: wallpaper
         - id: w9
           x1: 416
           y1: 660
@@ -2564,6 +2575,7 @@ config:
           color: '#b08d62'
           opacity: 1
           labelSize: 18
+          texture: planks
         - id: a1
           name: Kitchen
           points:
@@ -2582,6 +2594,7 @@ config:
           color: '#b08d62'
           opacity: 1
           labelSize: 18
+          texture: planks
         - id: a2
           name: Utility room
           points:
@@ -2596,6 +2609,7 @@ config:
           color: '#b08d62'
           opacity: 1
           labelSize: 18
+          texture: planks
         - id: a3
           name: Hall
           points:
@@ -2618,6 +2632,7 @@ config:
           color: '#b08d62'
           opacity: 1
           labelSize: 12
+          texture: planks
         - id: a4
           name: Toilet
           points:
@@ -2632,6 +2647,7 @@ config:
           color: '#8f9296'
           opacity: 1
           labelSize: 12
+          texture: tiles
         - id: meter-cupboard
           name: Meter cupboard
           points:
@@ -2657,6 +2673,7 @@ config:
           color: '#858a90'
           elevation:
             from: 0
+          texture: fabric
         - id: f1
           type: block
           x: 461
@@ -2721,6 +2738,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 48
+          texture: wood
         - id: f6
           type: radiator-wide
           x: 204
@@ -2747,6 +2765,7 @@ config:
           elevation:
             from: 44
           angle: 180
+          texture: wood
         - id: f8
           type: kitchen-radiator
           x: 418
@@ -2817,6 +2836,7 @@ config:
           elevation:
             from: 0
           angle: 180
+          texture: fabric
         - id: f13
           type: sofa
           x: 95
@@ -2828,6 +2848,7 @@ config:
           elevation:
             from: 0
           angle: 270
+          texture: fabric
         - id: f14-leg-1
           type: block
           x: 72.5
@@ -2937,6 +2958,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 38
+          texture: wood
         - id: f19
           type: round
           x: 232
@@ -2948,6 +2970,7 @@ config:
           elevation:
             from: 38
           lining: '#c79f6b'
+          texture: wood
         - id: f20
           type: round
           x: 195.2
@@ -2997,6 +3020,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 44
+          texture: wood
         - id: f23
           type: round
           x: 222
@@ -3008,6 +3032,7 @@ config:
           elevation:
             from: 44
           lining: '#c79f6b'
+          texture: wood
         - id: f24
           type: chair
           x: 102.3
@@ -3122,6 +3147,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 72
+          texture: wood
         - id: dining-lamp
           type: round
           x: 125
@@ -3524,6 +3550,7 @@ config:
           elevation:
             from: 0
           angle: 270
+          texture: wood
         - id: f80
           type: block
           x: 435.5
@@ -3549,6 +3576,7 @@ config:
             - 1
             - 0
             opacity: 0.16
+          texture: wood
         - id: f82
           type: block
           x: 625
@@ -3559,6 +3587,7 @@ config:
           color: '#1f2422'
           elevation:
             from: 0
+          texture: herringbone
         - id: f83
           type: block
           x: 624
@@ -3569,6 +3598,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 115
+          texture: wood
         - id: f84
           type: wall-toilet
           x: 583.5
@@ -3922,6 +3952,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 142
+          texture: wood
         - id: mailbox
           type: mailbox
           x: 391
@@ -4005,6 +4036,28 @@ config:
           outside: true
         - id: outside-ground-f30
           type: block
+          x: 386.5
+          y: 9.5
+          w: 5
+          h: 5
+          height3d: 214
+          color: '#f0f1f2'
+          elevation:
+            from: 0
+          outside: true
+        - id: outside-ground-f31
+          type: block
+          x: 490.5
+          y: 9.5
+          w: 5
+          h: 5
+          height3d: 214
+          color: '#f0f1f2'
+          elevation:
+            from: 0
+          outside: true
+        - id: outside-ground-f32
+          type: block
           x: 322.5
           y: 178
           w: 13
@@ -4014,7 +4067,7 @@ config:
           elevation:
             from: 216
           outside: true
-        - id: outside-ground-f31
+        - id: outside-ground-f33
           type: block
           x: 324.5
           y: 178
@@ -4025,7 +4078,7 @@ config:
           elevation:
             from: 194
           outside: true
-        - id: outside-ground-f32
+        - id: outside-ground-f34
           type: block
           x: 326.5
           y: 104.5
@@ -4036,7 +4089,7 @@ config:
           elevation:
             from: 102
           outside: true
-        - id: outside-ground-f33
+        - id: outside-ground-f35
           type: block
           x: 326.5
           y: 251.5
@@ -4139,40 +4192,7 @@ config:
             - 1
             - 0
             opacity: 0.16
-        - id: outside-ground-f40
-          type: block
-          x: 25.2
-          y: 998
-          w: 29.6
-          h: 8
-          height3d: 275
-          color: '#96604c'
-          elevation:
-            from: 0
-          outside: true
-        - id: outside-ground-f41
-          type: block
-          x: 651.8
-          y: 998
-          w: 35.6
-          h: 8
-          height3d: 275
-          color: '#96604c'
-          elevation:
-            from: 0
-          outside: true
         - id: outside-ground-f42
-          type: block
-          x: 25.2
-          y: 312
-          w: 29.6
-          h: 8
-          height3d: 275
-          color: '#96604c'
-          elevation:
-            from: 0
-          outside: true
-        - id: outside-ground-f43
           type: round
           x: 324.5
           y: 296
@@ -4588,6 +4608,13 @@ config:
           x2: 655
           y2: 330
           thickness: 30
+          columns:
+          - side: left
+            from: 10
+            to: 40
+          - side: left
+            from: 640
+            to: 670
         - id: first-w2
           x1: 655
           y1: 330
@@ -4605,6 +4632,13 @@ config:
           x2: 655
           y2: 980
           thickness: 30
+          columns:
+          - side: right
+            from: 10
+            to: 40
+          - side: right
+            from: 634
+            to: 670
         - id: first-w4
           x1: 365.65
           y1: 350.05
@@ -4677,7 +4711,7 @@ config:
             color: '#928f82'
             from: 611
             to: 699
-            wallpaper: true
+            texture: wallpaper
         - id: first-w13
           x1: 44.95
           y1: 703.95
@@ -4691,7 +4725,7 @@ config:
             to: 70.2
           - side: left
             color: '#928f82'
-            wallpaper: true
+            texture: wallpaper
         - id: first-w14
           x1: 74.2
           y1: 669.4
@@ -4725,6 +4759,7 @@ config:
           finishes:
           - side: left
             color: '#7c776c'
+            texture: tiles
         - id: first-w17
           x1: 407.85
           y1: 910.75
@@ -4734,6 +4769,7 @@ config:
           finishes:
           - side: right
             color: '#7c776c'
+            texture: tiles
         - id: first-w18
           x1: 317.35
           y1: 833.45
@@ -4743,6 +4779,7 @@ config:
           finishes:
           - side: right
             color: '#7c776c'
+            texture: tiles
         openings:
         - id: first-o0
           type: door
@@ -4893,6 +4930,7 @@ config:
           color: '#b08d62'
           opacity: 1
           labelSize: 18
+          texture: planks
         - id: first-a1
           name: Den
           points:
@@ -4907,6 +4945,7 @@ config:
           color: '#b08d62'
           opacity: 1
           labelSize: 18
+          texture: planks
         - id: first-a2
           name: Office
           points:
@@ -4925,6 +4964,7 @@ config:
           color: '#b08d62'
           opacity: 1
           labelSize: 18
+          texture: planks
         - id: first-a3
           name: Landing
           points:
@@ -4943,6 +4983,7 @@ config:
           color: '#b08d62'
           opacity: 1
           labelSize: 12
+          texture: planks
         - id: first-a4
           name: Bathroom
           points:
@@ -4961,6 +5002,7 @@ config:
           color: '#7f8286'
           opacity: 1
           labelSize: 12
+          texture: tiles
         - id: first-a5
           name: Shower
           points:
@@ -4975,6 +5017,7 @@ config:
           color: '#8a8272'
           opacity: 1
           labelSize: 12
+          texture: tiles
         furniture:
         - id: first-f0
           type: block
@@ -5484,6 +5527,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 90
+          texture: wood
         - id: first-f49
           type: block
           x: 539
@@ -5494,6 +5538,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 0
+          texture: wood
         - id: first-f50
           type: block
           x: 542.5
@@ -5504,6 +5549,7 @@ config:
           color: '#c2a27a'
           elevation:
             from: -30
+          texture: wood
         - id: first-f51
           type: block
           x: 541.7
@@ -5544,6 +5590,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: -6
+          texture: wood
         - id: first-f55
           type: side-desk
           x: 110.4
@@ -5907,6 +5954,7 @@ config:
           color: '#b9803f'
           elevation:
             from: 32
+          texture: wood
         - id: first-f89
           type: block
           x: 434
@@ -5959,6 +6007,7 @@ config:
           color: '#1f2422'
           elevation:
             from: 0
+          texture: herringbone
         - id: first-f94
           type: block
           x: 624.4
@@ -5969,6 +6018,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 115
+          texture: wood
         - id: first-f95
           type: block
           x: 610.4
@@ -6000,6 +6050,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 138
+          texture: wood
         - id: first-f98
           type: floor-heating
           x: 466.6
@@ -6105,50 +6156,6 @@ config:
             from: 262
           outside: true
         - id: outside-first-f6
-          type: block
-          x: 25.2
-          y: 998
-          w: 29.6
-          h: 8
-          height3d: 275
-          color: '#96604c'
-          elevation:
-            from: 0
-          outside: true
-        - id: outside-first-f7
-          type: block
-          x: 651.8
-          y: 998
-          w: 35.6
-          h: 8
-          height3d: 275
-          color: '#96604c'
-          elevation:
-            from: 0
-          outside: true
-        - id: outside-first-f8
-          type: block
-          x: 25.2
-          y: 312
-          w: 29.6
-          h: 8
-          height3d: 275
-          color: '#96604c'
-          elevation:
-            from: 0
-          outside: true
-        - id: outside-first-f9
-          type: block
-          x: 654.8
-          y: 312
-          w: 29.6
-          h: 8
-          height3d: 272
-          color: '#96604c'
-          elevation:
-            from: 3
-          outside: true
-        - id: outside-first-f10
           type: round
           x: 657
           y: 1007
@@ -6159,7 +6166,7 @@ config:
           elevation:
             from: -275
           outside: true
-        - id: outside-first-f11
+        - id: outside-first-f7
           type: round
           x: 318
           y: 309
@@ -6317,6 +6324,13 @@ config:
           x2: 655
           y2: 330
           thickness: 30
+          columns:
+          - side: left
+            from: 10
+            to: 40
+          - side: left
+            from: 640
+            to: 670
         - id: attic-w2
           x1: 655
           y1: 330
@@ -6329,6 +6343,13 @@ config:
           x2: 655
           y2: 980
           thickness: 30
+          columns:
+          - side: right
+            from: 10
+            to: 40
+          - side: right
+            from: 634
+            to: 670
         - id: attic-w4
           x1: 365.65
           y1: 350.05
@@ -6413,6 +6434,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 0.5
+          texture: wood
         - id: attic-f2
           type: loft-ladder
           x: 472.2
@@ -6423,6 +6445,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 1.5
+          texture: wood
         - id: attic-f3
           type: access-point
           x: 484.2
@@ -6570,6 +6593,7 @@ config:
           color: '#96604c'
           elevation:
             from: 768
+          texture: brick
         - id: house-f1
           type: block
           x: 26.4
@@ -6600,6 +6624,7 @@ config:
           color: '#96604c'
           elevation:
             from: 768
+          texture: brick
         - id: house-f4
           type: block
           x: 653.6
