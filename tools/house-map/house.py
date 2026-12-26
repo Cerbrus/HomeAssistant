@@ -45,8 +45,8 @@ class Floor:
         for i in range(panes):
             self.openings.append({"id": self.name("o"), "type": "window", "x": round(a + (b - a) * (i + .5) / panes, 2), "y": y, "length": round((b - a) / panes, 2), "angle": 0, "motion": "fixed", "sill": sill, "openingHeight": height, **more})
 
-    def area(self, name, points, color=PLANKS, size=18, texture="planks"):
-        self.areas.append({"id": self.name("a"), "name": name, "points": [{"x": X(x), "y": Y(y)} for x, y in points], "color": color, "opacity": 1, "labelSize": size, **({"texture": texture} if texture else {})})
+    def area(self, name, points, color=PLANKS, size=18, texture="planks", **more):
+        self.areas.append({"id": self.name("a"), "name": name, "points": [{"x": X(x), "y": Y(y)} for x, y in points], "color": color, "opacity": 1, "labelSize": size, **({"texture": texture} if texture else {}), **more})
 
     def put(self, kind, x0, y0, x1, y1, low, tall, color="#9e9e9e", **more):
         turned = more.get("angle", 0) % 180 == 90
@@ -74,8 +74,8 @@ f = Floor("first")
 f.shell()
 SAGE, WALLPAPER, SOOT = "#98a191", "#928f82", "#121314"
 f.walls[0]["finishes"] = [{"side": "left", "color": SOOT, "from": Y(354), "to": Y(388)}]
-TILES = "#7c776c"
-f.walls[3]["finishes"] = [{"side": "left", "color": TILES, "from": X(343.4), "to": X(433), "texture": "tiles"}]
+TILES, SHOWER = "#7c776c", (X(335.5), 965)
+f.walls[3]["finishes"] = [{"side": "left", "color": TILES, "from": X(335.5), "to": X(425), "texture": "tiles", "seam": SHOWER[0]}]
 f.walls[2]["finishes"] = [{"side": "right", "color": SOOT, "from": Y(299), "to": Y(344)}]
 for rect in ((349, 30, 359, 299), (519.4, 519, 529.4, 575), (519.4, 565, 627, 575), (505, 299, 515, 344)):
     f.between(*rect)
@@ -86,24 +86,24 @@ f.between(391, 289, 401, 524, finishes=[{"side": "right", "color": WALLPAPER, "f
 f.between(30, 388, 401, 398, finishes=[{"side": "left", "color": SOOT, "from": X(30), "to": X(60)}, {"side": "left", "color": WALLPAPER, "texture": "wallpaper"}])
 f.between(60, 354, 68, 388, finishes=[{"side": "left", "color": SAGE}, {"side": "right", "color": SOOT}])
 f.between(30, 346, 68, 354, finishes=[{"side": "left", "color": SAGE}, {"side": "right", "color": SOOT}, {"side": "end", "color": SAGE}])
-f.between(396, 519, 529.4, 529, finishes=[{"side": "right", "color": TILES, "from": X(396), "to": X(433), "texture": "tiles"}])
-f.between(327.5, 519, 343.4, 657, finishes=[{"side": "left", "color": TILES, "texture": "tiles"}])
-f.between(433, 597, 441.9, 657, finishes=[{"side": "right", "color": TILES, "texture": "tiles"}])
-f.between(327.5, 519, 401, 529, finishes=[{"side": "right", "color": TILES, "texture": "tiles"}])
+f.between(396, 519, 529.4, 529, finishes=[{"side": "right", "color": TILES, "from": X(396), "to": X(425), "texture": "tiles", "seam": SHOWER[0]}])
+f.between(313.6, 519, 335.5, 657, finishes=[{"side": "left", "color": TILES, "texture": "tiles", "seam": SHOWER[1]}])
+f.between(425, 597, 434, 657, finishes=[{"side": "right", "color": TILES, "texture": "tiles", "seam": SHOWER[1]}])
+f.between(313.6, 519, 401, 529, finishes=[{"side": "right", "color": TILES, "texture": "tiles", "seam": SHOWER[0]}])
 for rect in ((430, 289, 505, 299), (515, 289, 593, 299), (391, 304, 401, 386), (391, 404, 401, 492), (441.9, 519, 516.5, 529)):
     f.door(*rect)
 f.window(31, 258, 330, 3, .28, 150)
 f.window(398, 625, 330, 3, .28, 150)
-OFFICE_WINDOW = (46, 143.3, 240.7, 338)
+OFFICE_WINDOW = (46, 137, 228, 319)
 for left, right in zip(OFFICE_WINDOW, OFFICE_WINDOW[1:]):
     f.openings.append({"id": f.name("o"), "type": "window", "x": round((left + right) / 2, 2), "y": 980, "length": round(right - left, 2), "angle": 0, "motion": "fixed", "sill": .28, "openingHeight": 150})
-f.window(470, 552, 980, 1, .56, 78, hammered=True, sills=[{"width": 82.4, "depth": 16.8, "shift": -15.5, "low": 138, "tall": 3, "color": OAK, "texture": "wood"}])
+f.window(465.8, 540.4, 980, 1, .56, 65, hammered=True, frame=11, sills=[{"width": 79, "depth": 14, "shift": -10, "low": 137, "tall": 3, "color": OAK, "texture": "wood"}])
 f.area("Bedroom", [(30, 30), (354, 30), (354, 294), (396, 294), (396, 393), (30, 393)])
 f.area("Den", [(354, 30), (627, 30), (627, 294), (354, 294)])
-f.area("Office", [(30, 393), (396, 393), (396, 524), (335.5, 524), (335.5, 657), (30, 657)])
+f.area("Office", [(30, 393), (396, 393), (396, 524), (324.5, 524), (324.5, 657), (30, 657)])
 f.area("Landing", [(396, 294), (627, 294), (627, 354), (531, 354), (531, 519), (529, 519), (529, 524), (396, 524)], size=12)
-f.area("Bathroom", [(437.5, 524), (524.4, 524), (524.4, 570), (627, 570), (627, 657), (437.5, 657)], "#7d7c79", 12, "tiles")
-f.area("Shower", [(335.5, 524), (437.5, 524), (437.5, 657), (335.5, 657)], "#8a8272", 12, "tiles")
+f.area("Bathroom", [(429.5, 524), (524.4, 524), (524.4, 570), (627, 570), (627, 657), (429.5, 657)], "#7d7c79", 12, "tiles", seam=SHOWER[0])
+f.area("Shower", [(324.5, 524), (429.5, 524), (429.5, 657), (324.5, 657)], "#8a8272", 12, "tiles", seam=SHOWER[0])
 
 f.put("bed", 30, 80, 243, 256, 0, 93, "#605d62")
 f.put("vitrine", 309, 34, 346, 77, 0, 163, "#e4e6e8")
@@ -156,7 +156,7 @@ f.put("storage-rack", 172, 398, 252, 438, 0, 180)
 f.put("cube-cabinet", 254, 398, 294, 438, 0, 147)
 f.put("block", 30, 398, 254, 424, 192, 5, W)
 f.put("block", 30, 424, 56, 625, 192, 5, W)
-f.put("sword", 321.5, 536, 327.5, 566, 72, 134.2, angle=90)
+f.put("sword", 307.6, 536, 313.6, 566, 72, 134.2, angle=90)
 f.put("office-chair", 201.6, 525, 261.6, 585, 0, 123, angle=8)
 f.put("printer-cabinet", 30, 588, 73, 638, 0, 70, angle=180)
 f.put("printer", 31.5, 591, 71.5, 635, 70, 13.9, angle=180, entity="sensor.canon_ts5100_series")
@@ -174,27 +174,28 @@ f.put("block", 231.2, 635.4, 235.4, 638, 76.7, .15, "#f4f6f7", id="pi-hole-2-scr
 f.put("block", 219.6, 637, 221.6, 646, 75.2, 1.4, "#b3282d")
 f.put("sewing-machine", 88.2, 609, 140.2, 629, 74, 31, angle=180)
 f.put("radiator-wide", 36, 643, 294, 653, 12, 45, WHITE, angle=180, **HEAT)
-f.put("block", 30, 637, 327, 665, 66, 3, W)
+f.put("block", 30, 637, 313, 665, 66, 3, W)
 f.put("round", 160, 485, 200, 525, 243, 7, "#2b2d31", entity="switch.lights_office", activeColor="#ffd54f")
 f.put("round", 163, 488, 197, 522, 242, 2, "#f1efe6", entity="switch.lights_office", activeColor="#ffe9a8")
 
-f.put("glassbox", 437, 529, 438, 597, 1, 202, "#9fb4c0")
-f.put("glass-knob", 432.95, 589, 442.05, 592, 104, 3, "#c3c8cd", angle=90)
-f.put("rain-shower", 369.2, 615, 407.2, 657, 0, 212, angle=180)
-f.put("shower-niche", 343.4, 563, 348.4, 655, 118, 32, angle=270)
-f.put("block", 358.2, 638, 418.2, 645, 0, .6, "#b9bec4")
-f.put("block", 441.9, 598, 481.9, 656, 32, 50, VANITY)
-f.put("block", 441.9, 597, 483.9, 657, 82, 4, "#f4f5f6")
-f.put("block", 455.9, 604, 479.9, 650, 86, .5, "#d3d7db")
-f.put("tap", 442.9, 625, 458.9, 629, 86, 20, "#b9bec4", angle=270)
-f.put("wall-basket", 441.9, 599, 471.9, 655, 128, 90, angle=270)
+f.put("glassbox", 429, 529, 430, 597, 2.5, 200.5, "#9fb4c0")
+f.put("block", 425, 529, 434, 597, 0, 2.5, "#1b1c1e", texture="concrete", id="shower-ridge")
+f.put("glass-knob", 424.95, 589, 434.05, 592, 104, 3, "#c3c8cd", angle=90)
+f.put("rain-shower", 361.3, 615, 399.3, 657, 0, 212, angle=180)
+f.put("shower-niche", 335.5, 563, 340.5, 655, 118, 32, angle=270)
+f.put("block", 350.3, 638, 410.3, 645, 0, .6, "#b9bec4")
+f.put("block", 434, 598, 474, 656, 32, 50, VANITY)
+f.put("block", 434, 597, 476, 657, 82, 4, "#f4f5f6")
+f.put("block", 448, 604, 472, 650, 86, .5, "#d3d7db")
+f.put("tap", 435, 625, 451, 629, 86, 20, "#b9bec4", angle=270)
+f.put("wall-basket", 434, 599, 454, 655, 128, 90, angle=270)
 f.put("block", 608, 575, 627, 657, 0, 115, "#1f2422", texture="herringbone")
 f.put("block", 607.1, 575, 627, 657, 115, 4, OAK)
 f.put("block", 607, 607, 608, 627, 92, 14, "#c3c8ce")
 f.put("wall-toilet", 555, 599, 608, 635, 0, 43, "#f4f5f6", angle=90)
-f.put("block", 470, 648, 552, 665, 138, 3, OAK, flat=True)
-f.put("floor-heating", 343.4, 529, 608, 657, .1, 1.4, "#d9d6cc", **HEAT)
-f.put("round", 419, 531, 433, 545, 246, 3, W, entity="switch.bathroom_fan", activeColor="#4fc3f7")
+f.put("block", 463.8, 655.1, 542.4, 669.1, 137, 3, OAK, flat=True)
+f.put("floor-heating", 335.5, 529, 608, 657, .1, 1.4, "#d9d6cc", **HEAT)
+f.put("round", 411, 531, 425, 545, 246, 3, W, entity="switch.bathroom_fan", activeColor="#4fc3f7")
 f.put("round", 606, 578, 620, 592, 246, 3, W, entity="switch.bathroom_fan", activeColor="#4fc3f7")
 
 f.item("light-bedroom", "light.lamp", "light", "mdi:lightbulb", "Bedroom light", 165, 209, 236, **TOGGLE)
@@ -203,7 +204,7 @@ f.item("ics-2000-marker", None, "generic", "mdi:remote", "KaKu ICS-2000", 338.7,
 f.item("printer", "sensor.canon_ts5100_series", "sensor", "mdi:printer", "Printer", 52.5, 612, 92, states=PRESENT, **INFO)
 f.item("pi-hole-2", "binary_sensor.pi_hole_2_online", "binary_sensor", "mdi:pi-hole", "Pi-hole 2", 233.8, 636.7, 79, 20, PING, tap_action={"action": "navigate", "navigation_path": "/cerbrus-home/pis"})
 FAN = {"tap_action": {"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.toggle_bathroom_fan"}}, "hold_action": {"action": "more-info"}, "activeColor": "#4fc3f7"}
-f.item("fan-shower", "switch.bathroom_fan", "fan", "mdi:fan", "Bathroom fan, shower", 426, 538, 240, 24, **FAN)
+f.item("fan-shower", "switch.bathroom_fan", "fan", "mdi:fan", "Bathroom fan, shower", 418, 538, 240, 24, **FAN)
 f.item("fan-toilet", "switch.bathroom_fan", "fan", "mdi:fan", "Bathroom fan, toilet", 613, 585, 240, 24, **FAN)
 
 PITCH = {"eave": 10, "ridge": 235, "from": 315, "to": 995}
@@ -232,9 +233,9 @@ g = Floor("outside-ground")
 g.raw("block", 499.5, 162, 353, 316, 248, 26, "#414d56", **OUT)
 g.raw("block", 499.5, 162, 345, 308, 275, 1.5, BITUMEN, texture="bitumen", **OUT)
 for x, y, w, d in ((499.5, 6, 355, 6), (499.5, 317, 355, 6), (325, 161.5, 6, 305), (674, 161.5, 6, 305)): g.raw("block", x, y, w, d, 273, 6, "#cfd3d6", **OUT)
-g.raw("block", 192, 1001, 300, 12, 230, 26, white, **OUT)
+g.raw("block", 182.5, 1001, 281, 12, 230, 26, white, **OUT)
 g.raw("block", 167, 309, 250, 12, 230, 26, white, **OUT)
-g.raw("block", 192, 1000, 300, 12, 45, 3, "#5f3b31", **OUT)
+g.raw("block", 182.5, 1000, 281, 12, 45, 3, "#5f3b31", **OUT)
 g.raw("block", 438.5, 6, 112, 12, 214, 22, white, **OUT)
 chrome = "#c3c8cd"
 for kind, x, y, w, d, low, angle in (
@@ -249,7 +250,7 @@ g.raw("block", 588, 962, 52, 24, 142, 3, OAK, id="toilet-sill", flat=True)
 g.raw("mailbox", 391, 1003, 35, 16, 76, 46, "#2f3541", id="mailbox", outside="always")
 g.raw("doorbell", 408, 996.4, 5.3, 2.8, 136, 16, "#1b1d20", id="doorbell", entity="image.doorbell_last_event", outside="always", **INFO)
 g.raw("door-canopy", 512, 1028, 66, 250, 172, 82, green, id="door-canopy", angle=90, **OUT)
-for x, y in ((44.5, 997.5), (339.5, 997.5), (47.5, 312.5), (286.5, 312.5)): g.raw("block", x, y, 5, 5, 48, 182, white, **OUT)
+for x, y in ((44.5, 997.5), (320.5, 997.5), (47.5, 312.5), (286.5, 312.5)): g.raw("block", x, y, 5, 5, 48, 182, white, **OUT)
 for x in (386.5, 490.5): g.raw("block", x, 9.5, 5, 5, 0, 214, white, **OUT)
 g.raw("block", 322.5, 178, 13, 152, 216, 22, white, **OUT)
 g.raw("block", 324.5, 178, 1.5, 142, 194, 22, "#dfe2e4", **OUT)
@@ -263,8 +264,8 @@ for name, x, y, w, angle in (("street", 590, 861.7, 100, 0), ("side", 638.7, 764
 g.raw("block", X(526.5), Y(454), 9, 9, 0, 249, ANTHRACITE, id="stair-pole")
 
 u = Floor("outside-first")
-u.raw("block", 192, 996, 292, 2.4, -19, 89, green, texture="cladding", **OUT)
-u.raw("block", 192, 1001, 300, 12, 217, 26, white, **OUT)
+u.raw("block", 182.5, 996, 273, 2.4, -19, 89, green, texture="cladding", **OUT)
+u.raw("block", 182.5, 1001, 281, 12, 217, 26, white, **OUT)
 u.raw("block", X(144.5), 309, 242, 12, 217, 26, white, **OUT)
 u.raw("block", X(511.5), 309, 242, 12, 217, 26, white, **OUT)
 u.raw("block", 340, 1020, 664, 14, 262, 11, zinc, **OUT)
@@ -302,7 +303,7 @@ for piece in ground['furniture']:
     if piece['id'] in TEXTURES: piece['texture'] = TEXTURES[piece['id']]
     if piece['id'] == 'f86': piece.update(color=WALL, flat=True)
     if piece['type'] == 'winding': piece['color'] = STAIR_WOOD
-for area in ground['areas']: area.update({'texture': 'tiles', 'color': '#7d7c79'} if area['name'] == 'Toilet' else {'texture': 'planks', 'color': PLANKS})
+for area in ground['areas']: area.update({'texture': 'tiles', 'color': '#7d7c79', 'seam': 520} if area['name'] == 'Toilet' else {'texture': 'planks', 'color': PLANKS})
 ground['walls'][4]['y1'] = 330
 ground['walls'][6]['indoors'] = True
 ground['walls'].append({'id': 'w4-extension', 'x1': 655, 'y1': 27, 'x2': 655, 'y2': 300.4, 'thickness': 30})

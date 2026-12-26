@@ -49,9 +49,9 @@
     {"id": "o0a", "type": "window", "x": 75.5, "y": 330, "length": 53, "angle": 0, "motion": "fixed", "shutterEntity": "cover.shutter_back", "shutterOffset": -17, "showShutterIcon": false, "tap_action": {"action": "more-info"}, "sill": 0.208, "openingHeight": 178},
     {"id": "o0b", "type": "window", "x": 159.5, "y": 330, "length": 115, "angle": 0, "motion": "fixed", "shutterEntity": "cover.shutter_back", "shutterOffset": -17, "showShutterIcon": false, "tap_action": {"action": "more-info"}, "sill": 0.208, "openingHeight": 178},
     {"id": "o0c", "type": "window", "x": 251.0, "y": 330, "length": 68, "angle": 0, "motion": "fixed", "shutterEntity": "cover.shutter_back", "shutterOffset": -17, "showShutterIcon": false, "tap_action": {"action": "more-info"}, "sill": 0.208, "openingHeight": 178},
-    {"id": "o1a", "type": "window", "x": 94.5, "y": 980, "length": 97, "angle": 0, "motion": "fixed", "shutterEntity": "cover.shutter_front", "shutterOffset": 17, "showShutterIcon": false, "tap_action": {"action": "more-info"}, "sill": 0.192, "openingHeight": 182},
-    {"id": "o1b", "type": "window", "x": 192.0, "y": 980, "length": 98, "angle": 0, "motion": "fixed", "shutterEntity": "cover.shutter_front", "shutterOffset": 17, "showShutterIcon": false, "tap_action": {"action": "more-info"}, "sill": 0.192, "openingHeight": 182},
-    {"id": "o1c", "type": "window", "x": 289.5, "y": 980, "length": 97, "angle": 0, "motion": "fixed", "shutterEntity": "cover.shutter_front", "shutterOffset": 17, "showShutterIcon": false, "tap_action": {"action": "more-info"}, "sill": 0.192, "openingHeight": 182}
+    {"id": "o1a", "type": "window", "x": 91.5, "y": 980, "length": 91, "angle": 0, "motion": "fixed", "shutterEntity": "cover.shutter_front", "shutterOffset": 17, "showShutterIcon": false, "tap_action": {"action": "more-info"}, "sill": 0.192, "openingHeight": 182},
+    {"id": "o1b", "type": "window", "x": 182.5, "y": 980, "length": 91, "angle": 0, "motion": "fixed", "shutterEntity": "cover.shutter_front", "shutterOffset": 17, "showShutterIcon": false, "tap_action": {"action": "more-info"}, "sill": 0.192, "openingHeight": 182},
+    {"id": "o1c", "type": "window", "x": 273.5, "y": 980, "length": 91, "angle": 0, "motion": "fixed", "shutterEntity": "cover.shutter_front", "shutterOffset": 17, "showShutterIcon": false, "tap_action": {"action": "more-info"}, "sill": 0.192, "openingHeight": 182}
   ],
   "furniture": [
     {"id": "f0", "type": "block", "x": 220.0, "y": 725.0, "w": 160, "h": 240, "height3d": 2, "color": "#858a90", "elevation": {"from": 0}},
@@ -62,7 +62,7 @@
     {"id": "f4", "type": "radiator-wide", "x": 167.0, "y": 353.0, "w": 234, "h": 10, "height3d": 36, "color": "#f1f1ef", "elevation": {"from": 8}, "entity": "climate.heating_zone", "activeColor": "#ff8a50"},
     {"id": "f5", "type": "sill-back", "x": 165, "y": 351.5, "w": 250, "h": 37, "height3d": 4.3, "color": "#c79f6b", "elevation": {"from": 48}},
     {"id": "f6", "type": "radiator-wide", "x": 204.0, "y": 955.0, "w": 316, "h": 10, "height3d": 33, "color": "#f1f1ef", "elevation": {"from": 8}, "entity": "climate.heating_zone", "activeColor": "#ff8a50", "angle": 180},
-    {"id": "f7", "type": "sill-front", "x": 193, "y": 960, "w": 298, "h": 34, "height3d": 4.3, "color": "#c79f6b", "elevation": {"from": 44}, "angle": 180},
+    {"id": "f7", "type": "sill-front", "x": 182.5, "y": 960, "w": 279, "h": 34, "height3d": 4.3, "color": "#c79f6b", "elevation": {"from": 44}, "angle": 180},
     {"id": "f8", "type": "kitchen-radiator", "x": 418, "y": 629.0, "w": 38, "h": 14, "height3d": 180, "color": "#1f2023", "elevation": {"from": 15}, "entity": "climate.heating_zone", "activeColor": "#ff8a50", "angle": 270},
     {"id": "f9", "type": "radiator-small", "x": 553.0, "y": 51.0, "w": 72, "h": 10, "height3d": 50, "color": "#f1f1ef", "elevation": {"from": 12}, "entity": "climate.heating_zone", "activeColor": "#ff8a50"},
     {"id": "f10", "type": "radiator-small", "x": 416, "y": 790.0, "w": 78, "h": 10, "height3d": 50, "color": "#f1f1ef", "elevation": {"from": 12}, "entity": "climate.heating_zone", "activeColor": "#ff8a50", "angle": 270},
@@ -175,7 +175,7 @@
     {"id": "i12", "entity": "switch.front_door_light", "x": 549, "y": 1007, "elevation": {"from": 178}, "kind": "light", "icon": "mdi:lightbulb", "name": "Front entrance light", "size": 28, "showState": false, "tap_action": {"action": "toggle"}, "hold_action": {"action": "more-info"}, "activeColor": "#ffd54f"},
     {"id": "i13", "entity": "climate.heating_zone", "x": 361, "y": 622, "elevation": {"from": 182}, "kind": "climate", "icon": "mdi:thermostat", "name": "Thermostat", "size": 34, "showState": false, "tap_action": {"action": "more-info"}, "attribute": "current_temperature", "badgeContent": "value"},
     {"id": "shutter-back", "entity": "cover.shutter_back", "x": 167, "y": 330, "elevation": {"from": 142}, "kind": "cover", "name": "Shutter back", "size": 28, "showState": false, "tap_action": {"action": "more-info"}, "icon": "mdi:window-shutter-open", "stateColor": [{"state": "closed", "color": "#8c98a8", "icon": "mdi:window-shutter"}, {"state": "unavailable", "color": "#ef5350"}, {"color": "#4fc3f7"}]},
-    {"id": "shutter-front", "entity": "cover.shutter_front", "x": 192, "y": 980, "elevation": {"from": 145}, "kind": "cover", "name": "Shutter front", "size": 28, "showState": false, "tap_action": {"action": "more-info"}, "icon": "mdi:window-shutter-open", "stateColor": [{"state": "closed", "color": "#8c98a8", "icon": "mdi:window-shutter"}, {"state": "unavailable", "color": "#ef5350"}, {"color": "#4fc3f7"}]}
+    {"id": "shutter-front", "entity": "cover.shutter_front", "x": 182.5, "y": 980, "elevation": {"from": 145}, "kind": "cover", "name": "Shutter front", "size": 28, "showState": false, "tap_action": {"action": "more-info"}, "icon": "mdi:window-shutter-open", "stateColor": [{"state": "closed", "color": "#8c98a8", "icon": "mdi:window-shutter"}, {"state": "unavailable", "color": "#ef5350"}, {"color": "#4fc3f7"}]}
   ],
   "rotation": 270,
   "card_mod": {

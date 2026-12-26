@@ -1,5 +1,5 @@
 import MODELS from "../build/models.json";
-import { DETAILS, Sketch, rgb, textured } from "./sketch.js";
+import { DETAILS, Sketch, TILE_SIZE, rgb, textured } from "./sketch.js";
 
 const RAD = Math.PI / 180;
 const WALL = "#dcdddb";
@@ -174,7 +174,7 @@ function buildOpening(sketch, opening, height, states, solid = false) {
     }
   } else if (opening.type === "window" || opening.motion === "slide") {
     const frame = rgb(opening.inactiveColor ?? "#dfe9f3");
-    const bar = 4;
+    const bar = opening.frame ?? 4;
     sketch.prism(slab(at(-half), at(-half + bar), 3), z0, z1, frame);
     sketch.prism(slab(at(half - bar), at(half), 3), z0, z1, frame);
     if (opening.motion === "slide") sketch.prism(slab(at(-bar / 2), at(bar / 2), 3), z0, z1, frame);
@@ -242,9 +242,11 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
   const masonry = wall.indoors ? colour : wall.brick ? textured(rgb(wall.brick), "brick") : BRICK;
   const cover = outward && closed ? masonry : colour;
   const reach = (value) => (value - (u[0] ? wall.x1 : wall.y1)) / (u[0] || u[1]);
-  const finishes = (wall.finishes ?? []).map(({ side, color, from, to, top = Infinity, texture }) => {
+  const finishes = (wall.finishes ?? []).map(({ side, color, from, to, top = Infinity, texture, seam }) => {
     const ends = [from === undefined ? -Infinity : reach(from), to === undefined ? Infinity : reach(to)].sort((p, q) => p - q);
-    return { side: WALL_SIDES.indexOf(side), ends, top, colour: textured(rgb(color), texture) };
+    const index = WALL_SIDES.indexOf(side);
+    const joint = seam === undefined ? 0 : at(reach(seam), index ? -half : half).reduce((sum, v) => sum + v);
+    return { side: index, ends, top, colour: textured(rgb(color), texture, Math.round(joint) % TILE_SIZE) };
   });
   const roof = pitch && crown(pitch);
   const finished = (index, from, to, z0, z1) => {
@@ -507,7 +509,7 @@ function pieceOf(piece, states, symbols) {
 
 function furnish(sketch, floor, states, symbols, { active, outside, veilFor }) {
   for (const area of floor.areas ?? []) {
-    sketch.floor(area.points.map((p) => [p.x, p.y]), textured(rgb(area.color ?? "#777"), area.texture));
+    sketch.floor(area.points.map((p) => [p.x, p.y]), textured(rgb(area.color ?? "#777"), area.texture, Math.round(area.seam ?? 0) % TILE_SIZE));
   }
   for (const piece of floor.furniture ?? []) {
     const own = (piece.outside !== true || outside) && pieceOf(piece, states, symbols);

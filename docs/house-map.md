@@ -62,6 +62,8 @@ These keys are ours; Easy Floorplan does not know them.
 | Wall | `lowersWith` | List of outer walls: this wall is lowered to the same height as soon as one of them is, like the pipe cove in the toilet |
 | Wall | `indoors` | `true`: an outer wall with a room on both sides, so without bricks, as between the kitchen and the utility room |
 | Opening | `hammered` | `true`: a window with bumpy glass, as in the bathroom and the toilet |
+| Opening | `frame` | Width in cm of the border of a window, 4 when left out |
+| Finish, area | `seam` | Plan coordinate where a seam of the 90 cm tiles has to be: along the wall for a finish, `x` for a floor. The seams in the other direction start at the front wall |
 | Opening | `sills` | List of window sills and tiles that are lowered and hidden together with the wall: `width`, `depth`, `shift` (from the middle of the wall towards `+y`), `low`, `tall`, `color` and `texture`. The same sill as furniture gets `flat` for the 2D drawing |
 | Model part | `soft` | A cushion of `[width, depth, height]` with `round` (radius per direction), and optionally `bulge` and `folds` in cm. Made with `soft()` in `models/parts.py` |
 | Model part | `grain` | Direction of the wood grain in degrees, `0` along the width of the model |
@@ -100,8 +102,9 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - Heights in the built-in cupboard in the den: ceiling 217 cm, shelf 166 cm, rod 156 cm
 - The candle in the living room (50 cm high, plate 40 cm wide), calculated from photos with its 55 cm table as the ruler
 - Sizes of the bricks, planks and tiles
-- The first floor at the front: the measured sizes (45 cm next to the desk, desk 240 cm, shower 90 cm, wall of the washbasin 9 cm, bathroom 194 cm) do not fit next to the office window, of which the width comes from a photo. The wall between the office and the shower starts at the end of that window, so there is 14 cm between it and the desk, and the bathroom is 186 cm wide
-- Thickness of the wall between the office and the shower (16 cm): 12 cm of blocks plus metal studs with the pipes
+- The wall between the office and the shower (22 cm): 12 cm of blocks plus metal studs with the pipes. The studs are what is left of the width of the house after the measured sizes: 45 cm next to the desk, desk 240 cm, shower 90 cm, wall of the washbasin 9 cm, bathroom 194 cm
+- The front windows: the one of the office is 273 cm wide (measured). The one of the living room is drawn just as wide because they look equal on a photo of the front, and both start 6 cm from the inside of the neighbours' wall
+- Heights of the bathroom window (75 by 65 cm, measured), of the ridge under the glass shower door (2.5 cm) and of its knob
 - The width of the landing at the bathroom door: 41 cm of wall, the door (75 cm) and 13 cm of wall were measured, and 93 cm from there to the neighbours' wall. The map has 98 cm for that last one
 - Thickness of the gray pole at the stairs (9 cm) and height of the gray boards along the steps
 

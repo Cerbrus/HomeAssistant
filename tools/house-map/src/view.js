@@ -3,7 +3,7 @@ import {
   OrthographicCamera, Plane, Raycaster, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from "three";
 import { RAMP } from "./house.js";
-import { DETAILS, rgb } from "./sketch.js";
+import { DETAILS, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
 
 ColorManagement.enabled = false;
 
@@ -101,16 +101,16 @@ vec3 planks(vec3 base, vec2 at, vec2 pixel) {
   return base * (1.0 + tint + 0.55 * veins(vec2(at.y, at.x) + 53.0 * cell, near)) * (1.0 - 0.24 * lines);
 }
 vec3 wood(vec3 base, vec3 spot, float direction, float near, float strength) {
-  float turn = direction * PI / 63.0;
+  float turn = direction * PI / ${DETAILS - 1}.0;
   vec2 along = vec2(cos(turn), sin(turn));
-  vec2 at = direction > 62.5 ? vec2(spot.z, spot.x + spot.y) : vec2(dot(spot.xy, along), dot(spot.xy, vec2(-along.y, along.x)) + spot.z);
+  vec2 at = direction > ${DETAILS - 1.5} ? vec2(spot.z, spot.x + spot.y) : vec2(dot(spot.xy, along), dot(spot.xy, vec2(-along.y, along.x)) + spot.z);
   return base * (1.0 + strength * veins(at, near));
 }
 float clouds(vec2 at) {
   return grain(at * 0.045) + 0.6 * grain(at * vec2(0.13, 0.1)) + 0.35 * grain(at * vec2(0.4, 0.3)) - 0.975;
 }
 vec3 tiles(vec3 base, vec2 at, vec2 pixel, vec3 grout) {
-  float size = 90.0;
+  float size = ${TILE_SIZE}.0;
   vec2 part = fract(at / size) * size;
   float lines = max(joint(part.x, size, 0.5, pixel.x), joint(part.y, size, 0.5, pixel.y));
   float tint = 0.06 * (speck(floor(at / size)) - 0.5);
@@ -168,7 +168,7 @@ vec3 dressed(vec3 base) {
   if (kind == 4) return planks(base, at, pixel);
   if (kind == 5) return wood(base, spot, detail, near, 0.65);
   if (kind == 6) return base * (1.0 + 0.15 * clouds(at) + 0.06 * near * (grain(at * vec2(1.4, 0.25)) - 0.5));
-  if (kind == 7) return lying ? tiles(base, at, pixel, base * 0.7) : tiles(base, at - vec2(24.6, 0.0), pixel, vec3(0.72, 0.71, 0.68));
+  if (kind == 7) return lying ? tiles(base, at - vec2(detail, ${TILE_ROW}.0), pixel, base * 0.7) : tiles(base, at - vec2(detail, 0.0), pixel, vec3(0.72, 0.71, 0.68));
   if (kind == 8) return lying ? base : herringbone(base, at, pixel);
   if (kind == 10) return cladding(base, spot.x, max(pixels.x, 1e-4));
   if (kind == 11) return wood(base, spot, detail, near, 0.22);

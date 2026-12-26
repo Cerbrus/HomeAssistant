@@ -26,7 +26,7 @@ OUTLINES = {
     "bed": [BODY, upright(2), {"rect": [4, 10, 19, 34]}, {"rect": [4, 56, 19, 34]}, upright(25)],
     "bookcase": [BODY, upright(36.4), upright(63.6)],
     "drip-candle": [{"circle": [50, 50, 50]}, {"circle": [40, 57, 30]}, {"circle": [35, 56, 6]}],
-    "floor-heating": [{"polygon": [[0, 0], [66.5, 0], [66.5, 36], [100, 36], [100, 100], [0, 100]]}],
+    "floor-heating": [{"polygon": [[0, 0], [67.5, 0], [67.5, 36], [100, 36], [100, 100], [0, 100]]}],
     "front-dryer": [BODY, DRUM],
     "front-washer": [BODY, DRUM],
     "laptop": [BODY, {"line": [0, 50, 100, 50]}],
