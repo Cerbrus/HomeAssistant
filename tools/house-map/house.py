@@ -2,7 +2,9 @@ import json
 from pathlib import Path
 
 from models import MODELS, SYMBOLS
-from models.parts import OAK, OFF_WHITE as W, STEEL
+from models.parts import OAK, OFF_WHITE as W, STAIR_WOOD, STEEL, VANITY, WOODS
+
+COLUMNS = {"front": [{"side": "right", "from": a, "to": b} for a, b in ((10, 40), (634, 670))], "back": [{"side": "left", "from": a, "to": b} for a, b in ((10, 40), (640, 670))]}
 
 X = lambda x: round(40 + (x - 30) * 600 / 597, 1)
 Y = lambda y: round(345 + (y - 30) * 620 / 627, 1)
@@ -27,8 +29,10 @@ class Floor:
             self.wall(round((a + c) / 2, 2), round(b + t / 2, 2), round((a + c) / 2, 2), round(d - t / 2, 2), round(t, 2), **more)
 
     def shell(self):
-        for ends in ((25, 330, 25, 980), (25, 330, 655, 330), (655, 330, 655, 980), (25, 980, 655, 980)):
-            self.wall(*ends, 30)
+        self.wall(25, 330, 25, 980, 30)
+        self.wall(25, 330, 655, 330, 30, columns=COLUMNS["back"])
+        self.wall(655, 330, 655, 980, 30)
+        self.wall(25, 980, 655, 980, 30, columns=COLUMNS["front"])
 
     def door(self, x0, y0, x1, y1):
         flat = x1 - x0 > y1 - y0
@@ -39,8 +43,8 @@ class Floor:
         for i in range(panes):
             self.openings.append({"id": self.name("o"), "type": "window", "x": round(a + (b - a) * (i + .5) / panes, 2), "y": y, "length": round((b - a) / panes, 2), "angle": 0, "motion": "fixed", "sill": sill, "openingHeight": height})
 
-    def area(self, name, points, color="#b08d62", size=18):
-        self.areas.append({"id": self.name("a"), "name": name, "points": [{"x": X(x), "y": Y(y)} for x, y in points], "color": color, "opacity": 1, "labelSize": size})
+    def area(self, name, points, color="#b08d62", size=18, texture="planks"):
+        self.areas.append({"id": self.name("a"), "name": name, "points": [{"x": X(x), "y": Y(y)} for x, y in points], "color": color, "opacity": 1, "labelSize": size, **({"texture": texture} if texture else {})})
 
     def put(self, kind, x0, y0, x1, y1, low, tall, color="#9e9e9e", **more):
         turned = more.get("angle", 0) % 180 == 90
@@ -62,7 +66,7 @@ INFO = {"tap_action": {"action": "more-info"}}
 HEAT = {"entity": "climate.heating_zone", "activeColor": "#ff8a50", "tap_action": {"action": "more-info"}}
 TOGGLE = {"tap_action": {"action": "toggle"}, "hold_action": {"action": "more-info"}, "activeColor": "#ffd54f"}
 
-STAIR_WOOD, ALUMINIUM, ANTHRACITE, WHITE = "#c2a27a", "#c3c8cd", "#3a3f45", "#f1f1ef"
+ALUMINIUM, ANTHRACITE, WHITE = "#c3c8cd", "#3a3f45", "#f1f1ef"
 
 f = Floor("first")
 f.shell()
@@ -74,14 +78,14 @@ for rect in ((349, 30, 359, 299), (396, 519, 522, 529), (512, 519, 522, 575), (5
 f.between(349, 289, 627, 299, finishes=[{"side": "right", "color": SOOT, "from": X(601), "to": X(627)}])
 f.between(505, 344, 627, 354, finishes=[{"side": "left", "color": SOOT, "from": X(601), "to": X(627)}])
 f.between(593, 299, 601, 344, finishes=[{"side": "left", "color": SOOT}])
-f.between(391, 289, 401, 529, finishes=[{"side": "right", "color": WALLPAPER, "from": Y(299), "to": Y(388), "wallpaper": True}])
-f.between(30, 388, 401, 398, finishes=[{"side": "left", "color": SOOT, "from": X(30), "to": X(60)}, {"side": "left", "color": WALLPAPER, "wallpaper": True}])
+f.between(391, 289, 401, 529, finishes=[{"side": "right", "color": WALLPAPER, "from": Y(299), "to": Y(388), "texture": "wallpaper"}])
+f.between(30, 388, 401, 398, finishes=[{"side": "left", "color": SOOT, "from": X(30), "to": X(60)}, {"side": "left", "color": WALLPAPER, "texture": "wallpaper"}])
 f.between(60, 354, 68, 388, finishes=[{"side": "left", "color": SAGE}, {"side": "right", "color": SOOT}])
 f.between(30, 346, 68, 354, finishes=[{"side": "left", "color": SAGE}, {"side": "right", "color": SOOT}, {"side": "end", "color": SAGE}])
 TILES = "#7c776c"
-f.between(301, 519, 311, 657, finishes=[{"side": "left", "color": TILES}])
-f.between(391, 597, 401, 657, finishes=[{"side": "right", "color": TILES}])
-f.between(301, 519, 401, 529, finishes=[{"side": "right", "color": TILES}])
+f.between(301, 519, 311, 657, finishes=[{"side": "left", "color": TILES, "texture": "tiles"}])
+f.between(391, 597, 401, 657, finishes=[{"side": "right", "color": TILES, "texture": "tiles"}])
+f.between(301, 519, 401, 529, finishes=[{"side": "right", "color": TILES, "texture": "tiles"}])
 for rect in ((430, 289, 505, 299), (515, 289, 593, 299), (391, 304, 401, 386), (391, 404, 401, 492), (417, 519, 505, 529)):
     f.door(*rect)
 f.window(31, 258, 330, 3, .28, 150)
@@ -92,8 +96,8 @@ f.area("Bedroom", [(30, 30), (354, 30), (354, 294), (396, 294), (396, 393), (30,
 f.area("Den", [(354, 30), (627, 30), (627, 294), (354, 294)])
 f.area("Office", [(30, 393), (396, 393), (396, 524), (306, 524), (306, 657), (30, 657)])
 f.area("Landing", [(396, 294), (627, 294), (627, 354), (531, 354), (531, 524), (396, 524)], size=12)
-f.area("Bathroom", [(396, 524), (517, 524), (517, 570), (627, 570), (627, 657), (396, 657)], "#7f8286", 12)
-f.area("Shower", [(306, 524), (396, 524), (396, 657), (306, 657)], "#8a8272", 12)
+f.area("Bathroom", [(396, 524), (517, 524), (517, 570), (627, 570), (627, 657), (396, 657)], "#7f8286", 12, "tiles")
+f.area("Shower", [(306, 524), (396, 524), (396, 657), (306, 657)], "#8a8272", 12, "tiles")
 
 f.put("block", 34, 80, 243, 256, 4, 26, "#1d1f23")
 f.put("block", 30, 80, 34, 256, 0, 93, "#1d1f23")
@@ -177,12 +181,12 @@ f.put("block", 394, 531, 397.5, 595, 201, 2, STEEL)
 f.put("rain-shower", 332, 615, 370, 657, 0, 212, angle=180)
 f.put("shower-niche", 311, 563, 316, 655, 118, 32, angle=270)
 f.put("block", 322, 638, 382, 645, 0, .6, "#b9bec4")
-f.put("block", 401, 598, 441, 656, 32, 50, "#b9803f")
+f.put("block", 401, 598, 441, 656, 32, 50, VANITY)
 f.put("block", 401, 597, 443, 657, 82, 4, "#f4f5f6")
 f.put("block", 415, 604, 439, 650, 86, .5, "#d3d7db")
 f.put("tap", 402, 625, 418, 629, 86, 20, "#b9bec4", angle=270)
 f.put("wall-basket", 401, 606, 431, 648, 128, 90, angle=270)
-f.put("block", 598, 575, 627, 657, 0, 115, "#1f2422")
+f.put("block", 598, 575, 627, 657, 0, 115, "#1f2422", texture="herringbone")
 f.put("block", 596, 575, 627, 657, 115, 4, OAK)
 f.put("block", 597, 607, 598, 627, 92, 14, "#c3c8ce")
 f.put("wall-toilet", 545, 599, 598, 635, 0, 43, "#f4f5f6", angle=90)
@@ -206,8 +210,8 @@ a = Floor("attic")
 a.shell()
 for rect in ((349, 30, 359, 299), (349, 289, 401, 299), (391, 289, 401, 657)): a.between(*rect)
 a.openings.append({"id": "attic-passage", "type": "passage", "x": X(396), "y": round((Y(334) + Y(417)) / 2, 1), "length": 82, "angle": 90, "openingHeight": 130})
-a.area("Storage", [(30, 30), (354, 30), (354, 294), (396, 294), (396, 657), (30, 657)])
-a.area("Storage", [(354, 30), (627, 30), (627, 657), (396, 657), (396, 294), (354, 294)])
+a.area("Storage", [(30, 30), (354, 30), (354, 294), (396, 294), (396, 657), (30, 657)], texture=None)
+a.area("Storage", [(354, 30), (627, 30), (627, 657), (396, 657), (396, 294), (354, 294)], texture=None)
 a.put("block", 424, 346, 496, 471, 0, 1, W)
 a.put("block", 428, 350, 492, 467, .5, 1.5, OAK)
 a.put("loft-ladder", 428, 350, 492, 467, 1.5, 20, OAK)
@@ -244,6 +248,7 @@ g.raw("mailbox", 391, 1003, 35, 16, 76, 46, "#2f3541", id="mailbox", outside="al
 g.raw("doorbell", 408, 996.4, 5.3, 2.8, 136, 16, "#1b1d20", id="doorbell", entity="image.doorbell_last_event", outside="always", **INFO)
 g.raw("door-canopy", 512, 1028, 66, 250, 172, 82, green, id="door-canopy", angle=90, **OUT)
 for x, y in ((44.5, 997.5), (339.5, 997.5), (47.5, 312.5), (286.5, 312.5)): g.raw("block", x, y, 5, 5, 48, 182, white, **OUT)
+for x in (386.5, 490.5): g.raw("block", x, 9.5, 5, 5, 0, 214, white, **OUT)
 g.raw("block", 322.5, 178, 13, 152, 216, 22, white, **OUT)
 g.raw("block", 324.5, 178, 1.5, 142, 194, 22, "#dfe2e4", **OUT)
 for y in (104.5, 251.5): g.raw("block", 326.5, y, 5, 5, 102, 114, white, **OUT)
@@ -263,16 +268,12 @@ u.raw("block", X(511.5), 309, 242, 12, 217, 26, white, **OUT)
 u.raw("block", 340, 1020, 664, 14, 262, 11, zinc, **OUT)
 u.raw("block", 340, 290, 664, 14, 262, 11, zinc, **OUT)
 BRICK = "#96604c"
-for x0, x1, y, low in ((10.4, 40, 998, 0), (634, 669.6, 998, 0), (10.4, 40, 312, 0), (640, 669.6, 312, 278)):
-    if not low: g.raw("block", (x0 + x1) / 2, y, x1 - x0, 8, 0, 275, BRICK, **OUT)
-    start = max(low - 275, 0)
-    u.raw("block", (x0 + x1) / 2, y, x1 - x0, 8, start, 275 - start, BRICK, **OUT)
 for x, y in ((657, 1007), (318, 309)): u.raw("round", x, y, 8, 8, -275, 537, "#dfe2e4", **OUT)
 g.raw("round", 324.5, 296, 8, 8, 0, 248, "#dfe2e4", **OUT)
 
 h = Floor("house")
 for x, pipe in ((26.4, 21), (653.6, 659)):
-    h.raw("block", x, 655, 40, 48, 768, 92, BRICK)
+    h.raw("block", x, 655, 40, 48, 768, 92, BRICK, texture="brick")
     h.raw("block", x, 655, 44, 54, 860, 5, "#8f9296")
     h.raw("round", pipe, 655, 18, 18, 865, 16, "#6b6f73")
 h.raw("block", 340, 655, 660, 680, 0, 1, "#b8613f", flat=True, id="roof-plan")
@@ -293,6 +294,12 @@ for opening in ground['openings']:
     half = opening['length'] / 2
     if opening['id'] == 'o4': opening.update(offset=-6, leaf={**DOOR, "out": -1, "panels": 5, "handle": -1, "glass": {"low": 84, "high": 192, "panes": [[17 - half, half - 17]]}})
     if opening['id'] == 'o5': opening.update(offset=6, leaf={**DOOR, "out": 1, "panels": 1, "handle": 1, "glass": {"low": 92, "high": 192, "panes": [[-34, -12], [12, 34]], "between": [-4.5, 4.5], "patterned": True}})
+TEXTURES = {'f0': 'fabric', 'f12': 'fabric', 'f13': 'fabric', 'f82': 'herringbone'}
+for piece in ground['furniture']:
+    if piece['id'] in TEXTURES: piece['texture'] = TEXTURES[piece['id']]
+for area in ground['areas']: area['texture'] = 'tiles' if area['name'] == 'Toilet' else 'planks'
+ground['walls'][5]['columns'] = COLUMNS['front']
+ground['walls'][1]['columns'] = COLUMNS['back'][:1]
 ground['furniture'] = [{**p, 'type': 'vitrine', 'w': 37, 'height3d': 163, 'elevation': {'from': 0}, 'color': '#e4e6e8'} if p['id'] == 'f43' else p for p in ground['furniture'] if p['id'] not in ('f42', 'f44')]
 ground['areas'] = [e for e in ground['areas'] if e['name'] != 'Meter cupboard'] 
 ground['areas'].append({"id": "meter-cupboard", "name": "Meter cupboard", "points": [{"x": x, "y": y} for x, y in ((408, 660), (453, 660), (453, 749), (408, 749))], "color": "#8f9296", "opacity": 1, "labelSize": 8})
@@ -327,6 +334,9 @@ card['floors'] = [
 card['defaultFloor'] = 'ground-floor'
 card['floorSwitcher'] = {"style": "buttons", "layout": "horizontal"}
 card['symbols'].update(SYMBOLS)
+for floor in card['floors']:
+    for piece in floor['furniture']:
+        if piece['color'] in WOODS: piece['texture'] = 'wood'
 build = HERE / 'build'
 build.mkdir(exist_ok=True)
 view = {"title": "House", "path": "house", "icon": "mdi:home", "type": "panel", "cards": [card]}

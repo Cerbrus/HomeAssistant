@@ -1,6 +1,8 @@
 BLACK, STEEL = "#17181b", "#1f2023"
 OAK, OAK_SHELF = "#c79f6b", "#c4986a"
 BIRCH, OFF_WHITE = "#d9c79c", "#eceef0"
+BEECH, STAIR_WOOD, VANITY = "#cf9a5c", "#c2a27a", "#b9803f"
+WOODS = {OAK, OAK_SHELF, BIRCH, BEECH, STAIR_WOOD, VANITY, "#b98a55", "#c79a5f", "#d3ab74"}
 
 
 def box(x, y, z, w, d, h, color=None, **more):

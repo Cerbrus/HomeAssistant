@@ -12,6 +12,7 @@ from . import (
     stairs,
     storage,
 )
+from .parts import WOODS
 from .symbols import symbols
 
 MODELS = {
@@ -91,4 +92,9 @@ MODELS = {
     "wall-tap": bathroom.wall_tap(),
     "wall-toilet": bathroom.wall_toilet(),
 }
+for made in MODELS.values():
+    for part in made["parts"]:
+        wooden = part.get("part", part)
+        if wooden.get("color") in WOODS:
+            wooden["texture"] = "wood"
 SYMBOLS = symbols(MODELS)

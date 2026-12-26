@@ -1,18 +1,18 @@
-from .parts import BIRCH, box, model, panel
+from .parts import BEECH, BIRCH, box, model, panel
 
 
 def office_desk():
     w, d, seam = 230, 80, 160
     front = [[seam * t, d - 10 * 4 * t * (1 - t)] for t in (i / 14 for i in range(15))]
-    beech, metal = "#cf9a5c", "#8f959b"
+    metal = "#8f959b"
     parts = [
         {
             "extrude": {"polygon": [[0, 0], [seam, 0]] + front[::-1], "height": 3},
             "position": [0, 0, 71],
-            "color": beech,
+            "color": BEECH,
             "concave": True,
         },
-        box(seam + 0.3, 0, 71, w - seam - 0.3, d, 3, beech),
+        box(seam + 0.3, 0, 71, w - seam - 0.3, d, 3, BEECH),
     ]
     for x in (8, w - 14):
         parts += [box(x, 34, 5, 6, 8, 66, metal), box(x - 1, 6, 2, 8, d - 18, 3.5, metal)]

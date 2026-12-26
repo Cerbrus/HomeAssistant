@@ -1,9 +1,10 @@
 import MODELS from "../build/models.json";
-import { Sketch, rgb } from "./sketch.js";
+import { DETAILS, Sketch, rgb, textured } from "./sketch.js";
 
 const RAD = Math.PI / 180;
 const WALL = "#dcdddb";
-const BRICK = "#96604c";
+const BRICK = textured(rgb("#96604c"), "brick");
+const COLUMN = 7;
 const TILE = { even: "#b8613f", odd: "#ae5a3a", ridge: "#9a4e33" };
 const SEE_THROUGH = 0.35;
 const FINISH_OPACITY = 0.65;
@@ -43,7 +44,7 @@ function modelParts(model, narrowing = 1) {
     const far = flat.map((p) => p.map((v, k) => centre[k] + (v - centre[k]) * taper + lean[k]));
     const [from, to] = upright ? part.y : [at[2], at[2] + (part.box?.[2] ?? part.cylinder?.height ?? part.extrude.height)];
     const place = (level) => ([u, v]) => (upright ? [u, level, v] : [u, v, level]);
-    parts.push({ bottom: flat.map(place(from)), top: far.map(place(to)), alpha: part.hidden ? 0 : part.alpha ?? (part.material === "glass" ? 0.3 : 1), color: part.color, concave: part.concave, hidden: part.hidden, plain: part.plain, back: Boolean(upright) && !part.plain });
+    parts.push({ texture: part.texture, bottom: flat.map(place(from)), top: far.map(place(to)), alpha: part.hidden ? 0 : part.alpha ?? (part.material === "glass" ? 0.3 : 1), color: part.color, concave: part.concave, hidden: part.hidden, plain: part.plain, back: Boolean(upright) && !part.plain });
   };
   model.parts.forEach((part) => add(part, [0, 0, 0]));
   return parts;
@@ -148,6 +149,18 @@ function trace(wall) {
   return { long, u, half, at: (d, out = 0) => [wall.x1 + u[0] * d - u[1] * out, wall.y1 + u[1] * d + u[0] * out] };
 }
 
+function columnsOf(wall) {
+  const { u, half, at } = trace(wall);
+  const reach = (value) => (value - (u[0] ? wall.x1 : wall.y1)) / (u[0] || u[1]);
+  return (wall.columns ?? []).map(({ side, from, to }) => {
+    const out = side === "right" ? 1 : -1;
+    const [a, b] = [reach(from), reach(to)];
+    const [[x1, y1], [x2, y2]] = [at(a + COLUMN / 2, out * (half + COLUMN / 2)), at(b - COLUMN / 2, out * (half + COLUMN / 2))];
+    const ring = [at(a, out * half), at(b, out * half), at(b, out * (half + COLUMN)), at(a, out * (half + COLUMN))];
+    return { ring, x1, y1, x2, y2, thickness: COLUMN };
+  });
+}
+
 function holesIn(wall, openings, height) {
   const { long, u, half } = trace(wall);
   return openings
@@ -173,10 +186,11 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
   const tall = wall.height ?? height;
   const holes = holesIn(wall, openings, scale);
   const colour = rgb(WALL);
+  const cover = outward && closed ? BRICK : colour;
   const reach = (value) => (value - (u[0] ? wall.x1 : wall.y1)) / (u[0] || u[1]);
-  const finishes = (wall.finishes ?? []).map(({ side, color, from, to, top = Infinity, wallpaper }) => {
+  const finishes = (wall.finishes ?? []).map(({ side, color, from, to, top = Infinity, texture }) => {
     const ends = [from === undefined ? -Infinity : reach(from), to === undefined ? Infinity : reach(to)].sort((p, q) => p - q);
-    return { side: WALL_SIDES.indexOf(side), ends, top, colour: rgb(color), weave: wallpaper ? 1 : 0 };
+    return { side: WALL_SIDES.indexOf(side), ends, top, colour: textured(rgb(color), texture) };
   });
   const roof = pitch && crown(pitch);
   const finished = (index, from, to, z0, z1) => {
@@ -190,12 +204,11 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
       for (const [k, low] of rows.slice(0, -1).entries()) {
         const [b, high] = [columns[i + 1], rows[k + 1]];
         const match = own.find(({ ends, top }) => a >= ends[0] && b <= ends[1] && high <= top);
-        sketch.weave = match?.weave ?? 0;
         sketch.face([[...at(a, out), low], [...at(b, out), low], [...at(b, out), high], [...at(a, out), high]], normal, match?.colour ?? colour, match ? Math.max(alpha, FINISH_OPACITY) : alpha);
       }
     }
-    sketch.weave = 0;
   };
+  const topped = (ring) => ring.map((p) => [...p, roof ? roof.at(p[1]) + (closed ? ROOF_GRIP : 0) : tall]);
   const box = (from, to, z0, z1, open) => {
     const stops = [from, ...cuts.filter((cut) => cut > from + 0.01 && cut < to - 0.01), to];
     stops.slice(1).forEach((stop, i, { length }) => block(stops[i], stop, z0, z1, [open, i > 0 && 3, i < length - 1 && 1]));
@@ -207,9 +220,9 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
     const outside = [front, closed || from < 0 ? 3 : front, closed || to > long ? 1 : front];
     const brick = (i) => outward && outside.includes(i);
     const special = [0, 2].filter((i) => !brick(i) && finishes.some(({ side }) => side === i));
-    const sides = [0, 1, 2, 3].map((i) => (open.includes(i) || special.includes(i) ? null : brick(i) ? rgb(BRICK) : (i % 2 && finishes.find(({ side }) => side === i)?.colour) || colour));
-    const top = roof && z1 === tall ? base.map((p) => [...p, roof.at(p[1]) + (closed ? ROOF_GRIP : 0)]) : base.map((p) => [...p, z1]);
-    sketch.solid(base.map((p) => [...p, z0]), top, colour, { alpha, lines: !!roof, sides, cover: outward && closed ? rgb(BRICK) : colour });
+    const sides = [0, 1, 2, 3].map((i) => (open.includes(i) || special.includes(i) ? null : brick(i) ? BRICK : (i % 2 && finishes.find(({ side }) => side === i)?.colour) || colour));
+    const top = z1 === tall ? topped(base) : base.map((p) => [...p, z1]);
+    sketch.solid(base.map((p) => [...p, z0]), top, colour, { alpha, lines: !!roof, sides, cover });
     for (const index of special) finished(index, from, to, z0, z1);
   };
   const rise = (from, to, z0) => {
@@ -232,9 +245,13 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
     const out = outward[0] * -u[1] + outward[1] * u[0] > 0 ? 1 : -1;
     const middle = (from + to) / 2;
     for (const [a, b] of [[from, middle - opening.slit / 2], [middle + opening.slit / 2, to]]) {
-      sketch.prism([at(a, out * SLIT_DEPTH), at(b, out * SLIT_DEPTH), at(b, out * half), at(a, out * half)], z0, z1, rgb(BRICK), alpha, false);
+      sketch.prism([at(a, out * SLIT_DEPTH), at(b, out * SLIT_DEPTH), at(b, out * half), at(a, out * half)], z0, z1, BRICK, alpha, false);
     }
   };
+  for (const { ring } of columnsOf(wall)) {
+    const skin = outward ? BRICK : colour;
+    sketch.solid(ring.map((p) => [...p, 0]), topped(ring), colour, { alpha, lines: !!roof, sides: [null, skin, skin, skin], cover });
+  }
   const { cove } = wall;
   if (cove && !closed) {
     const [from, to] = [reach(cove.from), reach(cove.to)];
@@ -384,10 +401,17 @@ function solidWalls(floor, { base = 0, height, inner = height, states, fixed = f
 }
 
 const drawn = new WeakMap();
+const UPRIGHT = DETAILS - 1;
+
+function grainOf(bottom, top) {
+  const edges = [[bottom[0], top[0]], ...bottom.map((p, i) => [p, bottom[(i + 1) % bottom.length]])].map(([p, q]) => q.map((v, k) => v - p[k]));
+  const [x, y, z] = edges.reduce((a, b) => (Math.hypot(...b) > Math.hypot(...a) ? b : a));
+  return Math.abs(z) > Math.hypot(x, y) ? UPRIGHT : Math.round((((Math.atan2(y, x) + Math.PI) % Math.PI) / Math.PI) * UPRIGHT) % UPRIGHT;
+}
 
 function furnish(sketch, floor, states, symbols, { active, outside, veilFor }) {
   for (const area of floor.areas ?? []) {
-    sketch.floor(area.points.map((p) => [p.x, p.y]), rgb(area.color ?? "#777"));
+    sketch.floor(area.points.map((p) => [p.x, p.y]), textured(rgb(area.color ?? "#777"), area.texture));
   }
   for (const piece of floor.furniture ?? []) {
     const model = symbols[piece.type];
@@ -415,8 +439,10 @@ function furnish(sketch, floor, states, symbols, { active, outside, veilFor }) {
     const [leanX = 0, leanY = 0] = piece.lean ?? [];
     const build = () => {
       for (const part of modelParts(model, piece.taper)) {
+        const bottom = part.bottom.map(place);
         const top = part.top.map(place).map(([x, y, z]) => [x + leanX, y + leanY, z]);
-        own.solid(part.bottom.map(place), top, part.color ? rgb(part.color) : colour, { alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.plain && part.bottom.map(() => null), concave: part.concave, back: part.back, lining: piece.lining && rgb(piece.lining) });
+        const texture = part.texture ?? (part.color || on ? undefined : piece.texture);
+        own.solid(bottom, top, textured(part.color ? rgb(part.color) : colour, texture, texture === "wood" ? grainOf(bottom, top) : 0), { alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.plain && part.bottom.map(() => null), concave: part.concave, back: part.back, lining: piece.lining && rgb(piece.lining) });
       }
     };
     own.toned(on && piece.activeColor ? [...colour, 1] : undefined, () => (active ? own.pick("furniture", piece, build) : build()));
@@ -435,7 +461,7 @@ function buildRoof(sketch, { pitch, sides: [left, right], overhang, thickness, c
     for (let i = 0; i < courses; i++) {
       const [near, far] = [i, i + 1].map((step) => (run * step) / courses);
       const [start, end] = slice(left, right, side, near, far, [0, 0], [thickness, thickness + 3]);
-      sketch.solid(start, end, rgb(i % 2 ? TILE.odd : TILE.even), { alpha, lines: i === courses - 1 });
+      sketch.solid(start, end, textured(rgb(i % 2 ? TILE.odd : TILE.even), "roof", i + (side > 0 ? DETAILS / 2 : 0)), { alpha, lines: i === courses - 1 });
     }
   }
   const { ridge } = pitch;
@@ -496,7 +522,7 @@ export function buildHouse(config, floor, states) {
       for (const opening of openings) buildOpening(active && opening.reveal ? veilFor(opening.reveal, true) : sketch, opening, wallHeight, states);
       for (const wall of own) buildWall(sketch, wall, openings, reach, { alpha: config.wallOpacity ?? 1, pitch });
     }
-    if (!pitch) outlineWalls(sketch, own, reach);
+    if (!pitch) outlineWalls(sketch, [...own, ...own.flatMap(columnsOf)], reach);
     const solid = solidWalls(storey, { base: at, height: reach, inner: active ? reach : storey.storey - 1, states, fixed: !active, always: !clear });
     if (!clear) for (const wall of solid) for (const edge of wall.sketch.edges) sketch.edges.push(edge);
     walls.push(...solid);

@@ -16,6 +16,10 @@ export function rgb(css) {
   return colours.get(css);
 }
 
+const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric"];
+export const DETAILS = 64;
+export const textured = (colour, name = "plain", detail = 0) => Object.assign([...colour], { weave: TEXTURES.indexOf(name) + detail / DETAILS });
+
 const minus = (a, b) => a.map((v, k) => v - b[k]);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -65,7 +69,6 @@ export class Sketch {
     this.tone = PLAIN;
     this.order = 0;
     this.base = 0;
-    this.weave = 0;
   }
 
   append(other) {
@@ -119,7 +122,7 @@ export class Sketch {
         faces.color.push(...(faces === this.rippled ? QUAD[k] : colour), ...(faces === this.clear ? [alpha] : []));
         faces.bias.push(this.order * LAYER);
         faces.foot.push(foot);
-        faces.weave.push(this.weave);
+        faces.weave.push(colour.weave ?? 0);
       }
     }
     if (alpha > 0 && faces === this.clear) {

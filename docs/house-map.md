@@ -54,11 +54,21 @@ These keys are ours; Easy Floorplan does not know them.
 | Opening | `slit` | Width in cm that the outer brickwork leaves open; the rest of the window sits behind the bricks |
 | Furniture, wall, opening | `reveal` | Fades to `opacity` while the viewer is within 45 degrees of the direction `facing` `[x, y]`; only on the floor that is shown, never in Line art |
 | Wall | `cove` | Lowered part of the ceiling on the right side of the wall: `from`, `to`, `low` (height of its underside), `depth` and `lights`. It is drawn and hidden with its wall |
+| Wall | `columns` | Brick columns on its outside: `side` (`left` or `right`, as for `finishes`), `from` and `to` (plan coordinate along the wall). They are as high as the wall, and are lowered with it |
+| Furniture, area, model part, finish | `texture` | `brick`, `roof`, `planks`, `wood`, `concrete`, `tiles`, `herringbone`, `fabric` or `wallpaper`; see below |
 | Wall | `slopeWith` | `{"w2": "w1"}`: where this wall meets outer wall `w2`, it slopes down when `w1` is lowered instead |
 | Opening | `type: passage` | A gap without a door |
-| Wall | `finishes` | List of paint, tiles or wallpaper: `side` (`left` or `right` when going from the first point to the second, `start`, `end`), `color`, and optionally `from` and `to` (plan coordinate along the wall), `top` (height) and `wallpaper: true` for the woven pattern. Drawn stronger than the wall itself in the Normal style |
+| Wall | `finishes` | List of paint, tiles or wallpaper: `side` (`left` or `right` when going from the first point to the second, `start`, `end`), `color`, and optionally `from` and `to` (plan coordinate along the wall), `top` (height) and `texture`. Drawn stronger than the wall itself in the Normal style |
 
 A furniture `type` is a model name. A model has a `size` (`width`, `depth`, `height`) and `parts`: `box`, `cylinder`, `extrude` (a floor shape pulled up), `disc` and `profile` (upright shapes with a `y` range), or `repeat` with a `step`. Options per part: `position`, `color`, `alpha`, `taper` (size of the top relative to the bottom), `lean` (shift of the top), `concave` (needed for shapes with a dent), `plain` (front only, no lines), `hidden` (invisible but clickable). A part without a `color` takes the colour of the piece. A new model is a function in the module of its theme plus a line in `MODELS` in `models/__init__.py`. It gets a rectangle as its 2D symbol, unless `OUTLINES` in `models/symbols.py` has a better shape. The models of the card's own types (`chair`, `sofa`) keep the card's symbol.
+
+## Textures
+
+The textures are formulas in the shader (`DRESSING` in `view.js`), not pictures, so they stay sharp up close. They fade out when the pattern gets smaller than the pixels, and Line art and 2D do not have them.
+
+- Outer walls get `brick` and the roof gets `roof` by themselves. Everything in a colour of `WOODS` (`models/parts.py`) becomes `wood`, with the grain along its longest edge. The rest is set with the `texture` key.
+- Sizes: bricks 22 × 6.5 cm with their joint, roof tiles 20 cm wide, planks 20 × 130 cm running from the front to the back of the house, tiles 90 cm on walls and 60 cm on floors, herringbone 7 × 28 cm.
+- A new texture is a name at the end of `TEXTURES` in `sketch.js` and a function with its line in `dressed()`. The position in the list is the number the shader gets.
 
 ## Measurements
 
@@ -74,6 +84,7 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - Sizes and exact places of the devices: access points, gateway, HomeBase, thermostat, 3D printer, inverter, boiler, hot water tank and everything in the meter cupboard. They were placed from photos
 - Heights in the built-in cupboard in the den: ceiling 217 cm, shelf 166 cm, rod 156 cm
 - The candle in the living room (50 cm high, plate 40 cm wide), calculated from photos with its 55 cm table as the ruler
+- Sizes of the bricks, planks and tiles
 - Thickness of the gray pole at the stairs (9 cm) and height of the gray boards along the steps
 
 Things that look like mistakes but are right:

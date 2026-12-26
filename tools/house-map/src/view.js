@@ -3,7 +3,7 @@ import {
   OrthographicCamera, Plane, Raycaster, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { RAMP } from "./house.js";
-import { rgb } from "./sketch.js";
+import { DETAILS, rgb } from "./sketch.js";
 
 ColorManagement.enabled = false;
 
@@ -56,14 +56,104 @@ float grain(vec2 at) {
 }
 `;
 
-const WALLPAPER = `
+const DRESSING = `
 varying vec4 cloth;
-${NOISE}float wallpaper() {
-  vec2 at = vec2(cloth.x + cloth.y, cloth.z);
-  float near = clamp(1.3 - 1.4 * max(fwidth(at.x), fwidth(at.y)), 0.0, 1.0);
+${NOISE}float joint(float at, float size, float gap, float pixel) {
+  float wide = max(gap, pixel);
+  float edge = min(at, size - at);
+  float line = (1.0 - smoothstep(0.5 * (wide - pixel), 0.5 * (wide + pixel), edge)) * gap / wide;
+  return mix(line, gap / size, smoothstep(0.25, 0.6, pixel / size));
+}
+float wallpaper(vec2 at, float near) {
   float stains = grain(at * vec2(0.05, 0.035)) + 0.6 * grain(at * vec2(0.16, 0.11)) - 0.8;
   float threads = grain(at * vec2(1.1, 0.16)) + grain(at * vec2(0.3, 0.9)) - 1.0;
-  return 1.0 + cloth.w * (0.1 * stains + 0.13 * near * threads);
+  return 1.0 + 0.1 * stains + 0.13 * near * threads;
+}
+vec3 brick(vec3 base, vec2 at, vec2 pixel) {
+  float row = floor(at.y / 6.5);
+  float along = at.x / 22.0 + 0.5 * mod(row, 2.0);
+  vec2 cell = vec2(floor(along), row);
+  float lines = max(joint(fract(along) * 22.0, 22.0, 1.1, pixel.x), joint(fract(at.y / 6.5) * 6.5, 6.5, 1.1, pixel.y));
+  float near = 1.0 - smoothstep(0.35, 0.9, pixel.y / 6.5);
+  float tint = speck(cell) - 0.5;
+  vec3 clay = base * (1.0 + near * (0.3 * tint + 0.12 * (grain(at * 0.7) - 0.5)));
+  clay.r *= 1.0 + 0.1 * near * (speck(cell + 47.0) - 0.5);
+  return mix(clay, vec3(0.6, 0.55, 0.5), 0.6 * lines);
+}
+vec3 pantiles(vec3 base, float x, float course, float pixel) {
+  float near = 1.0 - smoothstep(0.2, 0.5, pixel / 20.0);
+  float across = fract(x / 20.0);
+  float bulge = smoothstep(0.0, 0.7, across) * (1.0 - smoothstep(0.86, 1.0, across));
+  return base * (1.0 + near * (0.4 * (bulge - 0.58) + 0.16 * (speck(vec2(floor(x / 20.0), course)) - 0.5)));
+}
+float veins(vec2 at, float near) {
+  float broad = grain(at * vec2(0.022, 0.28)) + 0.6 * grain(at * vec2(0.05, 0.7)) - 0.8;
+  float fine = grain(at * vec2(0.09, 1.9)) - 0.5;
+  return 0.16 * broad + 0.12 * near * fine;
+}
+vec3 planks(vec3 base, vec2 at, vec2 pixel) {
+  float row = floor(at.x / 20.0);
+  float along = at.y / 130.0 + speck(vec2(row, 3.0));
+  vec2 cell = vec2(floor(along), row);
+  float lines = max(joint(fract(at.x / 20.0) * 20.0, 20.0, 0.4, pixel.x), joint(fract(along) * 130.0, 130.0, 0.4, pixel.y));
+  float near = clamp(1.3 - 1.4 * pixel.x, 0.0, 1.0);
+  float tint = 0.17 * (speck(cell) - 0.5) * (1.0 - smoothstep(0.3, 0.6, pixel.x / 20.0));
+  return base * (1.0 + tint + veins(vec2(at.y, at.x) + 53.0 * cell, near)) * (1.0 - 0.5 * lines);
+}
+vec3 wood(vec3 base, vec3 spot, float direction, float near) {
+  float turn = direction * PI / 63.0;
+  vec2 along = vec2(cos(turn), sin(turn));
+  vec2 at = direction > 62.5 ? vec2(spot.z, spot.x + spot.y) : vec2(dot(spot.xy, along), dot(spot.xy, vec2(-along.y, along.x)) + spot.z);
+  return base * (1.0 + 0.8 * veins(at, near));
+}
+float clouds(vec2 at) {
+  return grain(at * 0.045) + 0.6 * grain(at * vec2(0.13, 0.1)) + 0.35 * grain(at * vec2(0.4, 0.3)) - 0.975;
+}
+vec3 tiles(vec3 base, vec2 at, vec2 pixel, float size) {
+  vec2 part = fract(at / size) * size;
+  float lines = max(joint(part.x, size, 0.5, pixel.x), joint(part.y, size, 0.5, pixel.y));
+  float tint = 0.06 * (speck(floor(at / size)) - 0.5);
+  return mix(base * (1.0 + tint + 0.13 * clouds(at + 31.0 * floor(at / size))), vec3(0.72, 0.71, 0.68), 0.55 * lines);
+}
+vec3 herringbone(vec3 base, vec2 at, vec2 pixel) {
+  vec2 turned = mat2(0.7071, 0.7071, -0.7071, 0.7071) * at / 7.0;
+  vec2 cell = floor(turned);
+  float place = mod(cell.x - cell.y, 8.0);
+  bool level = place < 4.0;
+  float along = level ? turned.x - cell.x + place : turned.y - cell.y + 7.0 - place;
+  float across = level ? fract(turned.y) : fract(turned.x);
+  float blur = max(pixel.x, pixel.y);
+  float lines = max(joint(along * 7.0, 28.0, 0.4, blur), joint(across * 7.0, 7.0, 0.4, blur));
+  vec2 id = level ? vec2(cell.x - place, cell.y) : vec2(cell.x, cell.y - 7.0 + place) + 91.0;
+  return mix(base * (1.0 + 0.3 * (speck(id) - 0.5)), vec3(0.62, 0.62, 0.6), 0.7 * lines);
+}
+float fabric(vec2 at, float near) {
+  return 1.0 + 0.09 * (grain(at * 0.09) + 0.6 * grain(at * 0.25) - 0.8) + 0.16 * near * (grain(at * vec2(1.7, 0.8)) + grain(at * vec2(0.8, 1.7)) - 1.0);
+}
+vec3 dressed(vec3 base) {
+  vec3 spot = cloth.xyz;
+  vec4 spread = vec4(spot, spot.x + spot.y);
+  vec4 across = dFdx(spread);
+  vec4 down = dFdy(spread);
+  vec4 pixels = sqrt(across * across + down * down);
+  vec3 facing = cross(across.xyz, down.xyz);
+  bool lying = abs(facing.z) > 0.7 * length(facing);
+  float code = cloth.w + 0.002;
+  int kind = int(code);
+  float detail = floor(fract(code) * ${DETAILS}.0);
+  if (kind == 0) return base;
+  vec2 at = lying ? spot.xy : vec2(spot.x + spot.y, spot.z);
+  vec2 pixel = max(lying ? pixels.xy : pixels.wz, vec2(1e-4));
+  float near = clamp(1.3 - 1.4 * max(pixel.x, pixel.y), 0.0, 1.0);
+  if (kind == 1) return base * wallpaper(at, near);
+  if (kind == 2) return lying ? base : brick(base, at, pixel);
+  if (kind == 3) return pantiles(base, spot.x, detail, max(pixels.x, 1e-4));
+  if (kind == 4) return planks(base, at, pixel);
+  if (kind == 5) return wood(base, spot, detail, near);
+  if (kind == 6) return base * (1.0 + 0.15 * clouds(at) + 0.06 * near * (grain(at * vec2(1.4, 0.25)) - 0.5));
+  if (kind == 7) return lying ? tiles(base, at, pixel, 60.0) : tiles(base, at - vec2(24.6, 0.0), pixel, 90.0);
+  if (kind == 8) return lying ? base : herringbone(base, at, pixel);
+  return base * fabric(at, near);
 }`;
 
 const RIPPLE_VERTEX = `
@@ -111,12 +201,12 @@ void main() {
 const layered = (material, crop, ramps) => Object.assign(material, {
   onBeforeCompile(shader) {
     shader.vertexShader = shader.vertexShader
-      .replace("void main() {", "attribute float bias; attribute float weave; varying vec4 cloth;\nvoid main() {\ncloth = vec4(position, weave);")
-      .replace("#include <project_vertex>", "#include <project_vertex>\ngl_Position.z -= bias;");
+      .replace("void main() {", "attribute float bias; attribute float weave; varying vec4 cloth;\nvoid main() {")
+      .replace("#include <project_vertex>", "#include <project_vertex>\ngl_Position.z -= bias;\ncloth = vec4(transformed, weave);");
     if (material.isMeshLambertMaterial) {
       shader.fragmentShader = shader.fragmentShader
-        .replace("void main() {", `${WALLPAPER}\nvoid main() {`)
-        .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= wallpaper();");
+        .replace("void main() {", `${DRESSING}\nvoid main() {`)
+        .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = dressed(diffuseColor.rgb);");
     }
     if (!crop) return;
     shader.uniforms.crop = crop;
