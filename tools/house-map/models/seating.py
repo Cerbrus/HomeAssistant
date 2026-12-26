@@ -1,18 +1,22 @@
 import math
 
-from .parts import box, model
+from .parts import box, model, soft
 
 
 def sofa():
+    w, d, arm = 225, 96, 25
+    seat = (w - 2 * arm) / 2
     parts = [
-        {"box": [163.2, 69.12, 22], "position": [3.4, 1.44, 8]},
-        {"box": [170, 12.24, 50], "position": [0, 0, 30]},
-        {"box": [20.4, 59.76, 32], "position": [0, 12.24, 30]},
-        {"box": [20.4, 59.76, 32], "position": [149.6, 12.24, 30]},
-        {"box": [61.2, 56.88, 14], "position": [22.1, 12.96, 30]},
-        {"box": [61.2, 56.88, 14], "position": [86.7, 12.96, 30]},
+        soft(1, 4, 2, w - 2, d - 6, 28, [5, 5, 4]),
+        soft(0, 0, 2, w, 24, 68, [9, 9, 9]),
+        *[soft(x, 3, 2, arm, d - 4, 58, [9, 9, 9]) for x in (0, w - arm)],
     ]
-    return model(170, 72, 80, parts)
+    for x in (arm - 0.5, arm + seat - 0.5):
+        parts += [
+            soft(x, 21, 27, seat + 1, d - 22, 19, [8, 8, 8], bulge=2.5),
+            soft(x, 19, 42, seat + 1, 24, 36, [11, 11, 11], bulge=2, lean=[0, -8]),
+        ]
+    return model(w, d, 80, parts)
 
 
 def chair_leg(x, y):
@@ -45,17 +49,23 @@ def chair():
 
 
 def director():
-    wood, canvas = "#b98a55", "#d8d0c0"
-    parts = [box(x, y, 0, 3, 3, 62, wood) for x in (0, 53) for y in (4, 42)]
-    parts += [box(x, 0, 62, 5, 48, 2.5, wood) for x in (-1, 52)]
-    parts += [box(x, 0, 2, 3, 48, 3, wood) for x in (0, 53)]
+    wood, canvas = "#b98a55", "#ded6c4"
+    w, d, seat, arm = 56, 48, 43, 62
+    parts = [box(x, 1, 0, 3.5, d - 2, 3.5, wood) for x in (2, w - 5.5)]
+    parts += [box(x, 1, seat, 3.5, d - 6, 3, wood) for x in (2, w - 5.5)]
+    for y in (7, 35):
+        parts += [
+            box(2, y, 3.5, 4, 2, seat - 3.5, wood, lean=[w - 8, 0]),
+            box(w - 6, y + 2.2, 3.5, 4, 2, seat - 3.5, wood, lean=[8 - w, 0]),
+        ]
+    for x in (2.5, w - 5):
+        parts += [box(x, 36, seat + 3, 2.5, 3, arm - seat - 3, wood), box(x, 3, seat + 3, 2.5, 3, 88 - seat - 3, wood)]
+    parts += [box(x, 1, arm, 6, d - 4, 2.2, wood) for x in (0, w - 6)]
     parts += [
-        box(3, 4, 44, 50, 40, 2, canvas),
-        box(0, 2, 62, 3, 3, 28, wood),
-        box(53, 2, 62, 3, 3, 28, wood),
-        box(2, 2, 72, 52, 2, 17, canvas),
+        box(3, 5, seat + 1, w - 6, d - 13, 2.4, canvas, texture="fabric"),
+        box(1.8, 2.4, 69, w - 3.6, 4.2, 17, canvas, texture="fabric"),
     ]
-    return model(56, 48, 90, parts)
+    return model(w, d, 88, parts)
 
 
 def office_chair():

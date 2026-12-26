@@ -12,7 +12,7 @@ def office_desk():
             "color": BEECH,
             "concave": True,
         },
-        box(seam + 0.3, 0, 71, w - seam - 0.3, d, 3, BEECH),
+        box(seam + 0.3, 0, 71, w - seam - 0.3, d, 3, BEECH, grain=0),
     ]
     for x in (8, w - 14):
         parts += [box(x, 34, 5, 6, 8, 66, metal), box(x - 1, 6, 2, 8, d - 18, 3.5, metal)]

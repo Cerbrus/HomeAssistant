@@ -10,6 +10,15 @@ def round_box(w, d, h, r, z=0, color=WHITE, **more):
     return {"extrude": {"polygon": shape, "height": h}, "position": [0, 0, z], "color": color, **more}
 
 
+def rounded_square(w, d, r):
+    corners = ((w - r, d - r, 0), (r, d - r, 90), (r, r, 180), (w - r, r, 270))
+    return [
+        [round(x + r * cos(radians(start + 18 * i)), 2), round(y + r * sin(radians(start + 18 * i)), 2)]
+        for x, y, start in corners
+        for i in range(6)
+    ]
+
+
 def round_part(x, y, z, r, h, color, taper=1):
     return {
         "cylinder": {"radius": r, "height": h},
@@ -73,6 +82,32 @@ def modem_gateway():
             *vents,
         ],
     )
+
+
+def ics_2000():
+    w, d, black = 12.7, 12.6, "#1d1e20"
+    rounded = lambda inset, z, h, color: {
+        "extrude": {"polygon": rounded_square(w - 2 * inset, d - 2 * inset, 2.4), "height": h},
+        "position": [inset, inset, z],
+        "color": color,
+    }
+    ring = lambda size, z, color: {
+        "extrude": {"polygon": rounded_square(size, size, 1.1), "height": 0.08},
+        "position": [(w - size) / 2, (d - size) / 2, z],
+        "color": color,
+    }
+    parts = [rounded(0, 0, 3, black), rounded(0.2, 3, 0.2, "#3a3c40"), rounded(0.4, 3.2, 0.1, black)]
+    parts += [ring(4.2, 3.3, "#7be08a"), ring(3.5, 3.38, black)]
+    parts += [
+        box(x, -0.05, 0.7, wide, 0.1, 1.4, color)
+        for x, wide, color in (
+            (3.4, 1.6, "#c9a64a"),
+            (5.4, 1.4, "#0c0d0e"),
+            (7.2, 0.6, "#c3c8cd"),
+            (8.1, 0.6, "#c3c8cd"),
+        )
+    ]
+    return model(w, d, 3.46, parts)
 
 
 def home_base():

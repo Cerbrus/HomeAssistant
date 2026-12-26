@@ -1,5 +1,6 @@
 from . import (
     bathroom,
+    bedroom,
     candle,
     decoration,
     devices,
@@ -17,6 +18,7 @@ from .symbols import symbols
 
 MODELS = {
     "access-point": devices.access_point(),
+    "bed": bedroom.bed(),
     "bedside": storage.bedside(),
     "boiler-cabinet": devices.boiler_cabinet(),
     "boiler-cabinet-doors": kitchen.boiler_cabinet_doors(),
@@ -42,6 +44,7 @@ MODELS = {
     "hat-leather": decoration.leather_hat(),
     "highland-cow": decoration.highland_cow(),
     "home-base": devices.home_base(),
+    "ics-2000": devices.ics_2000(),
     "inverter": devices.inverter(),
     "keyboard": office.keyboard(),
     "kitchen-radiator": heating.kitchen_radiator(),
@@ -91,10 +94,11 @@ MODELS = {
     "wall-rack": storage.wall_rack(),
     "wall-tap": bathroom.wall_tap(),
     "wall-toilet": bathroom.wall_toilet(),
+    "winding": stairs.winding(),
 }
 for made in MODELS.values():
     for part in made["parts"]:
         wooden = part.get("part", part)
         if wooden.get("color") in WOODS:
-            wooden["texture"] = "wood"
+            wooden["texture"] = WOODS[wooden["color"]]
 SYMBOLS = symbols(MODELS)

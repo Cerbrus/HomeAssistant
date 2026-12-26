@@ -55,7 +55,13 @@ These keys are ours; Easy Floorplan does not know them.
 | Furniture, wall, opening | `reveal` | Fades to `opacity` while the viewer is within 45 degrees of the direction `facing` `[x, y]`; only on the floor that is shown, never in Line art |
 | Wall | `cove` | Lowered part of the ceiling on the right side of the wall: `from`, `to`, `low` (height of its underside), `depth` and `lights`. It is drawn and hidden with its wall |
 | Wall | `columns` | Brick columns on its outside: `side` (`left` or `right`, as for `finishes`), `from` and `to` (plan coordinate along the wall). They are as high as the wall, and are lowered with it |
-| Furniture, area, model part, finish | `texture` | `brick`, `roof`, `planks`, `wood`, `concrete`, `tiles`, `herringbone`, `fabric` or `wallpaper`; see below |
+| Wall | `brick` | Colour of its bricks when they differ from the house, as on the extension |
+| Opening | `hammered` | `true`: a window with bumpy glass, as in the bathroom and the toilet |
+| Opening | `lining` | Closes a part of the window on the inside: `from`, `to`, `color` and `texture`. The front window upstairs runs on behind the shower wall |
+| Model part | `soft` | A cushion of `[width, depth, height]` with `round` (radius per direction), and optionally `bulge` and `folds` in cm. Made with `soft()` in `models/parts.py` |
+| Model part | `grain` | Direction of the wood grain in degrees, `0` along the width of the model |
+| Model part | `mirror` | `true` on a `panel()`: reflects the room |
+| Furniture, area, model part, finish | `texture` | `brick`, `roof`, `planks`, `wood`, `birch` (wood with a soft grain), `concrete`, `tiles`, `herringbone`, `fabric`, `cladding` (upright boards), `bitumen` or `wallpaper`; see below |
 | Wall | `slopeWith` | `{"w2": "w1"}`: where this wall meets outer wall `w2`, it slopes down when `w1` is lowered instead |
 | Opening | `type: passage` | A gap without a door |
 | Wall | `finishes` | List of paint, tiles or wallpaper: `side` (`left` or `right` when going from the first point to the second, `start`, `end`), `color`, and optionally `from` and `to` (plan coordinate along the wall), `top` (height) and `texture`. Drawn stronger than the wall itself in the Normal style |
@@ -66,9 +72,13 @@ A furniture `type` is a model name. A model has a `size` (`width`, `depth`, `hei
 
 The textures are formulas in the shader (`DRESSING` in `view.js`), not pictures, so they stay sharp up close. They fade out when the pattern gets smaller than the pixels, and Line art and 2D do not have them.
 
-- Outer walls get `brick` and the roof gets `roof` by themselves. Everything in a colour of `WOODS` (`models/parts.py`) becomes `wood`, with the grain along its longest edge. The rest is set with the `texture` key.
-- Sizes: bricks 22 × 6.5 cm with their joint, roof tiles 20 cm wide, planks 20 × 130 cm running from the front to the back of the house, tiles 90 cm on walls and 60 cm on floors, herringbone 7 × 28 cm.
+- Outer walls get `brick` and the roof gets `roof` by themselves. Everything in a colour of `WOODS` (`models/parts.py`) gets the wood texture named there, with the grain along its longest edge unless the part has a `grain`. The rest is set with the `texture` key.
+- Sizes: bricks 22 × 6.5 cm with their joint, roof tiles 20 cm wide, planks 20 × 130 cm running from the front to the back of the house, tiles 90 cm, herringbone 7 × 28 cm, boards of the green panel 14.6 cm.
 - A new texture is a name at the end of `TEXTURES` in `sketch.js` and a function with its line in `dressed()`. The position in the list is the number the shader gets.
+
+## Mirror
+
+`reflect()` in `view.js` draws the scene a second time, flipped in the plane of the mirror, into a picture the size of the mirror. It only happens for the floor that is shown, when the mirror faces the viewer and is larger than a few pixels. Patterned glass is left out of the reflection, and Line art has no mirror.
 
 ## Measurements
 

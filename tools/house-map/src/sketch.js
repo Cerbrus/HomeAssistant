@@ -16,9 +16,9 @@ export function rgb(css) {
   return colours.get(css);
 }
 
-const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric"];
+const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered"];
 export const DETAILS = 64;
-export const textured = (colour, name = "plain", detail = 0) => Object.assign([...colour], { weave: TEXTURES.indexOf(name) + detail / DETAILS });
+export const textured = (colour, name, detail = 0) => Object.assign([...colour], { weave: TEXTURES.indexOf(name || "plain") + detail / DETAILS });
 
 const minus = (a, b) => a.map((v, k) => v - b[k]);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -66,6 +66,7 @@ export class Sketch {
     this.main = this.opaque;
     this.edges = [];
     this.picks = [];
+    this.mirrors = [];
     this.tone = PLAIN;
     this.order = 0;
     this.base = 0;
@@ -78,6 +79,7 @@ export class Sketch {
     this.front.append(other.front, this.order);
     for (const value of other.edges) this.edges.push(value);
     this.picks.push(...other.picks);
+    this.mirrors.push(...other.mirrors.map((mirror) => ({ ...mirror, bias: mirror.bias + this.order * LAYER })));
     this.order += other.order;
   }
 
@@ -168,6 +170,38 @@ export class Sketch {
       if (lining) this.face(side, normals[i].map((n) => -n), lining, alpha);
     });
     this.foot = undefined;
+  }
+
+  mesh(points, quads, colour) {
+    this.order++;
+    const raised = points.map((p) => this.raised(p));
+    const foot = Math.min(...raised.map((p) => p[2]));
+    const normals = quads.map(([a, b, c, d]) => unit(cross(minus(points[c], points[a]), minus(points[d], points[b]))));
+    const smooth = points.map(() => [0, 0, 0]);
+    quads.forEach((quad, i) => quad.forEach((k) => { smooth[k] = smooth[k].map((v, axis) => v + normals[i][axis]); }));
+    const sides = new Map();
+    quads.forEach((quad, i) => {
+      for (const k of [0, 1, 2, 0, 2, 3].map((corner) => quad[corner])) {
+        this.caught?.push(...raised[k]);
+        this.main.position.push(...raised[k]);
+        this.main.normal.push(...unit(smooth[k]));
+        this.main.color.push(...colour);
+        this.main.bias.push(this.order * LAYER);
+        this.main.foot.push(foot);
+        this.main.weave.push(colour.weave ?? 0);
+      }
+      quad.forEach((from, k) => {
+        const to = quad[(k + 1) % 4];
+        const other = sides.get(`${to} ${from}`);
+        if (other) this.edge(points[from], points[to], other, normals[i]);
+        else sides.set(`${from} ${to}`, normals[i]);
+      });
+    });
+  }
+
+  mirror(corners, normal) {
+    this.order++;
+    this.mirrors.push({ corners: corners.map((p) => this.raised(p)), normal, bias: this.order * LAYER });
   }
 
   prism(base, z0, z1, colour, alpha = 1, lines = true) {

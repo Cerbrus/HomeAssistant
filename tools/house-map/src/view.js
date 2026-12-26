@@ -1,6 +1,6 @@
 import {
-  ColorManagement, DirectionalLight, DoubleSide, FramebufferTexture, Group, HemisphereLight, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NoBlending,
-  OrthographicCamera, Plane, Raycaster, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer,
+  BufferGeometry, Color, ColorManagement, DirectionalLight, DoubleSide, Float32BufferAttribute, FramebufferTexture, Group, HemisphereLight, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NoBlending,
+  OrthographicCamera, Plane, Raycaster, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from "three";
 import { RAMP } from "./house.js";
 import { DETAILS, rgb } from "./sketch.js";
@@ -97,23 +97,24 @@ vec3 planks(vec3 base, vec2 at, vec2 pixel) {
   vec2 cell = vec2(floor(along), row);
   float lines = max(joint(fract(at.x / 20.0) * 20.0, 20.0, 0.4, pixel.x), joint(fract(along) * 130.0, 130.0, 0.4, pixel.y));
   float near = clamp(1.3 - 1.4 * pixel.x, 0.0, 1.0);
-  float tint = 0.17 * (speck(cell) - 0.5) * (1.0 - smoothstep(0.3, 0.6, pixel.x / 20.0));
-  return base * (1.0 + tint + veins(vec2(at.y, at.x) + 53.0 * cell, near)) * (1.0 - 0.5 * lines);
+  float tint = 0.1 * (speck(cell) - 0.5) * (1.0 - smoothstep(0.3, 0.6, pixel.x / 20.0));
+  return base * (1.0 + tint + 0.55 * veins(vec2(at.y, at.x) + 53.0 * cell, near)) * (1.0 - 0.24 * lines);
 }
-vec3 wood(vec3 base, vec3 spot, float direction, float near) {
+vec3 wood(vec3 base, vec3 spot, float direction, float near, float strength) {
   float turn = direction * PI / 63.0;
   vec2 along = vec2(cos(turn), sin(turn));
   vec2 at = direction > 62.5 ? vec2(spot.z, spot.x + spot.y) : vec2(dot(spot.xy, along), dot(spot.xy, vec2(-along.y, along.x)) + spot.z);
-  return base * (1.0 + 0.8 * veins(at, near));
+  return base * (1.0 + strength * veins(at, near));
 }
 float clouds(vec2 at) {
   return grain(at * 0.045) + 0.6 * grain(at * vec2(0.13, 0.1)) + 0.35 * grain(at * vec2(0.4, 0.3)) - 0.975;
 }
-vec3 tiles(vec3 base, vec2 at, vec2 pixel, float size) {
+vec3 tiles(vec3 base, vec2 at, vec2 pixel, vec3 grout) {
+  float size = 90.0;
   vec2 part = fract(at / size) * size;
   float lines = max(joint(part.x, size, 0.5, pixel.x), joint(part.y, size, 0.5, pixel.y));
   float tint = 0.06 * (speck(floor(at / size)) - 0.5);
-  return mix(base * (1.0 + tint + 0.13 * clouds(at + 31.0 * floor(at / size))), vec3(0.72, 0.71, 0.68), 0.55 * lines);
+  return mix(base * (1.0 + tint + 0.13 * clouds(at + 31.0 * floor(at / size))), grout, 0.55 * lines);
 }
 vec3 herringbone(vec3 base, vec2 at, vec2 pixel) {
   vec2 turned = mat2(0.7071, 0.7071, -0.7071, 0.7071) * at / 7.0;
@@ -128,7 +129,19 @@ vec3 herringbone(vec3 base, vec2 at, vec2 pixel) {
   return mix(base * (1.0 + 0.3 * (speck(id) - 0.5)), vec3(0.62, 0.62, 0.6), 0.7 * lines);
 }
 float fabric(vec2 at, float near) {
-  return 1.0 + 0.09 * (grain(at * 0.09) + 0.6 * grain(at * 0.25) - 0.8) + 0.16 * near * (grain(at * vec2(1.7, 0.8)) + grain(at * vec2(0.8, 1.7)) - 1.0);
+  return 1.0 + 0.05 * (grain(at * 0.07) + 0.6 * grain(at * 0.2) - 0.8) + 0.05 * near * (grain(at * vec2(1.7, 0.8)) + grain(at * vec2(0.8, 1.7)) - 1.0);
+}
+vec3 cladding(vec3 base, float x, float pixel) {
+  float board = (x - 46.0) / 14.6;
+  float line = joint(fract(board) * 14.6, 14.6, 1.3, pixel);
+  return base * (1.0 + 0.14 * (speck(vec2(floor(board), 5.0)) - 0.5)) * (1.0 - 0.6 * line);
+}
+vec3 bitumen(vec3 base, vec2 at, vec2 pixel) {
+  float blur = max(pixel.x, pixel.y);
+  float fine = (speck(floor(at * 2.5)) - 0.5) * (1.0 - smoothstep(0.3, 0.7, blur));
+  float coarse = (speck(floor(at * 0.8) + 19.0) - 0.5) * (1.0 - smoothstep(0.8, 2.0, blur));
+  float seam = joint(fract(at.x / 100.0) * 100.0, 100.0, 1.2, pixel.x);
+  return base * (1.0 + 0.5 * fine + 0.28 * coarse + 0.1 * clouds(at * 0.5)) * (1.0 - 0.4 * seam);
 }
 vec3 dressed(vec3 base) {
   vec3 spot = cloth.xyz;
@@ -149,18 +162,22 @@ vec3 dressed(vec3 base) {
   if (kind == 2) return lying ? base : brick(base, at, pixel);
   if (kind == 3) return pantiles(base, spot.x, detail, max(pixels.x, 1e-4));
   if (kind == 4) return planks(base, at, pixel);
-  if (kind == 5) return wood(base, spot, detail, near);
+  if (kind == 5) return wood(base, spot, detail, near, 0.65);
   if (kind == 6) return base * (1.0 + 0.15 * clouds(at) + 0.06 * near * (grain(at * vec2(1.4, 0.25)) - 0.5));
-  if (kind == 7) return lying ? tiles(base, at, pixel, 60.0) : tiles(base, at - vec2(24.6, 0.0), pixel, 90.0);
+  if (kind == 7) return lying ? tiles(base, at, pixel, base * 0.7) : tiles(base, at - vec2(24.6, 0.0), pixel, vec3(0.72, 0.71, 0.68));
   if (kind == 8) return lying ? base : herringbone(base, at, pixel);
+  if (kind == 10) return cladding(base, spot.x, max(pixels.x, 1e-4));
+  if (kind == 11) return wood(base, spot, detail, near, 0.22);
+  if (kind == 12) return lying ? bitumen(base, at, pixel) : base;
   return base * fabric(at, near);
 }`;
 
 const RIPPLE_VERTEX = `
-attribute float bias; attribute float foot;
+attribute float bias; attribute float foot; attribute float weave;
 uniform float crop;
-varying vec3 spot; varying vec2 part;
+varying vec3 spot; varying vec2 part; varying float hammered;
 void main() {
+  hammered = step(0.5, weave);
   spot = position;
   part = color.xy;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, min(position.z, crop), 1.0);
@@ -169,7 +186,7 @@ void main() {
 }`;
 const RIPPLE_FRAGMENT = `
 uniform sampler2D behind; uniform vec2 size; uniform float scale;
-varying vec3 spot; varying vec2 part;
+varying vec3 spot; varying vec2 part; varying float hammered;
 ${NOISE}vec2 strokes(vec2 at) {
   vec2 one = mat2(0.83, 0.56, -0.56, 0.83) * at;
   vec2 two = mat2(0.42, -0.91, 0.91, 0.42) * at;
@@ -179,11 +196,14 @@ ${NOISE}vec2 strokes(vec2 at) {
 }
 float relief(vec2 at, vec2 kept) {
   vec2 phase = strokes(at);
-  return kept.x * sin(phase.x) * (0.35 + 0.65 * grain(at * 0.16 + 3.0)) + kept.y * 0.2 * sin(phase.y) * grain(at * 0.25 + 17.0);
+  float dents = kept.x * (1.3 * grain(at * 0.75) + 0.6 * grain(at * 1.6 + 17.0));
+  float waves = kept.x * sin(phase.x) * (0.35 + 0.65 * grain(at * 0.16 + 3.0)) + kept.y * 0.2 * sin(phase.y) * grain(at * 0.25 + 17.0);
+  return hammered > 0.5 ? dents : waves;
 }
 void main() {
   vec2 at = vec2(spot.x + spot.y, spot.z);
   vec2 kept = 1.0 - smoothstep(vec2(0.5), vec2(1.7), fwidth(strokes(at)));
+  if (hammered > 0.5) kept = vec2(1.0 - smoothstep(0.4, 1.2, max(fwidth(at.x), fwidth(at.y))));
   float rise = relief(at, kept);
   vec2 slope = vec2(relief(at + vec2(0.3, 0.0), kept) - rise, relief(at + vec2(0.0, 0.3), kept) - rise) / 0.3;
   slope /= max(1.0, length(slope) / 1.6);
@@ -197,6 +217,18 @@ void main() {
   float shine = clamp(0.1 * (slope.x + slope.y), -0.12, 0.18);
   gl_FragColor = vec4(clamp(mixed.rgb + shine * mixed.a, 0.0, 1.0), mixed.a);
 }`;
+
+const MIRROR_VERTEX = `
+uniform float bias;
+void main() {
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_Position.z -= bias;
+}`;
+const MIRROR_FRAGMENT = `
+uniform sampler2D seen; uniform vec4 frame;
+void main() { gl_FragColor = vec4(texture2D(seen, (gl_FragCoord.xy - frame.xy) / frame.zw).rgb * 0.93 + 0.03, 1.0); }`;
+const MIRROR_STEP = 64;
+const SMALLEST_MIRROR = 8;
 
 const layered = (material, crop, ramps) => Object.assign(material, {
   onBeforeCompile(shader) {
@@ -259,6 +291,7 @@ export class View {
     this.picks = this.group();
     this.shell = new Group();
     this.walls = [];
+    this.mirrors = [];
     this.scene = new Scene().add(this.side, new DirectionalLight(0xffffff, TOP_LIGHT * Math.PI), this.house);
   }
 
@@ -271,6 +304,60 @@ export class View {
 
   ripple(crop) {
     return new ShaderMaterial({ vertexShader: RIPPLE_VERTEX, fragmentShader: RIPPLE_FRAGMENT, vertexColors: true, transparent: true, blending: NoBlending, uniforms: { crop, behind: this.behind, size: this.canvasSize, scale: this.pixels } });
+  }
+
+  mirror({ corners, normal, bias }) {
+    const geometry = new BufferGeometry().setAttribute("position", new Float32BufferAttribute([0, 1, 2, 0, 2, 3].flatMap((k) => corners[k]), 3));
+    const target = new WebGLRenderTarget(MIRROR_STEP, MIRROR_STEP, { samples: 4 });
+    const material = new ShaderMaterial({ vertexShader: MIRROR_VERTEX, fragmentShader: MIRROR_FRAGMENT, side: DoubleSide, uniforms: { bias: { value: bias }, seen: { value: target.texture }, frame: { value: new Vector4() } } });
+    return { corners, normal, target, material, mesh: drawn(geometry, material, 0) };
+  }
+
+  reflect({ corners, normal, target, material, mesh }, paper) {
+    const { renderer, camera, house, side } = this;
+    const { width, height } = renderer.domElement;
+    const spots = corners.map((corner) => this.project(corner).map((v) => v * devicePixelRatio));
+    const [left, top] = [0, 1].map((k) => Math.max(0, Math.floor(Math.min(...spots.map((spot) => spot[k])))));
+    const [right, bottom] = [width, height].map((most, k) => Math.min(most, Math.ceil(Math.max(...spots.map((spot) => spot[k])))));
+    mesh.visible = normal[0] * this.ray[0] + normal[1] * this.ray[1] > 0.02 && Math.min(right - left, bottom - top) >= SMALLEST_MIRROR;
+    if (!mesh.visible) return;
+    const [w, h] = [right - left, bottom - top].map((size) => Math.ceil(size / MIRROR_STEP) * MIRROR_STEP);
+    if (target.width !== w || target.height !== h) target.setSize(w, h);
+    material.uniforms.frame.value.set(left, height - top - h, w, h);
+
+    const facing = world(normal);
+    const plane = new Plane().setFromNormalAndCoplanarPoint(facing, world(corners[0]));
+    const [x, y, z] = facing.toArray();
+    const flip = new Matrix4().set(
+      1 - 2 * x * x, -2 * x * y, -2 * x * z, -2 * x * plane.constant,
+      -2 * x * y, 1 - 2 * y * y, -2 * y * z, -2 * y * plane.constant,
+      -2 * x * z, -2 * y * z, 1 - 2 * z * z, -2 * z * plane.constant,
+      0, 0, 0, 1,
+    );
+    camera.setViewOffset(width, height, left, top, w, h);
+    const beyond = plane.clone().negate().applyMatrix4(camera.matrixWorldInverse);
+    const clip = new Vector4(...beyond.normal.toArray(), beyond.constant);
+    const far = new Vector4(Math.sign(clip.x), Math.sign(clip.y), 1, 1).applyMatrix4(camera.projectionMatrixInverse);
+    clip.multiplyScalar(2 / clip.dot(far));
+    const { elements } = camera.projectionMatrix;
+    [elements[2], elements[6], elements[10], elements[14]] = [clip.x, clip.y, clip.z, clip.w - 1];
+
+    const hidden = [mesh, ...this.wavies].filter(({ visible }) => visible);
+    for (const other of hidden) other.visible = false;
+    const light = side.position.clone();
+    side.position.reflect(facing);
+    house.matrix.premultiply(flip);
+    house.matrixWorldNeedsUpdate = true;
+    renderer.setClearColor(new Color(...rgb(paper)), 1);
+    renderer.setRenderTarget(target);
+    renderer.render(this.scene, camera);
+    renderer.setRenderTarget(null);
+    renderer.setClearColor(0, 0);
+    house.matrix.copy(PLAN);
+    house.matrixWorldNeedsUpdate = true;
+    side.position.copy(light);
+    for (const other of hidden) other.visible = true;
+    camera.clearViewOffset();
   }
 
   rippled(sketch, material) {
@@ -294,6 +381,8 @@ export class View {
     for (const { geometry } of [this.opaque, this.clear, this.wavy, this.handles, this.lines, ...this.shell.children, ...(this.veils ?? []).flatMap(({ meshes }) => meshes), ...this.picks.children].filter(Boolean)) geometry.dispose();
     for (const { materials } of this.walls) Object.values(materials).forEach((material) => material.dispose());
     for (const { faded } of this.veils ?? []) faded.forEach((material) => material.dispose());
+    for (const { mesh, material, target } of this.mirrors) [mesh.geometry, material, target].forEach((made) => made.dispose());
+    this.mirrors = sketch.mirrors.map((mirror) => this.mirror(mirror));
     this.reach = (radius + tall) * 3;
     this.centres = sketch.clear.centres;
     this.order = undefined;
@@ -320,10 +409,11 @@ export class View {
       const mask = wall.reveal && drawn(body.geometry, materials.mask, 3);
       return { ...wall, crop, low: ramps?.low, materials, parts, meshes: [...parts.map(([mesh]) => mesh), ...(mask ? [mask] : [])], shown: 1, faded: [materials.faded, materials.clear], body, mask, whole: materials.whole };
     });
+    this.wavies = [this.wavy, ...this.walls.flatMap(({ parts }) => parts.filter(([, part]) => part === "rippled").map(([mesh]) => mesh))];
     this.settled = false;
     this.begun = false;
     this.shell.clear().add(...this.walls.flatMap(({ meshes }) => meshes));
-    this.house.clear().add(this.opaque, this.clear, this.wavy, this.handles, this.lines, this.shell, ...this.veils.flatMap(({ meshes }) => meshes));
+    this.house.clear().add(this.opaque, this.clear, this.wavy, this.handles, this.lines, this.shell, ...this.mirrors.map(({ mesh }) => mesh), ...this.veils.flatMap(({ meshes }) => meshes));
     this.picks.clear().add(...sketch.picks.map(({ geometry, ...pick }) => Object.assign(new Mesh(geometry), { userData: pick })));
     this.picks.updateMatrixWorld(true);
   }
@@ -436,6 +526,10 @@ export class View {
       this.canvasSize.value.set(pw, ph);
     }
     this.pixels.value = pw / (this.camera.right - this.camera.left);
+    for (const mirror of this.mirrors) {
+      if (lineArt) mirror.mesh.visible = false;
+      else this.reflect(mirror, paper);
+    }
     this.copied = false;
     renderer.render(this.scene, this.camera);
     return fading || cutting;

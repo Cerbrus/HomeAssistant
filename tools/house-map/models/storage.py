@@ -1,4 +1,4 @@
-from .parts import BIRCH, OAK, OAK_SHELF, OFF_WHITE, STEEL, box, model
+from .parts import BIRCH, OAK, OAK_SHELF, OFF_WHITE, STEEL, box, model, panel
 
 
 def bookcase():
@@ -90,8 +90,9 @@ def wall_basket():
     parts += [box(x, 0, z, t, d, t, STEEL) for x in (0, w - t) for z in (0, 26, h - t)]
     parts += [
         box(t, t, 1, w - 2 * t, d - 2 * t, 1.5, OAK),
-        box(t, t, 26.5, w - 2 * t, d - 2 * t, 1.2, "#a8cfc6"),
+        box(t, t, 26.5, w - 2 * t, d - 2 * t, 1.5, OAK),
         box(t, t, h - 2, w - 2 * t, d - 2 * t, 1.5, OAK),
+        {**panel(t, 28.5, w - 2 * t, h - 31, 1.2, "#aab3b8"), "mirror": True},
     ]
     return model(w, d, h, parts)
 

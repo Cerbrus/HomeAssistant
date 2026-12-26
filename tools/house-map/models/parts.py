@@ -1,12 +1,26 @@
 BLACK, STEEL = "#17181b", "#1f2023"
 OAK, OAK_SHELF = "#c79f6b", "#c4986a"
 BIRCH, OFF_WHITE = "#d9c79c", "#eceef0"
-BEECH, STAIR_WOOD, VANITY = "#cf9a5c", "#c2a27a", "#b9803f"
-WOODS = {OAK, OAK_SHELF, BIRCH, BEECH, STAIR_WOOD, VANITY, "#b98a55", "#c79a5f", "#d3ab74"}
+BEECH, STAIR_WOOD, VANITY = "#cf9a5c", "#a68c6a", "#b9803f"
+WOODS = {
+    BIRCH: "birch",
+    **dict.fromkeys((OAK, OAK_SHELF, BEECH, STAIR_WOOD, VANITY, "#b98a55", "#c79a5f", "#d3ab74"), "wood"),
+}
 
 
 def box(x, y, z, w, d, h, color=None, **more):
     return {"box": [w, d, h], "position": [x, y, z], **({"color": color} if color else {}), **more}
+
+
+def soft(x, y, z, w, d, h, rounding, color=None, **more):
+    return {
+        "soft": [w, d, h],
+        "round": rounding,
+        "position": [x, y, z],
+        "texture": "fabric",
+        **({"color": color} if color else {}),
+        **more,
+    }
 
 
 def disc(x, z, r, y0, y1, color, taper=1):

@@ -27,6 +27,50 @@ export const inside = (points, x, y) => points.reduce((odd, p, i) => {
 
 const circle = (r) => Array.from({ length: 28 }, (_, i) => [r + r * Math.cos((i * Math.PI) / 14), r + r * Math.sin((i * Math.PI) / 14)]);
 
+const ROUNDING = [0, 0.35, 0.7, 1];
+const FOLD_STEP = 7;
+const SMOOTH_STEP = 26;
+
+const wrinkles = (x, y) => 0.5 * Math.sin(x * 0.085 + 1.8 * Math.sin(y * 0.045)) + 0.35 * Math.sin(y * 0.11 + 2.1 * Math.sin(x * 0.05 + 1)) + 0.15 * Math.sin((x - y) * 0.21 + 0.6);
+
+function cushion({ soft, round, bulge = 0, folds = 0, lean = [0, 0] }, at) {
+  const half = soft.map((size) => size / 2);
+  const curve = round.map((size, k) => Math.min(size, half[k]));
+  const inner = half.map((size, k) => size - curve[k]);
+  const stops = half.map((size, k) => {
+    const corner = ROUNDING.map((part) => size - curve[k] * part);
+    const parts = Math.max(1, Math.ceil((2 * inner[k]) / (folds ? FOLD_STEP : SMOOTH_STEP)));
+    const middle = Array.from({ length: parts - 1 }, (_, i) => -inner[k] + (2 * inner[k] * (i + 1)) / parts);
+    return [...new Set([...corner.map((v) => -v), ...middle, ...corner.reverse()])];
+  });
+  const points = [];
+  const known = new Map();
+  const point = (spot) => {
+    const key = spot.map((v) => v.toFixed(3)).join(" ");
+    if (known.has(key)) return known.get(key);
+    const core = spot.map((v, k) => Math.max(-inner[k], Math.min(inner[k], v)));
+    const out = spot.map((v, k) => (v - core[k]) / curve[k]);
+    const long = Math.hypot(...out);
+    const [x, y, z] = core.map((v, k) => v + (curve[k] * out[k]) / long);
+    const crease = folds * wrinkles(x + at[0], y + at[1]);
+    const side = [x, y].map((v, k) => (Math.abs(v) / half[k]) ** 8 * Math.sign(v) * crease);
+    const swell = (bulge * (1 - (x / half[0]) ** 2) * (1 - (y / half[1]) ** 2) + (z > 0 ? crease : 0)) * (z / half[2]);
+    const share = z / soft[2] + 0.5;
+    points.push([x + side[0] + lean[0] * share, y + side[1] + lean[1] * share, z + swell].map((v, k) => v + at[k] + half[k]));
+    known.set(key, points.length - 1);
+    return points.length - 1;
+  };
+  const quads = [0, 1, 2].flatMap((axis) => [-1, 1].flatMap((side) => {
+    const [u, v] = [(axis + 1) % 3, (axis + 2) % 3];
+    const corner = (i, j) => point([0, 1, 2].map((k) => (k === axis ? side * half[k] : k === u ? stops[u][i] : stops[v][j])));
+    return stops[u].slice(1).flatMap((_, i) => stops[v].slice(1).map((__, j) => {
+      const quad = [corner(i, j), corner(i + 1, j), corner(i + 1, j + 1), corner(i, j + 1)];
+      return side > 0 ? quad : quad.reverse();
+    }));
+  }));
+  return { points, quads };
+}
+
 function modelParts(model, narrowing = 1) {
   const parts = [];
   const add = (part, offset) => {
@@ -36,6 +80,10 @@ function modelParts(model, narrowing = 1) {
     }
     const { taper = narrowing, lean = [0, 0] } = part;
     const at = (part.position ?? [0, 0, 0]).map((v, k) => v + offset[k]);
+    if (part.soft) {
+      parts.push({ texture: part.texture, color: part.color, ...cushion(part, at) });
+      return;
+    }
     const upright = part.profile ?? (part.disc && circle(part.disc).map((p) => p.map((v) => v - part.disc)));
     const flat = upright ? upright.map(([x, z]) => [x + at[0], z + at[2]])
       : (part.box ? [[0, 0], [part.box[0], 0], [part.box[0], part.box[1]], [0, part.box[1]]]
@@ -44,7 +92,7 @@ function modelParts(model, narrowing = 1) {
     const far = flat.map((p) => p.map((v, k) => centre[k] + (v - centre[k]) * taper + lean[k]));
     const [from, to] = upright ? part.y : [at[2], at[2] + (part.box?.[2] ?? part.cylinder?.height ?? part.extrude.height)];
     const place = (level) => ([u, v]) => (upright ? [u, level, v] : [u, v, level]);
-    parts.push({ texture: part.texture, bottom: flat.map(place(from)), top: far.map(place(to)), alpha: part.hidden ? 0 : part.alpha ?? (part.material === "glass" ? 0.3 : 1), color: part.color, concave: part.concave, hidden: part.hidden, plain: part.plain, back: Boolean(upright) && !part.plain });
+    parts.push({ texture: part.texture, grain: part.grain, mirror: part.mirror, bottom: flat.map(place(from)), top: far.map(place(to)), alpha: part.hidden ? 0 : part.alpha ?? (part.material === "glass" ? 0.3 : 1), color: part.color, concave: part.concave, hidden: part.hidden, plain: part.plain, back: Boolean(upright) && !part.plain });
   };
   model.parts.forEach((part) => add(part, [0, 0, 0]));
   return parts;
@@ -127,7 +175,7 @@ function buildOpening(sketch, opening, height, states, solid = false) {
     if (opening.motion === "slide") sketch.prism(slab(at(-bar / 2), at(bar / 2), 3), z0, z1, frame);
     sketch.prism(slab(at(-half + bar), at(half - bar), 3), z0, z0 + bar, frame);
     sketch.toned(tone, () => sketch.prism(slab(at(-half + bar), at(half - bar), 3), z1 - bar, z1, frame));
-    sketch.pane(at(-half + bar), at(half - bar), z0 + bar, z1 - bar, rgb("#a9cdf0"), 0.22);
+    sketch.pane(at(-half + bar), at(half - bar), z0 + bar, z1 - bar, textured(rgb("#a9cdf0"), opening.hammered && "hammered"), 0.22, opening.hammered ? sketch.rippled : sketch.clear);
   } else {
     sketch.prism(slab(at(-half), at(half), 2), z0, z1, rgb(opening.inactiveColor ?? "#cfd4da"), solid ? 1 : 0.55);
   }
@@ -186,7 +234,8 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
   const tall = wall.height ?? height;
   const holes = holesIn(wall, openings, scale);
   const colour = rgb(WALL);
-  const cover = outward && closed ? BRICK : colour;
+  const masonry = wall.brick ? textured(rgb(wall.brick), "brick") : BRICK;
+  const cover = outward && closed ? masonry : colour;
   const reach = (value) => (value - (u[0] ? wall.x1 : wall.y1)) / (u[0] || u[1]);
   const finishes = (wall.finishes ?? []).map(({ side, color, from, to, top = Infinity, texture }) => {
     const ends = [from === undefined ? -Infinity : reach(from), to === undefined ? Infinity : reach(to)].sort((p, q) => p - q);
@@ -220,7 +269,7 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
     const outside = [front, closed || from < 0 ? 3 : front, closed || to > long ? 1 : front];
     const brick = (i) => outward && outside.includes(i);
     const special = [0, 2].filter((i) => !brick(i) && finishes.some(({ side }) => side === i));
-    const sides = [0, 1, 2, 3].map((i) => (open.includes(i) || special.includes(i) ? null : brick(i) ? BRICK : (i % 2 && finishes.find(({ side }) => side === i)?.colour) || colour));
+    const sides = [0, 1, 2, 3].map((i) => (open.includes(i) || special.includes(i) ? null : brick(i) ? masonry : (i % 2 && finishes.find(({ side }) => side === i)?.colour) || colour));
     const top = z1 === tall ? topped(base) : base.map((p) => [...p, z1]);
     sketch.solid(base.map((p) => [...p, z0]), top, colour, { alpha, lines: !!roof, sides, cover });
     for (const index of special) finished(index, from, to, z0, z1);
@@ -245,11 +294,16 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
     const out = outward[0] * -u[1] + outward[1] * u[0] > 0 ? 1 : -1;
     const middle = (from + to) / 2;
     for (const [a, b] of [[from, middle - opening.slit / 2], [middle + opening.slit / 2, to]]) {
-      sketch.prism([at(a, out * SLIT_DEPTH), at(b, out * SLIT_DEPTH), at(b, out * half), at(a, out * half)], z0, z1, BRICK, alpha, false);
+      sketch.prism([at(a, out * SLIT_DEPTH), at(b, out * SLIT_DEPTH), at(b, out * half), at(a, out * half)], z0, z1, masonry, alpha, false);
     }
   };
+  const line = ({ opening: { lining }, z0, z1 }) => {
+    const out = outward[0] * -u[1] + outward[1] * u[0] > 0 ? 1 : -1;
+    const [a, b] = [reach(lining.from), reach(lining.to)];
+    sketch.prism([at(a, -out * SLIT_DEPTH), at(b, -out * SLIT_DEPTH), at(b, -out * half), at(a, -out * half)], z0, z1, textured(rgb(lining.color), lining.texture), alpha, false);
+  };
   for (const { ring } of columnsOf(wall)) {
-    const skin = outward ? BRICK : colour;
+    const skin = outward ? masonry : colour;
     sketch.solid(ring.map((p) => [...p, 0]), topped(ring), colour, { alpha, lines: !!roof, sides: [null, skin, skin, skin], cover });
   }
   const { cove } = wall;
@@ -270,6 +324,7 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
     box(hole.from - overlap, hole.to + overlap, 0, hole.z0);
     rise(hole.from - overlap, hole.to + overlap, hole.z1);
     if (hole.opening.slit && outward) cheeks(hole);
+    if (hole.opening.lining && outward) line(hole);
   }
 }
 
@@ -402,8 +457,10 @@ function solidWalls(floor, { base = 0, height, inner = height, states, fixed = f
 
 const drawn = new WeakMap();
 const UPRIGHT = DETAILS - 1;
+const GRAINED = new Set(["wood", "birch"]);
 
-function grainOf(bottom, top) {
+function grainOf(bottom, top, grain, angle = 0) {
+  if (grain !== undefined) return Math.round((((((grain + angle) % 180) + 180) % 180) / 180) * UPRIGHT) % UPRIGHT;
   const edges = [[bottom[0], top[0]], ...bottom.map((p, i) => [p, bottom[(i + 1) % bottom.length]])].map(([p, q]) => q.map((v, k) => v - p[k]));
   const [x, y, z] = edges.reduce((a, b) => (Math.hypot(...b) > Math.hypot(...a) ? b : a));
   return Math.abs(z) > Math.hypot(x, y) ? UPRIGHT : Math.round((((Math.atan2(y, x) + Math.PI) % Math.PI) / Math.PI) * UPRIGHT) % UPRIGHT;
@@ -439,10 +496,16 @@ function furnish(sketch, floor, states, symbols, { active, outside, veilFor }) {
     const [leanX = 0, leanY = 0] = piece.lean ?? [];
     const build = () => {
       for (const part of modelParts(model, piece.taper)) {
+        const texture = part.texture ?? (part.color || on ? undefined : piece.texture);
+        const base = part.color ? rgb(part.color) : colour;
+        if (part.quads) {
+          own.mesh(part.points.map(place), part.quads, textured(base, texture));
+          continue;
+        }
         const bottom = part.bottom.map(place);
         const top = part.top.map(place).map(([x, y, z]) => [x + leanX, y + leanY, z]);
-        const texture = part.texture ?? (part.color || on ? undefined : piece.texture);
-        own.solid(bottom, top, textured(part.color ? rgb(part.color) : colour, texture, texture === "wood" ? grainOf(bottom, top) : 0), { alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.plain && part.bottom.map(() => null), concave: part.concave, back: part.back, lining: piece.lining && rgb(piece.lining) });
+        own.solid(bottom, top, textured(base, texture, GRAINED.has(texture) ? grainOf(bottom, top, part.grain, piece.angle) : 0), { alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.plain && part.bottom.map(() => null), concave: part.concave, back: part.back, lining: piece.lining && rgb(piece.lining) });
+        if (part.mirror && active) own.mirror(top, [-s, c, 0]);
       }
     };
     own.toned(on && piece.activeColor ? [...colour, 1] : undefined, () => (active ? own.pick("furniture", piece, build) : build()));

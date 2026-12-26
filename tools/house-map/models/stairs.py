@@ -1,3 +1,5 @@
+import math
+
 from .parts import model
 
 RISE = 245 / 12
@@ -27,3 +29,32 @@ def stringer_garden():
 def parapet_trim():
     outline = [[0, 0], [13, 0], [13, 118.5], [2, 118.5], [2, 72.5], [0, 72.5]]
     return model(13, 118.5, 4, [{"extrude": {"polygon": outline, "height": 4}, "position": [0, 0, 0], "concave": True}])
+
+
+def winding():
+    pole = [0, 99]
+    rim = [
+        [0, 198],
+        [26.5, 198],
+        [57.2, 198],
+        [99, 198],
+        [100, 156.7],
+        [100, 125.8],
+        [100, 99],
+        [100, 72.2],
+        [100, 41.3],
+        [99, 0],
+        [57.2, 0],
+        [26.5, 0],
+        [0, 0],
+    ]
+    corners = {3: [[100, 198]], 8: [[100, 0]]}
+    parts = []
+    for step, front in enumerate(rim[:-1]):
+        parts.append(
+            {
+                "extrude": {"polygon": [pole, front, *corners.get(step, []), rim[step + 1]], "height": 18 * (step + 1)},
+                "grain": round(math.degrees(math.atan2(front[1] - pole[1], front[0] - pole[0])), 1),
+            }
+        )
+    return model(100, 198, 216, parts)
