@@ -672,15 +672,15 @@ config:
           name: floor-heating
           category: other
           size:
-            w: 272.5
+            w: 264.6
             h: 128
           parts:
           - polygon:
             - - 0
               - 0
-            - - 65
+            - - 66.5
               - 0
-            - - 65
+            - - 66.5
               - 36
             - - 100
               - 36
@@ -692,12 +692,12 @@ config:
             version: 1
             units: cm
             size:
-              width: 272.5
+              width: 264.6
               depth: 128
               height: 1.4
             parts:
             - box:
-              - 272.5
+              - 264.6
               - 128
               - 1.4
         front-dryer:
@@ -924,6 +924,30 @@ config:
               - 11
               - 11
               - 16
+        glass-knob:
+          name: glass-knob
+          category: other
+          size:
+            w: 3
+            h: 9.1
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 3
+              depth: 9.1
+              height: 3
+            parts:
+            - box:
+              - 3
+              - 9.1
+              - 3
         ics-2000:
           name: ics-2000
           category: other
@@ -2056,7 +2080,7 @@ config:
           name: wall-basket
           category: other
           size:
-            w: 42
+            w: 56
             h: 30
           parts:
           - rect:
@@ -2068,12 +2092,12 @@ config:
             version: 1
             units: cm
             size:
-              width: 42
+              width: 56
               depth: 30
               height: 90
             parts:
             - box:
-              - 42
+              - 56
               - 30
               - 90
         wall-lantern:
@@ -2420,6 +2444,16 @@ config:
           y2: 300.4
           thickness: 30
           brick: '#b5573a'
+          shared: true
+        - id: toilet-cove
+          x1: 626.5
+          y1: 952.5
+          x2: 627.5
+          y2: 952.5
+          thickness: 25
+          lowersWith:
+          - w4
+          - w5
         openings:
         - id: o2a
           type: window
@@ -2567,6 +2601,7 @@ config:
           panes:
             rows: 1
             stile: 7
+            foot: 0
         - id: o0a
           type: window
           x: 75.5
@@ -3736,6 +3771,7 @@ config:
           color: '#dcdddb'
           elevation:
             from: 0
+          flat: true
         - id: meter-cupboard-knob
           type: block
           x: 451.5
@@ -4341,10 +4377,10 @@ config:
           y: 705.5
           w: 4
           h: 54
-          height3d: 196
+          height3d: 203
           color: '#3a3f45'
           elevation:
-            from: 7
+            from: 0
           reveal:
             facing:
             - 1
@@ -4776,8 +4812,8 @@ config:
           finishes:
           - side: left
             color: '#7c776c'
-            from: 347
-            to: 437
+            from: 355
+            to: 445
             texture: tiles
         - id: first-w4
           x1: 365.65
@@ -4786,13 +4822,13 @@ config:
           y2: 605.95
           thickness: 10.1
         - id: first-w5
-          x1: 529.45
-          y1: 833.55
-          x2: 529.45
-          y2: 878.85
-          thickness: 10.1
+          x1: 536.9
+          y1: 833.5
+          x2: 536.9
+          y2: 878.9
+          thickness: 10
         - id: first-w6
-          x1: 529.35
+          x1: 536.85
           y1: 878.95
           x2: 635.05
           y2: 878.95
@@ -4887,29 +4923,29 @@ config:
         - id: first-w15
           x1: 412.75
           y1: 833.45
-          x2: 529.55
+          x2: 536.95
           y2: 833.45
           thickness: 9.9
           finishes:
           - side: right
             color: '#7c776c'
             from: 407.8
-            to: 437
+            to: 445
             texture: tiles
         - id: first-w16
-          x1: 336
-          y1: 839.5
-          x2: 336
-          y2: 954
-          thickness: 22
+          x1: 347
+          y1: 836.5
+          x2: 347
+          y2: 957
+          thickness: 16
           finishes:
           - side: left
             color: '#7c776c'
             texture: tiles
         - id: first-w17
-          x1: 441.5
+          x1: 449.5
           y1: 910.2
-          x2: 441.5
+          x2: 449.5
           y2: 960.5
           thickness: 9
           finishes:
@@ -4917,7 +4953,7 @@ config:
             color: '#7c776c'
             texture: tiles
         - id: first-w18
-          x1: 329.95
+          x1: 343.95
           y1: 833.45
           x2: 407.95
           y2: 833.45
@@ -4961,7 +4997,7 @@ config:
           inactiveColor: '#3a3f45'
         - id: first-o4
           type: door
-          x: 484
+          x: 491.4
           y: 833.5
           length: 74.6
           angle: 0
@@ -5048,10 +5084,6 @@ config:
           motion: fixed
           sill: 0.28
           openingHeight: 150
-          lining:
-            from: 325
-            to: 338
-            color: '#dcdddb'
         - id: first-o14
           type: window
           x: 523.4
@@ -5114,9 +5146,9 @@ config:
             y: 703.9
           - x: 407.8
             y: 833.5
-          - x: 336
+          - x: 347
             y: 833.5
-          - x: 336
+          - x: 347
             y: 965
           - x: 40
             y: 965
@@ -5136,6 +5168,10 @@ config:
           - x: 543.5
             y: 665.4
           - x: 543.5
+            y: 828.5
+          - x: 541.5
+            y: 828.5
+          - x: 541.5
             y: 833.5
           - x: 407.8
             y: 833.5
@@ -5146,17 +5182,17 @@ config:
         - id: first-a4
           name: Bathroom
           points:
-          - x: 441.5
+          - x: 449.5
             y: 833.5
-          - x: 529.4
+          - x: 536.9
             y: 833.5
-          - x: 529.4
+          - x: 536.9
             y: 879
           - x: 640
             y: 879
           - x: 640
             y: 965
-          - x: 441.5
+          - x: 449.5
             y: 965
           color: '#7d7c79'
           opacity: 1
@@ -5165,13 +5201,13 @@ config:
         - id: first-a5
           name: Shower
           points:
-          - x: 336
+          - x: 347
             y: 833.5
-          - x: 441.5
+          - x: 449.5
             y: 833.5
-          - x: 441.5
+          - x: 449.5
             y: 965
-          - x: 336
+          - x: 347
             y: 965
           color: '#8a8272'
           opacity: 1
@@ -5783,7 +5819,7 @@ config:
             from: 192
         - id: first-f58
           type: sword
-          x: 322
+          x: 336
           y: 860.2
           w: 30
           h: 6
@@ -5980,9 +6016,9 @@ config:
             action: more-info
         - id: first-f76
           type: block
-          x: 182.2
+          x: 189.2
           y: 959.1
-          w: 283
+          w: 297
           h: 28
           height3d: 3
           color: '#eceef0'
@@ -6014,47 +6050,28 @@ config:
           activeColor: '#ffe9a8'
         - id: first-f79
           type: glassbox
-          x: 441.6
+          x: 449.5
           y: 872
-          w: 2.5
+          w: 1
           h: 68
-          height3d: 200
+          height3d: 202
           color: '#9fb4c0'
           elevation:
-            from: 2
+            from: 1
         - id: first-f80
-          type: block
-          x: 441.6
-          y: 839.4
-          w: 3.5
-          h: 2
-          height3d: 203
-          color: '#1f2023'
+          type: glass-knob
+          x: 449.5
+          y: 899.2
+          w: 3
+          h: 9.1
+          height3d: 3
+          color: '#c3c8cd'
           elevation:
-            from: 0
+            from: 104
+          angle: 90
         - id: first-f81
-          type: block
-          x: 441.6
-          y: 904.7
-          w: 3.5
-          h: 2
-          height3d: 203
-          color: '#1f2023'
-          elevation:
-            from: 0
-        - id: first-f82
-          type: block
-          x: 441.6
-          y: 872
-          w: 3.5
-          h: 64
-          height3d: 2
-          color: '#1f2023'
-          elevation:
-            from: 201
-        - id: first-f83
           type: rain-shower
-          x: 392.1
+          x: 400
           y: 944.2
           w: 38
           h: 42
@@ -6063,9 +6080,9 @@ config:
           elevation:
             from: 0
           angle: 180
-        - id: first-f84
+        - id: first-f82
           type: shower-niche
-          x: 349.5
+          x: 357.5
           y: 917.5
           w: 92
           h: 5
@@ -6074,9 +6091,9 @@ config:
           elevation:
             from: 118
           angle: 270
-        - id: first-f85
+        - id: first-f83
           type: block
-          x: 392.1
+          x: 400
           y: 949.7
           w: 60
           h: 7
@@ -6084,9 +6101,9 @@ config:
           color: '#b9bec4'
           elevation:
             from: 0
-        - id: first-f86
+        - id: first-f84
           type: block
-          x: 466.1
+          x: 474.1
           y: 935.3
           w: 40
           h: 58
@@ -6095,9 +6112,9 @@ config:
           elevation:
             from: 32
           texture: wood
-        - id: first-f87
+        - id: first-f85
           type: block
-          x: 467.1
+          x: 475.1
           y: 935.3
           w: 42
           h: 60
@@ -6105,9 +6122,9 @@ config:
           color: '#f4f5f6'
           elevation:
             from: 82
-        - id: first-f88
+        - id: first-f86
           type: block
-          x: 472.2
+          x: 480.1
           y: 935.3
           w: 24
           h: 46
@@ -6115,9 +6132,9 @@ config:
           color: '#d3d7db'
           elevation:
             from: 86
-        - id: first-f89
+        - id: first-f87
           type: tap
-          x: 455.1
+          x: 463
           y: 935.3
           w: 4
           h: 16
@@ -6126,18 +6143,18 @@ config:
           elevation:
             from: 86
           angle: 270
-        - id: first-f90
+        - id: first-f88
           type: wall-basket
-          x: 461.1
+          x: 469
           y: 935.3
-          w: 42
+          w: 56
           h: 30
           height3d: 90
           color: '#9e9e9e'
           elevation:
             from: 128
           angle: 270
-        - id: first-f91
+        - id: first-f89
           type: block
           x: 630.5
           y: 924.5
@@ -6148,7 +6165,7 @@ config:
           elevation:
             from: 0
           texture: herringbone
-        - id: first-f92
+        - id: first-f90
           type: block
           x: 630
           y: 924.5
@@ -6159,7 +6176,7 @@ config:
           elevation:
             from: 115
           texture: wood
-        - id: first-f93
+        - id: first-f91
           type: block
           x: 620.4
           y: 925.4
@@ -6169,7 +6186,7 @@ config:
           color: '#c3c8ce'
           elevation:
             from: 92
-        - id: first-f94
+        - id: first-f92
           type: wall-toilet
           x: 594.3
           y: 925.4
@@ -6180,7 +6197,7 @@ config:
           elevation:
             from: 0
           angle: 90
-        - id: first-f95
+        - id: first-f93
           type: block
           x: 523.4
           y: 964.5
@@ -6192,11 +6209,11 @@ config:
             from: 138
           flat: true
           texture: wood
-        - id: first-f96
+        - id: first-f94
           type: floor-heating
-          x: 484
+          x: 487.9
           y: 901.7
-          w: 272.5
+          w: 264.6
           h: 128
           height3d: 1.4
           color: '#d9d6cc'
@@ -6206,9 +6223,9 @@ config:
           activeColor: '#ff8a50'
           tap_action:
             action: more-info
-        - id: first-f97
+        - id: first-f95
           type: round
-          x: 429.9
+          x: 438
           y: 847.3
           w: 14
           h: 14
@@ -6218,7 +6235,7 @@ config:
             from: 246
           entity: switch.bathroom_fan
           activeColor: '#4fc3f7'
-        - id: first-f98
+        - id: first-f96
           type: round
           x: 625.9
           y: 893.8
@@ -6409,7 +6426,7 @@ config:
           name: Bathroom fan, shower
           size: 24
           showState: false
-          x: 429.9
+          x: 438
           y: 847.3
           elevation:
             from: 240
