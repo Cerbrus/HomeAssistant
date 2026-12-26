@@ -24,14 +24,14 @@ def wax(x, y, radii, low, high, color, taper=1, lean=(0, 0), **more):
 
 
 def drip_candle():
-    x, y = 13.5, 19.5
+    x, y = 15.8, 18
     parts = [
         wax(PLATE, PLATE, [15.2] * 28, 0, 1.5, "#45474d", PLATE / 15.2),
         wax(PLATE, PLATE, [16.3] * 28, 1.5, 1.6, "#2e3035"),
         wax(PLATE, PLATE, POOL, 1.6, 2, LEAD, concave=True),
-        wax(22.5, 20.5, [5, 4, 5.4, 4.4, 5.2, 3.8, 4.8], 2, 2.4, CHALK, concave=True),
-        wax(19.5, 9.5, [4.2, 3.2, 4.4, 3.4, 4, 3], 2, 2.4, ASH, concave=True),
-        wax(17, 27.5, [4, 3, 3.8, 2.8, 4.2, 3.2], 2, 2.4, CREAM, concave=True),
+        wax(26, 20.5, [5, 4, 5.4, 4.4, 5.2, 3.8, 4.8], 2, 2.4, CHALK, concave=True),
+        wax(21.5, 7.5, [4.2, 3.2, 4.4, 3.4, 4, 3], 2, 2.4, ASH, concave=True),
+        wax(16.5, 28, [4, 3, 3.8, 2.8, 4.2, 3.2], 2, 2.4, CREAM, concave=True),
         wax(x, y, [11.5] * 18, 1.7, 4, SOOT, 0.8),
         wax(x, y, [COLUMN] * 24, 1.7, SHOULDER, SOOT),
     ]
