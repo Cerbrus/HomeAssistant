@@ -1,3 +1,5 @@
+from math import cos, radians, sin
+
 from .parts import box, disc, model
 
 WHITE, GRAY, INK, GLOW = "#f3f4f5", "#d5d8db", "#15171a", "#3d8bfd"
@@ -29,6 +31,31 @@ def access_point():
             round_part(8.5, 8.5, 3.3, 2.9, 0.1, WHITE),
         ],
     )
+
+
+def wall_access_point():
+    return model(
+        17,
+        3.4,
+        17,
+        [
+            disc(8.5, 8.5, 8.5, 0, 1.6, WHITE),
+            disc(8.5, 8.5, 8.5, 1.6, 3.2, WHITE, 0.72),
+            disc(8.5, 8.5, 3.6, 3.2, 3.3, GLOW),
+            disc(8.5, 8.5, 2.9, 3.3, 3.4, WHITE),
+        ],
+    )
+
+
+def chromecast():
+    w, d, h = 16, 1.6, 6
+    ends = [(w - 3, -90), (3, 90)]
+    ring = [
+        [round(x + 3 * cos(radians(start + 18 * i)), 2), round(3 + 3 * sin(radians(start + 18 * i)), 2)]
+        for x, start in ends
+        for i in range(11)
+    ]
+    return model(w, d, h, [{"profile": ring, "y": [0, d], "color": "#f7f8f8"}])
 
 
 def modem_gateway():
@@ -97,13 +124,42 @@ def desk_switch():
 
 
 def fuse_box():
-    w, d, h = 55, 12, 45
-    parts = [box(0, 0, 0, w, d, h, "#1a1c1f")]
-    for z in (9, 28):
-        parts.append(box(2, d, z, w - 4, 0.6, 7, "#e4e6e7"))
-        parts += [box(3 + 3.1 * i, d + 0.6, z + 2.6, 1.6, 0.8, 2, "#33373c") for i in range(16)]
-    parts += [box(44, d + 0.6, 10, 8, 0.9, 3, "#d2362f"), box(13, d + 1.5, 8, 12, 0.1, 18, "#f2efe4")]
-    return model(w, d, h, parts)
+    d, h, half, unit = 12, 50, 27.4, 2.1
+    parts = [box(x, 0, 0, half, d, h, "#1a1c1f") for x in (0, half + 0.6)]
+    parts.append(box(half, 0, 0.4, 0.6, d - 1.2, h - 0.8, "#050607"))
+    white, body = "#eceeef", "#c9ced1"
+    left, right = 1.1, half + 1.7
+    parts += [box(x, d, z, 12 * unit, 0.5, 6.4, white) for x in (left, right) for z in (11, 27)]
+    parts += [
+        box(x + i * unit - 0.08, d + 0.5, z, 0.16, 0.05, 6.4, "#9aa0a5")
+        for x in (left, right)
+        for z in (11, 27)
+        for i in range(1, 12)
+    ]
+
+    def breaker(x, z, units=1, lever="#17191c"):
+        wide = units * unit
+        return [
+            box(x + 0.15, d + 0.5, z, wide - 0.3, 0.7, 6.4, body),
+            box(x + 0.45, d + 1.2, z + 2.6, wide - 0.9, 1.1, 1.5, lever),
+            box(x + 0.4, d + 1.2, z + 4.9, wide - 0.8, 0.1, 0.8, "#3d6fa8"),
+        ]
+
+    for i in range(8):
+        parts += breaker(left + i * unit, 27)
+    for i in range(8, 12):
+        parts += breaker(right + i * unit, 27)
+    parts += breaker(left, 11) + breaker(right + 7 * unit, 11) + breaker(right + 8 * unit, 11, 4, "#d2362f")
+    bell = left + 10 * unit
+    parts += [
+        box(bell + 0.1, d + 0.5, 11, 2 * unit - 0.2, 0.9, 6.4, "#f7f8f8"),
+        box(bell + 0.7, d + 1.4, 15.4, 2 * unit - 1.4, 0.1, 1, "#8b9196"),
+        box(bell + 0.7, d + 1.4, 12.4, 2 * unit - 1.4, 0.1, 0.5, "#5d6368"),
+    ]
+    levers = [(x + side, z) for x in (0, half + 0.6) for side in (1, half - 6) for z in (2.2, 41)]
+    for x, z in levers:
+        parts += [box(x, d, z, 5, 0.6, 3, white), box(x + 0.5, d + 0.6, z + 1.3, 4, 0.1, 0.4, "#a4aaae")]
+    return model(2 * half + 0.6, d + 2.3, h, parts)
 
 
 def smart_meter():

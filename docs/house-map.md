@@ -24,6 +24,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 
 - Drag to turn and tilt, scroll or pinch to zoom, drag with the middle button, Shift or two fingers to move. A tap on a room zooms to it, a second tap goes back. The rotate buttons turn a quarter; Reset view returns to the start.
 - **Normal** draws see-through walls, **Solid walls** draws them closed and cuts the outer walls between the viewer and the rooms to half their height; an inner wall that ends at a lowered outer wall slopes down to it over 125 cm (`RAMP` in `house.js`), **Line art** draws lines only.
+- The stairs, the cupboard under them and the doors of the meter cupboard and the boiler cabinet are solid, and turn see-through while the view is within 45 degrees of looking straight at the cupboard behind them (`reveal`, below).
 - Changing floors keeps the angle and moves the centre of rotation to that floor. The floors below stay visible.
 - The browser remembers the style, and the view of each floor.
 - Without WebGL, and in 2D, the card's own drawing is used.
@@ -51,6 +52,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Opening | `leaf`, `offset`, `panes` | A panelled door with glass (`panes`) and optionally a panel `between` them, `patterned` for glass that bends what is behind it, its place in the wall, the number of panes of a glass door |
 | Opening | `shutterOffset` | Distance in cm from the middle of the wall to its shutter, towards `+y` |
 | Opening | `slit` | Width in cm that the outer brickwork leaves open; the rest of the window sits behind the bricks |
+| Furniture, wall, opening | `reveal` | Fades to `opacity` while the viewer is within 45 degrees of the direction `facing` `[x, y]`; only on the floor that is shown, never in Line art |
 | Wall | `cove` | Lowered part of the ceiling on the right side of the wall: `from`, `to`, `low` (height of its underside), `depth` and `lights`. It is drawn and hidden with its wall |
 | Opening | `type: passage` | A gap without a door |
 | Wall | `finishes` | List of paint, tiles or wallpaper: `side` (`left` or `right` when going from the first point to the second, `start`, `end`), `color`, and optionally `from` and `to` (plan coordinate along the wall), `top` (height) and `wallpaper: true` for the woven pattern. Drawn stronger than the wall itself in the Normal style |
@@ -83,8 +85,10 @@ Things that look like mistakes but are right:
 - The sliding door is drawn gray while it is still black; it will be painted like the other doors.
 - The gray pole, the end of the half-wall and the point where the steps come together are in one place.
 - The oak trim on the wall at the top of the stairs runs on past the start of the bathroom wall, to the end of the stairwell.
-- The doors of the meter cupboard and of the boiler cabinet are drawn with glass to show what is inside; the real ones are closed.
-- The gateway stands on top of the modem; their markers are next to each other to keep both within reach.
+- The doors of the meter cupboard and of the boiler cabinet show glass when looked at from the front; the real ones are closed.
+- The markers of the gateway and the modem, of the three Raspberry Pis, and of the devices in the attic are higher or lower than the devices, to keep all of them within reach.
+- The access point in the living room is drawn on the wall, where it is easy to see; the real one lies on the floor below it.
+- The Chromecast hangs behind the TV.
 - The worktop with the 3D printer runs on to the back wall, but the drawers below it stop earlier.
 - The mailbox and the doorbell are drawn on the ground floor too; the other outside pieces are not.
 - The chimneys are hollow and black inside; they do not enter the ground floor.

@@ -1,4 +1,4 @@
-Ground 6 labels, 24 markers
+Ground 6 labels, 25 markers
 First 6 labels, 13 markers
 Attic 2 labels, 5 markers
 House 0 labels, 4 markers
@@ -24,6 +24,7 @@ tap back window: info cover.shutter_back
 front entrance light seen from the back: hidden
 reset: 360 35 1 340 503.5 125
 drag: 330.6 46.1 1 340 503.5 125
+view after moving the mouse 1 px sideways: 1 px
 3D in the 2D view: off
 stored: house-map-style:/cerbrus-home/pis house-map-view:/cerbrus-home/pis:ground-floor
 errors: none

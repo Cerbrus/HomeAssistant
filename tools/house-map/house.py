@@ -212,11 +212,11 @@ a.put("block", 424, 346, 496, 471, 0, 1, W)
 a.put("block", 428, 350, 492, 467, .5, 1.5, OAK)
 a.put("loft-ladder", 428, 350, 492, 467, 1.5, 20, OAK)
 a.put("access-point", 463.5, 599.5, 480.5, 616.5, 0, 3.4, "#f3f4f5")
-a.put("desk-switch", 416, 622, 432, 632, 0, 2.6, "#1c1e21", angle=180)
+a.put("desk-switch", 438, 617, 454, 627, 0, 2.6, "#1c1e21", angle=180)
 a.put("inverter", 401, 437, 419.5, 470, 62, 57, "#f3f4f5", angle=270, entity=SOLAR)
 for x in (210, 511): a.put("light-tube", x - 30, 341.5, x + 30, 345.5, 226, 4, "#fbfdff")
-a.item("access-point-attic", "binary_sensor.access_point_attic", "binary_sensor", "mdi:access-point", "Access point attic", 472, 608, 14, states=PING, **INFO)
-a.item("switch-attic", "binary_sensor.switch_attic", "binary_sensor", "mdi:switch", "Switch attic", 424, 627, 14, states=PING, **INFO)
+a.item("access-point-attic", "binary_sensor.access_point_attic", "binary_sensor", "mdi:access-point", "Access point attic", 472, 608, 36, 20, states=PING, **INFO)
+a.item("switch-attic", "binary_sensor.switch_attic", "binary_sensor", "mdi:switch", "Switch attic", 446, 622, 4, 20, states=PING, **INFO)
 
 a.item("inverter", SOLAR, "sensor", "mdi:solar-power", "Solar inverter", 412, 453.5, 128, 20, showState=True, color="#ffb300", **INFO)
 
@@ -232,17 +232,17 @@ g.raw("block", 588, 990.5, 13, 13, 142.5, 3, "#5f3b31", id="toilet-window-tile")
 g.raw("block", 438.5, 6, 112, 12, 214, 22, white, **OUT)
 chrome = "#c3c8cd"
 for kind, x, y, w, d, low, angle in (
-    ("access-point", 56, 382, 17, 17, 0, 0), ("home-base", 56, 926, 11, 11, 0, 270), ("modem-gateway", 380, 945, 16, 16, 0, 305), ("thermostat", 361, 614.1, 10.1, 2.2, 151, 0),
-    ("rack-switch", 420, 739.6, 4.4, 18, 155, 270), ("fuse-box", 417, 707, 55, 12, 113, 270), ("smart-meter", 416.5, 697, 20, 11, 70, 270), ("gas-meter", 420.5, 700, 28, 18.4, 16, 270),
+    ("wall-access-point", 41.7, 372, 17, 3.4, 17.5, 270), ("home-base", 56, 926, 11, 11, 0, 270), ("modem-gateway", 381, 944, 16, 16, 0, 4), ("thermostat", 361, 614.1, 10.1, 2.2, 151, 0),
+    ("rack-switch", 420, 739.6, 4.4, 18, 155, 270), ("fuse-box", 418.2, 707, 55.4, 14.3, 108, 270), ("chromecast", 385.8, 737.6, 16, 1.6, 95, 270), ("smart-meter", 416.5, 697, 20, 11, 70, 270), ("gas-meter", 420.5, 700, 28, 18.4, 16, 270),
 ): g.raw(kind, x, y, w, d, low, MODELS[kind]["size"]["height"], id=kind, angle=angle)
-for name, x in (("server-pi", 414.6), ("home-assistant-pi", 417.8), ("pi-hole-1", 421)): g.raw("raspberry-pi", x, 716, 10, 3.2, 158, 7, "#1c1e21", id=name, angle=270)
+for name, x in (("server-pi", 414.6), ("home-assistant-pi", 417.8), ("pi-hole-1", 421)): g.raw("raspberry-pi", x, 712, 10, 3.2, 158, 7, "#1c1e21", id=name, angle=270)
 g.raw("tap", 621, 560, 5, 20, 92, 26, chrome, id="tap-kitchen", angle=90)
 g.raw("wall-tap", 361, 279, 16, 24, 98, 12, chrome, id="tap-utility-room", angle=270)
 g.raw("tap", 539, 953, 4, 13, 86, 16, chrome, id="tap-toilet", angle=270)
 g.raw("block", 588, 962, 52, 24, 142, 3, OAK, id="toilet-sill")
 g.raw("mailbox", 391, 1003, 35, 16, 76, 46, "#2f3541", id="mailbox", outside="always")
 g.raw("doorbell", 408, 996.4, 5.3, 2.8, 136, 16, "#1b1d20", id="doorbell", entity="image.doorbell_last_event", outside="always", **INFO)
-g.raw("door-canopy", 508, 1028, 66, 232, 172, 82, green, id="door-canopy", angle=90, **OUT)
+g.raw("door-canopy", 522, 1028, 66, 260, 172, 82, green, id="door-canopy", angle=90, **OUT)
 for x, y in ((44.5, 997.5), (339.5, 997.5), (47.5, 312.5), (286.5, 312.5)): g.raw("block", x, y, 5, 5, 48, 182, white, **OUT)
 g.raw("wall-lantern", 549, 1000.5, 16, 11, 159, 33, "#dfe3e4", id="lantern-front", entity="switch.front_door_light", **TOGGLE, **OUT)
 g.raw("wall-lantern", 343, 6.5, 16, 11, 166, 33, "#dfe3e4", id="lantern-back", angle=180, **OUT)
@@ -259,7 +259,8 @@ u.raw("block", X(144.5), 309, 242, 12, 217, 26, white, **OUT)
 u.raw("block", X(511.5), 309, 242, 12, 217, 26, white, **OUT)
 u.raw("block", 340, 1020, 664, 14, 262, 11, zinc, **OUT)
 u.raw("block", 340, 290, 664, 14, 262, 11, zinc, **OUT)
-u.raw("block", 660, 1000, 8, 8, -275, 537, "#dfe2e4", **OUT)
+for x, y in ((660, 1000), (318, 309)): u.raw("round", x, y, 8, 8, -275, 537, "#dfe2e4", **OUT)
+g.raw("round", 324.5, 296, 8, 8, 0, 248, "#dfe2e4", **OUT)
 
 h = Floor("house")
 chimney = "#7d4a3b"
@@ -293,7 +294,17 @@ for item in ground['items']:
 live = Floor("live")
 live.item("smart-meter", POWER, "sensor", "mdi:meter-electric", "Smart meter", 428, 697, 92, 20, mapped=False, showState=True, color="#4fc3f7", **INFO)
 live.item("boiler", "sensor.boiler_supply_temperature", "sensor", "mdi:water-boiler", "Boiler", 571, 283.5, 170, 24, mapped=False, showState=True, color="#ff8a50", **INFO)
+live.item("chromecast", "media_player.chromecast", "media_player", "mdi:cast", "Chromecast", 386, 737.6, 98, 20, mapped=False, **INFO)
 ground['items'] += live.items
+METER, BOILER = {"facing": [1, 0]}, {"facing": [-1, 0]}
+for piece in ground['furniture']:
+    if piece['id'] == 'f81': piece['reveal'] = {**METER, "opacity": .16}
+for piece in g.furniture:
+    if piece['id'].startswith('stringer-') or piece['id'] == 'stair-pole': piece['reveal'] = {**METER, "opacity": .16}
+for part in ground['walls'] + ground['openings']:
+    if part['id'] in ('w12', 'o9'): part['reveal'] = {**METER, "opacity": .16}
+g.raw("block", 448, 705.5, 4, 54, 7, 196, "#3a3f45", id="meter-cupboard-door", reveal={**METER, "opacity": 0})
+g.raw("block", 571.5, 283.5, 1.6, 62.2, 9, 216, "#e4e6e8", id="boiler-cabinet-door", reveal={**BOILER, "opacity": 0})
 house_items = []
 for item in ground['items']:
     if item['id'] in ('shutter-back', 'shutter-front', 'i8', 'i12'):

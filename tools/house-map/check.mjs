@@ -99,6 +99,29 @@ await page.mouse.up();
 await settled();
 note("drag:", await camera());
 
+await page.evaluate(() => {
+  Object.assign(window.orbit.camera, { zoom: 3, tilt: 20, target: [340, 960, 20] });
+  window.orbit.draw();
+});
+const spot = () => page.evaluate(() => {
+  window.orbit.aim();
+  return window.orbit.view.project([340, 600, 100]);
+});
+const middle = [left + width / 2, top + height / 2];
+const press = async (button, ...steps) => {
+  await page.mouse.move(...middle);
+  await page.mouse.down({ button });
+  for (const step of steps) await page.mouse.move(middle[0] + step, middle[1]);
+};
+await press("left", 6, 40);
+await page.mouse.up();
+await press("middle", 6);
+const [before] = await spot();
+await page.mouse.move(middle[0] + 7, middle[1]);
+note("view after moving the mouse 1 px sideways:", `${Math.round((await spot())[0] - before)} px`);
+await page.mouse.up({ button: "middle" });
+await settled();
+
 await button("2D");
 note("3D in the 2D view:", await page.evaluate(() => (window.orbit.card.hasAttribute("orbit") ? "on" : "off")));
 await button("3D");

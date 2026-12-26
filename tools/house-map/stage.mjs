@@ -16,7 +16,7 @@ state("sensor.solis_inverter_1002020226290079_solis_ac_output_total_power", "124
 for (const side of ["front", "back"]) state(`cover.shutter_${side}`, "open", { current_position: 80 });
 
 export async function open(width, height, card = (source) => source) {
-  const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const browser = await chromium.launch({ args: ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"] });
   const page = await browser.newPage({ viewport: { width, height } });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));

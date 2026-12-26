@@ -1,5 +1,3 @@
-from itertools import pairwise
-
 from .parts import box, disc, model
 
 
@@ -57,26 +55,33 @@ def doorbell():
 
 
 def door_canopy():
-    out, wide, h, wood, slope = 66, 232, 82, "#1f3a2e", 0.5
-    parts = [box(0, 6, 62, 5, wide - 14, 10, wood), box(56, 6, 36, 5, wide - 14, 8, wood)]
-    for y in (9, 98, 219):
-        parts += [
-            box(0, y, 0, 6, 7, 62, wood),
-            {"profile": [[6, 9], [6, 18], [50, 37], [58, 37]], "y": [y + 1, y + 6], "color": wood},
-        ]
-    for y in (6, 55, 98, 160, 219):
-        parts.append({"profile": [[4, 64], [58, 37], [58, 44], [4, 71]], "y": [y, y + 6], "color": wood})
-    browns = ("#5f564c", "#6b6156", "#544c44", "#665b4d")
-    rows, step = 5, 13
+    out, wide, h, wood = 66, 260, 82, "#1f3a2e"
+    under = lambda x: round(72 - 0.5 * x, 2)
+    brackets, rafters = (37, 126, 247), (3, 37, 81.5, 126, 186.5, 247)
+    side = lambda shape, y, color=wood: {"profile": shape, "y": [y, y + 6], "color": color}
+    parts = [box(0, 3, 62, 3.5, wide - 6, under(3.5) - 62, wood)]
+    parts.append({"profile": [[58, 33], [62, 33], [62, under(62)], [58, under(58)]], "y": [3, wide - 3], "color": wood})
+    parts += [
+        side([[3.5, under(3.5) - 7], [58, under(58) - 7], [58, under(58)], [3.5, under(3.5)]], y) for y in rafters
+    ]
+    for y in brackets:
+        parts.append(box(0, y - 0.5, 0, 5, 7, 62, wood))
+        parts.append(side([[5, 14], [5, 23], [45, under(45) - 7], [54, under(54) - 7]], y))
+        parts += [box(5, y + 1.8, z, 0.5, 2.4, 2.4, "#b4b9bc") for z in (5, 50)]
+    browns = ("#5f564c", "#6b6156", "#544c44", "#665b4d", "#5a5047")
+    rows, columns = 4, 14
+    step, tile = out / rows, wide / columns
     for row in range(rows):
-        near, far, top = row * step, (row + 1) * step + 1, 77 - slope * step * row
-        low = top - slope * (step + 1)
-        shape = [[near, top - 2], [far, low - 1], [far, low + 1], [near, top - 0.4]]
-        cuts = [0, *(29 * i + (14.5 if row % 2 else 0) for i in range(1 - row % 2, 8)), wide]
-        parts += [
-            {"profile": shape, "y": [a, b], "color": browns[(3 * row + i) % 4]}
-            for i, (a, b) in enumerate(pairwise(cuts))
-            if b > a
-        ]
-    parts.append(box(out - 3, 2, 41.5, 1.4, wide - 4, 1.6, "#d3cfc2"))
+        far, near = out - row * step, max(out - (row + 1) * step - 2, 0)
+        shape = [[near, under(near)], [far, under(far)], [far, under(far) + 2.6], [near, under(near) + 0.8]]
+        start = -tile / 2 if row % 2 else 0
+        for i in range(columns + row % 2):
+            ends = [max(start + i * tile, 0), min(start + (i + 1) * tile, wide)]
+            parts.append(
+                {
+                    "profile": shape,
+                    "y": [round(v, 2) for v in ends],
+                    "color": browns[(37 * i + 91 * row + 13 * i * i * (row + 1)) % 11 % 5],
+                }
+            )
     return model(out, wide, h, parts)

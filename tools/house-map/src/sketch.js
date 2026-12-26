@@ -2,6 +2,7 @@ import { BufferGeometry, Float32BufferAttribute, InstancedBufferGeometry, Instan
 
 const UP = [0, 0, 1];
 const PLAIN = [0, 0, 0, 0];
+const QUAD = [[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]];
 
 const paint = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
 const colours = new Map();
@@ -57,6 +58,8 @@ export class Sketch {
     this.opaque = new Faces(3);
     this.clear = new Faces(4);
     this.rippled = new Faces(3);
+    this.front = new Faces(3);
+    this.main = this.opaque;
     this.edges = [];
     this.picks = [];
     this.tone = PLAIN;
@@ -69,9 +72,16 @@ export class Sketch {
     this.opaque.append(other.opaque, this.order);
     this.clear.append(other.clear, this.order);
     this.rippled.append(other.rippled, this.order);
+    this.front.append(other.front, this.order);
     for (const value of other.edges) this.edges.push(value);
     this.picks.push(...other.picks);
     this.order += other.order;
+  }
+
+  over(build) {
+    this.main = this.front;
+    build();
+    this.main = this.opaque;
   }
 
   toned(tone, build) {
@@ -94,19 +104,19 @@ export class Sketch {
     return [x, y, z + this.base];
   }
 
-  face(flat, normal, colour, alpha = 1, shading = normal, faces = alpha < 1 ? this.clear : this.opaque) {
+  face(flat, normal, colour, alpha = 1, shading = normal, faces = alpha < 1 ? this.clear : this.main) {
     const points = flat.map((p) => this.raised(p));
     const first = faces.bias.length;
     const foot = this.foot === undefined ? Math.min(...points.map((p) => p[2])) : this.foot + this.base;
     for (let i = 1; i + 1 < points.length; i++) {
       const [a, b, c] = [points[0], points[i], points[i + 1]];
-      const corners = dot(cross(minus(b, a), minus(c, a)), normal) < 0 ? [a, c, b] : [a, b, c];
-      this.caught?.push(...corners.flat());
+      const order = dot(cross(minus(b, a), minus(c, a)), normal) < 0 ? [0, i + 1, i] : [0, i, i + 1];
+      this.caught?.push(...order.flatMap((k) => points[k]));
       if (alpha === 0) continue;
-      for (const corner of corners) {
-        faces.position.push(...corner);
+      for (const k of order) {
+        faces.position.push(...points[k]);
         faces.normal.push(...shading);
-        faces.color.push(...colour, ...(faces === this.clear ? [alpha] : []));
+        faces.color.push(...(faces === this.rippled ? QUAD[k] : colour), ...(faces === this.clear ? [alpha] : []));
         faces.bias.push(this.order * LAYER);
         faces.foot.push(foot);
         faces.weave.push(this.weave);

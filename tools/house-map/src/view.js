@@ -15,8 +15,10 @@ const TOP_LIGHT = 0.26;
 const CROP = 0.5;
 const CROP_MS = 350;
 const HIDDEN_DEPTH = 45;
-const MOST_RAMPS = 2;
+const MOST_RAMPS = 4;
+const REVEAL = Math.cos(Math.PI / 4);
 const CORNER = new Vector2();
+const GLASS = "vec3(0.663, 0.804, 0.941)";
 
 const INK_VERTEX = `
 attribute vec2 corner; attribute vec3 from; attribute vec3 to; attribute vec3 left; attribute vec3 right; attribute float hard; attribute vec4 tone;
@@ -40,15 +42,23 @@ const INK_FRAGMENT = `
 varying vec3 colour;
 void main() { gl_FragColor = vec4(colour, 1.0); }`;
 
-const WALLPAPER = `
-varying vec4 cloth;
-float speck(vec2 at) { return fract(sin(dot(at, vec2(12.9898, 78.233))) * 43758.5453); }
+const NOISE = `
+float speck(vec2 at) {
+  vec3 mixed = fract(vec3(at.xyx) * 0.1031);
+  mixed += dot(mixed, mixed.yzx + 33.33);
+  return fract((mixed.x + mixed.y) * mixed.z);
+}
 float grain(vec2 at) {
   vec2 cell = floor(at);
-  vec2 part = smoothstep(0.0, 1.0, fract(at));
-  return mix(mix(speck(cell), speck(cell + vec2(1.0, 0.0)), part.x), mix(speck(cell + vec2(0.0, 1.0)), speck(cell + vec2(1.0, 1.0)), part.x), part.y);
+  vec2 f = fract(at);
+  vec2 blend = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  return mix(mix(speck(cell), speck(cell + vec2(1.0, 0.0)), blend.x), mix(speck(cell + vec2(0.0, 1.0)), speck(cell + vec2(1.0, 1.0)), blend.x), blend.y);
 }
-float wallpaper() {
+`;
+
+const WALLPAPER = `
+varying vec4 cloth;
+${NOISE}float wallpaper() {
   vec2 at = vec2(cloth.x + cloth.y, cloth.z);
   float near = clamp(1.3 - 1.4 * max(fwidth(at.x), fwidth(at.y)), 0.0, 1.0);
   float stains = grain(at * vec2(0.05, 0.035)) + 0.6 * grain(at * vec2(0.16, 0.11)) - 0.8;
@@ -59,40 +69,42 @@ float wallpaper() {
 const RIPPLE_VERTEX = `
 attribute float bias; attribute float foot;
 uniform float crop;
-varying vec3 spot; varying vec3 tint;
+varying vec3 spot; varying vec2 part;
 void main() {
   spot = position;
-  tint = color;
+  part = color.xy;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, min(position.z, crop), 1.0);
   gl_Position.z -= bias;
   if (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 const RIPPLE_FRAGMENT = `
 uniform sampler2D behind; uniform vec2 size; uniform float scale;
-varying vec3 spot; varying vec3 tint;
-float speck(vec2 at) { return fract(sin(dot(at, vec2(12.9898, 78.233))) * 43758.5453); }
-float grain(vec2 at) {
-  vec2 cell = floor(at);
-  vec2 part = smoothstep(0.0, 1.0, fract(at));
-  return mix(mix(speck(cell), speck(cell + vec2(1.0, 0.0)), part.x), mix(speck(cell + vec2(0.0, 1.0)), speck(cell + vec2(1.0, 1.0)), part.x), part.y);
+varying vec3 spot; varying vec2 part;
+${NOISE}vec2 strokes(vec2 at) {
+  vec2 one = mat2(0.83, 0.56, -0.56, 0.83) * at;
+  vec2 two = mat2(0.42, -0.91, 0.91, 0.42) * at;
+  vec2 curl = 0.6 * vec2(grain(one * 0.08), grain(two * 0.08 + 31.0)) + 0.6 * vec2(grain(two * 0.1 + 7.0), grain(one * 0.1 + 43.0)) + 0.25 * vec2(grain(one * 0.21 + 11.0), grain(two * 0.21 + 53.0));
+  vec2 bent = at + 18.0 * curl;
+  return vec2(bent.x * 0.95 + 0.35 * bent.y, bent.x * 1.9 - 0.8 * bent.y + 6.0 * grain(at * 0.3 + 71.0));
 }
-float relief(vec2 at) {
-  vec2 curl = vec2(grain(at * 0.075), grain(at * 0.075 + 31.0)) + 0.35 * vec2(grain(at * 0.2 + 11.0), grain(at * 0.2 + 53.0));
-  vec2 bent = at + 22.0 * curl;
-  return sin(bent.x * 0.9 + 0.35 * bent.y) * (0.35 + 0.65 * grain(at * 0.16 + 3.0));
+float relief(vec2 at, vec2 kept) {
+  vec2 phase = strokes(at);
+  return kept.x * sin(phase.x) * (0.35 + 0.65 * grain(at * 0.16 + 3.0)) + kept.y * 0.2 * sin(phase.y) * grain(at * 0.25 + 17.0);
 }
 void main() {
   vec2 at = vec2(spot.x + spot.y, spot.z);
-  float rise = relief(at);
-  vec2 slope = vec2(relief(at + vec2(0.4, 0.0)) - rise, relief(at + vec2(0.0, 0.4)) - rise) / 0.4;
-  float near = clamp(scale * 0.45, 0.0, 1.0);
-  vec2 shift = slope * 2.2 * scale / size;
+  vec2 kept = 1.0 - smoothstep(vec2(0.5), vec2(1.7), fwidth(strokes(at)));
+  float rise = relief(at, kept);
+  vec2 slope = vec2(relief(at + vec2(0.3, 0.0), kept) - rise, relief(at + vec2(0.0, 0.3), kept) - rise) / 0.3;
+  slope /= max(1.0, length(slope) / 1.6);
+  vec2 shift = slope * 2.2 * scale;
+  vec2 rim = (1.0 - abs(part)) / max(fwidth(part), vec2(1e-5));
+  shift *= min(1.0, 0.65 * min(rim.x, rim.y) / max(length(shift), 1e-3));
   vec2 here = gl_FragCoord.xy / size;
   vec4 seen = vec4(0.0);
-  for (int i = 0; i < 5; i++) seen += texture2D(behind, here + shift * (0.6 + 0.2 * float(i)));
-  vec4 glass = vec4(tint, 1.0);
-  vec4 mixed = mix(seen / 5.0, glass, 0.3);
-  float shine = near * clamp(0.09 * (slope.x + slope.y), -0.12, 0.2);
+  for (int i = 0; i < 5; i++) seen += texture2D(behind, here + shift / size * (0.6 + 0.2 * float(i)));
+  vec4 mixed = mix(seen / 5.0, vec4(${GLASS}, 1.0), 0.3);
+  float shine = clamp(0.1 * (slope.x + slope.y), -0.12, 0.18);
   gl_FragColor = vec4(clamp(mixed.rgb + shine * mixed.a, 0.0, 1.0), mixed.a);
 }`;
 
@@ -128,6 +140,8 @@ above = limit - foot;`);
 
 const lit = (crop, ramps) => layered(new MeshLambertMaterial({ vertexColors: true }), crop, ramps);
 const glassy = (crop, ramps) => layered(new MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false }), crop, ramps);
+const masked = (crop, ramps) => Object.assign(glassy(crop, ramps), { colorWrite: false, depthWrite: true });
+const overlay = (crop) => layered(new MeshLambertMaterial({ vertexColors: true, transparent: true }), crop);
 const drawn = (geometry, material, renderOrder) => Object.assign(new Mesh(geometry, material), { renderOrder, frustumCulled: false });
 
 const world = ([x, y, z]) => new Vector3(x, z, y);
@@ -143,6 +157,8 @@ export class View {
     this.side.groundColor.setScalar(SIDE_LIGHT.dark);
     this.solid = lit();
     this.glass = glassy();
+    this.front = overlay();
+    this.mask = masked();
     this.paper = layered(new MeshBasicMaterial());
     this.ink = new ShaderMaterial({ vertexShader: INK_VERTEX, fragmentShader: INK_FRAGMENT, side: DoubleSide, uniforms: { ink: { value: [0, 0, 0] }, pixel: { value: new Vector2() } } });
     this.behind = { value: null };
@@ -164,7 +180,7 @@ export class View {
   }
 
   ripple(crop) {
-    return new ShaderMaterial({ vertexShader: RIPPLE_VERTEX, fragmentShader: RIPPLE_FRAGMENT, vertexColors: true, transparent: true, depthWrite: false, blending: NoBlending, uniforms: { crop, behind: this.behind, size: this.canvasSize, scale: this.pixels } });
+    return new ShaderMaterial({ vertexShader: RIPPLE_VERTEX, fragmentShader: RIPPLE_FRAGMENT, vertexColors: true, transparent: true, blending: NoBlending, uniforms: { crop, behind: this.behind, size: this.canvasSize, scale: this.pixels } });
   }
 
   rippled(sketch, material) {
@@ -177,9 +193,17 @@ export class View {
     return mesh;
   }
 
-  load({ sketch, walls, radius, tall }) {
-    for (const { geometry } of [this.opaque, this.clear, this.wavy, this.lines, ...this.shell.children, ...this.picks.children].filter(Boolean)) geometry.dispose();
-    for (const { materials } of this.walls) materials.forEach((material) => material.dispose());
+  veil({ sketch, reveal, seeThrough }) {
+    const faded = [glassy(), glassy()];
+    const [body, clear, lines] = [drawn(sketch.opaque.geometry(), this.solid, 4), drawn(sketch.clear.geometry(), faded[1], 4), drawn(sketch.edgeGeometry(), this.ink, 3)];
+    const mask = drawn(body.geometry, this.mask, 3);
+    return { reveal, seeThrough, shown: 1, faded, body, clear, mask, whole: this.solid, meshes: [body, clear, lines, mask] };
+  }
+
+  load({ sketch, walls, veils, radius, tall }) {
+    for (const { geometry } of [this.opaque, this.clear, this.wavy, this.handles, this.lines, ...this.shell.children, ...(this.veils ?? []).flatMap(({ meshes }) => meshes), ...this.picks.children].filter(Boolean)) geometry.dispose();
+    for (const { materials } of this.walls) Object.values(materials).forEach((material) => material.dispose());
+    for (const { faded } of this.veils ?? []) faded.forEach((material) => material.dispose());
     this.reach = (radius + tall) * 3;
     this.centres = sketch.clear.centres;
     this.order = undefined;
@@ -189,16 +213,27 @@ export class View {
     this.clear.geometry.setIndex(Array.from(sketch.clear.bias, (_, i) => i));
     this.lines = drawn(sketch.edgeGeometry(), this.ink, 3);
     this.wavy = this.rippled(sketch, this.ripples);
+    this.handles = drawn(sketch.front.geometry(), this.front, 1.5);
+    this.veils = veils.map((veil) => this.veil(veil));
     this.walls = walls.map((wall) => {
       const crop = { value: wall.tall + wall.sketch.base };
       const slopes = Array.from({ length: MOST_RAMPS }, (_, i) => wall.ramps?.[i] ?? { plane: [0, 0, 1e6] });
       const ramps = wall.ramps?.length ? { plane: { value: slopes.map(({ plane }) => new Vector3(...plane)) }, low: { value: slopes.map(() => crop.value) } } : undefined;
-      const materials = [lit(crop, ramps), this.ripple(crop), glassy(crop, ramps)];
-      return { ...wall, crop, low: ramps?.low, materials, meshes: [drawn(wall.sketch.opaque.geometry(), materials[0], 0), this.rippled(wall.sketch, materials[1]), drawn(wall.sketch.clear.geometry(), materials[2], 2)].filter(({ geometry }) => geometry.attributes.position.count) };
+      const materials = { whole: lit(crop, ramps), rippled: this.ripple(crop), front: overlay(crop), clear: glassy(crop, ramps), faded: glassy(crop, ramps), mask: masked(crop, ramps) };
+      const parts = [
+        [drawn(wall.sketch.opaque.geometry(), materials.whole, wall.reveal ? 4 : 0), "whole"],
+        [this.rippled(wall.sketch, materials.rippled), "rippled"],
+        [drawn(wall.sketch.front.geometry(), materials.front, 1.5), "front"],
+        [drawn(wall.sketch.clear.geometry(), materials.clear, 2), "clear"],
+      ].filter(([{ geometry }]) => geometry.attributes.position.count);
+      const body = parts[0][0];
+      const mask = wall.reveal && drawn(body.geometry, materials.mask, 3);
+      return { ...wall, crop, low: ramps?.low, materials, parts, meshes: [...parts.map(([mesh]) => mesh), ...(mask ? [mask] : [])], shown: 1, faded: [materials.faded, materials.clear], body, mask, whole: materials.whole };
     });
     this.settled = false;
+    this.begun = false;
     this.shell.clear().add(...this.walls.flatMap(({ meshes }) => meshes));
-    this.house.clear().add(this.opaque, this.clear, this.wavy, this.lines, this.shell);
+    this.house.clear().add(this.opaque, this.clear, this.wavy, this.handles, this.lines, this.shell, ...this.veils.flatMap(({ meshes }) => meshes));
     this.picks.clear().add(...sketch.picks.map(({ geometry, ...pick }) => Object.assign(new Mesh(geometry), { userData: pick })));
     this.picks.updateMatrixWorld(true);
   }
@@ -223,16 +258,32 @@ export class View {
     return facing > 0 && tall * facing > HIDDEN_DEPTH * this.ray[2];
   }
 
-  cutaway() {
-    const now = performance.now();
-    const instant = !this.settled || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const share = Math.min(now - this.stepped, 32) / CROP_MS;
-    this.stepped = now;
-    this.settled = true;
+  faces({ facing: [x, y] }) {
+    return x * this.ray[0] + y * this.ray[1] > REVEAL * Math.hypot(this.ray[0], this.ray[1]);
+  }
+
+  unveil(lineArt, share) {
+    let moving = false;
+    for (const veil of [...this.veils, ...this.walls.filter(({ reveal }) => reveal)]) {
+      const goal = !lineArt && this.faces(veil.reveal) ? veil.reveal.opacity : 1;
+      veil.shown += Math.max(-share, Math.min(share, goal - veil.shown));
+      moving ||= veil.shown !== goal;
+      const see = !lineArt && veil.shown < 1;
+      veil.mask.visible = see && veil.shown > 0 && veil.body.visible;
+      if (lineArt) continue;
+      for (const material of veil.faded) material.opacity = veil.shown;
+      if (veil.clear) veil.clear.material = veil.faded[1];
+      veil.body.material = see ? veil.faded[0] : veil.whole;
+      veil.body.visible &&= veil.shown > 0;
+    }
+    return moving;
+  }
+
+  cutaway(share) {
     let moving = false;
     for (const wall of this.walls.filter(({ fixed }) => !fixed)) {
       const goal = wall.tall * (this.cropped(wall) ? CROP : 1);
-      const step = instant ? wall.tall : wall.tall * (1 - CROP) * share;
+      const step = share === undefined ? wall.tall : wall.tall * (1 - CROP) * share;
       wall.crop.value += Math.max(-step, Math.min(step, goal - wall.crop.value));
       moving ||= wall.crop.value !== goal;
     }
@@ -265,13 +316,26 @@ export class View {
     this.wavy.material = lineArt ? this.paper : this.ripples;
     this.wavy.visible = !solid;
     this.lines.visible = lineArt;
-    for (const { always, materials, meshes } of this.walls) {
-      meshes.forEach((mesh, i) => Object.assign(mesh, { visible: solid || always, material: lineArt ? this.paper : materials[mesh.renderOrder] }));
+    this.handles.material = lineArt ? this.paper : this.front;
+    this.handles.visible = !solid;
+    for (const { always, materials, parts } of this.walls) {
+      for (const [mesh, part] of parts) Object.assign(mesh, { visible: solid || always, material: lineArt ? this.paper : materials[part] });
+    }
+    for (const { seeThrough, meshes: [body, clear, lines] } of this.veils) {
+      body.visible = clear.visible = !(seeThrough && solid);
+      body.material = clear.material = this.paper;
+      lines.visible = lineArt;
     }
     this.solidWalls = solid;
     this.opaque.geometry.setDrawRange(0, solid ? this.furnished.vertices : Infinity);
-    this.settled &&= solid;
-    const moving = solid && this.cutaway();
+    const now = performance.now();
+    const share = Math.min(now - this.stepped, 32) / CROP_MS;
+    this.stepped = now;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fading = this.unveil(lineArt, this.begun && !still ? share : 1);
+    const cutting = solid && this.cutaway(this.settled && !still ? share : undefined);
+    this.begun = true;
+    this.settled = solid;
     this.paper.color.setRGB(...rgb(paper));
     this.ink.uniforms.ink.value = rgb(ink);
     this.ink.uniforms.pixel.value.set(LINE_WIDTH / width, LINE_WIDTH / height);
@@ -284,7 +348,7 @@ export class View {
     this.pixels.value = pw / (this.camera.right - this.camera.left);
     this.copied = false;
     renderer.render(this.scene, this.camera);
-    return moving;
+    return fading || cutting;
   }
 
   project(at) {

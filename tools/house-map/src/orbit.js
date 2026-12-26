@@ -434,8 +434,8 @@ class Orbit {
     const { right, down } = this.axes();
     const scale = this.fit * this.camera.zoom;
     const [x0, x1, y0, y1] = this.scene.box;
-    const target = this.camera.target.map((v, i) => v - (right[i] * dx + down[i] * dy) / scale);
-    this.camera.target = [within(target[0], x0, x1), within(target[1], y0, y1), within(target[2], ...this.depths)];
+    const limits = [[x0, x1], [y0, y1], this.depths];
+    this.camera.target = this.camera.target.map((v, i) => within(v - (right[i] * dx + down[i] * dy) / scale, Math.min(v, limits[i][0]), Math.max(v, limits[i][1])));
   }
 
   scaleAt([x, y], factor) {

@@ -50,6 +50,7 @@ The House dashboard is one full-width view with a 3D map of the house: ground fl
 | Radiators and the bathroom's floor heating | Orange while the boiler heats, dull otherwise. There is one heating zone, so they all change together | Thermostat |
 | Thermostat | Measured temperature, with the set temperature next to it | Thermostat |
 | Living room windows | The shutters, closed as far as they really are | Shutter details |
+| Chromecast | Marker behind the TV | Details |
 | TV, office printer, 3D printer | The TV's screen lights up when it is on; a printer is grey when it is unavailable | Details |
 | Solar inverter | Current solar power | Details |
 | Smart meter | Power taken from the grid now | Details |
