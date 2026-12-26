@@ -1,0 +1,412 @@
+text {
+  font-family: Segoe UI,Roboto,sans-serif;
+  text-anchor: middle;
+  fill: #e8eaed;
+}
+
+.label {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.small {
+  font-size: 15px;
+}
+
+.tiny {
+  font-size: 11px;
+}
+
+.room {
+  fill: #2b3440;
+}
+
+.gap {
+  fill: #2b3440;
+}
+
+.wall {
+  fill: #8c98a8;
+}
+
+.window {
+  fill: #7cc4f5;
+}
+
+.door {
+  fill: #3d4957;
+}
+
+.stairs {
+  fill: #364150;
+}
+
+.step {
+  stroke: #5b6878;
+  stroke-width: 1.5;
+}
+
+.cupboard {
+  fill: #46566a;
+}
+
+.thermostat {
+  fill: #4fc3f7;
+}
+
+.open {
+  stroke: #8c98a8;
+  stroke-width: 2;
+  stroke-dasharray: 6 8;
+}
+
+.unit {
+  fill: #46566a;
+}
+
+.tap {
+  stroke: #c3ccd6;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.tapbase {
+  fill: #c3ccd6;
+}
+
+.shelf {
+  fill: none;
+  stroke: #8c98a8;
+  stroke-width: 1.5;
+}
+
+.screen {
+  fill: #10151b;
+  stroke: #8c98a8;
+  stroke-width: 1;
+}
+
+.laptop {
+  fill: #3f6f95;
+}
+
+.dock {
+  fill: #10151b;
+  stroke: #8c98a8;
+}
+
+.rug {
+  fill: #4a4f57;
+}
+
+.coffee {
+  fill: #8a6f55;
+}
+
+.couch rect {
+  fill: #56647a;
+}
+
+.couch .cushion {
+  fill: #66758d;
+}
+
+.lack {
+  fill: #0d1116;
+  stroke: #5b6878;
+}
+
+.crescent {
+  fill: none;
+  stroke: #0d1116;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.candle {
+  fill: #2a2330;
+  stroke: #8c98a8;
+}
+
+.chair {
+  fill: #7a4a33;
+  rx: 9px;
+}
+
+.wood {
+  fill: #a5835f;
+}
+
+.vitrine {
+  fill: #9fe3ff;
+  fill-opacity: .25;
+  stroke: #9fe3ff;
+  stroke-width: 1.5;
+}
+
+.lamp {
+  fill: #ffd54f;
+  fill-opacity: .18;
+  stroke: #ffd54f;
+  stroke-width: 1.5;
+}
+
+.bulb {
+  fill: #ffd54f;
+}
+
+.pipe-edge {
+  stroke: #8c98a8;
+  stroke-width: 6;
+}
+
+.pipe-rail {
+  stroke: #0d1116;
+  stroke-width: 4;
+}
+
+.hanger {
+  stroke: #c3ccd6;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.mat {
+  fill: #4a4f57;
+}
+
+.track {
+  stroke: #c3ccd6;
+  stroke-width: 3;
+}
+
+.printbed {
+  fill: #d9534f;
+}
+
+.gantry {
+  stroke: #c3ccd6;
+  stroke-width: 3;
+}
+
+.darkunit {
+  fill: #1a1f26;
+  stroke: #5b6878;
+}
+
+.oven {
+  fill: #0a0d10;
+  stroke: #c3ccd6;
+}
+
+.woodshelf {
+  fill: #a5835f;
+}
+
+.basin {
+  fill: #a9b4c0;
+}
+
+.spout {
+  stroke: #46566a;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.spoutbase {
+  fill: #46566a;
+}
+
+.bedding {
+  fill: #6b7078;
+}
+
+.pillow {
+  fill: #858b94;
+}
+
+.canvas {
+  fill: #e4dcc8;
+}
+
+.hat1 {
+  fill: #5b4030;
+}
+
+.hat2 {
+  fill: #14171b;
+  stroke: #5b6878;
+}
+
+.crown {
+  fill: none;
+  stroke: #8c98a8;
+}
+
+.kilim-a {
+  fill: #b59a5a;
+}
+
+.kilim-b {
+  fill: #15181c;
+}
+
+.metal {
+  fill: #7d858f;
+}
+
+.hatch {
+  fill: none;
+  stroke: #8c98a8;
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+
+.sink {
+  fill: #c3ccd6;
+  stroke: #5b6878;
+}
+
+.hob {
+  fill: #151a20;
+}
+
+.line {
+  fill: none;
+  stroke: #8c98a8;
+  stroke-width: 1.5;
+}
+
+.arrow {
+  fill: none;
+  stroke: #e8eaed;
+  stroke-width: 2;
+}
+
+.slide {
+  fill: #0d1116;
+  stroke: #8c98a8;
+}
+
+.glass {
+  fill: #9fe3ff;
+}
+
+.shower {
+  fill: #30475a;
+}
+
+.reading {
+  font-size: 17px;
+  fill: #ffb48a;
+}
+
+.hit {
+  fill: transparent;
+}
+
+.radiator,
+.floorheat {
+  --heat: #7a5548;
+}
+
+.radiator[data-state="heating"],
+.floorheat[data-state="heating"] {
+  --heat: #ff8a50;
+}
+
+.radiator {
+  fill: var(--heat);
+}
+
+.floorheat {
+  fill: transparent;
+  stroke: var(--heat);
+  stroke-width: 3;
+  stroke-dasharray: 8 6;
+}
+
+.device .mark {
+  fill: #8c98a8;
+}
+
+.device[data-state] .mark {
+  fill: #66bb6a;
+}
+
+.device[data-state="off"] .mark {
+  fill: #ef5350;
+}
+
+.device[data-state="unavailable"] .mark,
+.device[data-state="unknown"] .mark {
+  fill: #6b7078;
+}
+
+.light .mark {
+  stroke: #8c98a8;
+  fill: #5b6878;
+}
+
+.light[data-state="on"] .mark {
+  fill: #ffd54f;
+  filter: drop-shadow(0 0 10px #ffd54f);
+}
+
+.fan .mark {
+  fill: #5b6878;
+}
+
+.fan[data-state="on"] .mark {
+  fill: #7cc4f5;
+}
+
+.ink {
+  fill: #10261a;
+}
+
+.device text {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.glyph {
+  fill: none;
+  stroke: #10261a;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.tv[data-state="on"] .screen,
+.tv[data-state="playing"] .screen,
+.tv[data-state="paused"] .screen,
+.tv[data-state="idle"] .screen {
+  fill: #4fc3f7;
+}
+
+.appliance {
+  opacity: 0.45;
+}
+
+.appliance[data-state] {
+  opacity: 1;
+}
+
+.appliance[data-state="unavailable"],
+.appliance[data-state="unknown"] {
+  opacity: 0.45;
+}
+
+.slats {
+  opacity: var(--closed, 0);
+  transition: opacity 1s;
+}
+
+.slats rect {
+  fill: #2f4257;
+}
+
+.slats path {
+  stroke: #8c98a8;
+  stroke-width: 1.5;
+}

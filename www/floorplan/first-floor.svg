@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 677 708">
+<polygon id="room-bedroom" class="room" points="30,30 349,30 349,299 391,299 391,388 30,388"/>
+<rect id="room-den" class="room" x="359" y="30" width="268" height="259"/>
+<polygon id="room-office" class="room" points="30,398 391,398 391,519 301,519 301,657 30,657"/>
+<polygon id="room-landing" class="room" points="401,299 526,299 526,341 627,341 627,519 401,519"/>
+<rect id="room-bathroom" class="room" x="311" y="529" width="316" height="128"/>
+<rect class="cupboard" x="536" y="299" width="57" height="32"/>
+<rect class="wall" x="593" y="299" width="4" height="32"/>
+<rect class="gap" x="597" y="299" width="30" height="32"/>
+<rect class="stairs" x="531" y="341" width="96" height="178"/>
+<line class="step" x1="531" y1="430.0" x2="555" y2="341"/>
+<line class="step" x1="531" y1="430.0" x2="582" y2="341"/>
+<line class="step" x1="531" y1="430.0" x2="620" y2="341"/>
+<line class="step" x1="531" y1="430.0" x2="627" y2="375"/>
+<line class="step" x1="531" y1="430.0" x2="627" y2="404"/>
+<line class="step" x1="531" y1="430.0" x2="627" y2="430"/>
+<line class="step" x1="531" y1="430.0" x2="627" y2="456"/>
+<line class="step" x1="531" y1="430.0" x2="627" y2="485"/>
+<line class="step" x1="531" y1="430.0" x2="620" y2="519"/>
+<line class="step" x1="531" y1="430.0" x2="582" y2="519"/>
+<line class="step" x1="531" y1="430.0" x2="555" y2="519"/>
+<path class="arrow" d="M537 479 H560 A34 49 0 0 0 560 381 H539 m9 -7 l-9 7 l9 7"/>
+<rect class="wall" x="0" y="0" width="30" height="688"/>
+<rect class="wall" x="627" y="0" width="30" height="688"/>
+<rect class="wall" x="0" y="0" width="657" height="30"/>
+<rect class="wall" x="0" y="657" width="657" height="31"/>
+<rect class="wall" x="349" y="30" width="10" height="269"/>
+<rect class="wall" x="349" y="289" width="278" height="10"/>
+<rect class="wall" x="391" y="289" width="10" height="240"/>
+<rect class="wall" x="301" y="519" width="10" height="138"/>
+<rect class="wall" x="391" y="597" width="10" height="60"/>
+<rect class="wall" x="30" y="388" width="371" height="10"/>
+<rect class="wall" x="301" y="519" width="326" height="10"/>
+<rect class="wall" x="526" y="299" width="10" height="42"/>
+<rect class="wall" x="526" y="331" width="101" height="10"/>
+<rect class="window" x="31" y="5" width="227" height="20"/>
+<rect class="window" x="398" y="5" width="227" height="20"/>
+<rect class="window" x="30" y="662" width="270" height="21"/>
+<rect class="window" x="470" y="662" width="82" height="21"/>
+<rect class="door" x="428" y="289" width="86" height="10"/>
+<rect class="door" x="537" y="289" width="55" height="10"/>
+<rect class="door" x="391" y="304" width="10" height="82"/>
+<rect class="door" x="391" y="404" width="10" height="88"/>
+<rect class="door" x="417" y="519" width="88" height="10"/>
+<g class="bed"><rect class="darkunit" x="31" y="60" width="208" height="176" rx="2"/><rect class="bedding" x="35" y="68" width="200" height="160" rx="6"/><path class="line" d="M96 68 V228"/><rect class="pillow" x="42" y="74" width="46" height="68" rx="8"/><rect class="pillow" x="42" y="154" width="46" height="68" rx="8"/></g>
+<rect class="vitrine" x="309" y="34" width="38" height="43"/>
+<rect class="unit" x="309" y="81" width="40" height="40"/>
+<g class="director"><rect class="wood" x="294" y="127" width="52" height="56" rx="3"/><rect class="canvas" x="298" y="135" width="42" height="40"/></g>
+<rect class="unit" x="68" y="328" width="200" height="60"/>
+<path class="shelf" d="M118 328 V388 M168 328 V388 M218 328 V388"/>
+<rect class="metal" x="30" y="304" width="28" height="42"/>
+<ellipse class="hat1" cx="42" cy="328" rx="11" ry="12"/><ellipse class="crown" cx="42" cy="328" rx="5" ry="6"/><ellipse class="hat2" cx="42" cy="300" rx="11" ry="12"/><ellipse class="crown" cx="42" cy="300" rx="5" ry="6"/><ellipse class="hat1" cx="42" cy="272" rx="11" ry="12"/><ellipse class="crown" cx="42" cy="272" rx="5" ry="6"/>
+<rect class="unit" x="359" y="36" width="30" height="240"/>
+<path class="shelf" d="M359 116 H389 M359 196 H389"/>
+<rect class="darkunit" x="567" y="80" width="60" height="100"/>
+<path class="shelf" d="M567 130 H627"/>
+<g class="kilim"><rect class="kilim-a" x="412" y="310" width="68" height="140"/><rect class="kilim-b" x="412" y="310" width="68" height="11"/><rect class="kilim-b" x="412" y="335" width="68" height="9"/><rect class="kilim-b" x="412" y="355" width="68" height="9"/><rect class="kilim-b" x="412" y="376" width="68" height="9"/><rect class="kilim-b" x="412" y="396" width="68" height="9"/><rect class="kilim-b" x="412" y="416" width="68" height="9"/><rect class="kilim-b" x="412" y="439" width="68" height="11"/></g>
+<rect class="wood" x="522" y="430" width="9" height="89"/>
+<g id="light-bedroom" class="light" transform="translate(165,209)"><title>Bedroom light</title><circle class="hit" r="24"/><circle class="mark" r="15"/><path class="glyph" transform="scale(1.15)" d="M-3.5 7 H3.5 M-2.5 10 H2.5 M-3.5 4 Q-3.5 2 -5 0 A6 6 0 1 1 5 0 Q3.5 2 3.5 4 Z"/></g>
+<g id="light-office" class="light" transform="translate(180,505)"><title>Office light</title><circle class="hit" r="24"/><circle class="mark" r="15"/><path class="glyph" transform="scale(1.15)" d="M-3.5 7 H3.5 M-2.5 10 H2.5 M-3.5 4 Q-3.5 2 -5 0 A6 6 0 1 1 5 0 Q3.5 2 3.5 4 Z"/></g>
+<circle class="lamp" cx="493" cy="225" r="12"/><circle class="bulb" cx="493" cy="225" r="3"/>
+<g id="ics-2000" class="device" transform="translate(329,101)"><title>KaKu ICS-2000</title><rect class="mark" x="-12" y="-12" width="24" height="24" rx="5"/><text class="ink" y="5">K</text></g>
+<rect class="unit" x="30" y="398" width="140" height="75"/>
+<rect class="unit" x="172" y="398" width="78" height="40"/>
+<rect class="unit" x="252" y="398" width="38" height="40"/>
+<path class="shelf" d="M172 411 H250 M172 425 H250"/>
+<rect class="unit" x="30" y="588" width="40" height="50"/>
+<path class="unit" d="M72 577 H141 Q221 597 301 577 V657 H72 Z"/>
+<rect class="wall" x="30" y="346" width="38" height="4"/>
+<rect class="wall" x="64" y="346" width="4" height="42"/>
+<rect id="radiator-bedroom" class="radiator" x="36" y="34" width="226" height="13" rx="4"/>
+<rect id="radiator-den" class="radiator" x="396" y="34" width="222" height="13" rx="4"/>
+<rect id="radiator-office" class="radiator" x="36" y="640" width="258" height="13" rx="4"/>
+<g id="printer" class="appliance"><title>Printer</title><rect class="sink" x="33" y="596" width="34" height="32" rx="3"/><rect class="hob" x="42" y="604" width="16" height="10"/></g>
+<rect class="screen" x="191" y="626" width="60" height="6" rx="2"/>
+<rect class="screen" x="-30" y="-3" width="60" height="6" rx="2" transform="translate(158,620) rotate(16)"/>
+<g transform="translate(276,615) rotate(-16)"><rect class="screen" x="-15.5" y="-11" width="31" height="22" rx="2"/><rect class="laptop" x="-12.5" y="-8" width="25" height="7"/><rect class="laptop" x="-12.5" y="1" width="25" height="7"/></g>
+<rect class="dock" x="223" y="611" width="22" height="9" rx="2"/>
+<g id="pi-hole-2" class="device" transform="translate(207,614)"><title>Pi-hole 2</title><circle class="hit" r="18"/><circle class="mark" r="9"/><text class="ink" y="4.5">π</text></g>
+<rect class="shower" x="311" y="529" width="80" height="128"/>
+<rect class="glass" x="394" y="529" width="4" height="68"/>
+<circle class="line" cx="351" cy="640" r="9"/><line class="line" x1="351" y1="657" x2="351" y2="649"/>
+<rect class="unit" x="401" y="597" width="42" height="60"/>
+<rect class="sink" x="402" y="598" width="40" height="58"/><rect class="basin" x="415" y="604" width="24" height="46" rx="3"/><circle class="line" cx="430" cy="627" r="2.5"/><path class="spout" d="M408 627 H421"/><circle class="spoutbase" cx="408" cy="627" r="3.5"/>
+<rect class="unit" x="597" y="529" width="30" height="128"/>
+<rect class="sink" x="585" y="574" width="12" height="38"/><ellipse class="sink" cx="567" cy="593" rx="24" ry="17"/>
+<rect id="radiator-bathroom" class="floorheat" x="446" y="540" width="90" height="107"/>
+<text class="label" x="185" y="290">Bedroom</text>
+<text class="label" x="478" y="170">Den</text>
+<text class="label" x="250" y="528">Office</text>
+<text class="small" x="490" y="600">Bathroom</text>
+<text class="small" x="464" y="490">Landing</text>
+<text class="small" x="351" y="590">Shower</text>
+<text class="tiny" x="565" y="319">Closet</text>
+<g id="fan-bathroom" class="fan" transform="translate(422,560)"><title>Bathroom fan</title><circle class="hit" r="20"/><circle class="mark" r="15"/><path class="ink" d="M0 0 C-7 -3 -6 -11 0 -11 C4 -11 4 -5 0 0 C3 -7 11 -6 11 0 C11 4 5 4 0 0 C7 3 6 11 0 11 C-4 11 -4 5 0 0 C-3 7 -11 6 -11 0 C-11 -4 -5 -4 0 0"/></g>
+</svg>

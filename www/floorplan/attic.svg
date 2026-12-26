@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 677 708">
+<polygon id="room-attic-left" class="room" points="30,30 349,30 349,299 391,299 391,657 30,657"/>
+<polygon id="room-attic-right" class="room" points="359,30 627,30 627,657 401,657 401,289 359,289"/>
+<rect class="gap" x="391" y="334" width="10" height="83"/>
+<rect class="wall" x="0" y="0" width="30" height="688"/>
+<rect class="wall" x="627" y="0" width="30" height="688"/>
+<rect class="wall" x="0" y="0" width="657" height="30"/>
+<rect class="wall" x="0" y="657" width="657" height="31"/>
+<rect class="wall" x="349" y="30" width="10" height="269"/>
+<rect class="wall" x="349" y="289" width="52" height="10"/>
+<rect class="wall" x="391" y="289" width="10" height="45"/>
+<rect class="wall" x="391" y="417" width="10" height="240"/>
+<rect class="hatch" x="428" y="350" width="64" height="117"/>
+<text class="small" x="460" y="413">Hatch</text>
+<text class="label" x="200" y="350">Storage</text>
+<text class="label" x="514" y="250">Storage</text>
+<g id="access-point-attic" class="device" transform="translate(422,627)"><title>Access point attic</title><circle class="hit" r="22"/><circle class="mark" r="15"/><path class="glyph" d="M-8 -2 A11 11 0 0 1 8 -2 M-4.5 2 A6 6 0 0 1 4.5 2"/><circle class="ink" cy="6" r="1.8"/></g>
+<g id="switch-attic" class="device" transform="translate(459,627)"><title>Switch attic</title><circle class="hit" r="18"/><g transform="scale(1)"><rect class="mark" x="-16" y="-10" width="32" height="20" rx="4"/><path class="ink" d="M-10 -3 h4 v6 h-4z M-2 -3 h4 v6 h-4z M6 -3 h4 v6 h-4z"/></g></g>
+</svg>

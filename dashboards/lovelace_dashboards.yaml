@@ -69,3 +69,10 @@ items:
   require_admin: true
   show_in_sidebar: true
   mode: storage
+- id: house_map
+  url_path: house-map
+  title: House
+  icon: mdi:floor-plan
+  require_admin: false
+  show_in_sidebar: true
+  mode: storage

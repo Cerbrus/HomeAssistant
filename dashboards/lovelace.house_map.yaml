@@ -1,0 +1,171 @@
+config:
+  views:
+  - title: Ground floor
+    path: ground-floor
+    icon: mdi:home-floor-0
+    type: panel
+    cards:
+    - type: custom:floorplan-card
+      full_height: true
+      config:
+        image:
+          location: /local/floorplan/ground-floor.svg
+          cache: false
+        stylesheet:
+          location: /local/floorplan/house.css
+          cache: false
+        defaults:
+          tap_action: more-info
+          state_action:
+            service: floorplan.dataset_set
+            service_data:
+              key: state
+              value: ${entity.state}
+        rules:
+        - entities:
+          - entity: binary_sensor.access_point_living_room
+            element: access-point-living-room
+          - entity: binary_sensor.switch_meter_cupboard
+            element: switch-meter-cupboard
+          - entity: binary_sensor.gateway
+            element: gateway
+          - entity: binary_sensor.internet
+            element: modem
+          - entity: switch.power_socket_freezer
+            element: freezer
+          - entity: image.doorbell_last_event
+            element: doorbell
+          - entity: media_player.lg_tv
+            element: tv
+          - entity: sensor.octoprint_current_state
+            element: printer-3d
+        - entities:
+          - entity: sensor.home_assistant_pi_board
+            element: pi-home-assistant
+          - entity: binary_sensor.server_pi_online
+            element: pi-server
+          - entity: binary_sensor.pi_hole_1_online
+            element: pi-hole-1
+          tap_action:
+            action: navigate
+            navigation_path: /cerbrus-home/pis
+        - entity: switch.front_door_light
+          element: light-front-entrance
+          tap_action: toggle
+          hold_action: more-info
+        - entity: climate.heating_zone
+          elements:
+          - radiator-living-room-back
+          - radiator-living-room-front
+          - radiator-kitchen
+          - radiator-utility-room
+          - radiator-hall
+          - radiator-toilet
+          state_action:
+            service: floorplan.dataset_set
+            service_data:
+              key: state
+              value: ${entity.attributes.hvac_action}
+        - entity: climate.heating_zone
+          elements:
+          - thermostat
+          - temperature
+          state_action:
+            service: floorplan.text_set
+            service_data:
+              element: temperature
+              text: ${entity.attributes.current_temperature} °C, set to ${entity.attributes.temperature} °C
+        - entity: cover.shutter_back
+          element: shutter-back
+          state_action:
+            service: floorplan.style_set
+            service_data:
+              style: '--closed: ${(100 - entity.attributes.current_position) / 100}'
+        - entity: cover.shutter_front
+          element: shutter-front
+          state_action:
+            service: floorplan.style_set
+            service_data:
+              style: '--closed: ${(100 - entity.attributes.current_position) / 100}'
+  - title: First floor
+    path: first-floor
+    icon: mdi:home-floor-1
+    type: panel
+    cards:
+    - type: custom:floorplan-card
+      full_height: true
+      config:
+        image:
+          location: /local/floorplan/first-floor.svg
+          cache: false
+        stylesheet:
+          location: /local/floorplan/house.css
+          cache: false
+        defaults:
+          tap_action: more-info
+          state_action:
+            service: floorplan.dataset_set
+            service_data:
+              key: state
+              value: ${entity.state}
+        rules:
+        - entity: sensor.canon_ts5100_series
+          element: printer
+        - entity: binary_sensor.pi_hole_2_online
+          element: pi-hole-2
+          tap_action:
+            action: navigate
+            navigation_path: /cerbrus-home/pis
+        - entities:
+          - entity: light.lamp
+            element: light-bedroom
+          - entity: switch.lights_office
+            element: light-office
+          tap_action: toggle
+          hold_action: more-info
+        - entity: switch.bathroom_fan
+          element: fan-bathroom
+          tap_action:
+            action: call-service
+            service: script.turn_on
+            service_data:
+              entity_id: script.toggle_bathroom_fan
+          hold_action: more-info
+        - entity: climate.heating_zone
+          elements:
+          - radiator-bedroom
+          - radiator-den
+          - radiator-office
+          - radiator-bathroom
+          state_action:
+            service: floorplan.dataset_set
+            service_data:
+              key: state
+              value: ${entity.attributes.hvac_action}
+  - title: Attic
+    path: attic
+    icon: mdi:home-roof
+    type: panel
+    cards:
+    - type: custom:floorplan-card
+      full_height: true
+      config:
+        image:
+          location: /local/floorplan/attic.svg
+          cache: false
+        stylesheet:
+          location: /local/floorplan/house.css
+          cache: false
+        defaults:
+          tap_action: more-info
+          state_action:
+            service: floorplan.dataset_set
+            service_data:
+              key: state
+              value: ${entity.state}
+        rules:
+        - entities:
+          - entity: binary_sensor.access_point_attic
+            element: access-point-attic
+          - entity: binary_sensor.switch_attic
+            element: switch-attic

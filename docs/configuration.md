@@ -10,6 +10,7 @@
 | `custom_templates/` | Jinja macros shared between templates |
 | `www/icons/` | Dashboard icons (media stack logos, TV app logos, mascot) |
 | `www/flags/` | Country flags for the Security view, named by lower-case country code |
+| `www/floorplan/` | Drawings of the floors and their stylesheet for the House dashboard, see [dashboards.md](dashboards.md) |
 | `www/sidebar-organizer.yaml` | Sidebar grouping, see [dashboards.md](dashboards.md) |
 | `dashboards/` | Redacted clone of the UI-managed dashboards, see [dashboards.md](dashboards.md) |
 | `tools/` | `export_dashboards.py`, which refreshes that clone |

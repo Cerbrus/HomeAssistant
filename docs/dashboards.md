@@ -11,6 +11,7 @@ Dashboards are edited in the UI (storage mode). A redacted clone of their config
 | Dashboard | Path | Access | Type |
 | --- | --- | --- | --- |
 | Home | `cerbrus-home` | Everyone | Main dashboard with the views Home, Energy, Heating, Weather, Media, System, Pis and Security |
+| House | `house-map` | Everyone | Map of the house with the views Ground floor, First floor and Attic |
 | Map | `map` | Everyone, hidden from the sidebar | Built-in map |
 | Plex | `pl-ex` | Admin | Iframe |
 | Requests - Seerr | `se-err` | Admin | Iframe |
@@ -34,6 +35,23 @@ The Pis view has one section per Raspberry Pi: the server Pi, Pi-hole 1, Pi-hole
 The System view has the Pi-hole display picture top left with one Pi-hole Card, "Pi-holes", under it for both Pi-holes: it shows how many of them are active and combines their numbers with `aggregation: mode: mirrored`, which sums the queries and averages the blocked domains, as nebula-sync keeps both block lists the same. Its switches act on each Pi-hole; its pause has no Pi-hole selector (`disable_group_pausing`), so a pause always covers both. The middle column holds a graph of the network throughput, tiles for whether the internet, the gateway, the access points and the switches answer a ping, with the latency to the internet ([ADR-0052](adr/0052-watch-the-network-with-ping.md)), and the config repository, the right column the backups and printers.
 
 The Security view shows the probing traffic that the proxy refused or redirected to an error page ([ADR-0031](adr/0031-probe-log-and-security-view.md), [ADR-0036](adr/0036-log-requests-before-the-redirect.md)): today's count, the count per hour over the last seven days as a line chart, the total of the last 24 hours with, apart, the requests that came from blocked addresses ([ADR-0049](adr/0049-refuse-blocked-addresses-on-unknown-subdomains.md)), and for the last 24 hours the most probed host names, the most active addresses, the most requested paths, the countries with the most probes and the latest 15 bursts. A burst is a run of requests from one address with no more than two minutes between them; its row shows the start time, the duration, the host names and the most requested path. Behind the path stands the number of requests (`×170`); a burst of one request shows `-` as duration. When a burst holds more than one kind of request, the path is a link that opens a Bubble Card pop-up with every request in it (path, host name, status, count). There is one pop-up per row position, `#burst-0` to `#burst-14`, in a section of their own at the end of the view; a pop-up follows its position, so it shows the next burst when a new one arrives while it is open. The table and the pop-ups read `sensor.proxy_probe_bursts`. Each address is followed by the flag of its country from `www/flags/`, the country's name and its city ([ADR-0033](adr/0033-locate-probing-addresses-online.md)). Next to the latest bursts, a Certificates section shows the days left on every certificate that the proxy serves, soonest first. Below them a Bans section two columns wide lists the addresses that Home Assistant banned, the addresses blocked at the proxy with the reason and end of their block, and when the ban and block notifications fired. The Home view carries a badge with the days left on the soonest one: green, and red with the host name once 14 days or less are left; tapping it opens the Security view. Everything comes from `sensor.proxy_probes_today` and its attributes, rendered with built-in tile, statistics graph, markdown and activity cards; the addresses are in the sensor, not in the dashboard configuration.
+
+The House dashboard is a map of the house, one full-width view per floor, drawn by ha-floorplan ([ADR-0053](adr/0053-house-map-with-ha-floorplan.md)). The drawings are `www/floorplan/*.svg`, their styling, including the colours per state, is `www/floorplan/house.css`. The card's rules tie an entity to an element of the drawing by its `id` and pass the state on as `data-state`.
+
+| On the map | Shows | Tap |
+| --- | --- | --- |
+| Lights: office, bedroom, front entrance | Yellow when on | Switches the light; holding it opens the details |
+| Gateway, modem (the internet connection), access points, switches | Green when they answer a ping, red when not | Details |
+| Raspberry Pis | Green when they answer, red when not; the Home Assistant Pi is always green | The Pis view |
+| Freezer socket | Green when on, red when off | Details |
+| Doorbell | Green when available | The picture of the last event |
+| Radiators and the bathroom's floor heating | Orange while the boiler heats, dull otherwise. There is one heating zone, so they all change together | Thermostat |
+| Thermostat | Measured and set temperature under Living room | Thermostat |
+| Living room windows | The shutters: the further closed, the denser the slats | Shutter details |
+| TV, office printer, 3D printer | The TV's screen lights up when it is on; a printer fades when it is unavailable | Details |
+| Bathroom fan | Blue when its switch is on | Runs `script.toggle_bathroom_fan`; holding it opens the details |
+
+Everything else on the drawing is decoration, such as the lamps without a smart switch (yellow circles and rows of dots). The HomeBase and the KlikAanKlikUit hub have a grey marker without an entity.
 
 The iframe dashboards use the `iframe` dashboard strategy and load the app's `cerbrus.nl` host name. Their paths contain a hyphen because Home Assistant requires one in dashboard paths. The Radarr, Sonarr, Prowlarr, Bazarr and SuggestArr host names are LAN only ([ADR-0028](adr/0028-media-admin-apps-lan-only.md)), so those dashboards stay empty when Home Assistant is opened from outside the home.
 
