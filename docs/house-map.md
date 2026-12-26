@@ -96,7 +96,7 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - Depth of the built-in cupboard next to the stairs (45 cm), which follows from putting the stairwell's walls above each other
 - Heights of the glass plates in the two display cabinets
 - Size of the ThinkPad dock
-- Calculated from photos: the height of the green paint in the living room (172 cm), the size and place of the lamp above the dining table and of the painting, the outer opening of the toilet window (12 cm), the lowered ceiling above the kitchen worktop
+- Calculated from photos: the height of the green paint in the living room (172 cm), the size and place of the lamp above the dining table and of the painting, the place and height of the toilet window and its outer opening (12 cm), the place of the lamp next to the front door, the width of the brick pier next to the drain pipe, the lowered ceiling above the kitchen worktop
 - Calculated from photos with the bricks as the ruler: places and heights of the lamps, mailbox, doorbell and canopy (250 cm wide) outside, and the brick columns at the corners. The depth of the mailbox (16 cm), of the canopy (66 cm) and of the columns (7 cm) is a guess
 - Sizes and exact places of the devices: access points, gateway, HomeBase, thermostat, 3D printer, inverter, boiler, hot water tank and everything in the meter cupboard. They were placed from photos
 - Heights in the built-in cupboard in the den: ceiling 217 cm, shelf 166 cm, rod 156 cm
@@ -113,6 +113,7 @@ Things that look like mistakes but are right:
 - The floor heating's pipes run from the shower to the bathroom only through the shower's door opening, never under the wall with the washbasin.
 - The stairwell has a ledge with an oak shelf on the bathroom side only.
 - The door between the hall and the kitchen fills the whole gap between the meter cupboard and the cupboard under the stairs.
+- The gray pole at the stairs shows on the side of the steps only; on the side of the landing it is white like the rest of the half wall.
 - The brickwork covers most of the toilet window from the outside; from the inside the whole window shows.
 - The coat rack stands on one pole; the cupboard wall carries its other end.
 - The sliding door is drawn gray while it is still black; it will be painted like the other doors.

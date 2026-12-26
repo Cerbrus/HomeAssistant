@@ -4,7 +4,7 @@ from pathlib import Path
 from models import MODELS, SYMBOLS
 from models.parts import OAK, OFF_WHITE as W, STAIR_WOOD, STEEL, VANITY, WOODS
 
-COLUMNS = {"front": [{"side": "right", "from": a, "to": b} for a, b in ((10, 40), (634, 670))], "back": [{"side": "left", "from": a, "to": b} for a, b in ((10, 40), (640, 670))]}
+COLUMNS = {"front": [{"side": "right", "from": a, "to": b} for a, b in ((10, 40), (630, 670))], "back": [{"side": "left", "from": a, "to": b} for a, b in ((10, 40), (640, 670))]}
 
 X = lambda x: round(40 + (x - 30) * 600 / 597, 1)
 Y = lambda y: round(345 + (y - 30) * 620 / 627, 1)
@@ -88,7 +88,7 @@ f.between(60, 354, 68, 388, finishes=[{"side": "left", "color": SAGE}, {"side": 
 f.between(30, 346, 68, 354, finishes=[{"side": "left", "color": SAGE}, {"side": "right", "color": SOOT}, {"side": "end", "color": SAGE}])
 f.between(396, 519, 529.4, 529, finishes=[{"side": "right", "color": TILES, "from": X(396), "to": X(425), "texture": "tiles", "seam": SHOWER[0]}])
 f.between(313.6, 519, 335.5, 657, finishes=[{"side": "left", "color": TILES, "texture": "tiles", "seam": SHOWER[1]}])
-f.between(425, 597, 434, 657, finishes=[{"side": "right", "color": TILES, "texture": "tiles", "seam": SHOWER[1]}])
+f.between(425, 597, 434, 657, finishes=[{"side": "right", "color": TILES, "texture": "tiles", "seam": SHOWER[1]}, {"side": "start", "color": TILES, "texture": "tiles", "seam": Y(597)}])
 f.between(313.6, 519, 401, 529, finishes=[{"side": "right", "color": TILES, "texture": "tiles", "seam": SHOWER[0]}])
 for rect in ((430, 289, 505, 299), (515, 289, 593, 299), (391, 304, 401, 386), (391, 404, 401, 492), (441.9, 519, 516.5, 529)):
     f.door(*rect)
@@ -142,7 +142,8 @@ f.put("block", 601, 299, 627, 344, 0, .5, SOOT, id="chimney-den")
 f.put("block", 412, 310, 480, 450, 0, 1, "#1d1e20")
 for y, h in ((321, 14), (344, 11), (364, 12), (385, 11), (405, 11), (425, 14)): f.put("block", 412, y, 480, y + h, .2, 1.3, "#b7a468")
 f.put("block", 522, 458.5, 531, 565, -26, 116, W)
-f.put("block", 522, 449.5, 531, 458.5, -26, 116, ANTHRACITE, id="stair-pole-top")
+f.put("block", 522, 449.5, 523, 458.5, -26, 116, W)
+f.put("block", 523, 449.5, 531, 458.5, -26, 116, ANTHRACITE, id="stair-pole-top")
 f.put("stair-trim", 520, 446.5, 533, 565, 90, 4, OAK)
 f.put("block", 520, 446.5, 533, 449.5, 0, 90, OAK)
 f.put("block", 529, 354, 531, 449.5, -30, 29.5, STAIR_WOOD)
@@ -246,7 +247,7 @@ for name, x in (("server-pi", 414.6), ("home-assistant-pi", 417.8), ("pi-hole-1"
 g.raw("tap", 621, 560, 5, 20, 92, 26, chrome, id="tap-kitchen", angle=90)
 g.raw("wall-tap", 361, 279, 16, 24, 98, 12, chrome, id="tap-utility-room", angle=270)
 g.raw("tap", 539, 953, 4, 13, 86, 16, chrome, id="tap-toilet", angle=270)
-g.raw("block", 588, 962, 52, 24, 142, 3, OAK, id="toilet-sill", flat=True)
+g.raw("block", 571, 970, 47, 14, 144, 3, OAK, id="toilet-sill", flat=True)
 g.raw("mailbox", 391, 1003, 35, 16, 76, 46, "#2f3541", id="mailbox", outside="always")
 g.raw("doorbell", 408, 996.4, 5.3, 2.8, 136, 16, "#1b1d20", id="doorbell", entity="image.doorbell_last_event", outside="always", **INFO)
 g.raw("door-canopy", 512, 1028, 66, 250, 172, 82, green, id="door-canopy", angle=90, **OUT)
@@ -255,7 +256,7 @@ for x in (386.5, 490.5): g.raw("block", x, 9.5, 5, 5, 0, 214, white, **OUT)
 g.raw("block", 322.5, 178, 13, 152, 216, 22, white, **OUT)
 g.raw("block", 324.5, 178, 1.5, 142, 194, 22, "#dfe2e4", **OUT)
 for y in (104.5, 251.5): g.raw("block", 326.5, y, 5, 5, 102, 114, white, **OUT)
-g.raw("wall-lantern", 549, 1000.5, 16, 11, 159, 33, "#dfe3e4", id="lantern-front", entity="switch.front_door_light", **TOGGLE, **OUT)
+g.raw("wall-lantern", 542, 1000.5, 16, 11, 157, 33, "#dfe3e4", id="lantern-front", entity="switch.front_door_light", **TOGGLE, **OUT)
 g.raw("wall-lantern", 343, 6.5, 16, 11, 166, 33, "#dfe3e4", id="lantern-back", angle=180, **OUT)
 
 for name, x, y, w, angle in (("street", 590, 861.7, 100, 0), ("side", 638.7, 764, 198, 90), ("garden", 590, 666.3, 100, 0)):
@@ -295,7 +296,7 @@ for piece in ground['furniture']:
 DOOR = {"outside": green, "inside": "#eef0f1", "frame": "#f0f1f2"}
 for opening in ground['openings']:
     half = opening['length'] / 2
-    if opening['id'] == 'o3': opening.update(hammered=True, sills=[{"width": 13, "depth": 13, "shift": 10.5, "low": 142.5, "tall": 3, "color": "#5f3b31"}, {"width": 52, "depth": 24, "shift": -18, "low": 142, "tall": 3, "color": OAK, "texture": "wood"}])
+    if opening['id'] == 'o3': opening.update(hammered=True, sills=[{"width": 13, "depth": 13, "shift": 10.5, "low": 143.5, "tall": 3.5, "color": "#5f3b31"}, {"width": 47, "depth": 14, "shift": -10, "low": 144, "tall": 3, "color": OAK, "texture": "wood"}])
     if opening['id'] == 'o4': opening.update(offset=-6, leaf={**DOOR, "out": -1, "panels": 5, "handle": -1, "glass": {"low": 84, "high": 192, "panes": [[17 - half, half - 17]]}})
     if opening['id'] == 'o5': opening.update(offset=6, leaf={**DOOR, "out": 1, "panels": 1, "handle": 1, "glass": {"low": 92, "high": 192, "panes": [[-34, -12], [12, 34]], "between": [-4.5, 4.5], "patterned": True}})
 TEXTURES = {'f0': 'fabric', 'f12': 'fabric', 'f13': 'fabric', 'f82': 'herringbone'}
