@@ -1,7 +1,8 @@
 import {
-  ColorManagement, DirectionalLight, DoubleSide, Group, HemisphereLight, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial,
+  ColorManagement, DirectionalLight, DoubleSide, FramebufferTexture, Group, HemisphereLight, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NoBlending,
   OrthographicCamera, Plane, Raycaster, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer,
 } from "three";
+import { RAMP } from "./house.js";
 import { rgb } from "./sketch.js";
 
 ColorManagement.enabled = false;
@@ -14,6 +15,8 @@ const TOP_LIGHT = 0.26;
 const CROP = 0.5;
 const CROP_MS = 350;
 const HIDDEN_DEPTH = 45;
+const MOST_RAMPS = 2;
+const CORNER = new Vector2();
 
 const INK_VERTEX = `
 attribute vec2 corner; attribute vec3 from; attribute vec3 to; attribute vec3 left; attribute vec3 right; attribute float hard; attribute vec4 tone;
@@ -53,7 +56,47 @@ float wallpaper() {
   return 1.0 + cloth.w * (0.1 * stains + 0.13 * near * threads);
 }`;
 
-const layered = (material, crop) => Object.assign(material, {
+const RIPPLE_VERTEX = `
+attribute float bias; attribute float foot;
+uniform float crop;
+varying vec3 spot; varying vec3 tint;
+void main() {
+  spot = position;
+  tint = color;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, min(position.z, crop), 1.0);
+  gl_Position.z -= bias;
+  if (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+}`;
+const RIPPLE_FRAGMENT = `
+uniform sampler2D behind; uniform vec2 size; uniform float scale;
+varying vec3 spot; varying vec3 tint;
+float speck(vec2 at) { return fract(sin(dot(at, vec2(12.9898, 78.233))) * 43758.5453); }
+float grain(vec2 at) {
+  vec2 cell = floor(at);
+  vec2 part = smoothstep(0.0, 1.0, fract(at));
+  return mix(mix(speck(cell), speck(cell + vec2(1.0, 0.0)), part.x), mix(speck(cell + vec2(0.0, 1.0)), speck(cell + vec2(1.0, 1.0)), part.x), part.y);
+}
+float relief(vec2 at) {
+  vec2 curl = vec2(grain(at * 0.075), grain(at * 0.075 + 31.0)) + 0.35 * vec2(grain(at * 0.2 + 11.0), grain(at * 0.2 + 53.0));
+  vec2 bent = at + 22.0 * curl;
+  return sin(bent.x * 0.9 + 0.35 * bent.y) * (0.35 + 0.65 * grain(at * 0.16 + 3.0));
+}
+void main() {
+  vec2 at = vec2(spot.x + spot.y, spot.z);
+  float rise = relief(at);
+  vec2 slope = vec2(relief(at + vec2(0.4, 0.0)) - rise, relief(at + vec2(0.0, 0.4)) - rise) / 0.4;
+  float near = clamp(scale * 0.45, 0.0, 1.0);
+  vec2 shift = slope * 2.2 * scale / size;
+  vec2 here = gl_FragCoord.xy / size;
+  vec4 seen = vec4(0.0);
+  for (int i = 0; i < 5; i++) seen += texture2D(behind, here + shift * (0.6 + 0.2 * float(i)));
+  vec4 glass = vec4(tint, 1.0);
+  vec4 mixed = mix(seen / 5.0, glass, 0.3);
+  float shine = near * clamp(0.09 * (slope.x + slope.y), -0.12, 0.2);
+  gl_FragColor = vec4(clamp(mixed.rgb + shine * mixed.a, 0.0, 1.0), mixed.a);
+}`;
+
+const layered = (material, crop, ramps) => Object.assign(material, {
   onBeforeCompile(shader) {
     shader.vertexShader = shader.vertexShader
       .replace("void main() {", "attribute float bias; attribute float weave; varying vec4 cloth;\nvoid main() {\ncloth = vec4(position, weave);")
@@ -69,12 +112,22 @@ const layered = (material, crop) => Object.assign(material, {
       .replace("void main() {", "attribute float foot; uniform float crop;\nvoid main() {")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.z = min(transformed.z, crop);")
       .replace("gl_Position.z -= bias;", "gl_Position.z -= bias;\nif (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);");
+    if (!ramps) return;
+    Object.assign(shader.uniforms, ramps);
+    shader.vertexShader = shader.vertexShader
+      .replace("uniform float crop;", `uniform float crop; uniform vec3 plane[${MOST_RAMPS}]; uniform float low[${MOST_RAMPS}]; varying float above;`)
+      .replace("transformed.z = min(transformed.z, crop);", `
+float limit = crop;
+for (int i = 0; i < ${MOST_RAMPS}; i++) limit = min(limit, mix(low[i], crop, clamp(dot(plane[i], vec3(position.xy, 1.0)) / ${RAMP.toFixed(1)}, 0.0, 1.0)));
+transformed.z = min(transformed.z, limit);
+above = limit - foot;`);
+    shader.fragmentShader = shader.fragmentShader.replace("void main() {", "varying float above;\nvoid main() {\nif (above <= 0.0) discard;");
   },
-  customProgramCacheKey: () => (crop ? "cropped" : "whole"),
+  customProgramCacheKey: () => (ramps ? "ramped" : crop ? "cropped" : "whole"),
 });
 
-const lit = (crop) => layered(new MeshLambertMaterial({ vertexColors: true }), crop);
-const glassy = (crop) => layered(new MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false }), crop);
+const lit = (crop, ramps) => layered(new MeshLambertMaterial({ vertexColors: true }), crop, ramps);
+const glassy = (crop, ramps) => layered(new MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false }), crop, ramps);
 const drawn = (geometry, material, renderOrder) => Object.assign(new Mesh(geometry, material), { renderOrder, frustumCulled: false });
 
 const world = ([x, y, z]) => new Vector3(x, z, y);
@@ -92,6 +145,10 @@ export class View {
     this.glass = glassy();
     this.paper = layered(new MeshBasicMaterial());
     this.ink = new ShaderMaterial({ vertexShader: INK_VERTEX, fragmentShader: INK_FRAGMENT, side: DoubleSide, uniforms: { ink: { value: [0, 0, 0] }, pixel: { value: new Vector2() } } });
+    this.behind = { value: null };
+    this.canvasSize = { value: new Vector2() };
+    this.pixels = { value: 1 };
+    this.ripples = this.ripple({ value: Infinity });
     this.house = this.group();
     this.picks = this.group();
     this.shell = new Group();
@@ -106,8 +163,22 @@ export class View {
     return group;
   }
 
+  ripple(crop) {
+    return new ShaderMaterial({ vertexShader: RIPPLE_VERTEX, fragmentShader: RIPPLE_FRAGMENT, vertexColors: true, transparent: true, depthWrite: false, blending: NoBlending, uniforms: { crop, behind: this.behind, size: this.canvasSize, scale: this.pixels } });
+  }
+
+  rippled(sketch, material) {
+    const mesh = drawn(sketch.rippled.geometry(), material, 1);
+    mesh.onBeforeRender = () => {
+      if (this.copied) return;
+      this.copied = true;
+      this.renderer.copyFramebufferToTexture(this.behind.value, CORNER);
+    };
+    return mesh;
+  }
+
   load({ sketch, walls, radius, tall }) {
-    for (const { geometry } of [this.opaque, this.clear, this.lines, ...this.shell.children, ...this.picks.children].filter(Boolean)) geometry.dispose();
+    for (const { geometry } of [this.opaque, this.clear, this.wavy, this.lines, ...this.shell.children, ...this.picks.children].filter(Boolean)) geometry.dispose();
     for (const { materials } of this.walls) materials.forEach((material) => material.dispose());
     this.reach = (radius + tall) * 3;
     this.centres = sketch.clear.centres;
@@ -117,14 +188,17 @@ export class View {
     this.clear = drawn(sketch.clear.geometry(), this.glass, 2);
     this.clear.geometry.setIndex(Array.from(sketch.clear.bias, (_, i) => i));
     this.lines = drawn(sketch.edgeGeometry(), this.ink, 3);
+    this.wavy = this.rippled(sketch, this.ripples);
     this.walls = walls.map((wall) => {
       const crop = { value: wall.tall + wall.sketch.base };
-      const materials = [lit(crop), glassy(crop)];
-      return { ...wall, crop, materials, meshes: [drawn(wall.sketch.opaque.geometry(), materials[0], 0), drawn(wall.sketch.clear.geometry(), materials[1], 2)].filter(({ geometry }) => geometry.attributes.position.count) };
+      const slopes = Array.from({ length: MOST_RAMPS }, (_, i) => wall.ramps?.[i] ?? { plane: [0, 0, 1e6] });
+      const ramps = wall.ramps?.length ? { plane: { value: slopes.map(({ plane }) => new Vector3(...plane)) }, low: { value: slopes.map(() => crop.value) } } : undefined;
+      const materials = [lit(crop, ramps), this.ripple(crop), glassy(crop, ramps)];
+      return { ...wall, crop, low: ramps?.low, materials, meshes: [drawn(wall.sketch.opaque.geometry(), materials[0], 0), this.rippled(wall.sketch, materials[1]), drawn(wall.sketch.clear.geometry(), materials[2], 2)].filter(({ geometry }) => geometry.attributes.position.count) };
     });
     this.settled = false;
     this.shell.clear().add(...this.walls.flatMap(({ meshes }) => meshes));
-    this.house.clear().add(this.opaque, this.clear, this.lines, this.shell);
+    this.house.clear().add(this.opaque, this.clear, this.wavy, this.lines, this.shell);
     this.picks.clear().add(...sketch.picks.map(({ geometry, ...pick }) => Object.assign(new Mesh(geometry), { userData: pick })));
     this.picks.updateMatrixWorld(true);
   }
@@ -162,6 +236,7 @@ export class View {
       wall.crop.value += Math.max(-step, Math.min(step, goal - wall.crop.value));
       moving ||= wall.crop.value !== goal;
     }
+    for (const { low, ramps } of this.walls) if (low) ramps.forEach(({ outer }, i) => { low.value[i] = this.walls.find(({ sketch }) => sketch === outer).crop.value; });
     return moving;
   }
 
@@ -187,9 +262,11 @@ export class View {
     if (renderer.domElement.width !== pw || renderer.domElement.height !== ph) renderer.setSize(pw, ph, false);
     this.opaque.material = lineArt ? this.paper : this.solid;
     this.clear.material = lineArt ? this.paper : this.glass;
+    this.wavy.material = lineArt ? this.paper : this.ripples;
+    this.wavy.visible = !solid;
     this.lines.visible = lineArt;
     for (const { always, materials, meshes } of this.walls) {
-      meshes.forEach((mesh, i) => Object.assign(mesh, { visible: solid || always, material: lineArt ? this.paper : materials[mesh.renderOrder ? 1 : 0] }));
+      meshes.forEach((mesh, i) => Object.assign(mesh, { visible: solid || always, material: lineArt ? this.paper : materials[mesh.renderOrder] }));
     }
     this.solidWalls = solid;
     this.opaque.geometry.setDrawRange(0, solid ? this.furnished.vertices : Infinity);
@@ -199,6 +276,13 @@ export class View {
     this.ink.uniforms.ink.value = rgb(ink);
     this.ink.uniforms.pixel.value.set(LINE_WIDTH / width, LINE_WIDTH / height);
     this.sort(solid ? this.furnished.faces : undefined);
+    if (this.canvasSize.value.x !== pw || this.canvasSize.value.y !== ph) {
+      this.behind.value?.dispose();
+      this.behind.value = new FramebufferTexture(pw, ph);
+      this.canvasSize.value.set(pw, ph);
+    }
+    this.pixels.value = pw / (this.camera.right - this.camera.left);
+    this.copied = false;
     renderer.render(this.scene, this.camera);
     return moving;
   }

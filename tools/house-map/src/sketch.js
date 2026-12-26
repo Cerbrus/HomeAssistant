@@ -56,6 +56,7 @@ export class Sketch {
   constructor() {
     this.opaque = new Faces(3);
     this.clear = new Faces(4);
+    this.rippled = new Faces(3);
     this.edges = [];
     this.picks = [];
     this.tone = PLAIN;
@@ -67,6 +68,7 @@ export class Sketch {
   append(other) {
     this.opaque.append(other.opaque, this.order);
     this.clear.append(other.clear, this.order);
+    this.rippled.append(other.rippled, this.order);
     for (const value of other.edges) this.edges.push(value);
     this.picks.push(...other.picks);
     this.order += other.order;
@@ -92,9 +94,8 @@ export class Sketch {
     return [x, y, z + this.base];
   }
 
-  face(flat, normal, colour, alpha = 1, shading = normal) {
+  face(flat, normal, colour, alpha = 1, shading = normal, faces = alpha < 1 ? this.clear : this.opaque) {
     const points = flat.map((p) => this.raised(p));
-    const faces = alpha < 1 ? this.clear : this.opaque;
     const first = faces.bias.length;
     const foot = this.foot === undefined ? Math.min(...points.map((p) => p[2])) : this.foot + this.base;
     for (let i = 1; i + 1 < points.length; i++) {
@@ -105,13 +106,13 @@ export class Sketch {
       for (const corner of corners) {
         faces.position.push(...corner);
         faces.normal.push(...shading);
-        faces.color.push(...colour, ...(alpha < 1 ? [alpha] : []));
+        faces.color.push(...colour, ...(faces === this.clear ? [alpha] : []));
         faces.bias.push(this.order * LAYER);
         faces.foot.push(foot);
         faces.weave.push(this.weave);
       }
     }
-    if (alpha > 0 && alpha < 1) {
+    if (alpha > 0 && faces === this.clear) {
       const centre = [0, 1, 2].map((k) => points.reduce((sum, p) => sum + p[k], 0) / points.length);
       faces.centres.push({ centre, first, count: faces.bias.length - first });
     }
@@ -160,11 +161,11 @@ export class Sketch {
     this.solid(base.map((p) => [...p, z0]), base.map((p) => [...p, z1]), colour, { alpha, lines });
   }
 
-  pane(a, b, z0, z1, colour, alpha) {
+  pane(a, b, z0, z1, colour, alpha, faces = this.clear) {
     this.order++;
     const points = [[...a, z0], [...b, z0], [...b, z1], [...a, z1]];
     const normal = unit(cross(minus(points[1], points[0]), UP));
-    for (const side of [normal, normal.map((n) => -n)]) this.face(points, side, colour, alpha, UP);
+    for (const side of [normal, normal.map((n) => -n)]) this.face(points, side, colour, alpha, UP, faces);
   }
 
   floor(points, colour) {

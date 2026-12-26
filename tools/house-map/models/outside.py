@@ -1,3 +1,5 @@
+from itertools import pairwise
+
 from .parts import box, disc, model
 
 
@@ -55,16 +57,26 @@ def doorbell():
 
 
 def door_canopy():
-    out, wide, h, wood, tiles = 68, 232, 80, "#1b1d20", "#33373c"
-    parts = []
-    for y in (12.5, 101, 222.5):
+    out, wide, h, wood, slope = 66, 232, 82, "#1f3a2e", 0.5
+    parts = [box(0, 6, 62, 5, wide - 14, 10, wood), box(56, 6, 36, 5, wide - 14, 8, wood)]
+    for y in (9, 98, 219):
         parts += [
-            box(0, y - 3.5, 0, 6, 7, 60, wood),
-            box(6, y - 3.5, 54, out - 12, 7, 6, wood),
-            {"profile": [[6, 8], [6, 17], [46, 54], [55, 54]], "y": [y - 2.5, y + 2.5], "color": wood},
+            box(0, y, 0, 6, 7, 62, wood),
+            {"profile": [[6, 9], [6, 18], [50, 37], [58, 37]], "y": [y + 1, y + 6], "color": wood},
         ]
-    parts += [
-        {"profile": [[0, 60], [out - 2, 60], [out - 2, 63], [0, 73]], "y": [2, wide - 2], "color": wood},
-        {"profile": [[0, 73], [out, 63], [out, 67], [0, 79]], "y": [0, wide], "color": tiles},
-    ]
+    for y in (6, 55, 98, 160, 219):
+        parts.append({"profile": [[4, 64], [58, 37], [58, 44], [4, 71]], "y": [y, y + 6], "color": wood})
+    browns = ("#5f564c", "#6b6156", "#544c44", "#665b4d")
+    rows, step = 5, 13
+    for row in range(rows):
+        near, far, top = row * step, (row + 1) * step + 1, 77 - slope * step * row
+        low = top - slope * (step + 1)
+        shape = [[near, top - 2], [far, low - 1], [far, low + 1], [near, top - 0.4]]
+        cuts = [0, *(29 * i + (14.5 if row % 2 else 0) for i in range(1 - row % 2, 8)), wide]
+        parts += [
+            {"profile": shape, "y": [a, b], "color": browns[(3 * row + i) % 4]}
+            for i, (a, b) in enumerate(pairwise(cuts))
+            if b > a
+        ]
+    parts.append(box(out - 3, 2, 41.5, 1.4, wide - 4, 1.6, "#d3cfc2"))
     return model(out, wide, h, parts)

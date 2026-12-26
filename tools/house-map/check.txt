@@ -1,6 +1,6 @@
-Ground 6 labels, 22 markers
+Ground 6 labels, 24 markers
 First 6 labels, 13 markers
-Attic 2 labels, 4 markers
+Attic 2 labels, 5 markers
 House 0 labels, 4 markers
 tap radiator at the back: info climate.heating_zone
 tap window in front of the radiator, from the other side: info cover.shutter_back

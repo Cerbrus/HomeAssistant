@@ -25,6 +25,13 @@ def utility_units():
     return model(w, d, h, parts)
 
 
+def utility_drawers():
+    w, d, h, inner = 60, 38, 89, "#a9adb0"
+    parts = [box(0, 0, 0, w, 32, 10, inner), box(0, 0, 10, w, 36, h - 10, inner)]
+    parts += [box(0.4, 36, 11, w - 0.8, 2, 36), box(0.4, 36, 50.5, w - 0.8, 2, 35.5)]
+    return model(w, d, h, parts)
+
+
 def tall_cabinet():
     w, d, h, inner = 62, 68, 225, "#a9adb0"
     parts = [box(0, 0, 0, w, 62, 8, inner), box(0, 0, 8, w, 66, h - 8, inner)]

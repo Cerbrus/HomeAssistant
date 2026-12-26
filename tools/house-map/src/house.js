@@ -13,6 +13,8 @@ const CORNER_TUCK = 0.2;
 const ROOF_GRIP = 6;
 const SLIT_DEPTH = 4;
 const GROOVE = 0.6;
+const RAMP_STEPS = 10;
+export const RAMP = 125;
 const IDLE = new Set(["off", "unavailable", "unknown", "idle", "closed", "not_home"]);
 
 export const activity = (entity) => entity?.attributes.hvac_action ?? entity?.state;
@@ -79,7 +81,7 @@ function buildLeaf(sketch, { leaf, length }, at, z0, z1) {
     bar(grip - 1.5, grip + 1.5, 98, 116, ...(near < 0 ? [-4, -2.5] : [2.5, 4]), "#c3c8cd");
     bar(Math.min(grip, grip - handle * 12), Math.max(grip, grip - handle * 12), 108, 110, ...(near < 0 ? [-7, -5.5] : [5.5, 7]), "#c3c8cd");
   }
-  for (const [from, to] of panes) sketch.pane(at(from), at(to), low, high, rgb("#a9cdf0"), 0.35);
+  for (const [from, to] of panes) sketch.pane(at(from), at(to), low, high, rgb("#a9cdf0"), 0.35, glass.patterned ? sketch.rippled : sketch.clear);
 }
 
 function buildOpening(sketch, opening, height, states, solid = false) {
@@ -163,7 +165,7 @@ const crown = ({ eave, ridge, from, to }) => {
   return { middle, slope, at: (y) => ridge - Math.abs(y - middle) * slope };
 };
 
-function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, closed = false, scale = height } = {}) {
+function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, closed = false, scale = height, cuts = [] } = {}) {
   const { long, u, half, at } = trace(wall);
   if (!long) return;
   const tall = wall.height ?? height;
@@ -193,13 +195,17 @@ function buildWall(sketch, wall, openings, height, { alpha = 1, outward, pitch, 
     sketch.weave = 0;
   };
   const box = (from, to, z0, z1, open) => {
+    const stops = [from, ...cuts.filter((cut) => cut > from + 0.01 && cut < to - 0.01), to];
+    stops.slice(1).forEach((stop, i, { length }) => block(stops[i], stop, z0, z1, [open, i > 0 && 3, i < length - 1 && 1]));
+  };
+  const block = (from, to, z0, z1, open) => {
     if (to - from < 0.01 || z1 - z0 < 0.01) return;
     const base = slab(at(from), at(to), half);
     const front = outward && (outward[0] * -u[1] + outward[1] * u[0] > 0 ? 0 : 2);
     const outside = [front, closed || from < 0 ? 3 : front, closed || to > long ? 1 : front];
     const brick = (i) => outward && outside.includes(i);
     const special = [0, 2].filter((i) => !brick(i) && finishes.some(({ side }) => side === i));
-    const sides = [0, 1, 2, 3].map((i) => (i === open || special.includes(i) ? null : brick(i) ? rgb(BRICK) : (i % 2 && finishes.find(({ side }) => side === i)?.colour) || colour));
+    const sides = [0, 1, 2, 3].map((i) => (open.includes(i) || special.includes(i) ? null : brick(i) ? rgb(BRICK) : (i % 2 && finishes.find(({ side }) => side === i)?.colour) || colour));
     const top = roof && z1 === tall ? base.map((p) => [...p, roof.at(p[1]) + (closed ? ROOF_GRIP : 0)]) : base.map((p) => [...p, z1]);
     sketch.solid(base.map((p) => [...p, z0]), top, colour, { alpha, lines: !!roof, sides, cover: outward && closed ? rgb(BRICK) : colour });
     for (const index of special) finished(index, from, to, z0, z1);
@@ -322,18 +328,39 @@ function outwardOf(walls) {
 function solidWalls(floor, { base = 0, height, inner = height, states, fixed = false, always = false }) {
   const openings = floor.openings ?? [];
   const walls = (floor.walls ?? []).filter((wall) => trace(wall).long);
-  const outwardFor = outwardOf(walls);
-  return walls.map((wall) => {
-    const outward = outwardFor(wall);
+  const outwards = new Map(walls.map((wall) => [wall, outwardOf(walls)(wall)]));
+  const rampsOf = (wall) => {
+    const { long, half, at } = trace(wall);
+    return [[0, 1], [long, -1]].flatMap(([end, step]) => {
+      const [x, y] = at(end);
+      const outer = walls.find((other) => {
+        if (!outwards.get(other)) return false;
+        const { long: length, u, half: depth } = trace(other);
+        const along = (x - other.x1) * u[0] + (y - other.y1) * u[1];
+        const off = Math.abs((x - other.x1) * u[1] - (y - other.y1) * u[0]);
+        return along > -depth && along < length + depth && off <= depth + half + ROOF_GRIP && Math.abs(u[0] * (at(1)[0] - at(0)[0]) + u[1] * (at(1)[1] - at(0)[1])) < 0.26;
+      });
+      if (!outer) return [];
+      const [nx, ny] = outwards.get(outer);
+      const depth = trace(outer).half;
+      const face = nx * outer.x1 + ny * outer.y1 - depth;
+      return [{ outer, plane: [-nx, -ny, face], cuts: Array.from({ length: RAMP_STEPS + 1 }, (_, i) => end + step * ((RAMP * i) / RAMP_STEPS - (face - nx * x - ny * y))) }];
+    });
+  };
+  const built = walls.map((wall) => {
+    const outward = outwards.get(wall);
+    const ramps = fixed || outward ? [] : rampsOf(wall);
     const reach = wall.height ?? (outward ? height : inner);
     const tall = floor.pitch ? Math.max(...[wall.y1, wall.y2, Math.min(Math.max(wall.y1, wall.y2), Math.max(Math.min(wall.y1, wall.y2), crown(floor.pitch).middle))].map(crown(floor.pitch).at)) : reach;
     const owned = holesIn(wall, openings, floor.wallHeight).map(({ opening }) => opening);
     const sketch = new Sketch();
     sketch.base = base;
-    buildWall(sketch, wall, openings, reach, { outward, pitch: floor.pitch, closed: fixed, scale: floor.wallHeight });
+    buildWall(sketch, wall, openings, reach, { outward, pitch: floor.pitch, closed: fixed, scale: floor.wallHeight, cuts: ramps.flatMap(({ cuts }) => cuts).sort((p, q) => p - q) });
     for (const opening of owned) buildOpening(sketch, opening, floor.wallHeight, states, true);
-    return { sketch, tall, owned, outward, fixed, always };
+    return { sketch, tall, owned, outward, fixed, always, ramps };
   });
+  const sketches = new Map(walls.map((wall, i) => [wall, built[i].sketch]));
+  return built.map((wall) => ({ ...wall, ramps: wall.ramps.map(({ outer, plane }) => ({ outer: sketches.get(outer), plane })) }));
 }
 
 const drawn = new WeakMap();

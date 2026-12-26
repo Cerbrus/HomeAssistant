@@ -23,7 +23,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 ## Using the map
 
 - Drag to turn and tilt, scroll or pinch to zoom, drag with the middle button, Shift or two fingers to move. A tap on a room zooms to it, a second tap goes back. The rotate buttons turn a quarter; Reset view returns to the start.
-- **Normal** draws see-through walls, **Solid walls** draws them closed and cuts the outer walls between the viewer and the rooms to half their height, **Line art** draws lines only.
+- **Normal** draws see-through walls, **Solid walls** draws them closed and cuts the outer walls between the viewer and the rooms to half their height; an inner wall that ends at a lowered outer wall slopes down to it over 125 cm (`RAMP` in `house.js`), **Line art** draws lines only.
 - Changing floors keeps the angle and moves the centre of rotation to that floor. The floors below stay visible.
 - The browser remembers the style, and the view of each floor.
 - Without WebGL, and in 2D, the card's own drawing is used.
@@ -48,7 +48,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Furniture | `outside` | `true`: only drawn when looking at a higher floor or the whole house. `"always"`: also on its own floor. Never in 2D |
 | Furniture | `flat` | Only in 2D |
 | Marker | `facing` | Direction `[x, y]` of its wall; the marker hides when the wall faces away |
-| Opening | `leaf`, `offset`, `panes` | A panelled door with glass (`panes`) and optionally a panel `between` them, its place in the wall, the number of panes of a glass door |
+| Opening | `leaf`, `offset`, `panes` | A panelled door with glass (`panes`) and optionally a panel `between` them, `patterned` for glass that bends what is behind it, its place in the wall, the number of panes of a glass door |
 | Opening | `shutterOffset` | Distance in cm from the middle of the wall to its shutter, towards `+y` |
 | Opening | `slit` | Width in cm that the outer brickwork leaves open; the rest of the window sits behind the bricks |
 | Wall | `cove` | Lowered part of the ceiling on the right side of the wall: `from`, `to`, `low` (height of its underside), `depth` and `lights`. It is drawn and hidden with its wall |
@@ -67,7 +67,9 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - Heights of the glass plates in the two display cabinets
 - Size of the ThinkPad dock
 - Calculated from photos: the height of the green paint in the living room (172 cm), the size and place of the lamp above the dining table and of the painting, the outer opening of the toilet window (12 cm), the lowered ceiling above the kitchen worktop
-- Calculated from photos with the bricks as the ruler: places and heights of the lamps, mailbox, doorbell and canopy outside. The depth of the mailbox (16 cm) and of the canopy (68 cm) is a guess
+- Calculated from photos with the bricks as the ruler: places and heights of the lamps, mailbox, doorbell and canopy outside. The depth of the mailbox (16 cm) and of the canopy (66 cm) is a guess
+- Sizes and exact places of the devices: access points, gateway, HomeBase, thermostat, 3D printer, inverter, boiler, hot water tank and everything in the meter cupboard. They were placed from photos
+- Heights in the built-in cupboard in the den: ceiling 217 cm, shelf 166 cm, rod 156 cm
 - The candle in the living room (50 cm high, plate 40 cm wide), calculated from photos with its 55 cm table as the ruler
 - Thickness of the gray pole at the stairs (9 cm) and height of the gray boards along the steps
 
@@ -81,6 +83,9 @@ Things that look like mistakes but are right:
 - The sliding door is drawn gray while it is still black; it will be painted like the other doors.
 - The gray pole, the end of the half-wall and the point where the steps come together are in one place.
 - The oak trim on the wall at the top of the stairs runs on past the start of the bathroom wall, to the end of the stairwell.
+- The doors of the meter cupboard and of the boiler cabinet are drawn with glass to show what is inside; the real ones are closed.
+- The gateway stands on top of the modem; their markers are next to each other to keep both within reach.
+- The worktop with the 3D printer runs on to the back wall, but the drawers below it stop earlier.
 - The mailbox and the doorbell are drawn on the ground floor too; the other outside pieces are not.
 - The chimneys are hollow and black inside; they do not enter the ground floor.
 
