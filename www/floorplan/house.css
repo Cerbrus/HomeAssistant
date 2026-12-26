@@ -334,7 +334,8 @@ text {
   fill: #66bb6a;
 }
 
-.device[data-state="off"] .mark {
+.device[data-state="off"] .mark,
+.device[data-state="triggered"] .mark {
   fill: #ef5350;
 }
 

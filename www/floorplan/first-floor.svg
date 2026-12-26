@@ -92,5 +92,6 @@
 <text class="small" x="464" y="490">Landing</text>
 <text class="small" x="351" y="590">Shower</text>
 <text class="tiny" x="565" y="319">Closet</text>
-<g id="fan-bathroom" class="fan" transform="translate(422,560)"><title>Bathroom fan</title><circle class="hit" r="20"/><circle class="mark" r="15"/><path class="ink" d="M0 0 C-7 -3 -6 -11 0 -11 C4 -11 4 -5 0 0 C3 -7 11 -6 11 0 C11 4 5 4 0 0 C7 3 6 11 0 11 C-4 11 -4 5 0 0 C-3 7 -11 6 -11 0 C-11 -4 -5 -4 0 0"/></g>
+<g id="fan-shower" class="fan" transform="translate(373,547)"><title>Bathroom fan, shower</title><circle class="hit" r="20"/><circle class="mark" r="15"/><path class="ink" d="M0 0 C-7 -3 -6 -11 0 -11 C4 -11 4 -5 0 0 C3 -7 11 -6 11 0 C11 4 5 4 0 0 C7 3 6 11 0 11 C-4 11 -4 5 0 0 C-3 7 -11 6 -11 0 C-11 -4 -5 -4 0 0"/></g>
+<g id="fan-toilet" class="fan" transform="translate(578,547)"><title>Bathroom fan, toilet</title><circle class="hit" r="20"/><circle class="mark" r="15"/><path class="ink" d="M0 0 C-7 -3 -6 -11 0 -11 C4 -11 4 -5 0 0 C3 -7 11 -6 11 0 C11 4 5 4 0 0 C7 3 6 11 0 11 C-4 11 -4 5 0 0 C-3 7 -11 6 -11 0 C-11 -4 -5 -4 0 0"/></g>
 </svg>

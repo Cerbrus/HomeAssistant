@@ -49,9 +49,10 @@ The House dashboard is a map of the house, one full-width view per floor, drawn 
 | Thermostat | Measured and set temperature under Living room | Thermostat |
 | Living room windows | The shutters: the further closed, the denser the slats | Shutter details |
 | TV, office printer, 3D printer | The TV's screen lights up when it is on; a printer fades when it is unavailable | Details |
-| Bathroom fan | Blue when its switch is on | Runs `script.toggle_bathroom_fan`; holding it opens the details |
+| HomeBase | Green when available, red while its alarm goes off | The alarm panel |
+| Bathroom fan, one marker for each vent (shower and toilet) | Blue when the fan's switch is on | Runs `script.toggle_bathroom_fan`; holding it opens the details |
 
-Everything else on the drawing is decoration, such as the lamps without a smart switch (yellow circles and rows of dots). The HomeBase and the KlikAanKlikUit hub have a grey marker without an entity.
+Everything else on the drawing is decoration, such as the lamps without a smart switch (yellow circles and rows of dots). The KlikAanKlikUit hub has a grey marker without an entity.
 
 The iframe dashboards use the `iframe` dashboard strategy and load the app's `cerbrus.nl` host name. Their paths contain a hyphen because Home Assistant requires one in dashboard paths. The Radarr, Sonarr, Prowlarr, Bazarr and SuggestArr host names are LAN only ([ADR-0028](adr/0028-media-admin-apps-lan-only.md)), so those dashboards stay empty when Home Assistant is opened from outside the home.
 

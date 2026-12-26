@@ -39,6 +39,8 @@ config:
             element: tv
           - entity: sensor.octoprint_current_state
             element: printer-3d
+          - entity: alarm_control_panel.homebase
+            element: home-base
         - entities:
           - entity: sensor.home_assistant_pi_board
             element: pi-home-assistant
@@ -124,13 +126,15 @@ config:
           tap_action: toggle
           hold_action: more-info
         - entity: switch.bathroom_fan
-          element: fan-bathroom
           tap_action:
             action: call-service
             service: script.turn_on
             service_data:
               entity_id: script.toggle_bathroom_fan
           hold_action: more-info
+          elements:
+          - fan-shower
+          - fan-toilet
         - entity: climate.heating_zone
           elements:
           - radiator-bedroom

@@ -79,7 +79,7 @@
 <rect class="unit" x="345" y="573" width="40" height="40"/>
 <rect class="unit" x="345" y="615" width="40" height="180"/>
 <g id="tv" class="tv"><title>LG TV</title><path class="crescent" d="M364 677 Q390 705 364 733"/><rect class="screen" x="369" y="643" width="6" height="124" rx="2"/></g>
-<g id="home-base" class="device" transform="translate(46,881)"><title>HomeBase</title><rect class="mark" x="-12" y="-12" width="24" height="24" rx="5"/><text class="ink" y="5">H</text></g>
+<g id="home-base" class="device" transform="translate(46,881)"><title>HomeBase</title><circle class="hit" r="20"/><rect class="mark" x="-12" y="-12" width="24" height="24" rx="5"/><text class="ink" y="5">H</text></g>
 <g id="gateway" class="device" transform="translate(366,853)"><title>Gateway</title><circle class="hit" r="13"/><rect class="mark" x="-12" y="-12" width="24" height="24" rx="5"/><text class="ink" y="5">G</text></g>
 <g id="modem" class="device" transform="translate(366,880)"><title>Modem and internet</title><circle class="hit" r="13"/><rect class="mark" x="-12" y="-12" width="24" height="24" rx="5"/><text class="ink" y="5">M</text></g>
 <rect id="thermostat" class="thermostat" x="340" y="571" width="22" height="13" rx="3"/>
