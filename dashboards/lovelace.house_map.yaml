@@ -275,7 +275,7 @@ config:
           name: bookcase
           category: other
           size:
-            w: 240
+            w: 220
             h: 35
           parts:
           - rect:
@@ -284,27 +284,51 @@ config:
             - 100
             - 100
           - line:
-            - 37.5
+            - 36.4
             - 0
-            - 37.5
+            - 36.4
             - 100
           - line:
-            - 62.5
+            - 63.6
             - 0
-            - 62.5
+            - 63.6
             - 100
           model3d:
             version: 1
             units: cm
             size:
-              width: 240
+              width: 220
               depth: 35
               height: 202
             parts:
             - box:
-              - 240
+              - 220
               - 35
               - 202
+        coat-rack:
+          name: coat-rack
+          category: other
+          size:
+            w: 101
+            h: 38
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 101
+              depth: 38
+              height: 193
+            parts:
+            - box:
+              - 101
+              - 38
+              - 193
         cube-cabinet:
           name: cube-cabinet
           category: other
@@ -496,11 +520,11 @@ config:
               - 61
               - 65
               - 85
-        hat-black:
-          name: hat-black
+        hat-feather:
+          name: hat-feather
           category: other
           size:
-            w: 30
+            w: 24.1
             h: 12
           parts:
           - rect:
@@ -512,19 +536,19 @@ config:
             version: 1
             units: cm
             size:
-              width: 30
+              width: 24.1
               depth: 12
-              height: 30
+              height: 29.4
             parts:
             - box:
-              - 30
+              - 24.1
               - 12
-              - 30
-        hat-brown:
-          name: hat-brown
+              - 29.4
+        hat-felt:
+          name: hat-felt
           category: other
           size:
-            w: 30
+            w: 25.8
             h: 12
           parts:
           - rect:
@@ -536,19 +560,19 @@ config:
             version: 1
             units: cm
             size:
-              width: 30
+              width: 25.8
               depth: 12
-              height: 30
+              height: 34.2
             parts:
             - box:
-              - 30
+              - 25.8
               - 12
-              - 30
-        hat-tan:
-          name: hat-tan
+              - 34.2
+        hat-leather:
+          name: hat-leather
           category: other
           size:
-            w: 30
+            w: 29.1
             h: 12
           parts:
           - rect:
@@ -560,14 +584,38 @@ config:
             version: 1
             units: cm
             size:
-              width: 30
+              width: 29.1
               depth: 12
-              height: 30
+              height: 35.1
             parts:
             - box:
-              - 30
+              - 29.1
               - 12
-              - 30
+              - 35.1
+        highland-cow:
+          name: highland-cow
+          category: other
+          size:
+            w: 150
+            h: 3
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 150
+              depth: 3
+              height: 50
+            parts:
+            - box:
+              - 150
+              - 3
+              - 50
         keyboard:
           name: keyboard
           category: other
@@ -592,6 +640,54 @@ config:
               - 31
               - 21
               - 0.85
+        kitchen-radiator:
+          name: kitchen-radiator
+          category: other
+          size:
+            w: 38
+            h: 14
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 38
+              depth: 14
+              height: 180
+            parts:
+            - box:
+              - 38
+              - 14
+              - 180
+        kitchen-units:
+          name: kitchen-units
+          category: other
+          size:
+            w: 310
+            h: 72
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 310
+              depth: 72
+              height: 106
+            parts:
+            - box:
+              - 310
+              - 72
+              - 106
         laptop:
           name: laptop
           category: other
@@ -778,6 +874,54 @@ config:
               - 40
               - 50
               - 70
+        radiator-small:
+          name: radiator-small
+          category: other
+          size:
+            w: 72
+            h: 10
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 72
+              depth: 10
+              height: 40
+            parts:
+            - box:
+              - 72
+              - 10
+              - 40
+        radiator-wide:
+          name: radiator-wide
+          category: other
+          size:
+            w: 240
+            h: 10
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 240
+              depth: 10
+              height: 40
+            parts:
+            - box:
+              - 240
+              - 10
+              - 40
         rain-shower:
           name: rain-shower
           category: other
@@ -874,6 +1018,54 @@ config:
               - 140
               - 75
               - 148
+        sliding-rail:
+          name: sliding-rail
+          category: other
+          size:
+            w: 217
+            h: 7
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 217
+              depth: 7
+              height: 22
+            parts:
+            - box:
+              - 217
+              - 7
+              - 22
+        soffit:
+          name: soffit
+          category: other
+          size:
+            w: 310
+            h: 35
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 310
+              depth: 35
+              height: 42
+            parts:
+            - box:
+              - 310
+              - 35
+              - 42
         stair-trim:
           name: stair-trim
           category: other
@@ -1018,6 +1210,30 @@ config:
               - 30
               - 6
               - 134.2
+        tall-cabinet:
+          name: tall-cabinet
+          category: other
+          size:
+            w: 62
+            h: 68
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 62
+              depth: 68
+              height: 225
+            parts:
+            - box:
+              - 62
+              - 68
+              - 225
         tap:
           name: tap
           category: other
@@ -1120,6 +1336,54 @@ config:
               - 60
               - 17
               - 17
+        utility-sink:
+          name: utility-sink
+          category: other
+          size:
+            w: 48
+            h: 40
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 48
+              depth: 40
+              height: 25
+            parts:
+            - box:
+              - 48
+              - 40
+              - 25
+        utility-units:
+          name: utility-units
+          category: other
+          size:
+            w: 128
+            h: 62
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 128
+              depth: 62
+              height: 89
+            parts:
+            - box:
+              - 128
+              - 62
+              - 89
         vitrine:
           name: vitrine
           category: other
@@ -1343,6 +1607,10 @@ config:
           x2: 25
           y2: 980
           thickness: 30
+          finishes:
+          - side: left
+            color: '#98a191'
+            top: 172
         - id: w1
           x1: 25
           y1: 330
@@ -1385,12 +1653,24 @@ config:
           x2: 397.5
           y2: 599.5
           thickness: 27
+          finishes:
+          - side: right
+            color: '#928f82'
+            wallpaper: true
         - id: w8
           x1: 403
           y1: 612
           x2: 403
           y2: 957
           thickness: 16
+          finishes:
+          - side: right
+            color: '#928f82'
+            wallpaper: true
+          - side: left
+            color: '#928f82'
+            from: 746
+            wallpaper: true
         - id: w9
           x1: 416
           y1: 660
@@ -1434,11 +1714,20 @@ config:
           y2: 400
           thickness: 10
         openings:
-        - id: o2
+        - id: o2a
           type: window
           x: 339
-          y: 178
-          length: 142
+          y: 142.5
+          length: 71
+          angle: 90
+          motion: fixed
+          sill: 0.42
+          openingHeight: 115
+        - id: o2b
+          type: window
+          x: 339
+          y: 213.5
+          length: 71
           angle: 90
           motion: fixed
           sill: 0.42
@@ -1452,6 +1741,7 @@ config:
           motion: fixed
           sill: 0.58
           openingHeight: 60
+          slit: 12
         - id: o4
           type: door
           x: 464
@@ -1503,9 +1793,13 @@ config:
           length: 117
           angle: 0
           motion: slide
-          inactiveColor: '#2b2f35'
+          inactiveColor: '#3a3f45'
           panes:
             rows: 4
+            stile: 14
+            bar: 11
+            glass: '#eceee8'
+            alpha: 0.8
           offset: -17.5
         - id: o7
           type: door
@@ -1533,6 +1827,14 @@ config:
           angle: 90
           motion: fixed
           inactiveColor: '#3a3f45'
+        - id: o10
+          type: door
+          x: 448
+          y: 705.5
+          length: 68
+          angle: 90
+          motion: fixed
+          inactiveColor: '#3a3f45'
         - id: o0a
           type: window
           x: 75.5
@@ -1544,8 +1846,8 @@ config:
           showShutterIcon: false
           tap_action:
             action: more-info
-          sill: 0.22
-          openingHeight: 175
+          sill: 0.208
+          openingHeight: 178
         - id: o0b
           type: window
           x: 159.5
@@ -1557,8 +1859,8 @@ config:
           showShutterIcon: false
           tap_action:
             action: more-info
-          sill: 0.22
-          openingHeight: 175
+          sill: 0.208
+          openingHeight: 178
         - id: o0c
           type: window
           x: 251
@@ -1570,8 +1872,8 @@ config:
           showShutterIcon: false
           tap_action:
             action: more-info
-          sill: 0.22
-          openingHeight: 175
+          sill: 0.208
+          openingHeight: 178
         - id: o1a
           type: window
           x: 94.5
@@ -1583,8 +1885,8 @@ config:
           showShutterIcon: false
           tap_action:
             action: more-info
-          sill: 0.24
-          openingHeight: 170
+          sill: 0.192
+          openingHeight: 182
         - id: o1b
           type: window
           x: 192
@@ -1596,8 +1898,8 @@ config:
           showShutterIcon: false
           tap_action:
             action: more-info
-          sill: 0.24
-          openingHeight: 170
+          sill: 0.192
+          openingHeight: 182
         - id: o1c
           type: window
           x: 289.5
@@ -1609,8 +1911,8 @@ config:
           showShutterIcon: false
           tap_action:
             action: more-info
-          sill: 0.24
-          openingHeight: 170
+          sill: 0.192
+          openingHeight: 182
         areas:
         - id: a0
           name: Living room
@@ -1764,15 +2066,15 @@ config:
           elevation:
             from: 0
         - id: f4
-          type: block
+          type: radiator-wide
           x: 167
           y: 353
           w: 234
           h: 10
-          height3d: 38
-          color: '#7a5548'
+          height3d: 36
+          color: '#f1f1ef'
           elevation:
-            from: 10
+            from: 8
           entity: climate.heating_zone
           activeColor: '#ff8a50'
           tap_action:
@@ -1786,19 +2088,20 @@ config:
           height3d: 4
           color: '#c79f6b'
           elevation:
-            from: 52
+            from: 48
         - id: f6
-          type: block
+          type: radiator-wide
           x: 204
           y: 955
           w: 316
           h: 10
-          height3d: 38
-          color: '#7a5548'
+          height3d: 33
+          color: '#f1f1ef'
           elevation:
-            from: 10
+            from: 8
           entity: climate.heating_zone
           activeColor: '#ff8a50'
+          angle: 180
           tap_action:
             action: more-info
         - id: f7
@@ -1810,29 +2113,30 @@ config:
           height3d: 4
           color: '#c79f6b'
           elevation:
-            from: 56
+            from: 44
         - id: f8
-          type: block
-          x: 417
+          type: kitchen-radiator
+          x: 418
           y: 629
-          w: 8
-          h: 38
+          w: 38
+          h: 14
           height3d: 180
-          color: '#7a5548'
+          color: '#1f2023'
           elevation:
             from: 15
           entity: climate.heating_zone
           activeColor: '#ff8a50'
+          angle: 270
           tap_action:
             action: more-info
         - id: f9
-          type: block
+          type: radiator-small
           x: 553
           y: 51
           w: 72
           h: 10
           height3d: 50
-          color: '#7a5548'
+          color: '#f1f1ef'
           elevation:
             from: 12
           entity: climate.heating_zone
@@ -1840,31 +2144,33 @@ config:
           tap_action:
             action: more-info
         - id: f10
-          type: block
-          x: 417.5
+          type: radiator-small
+          x: 416
           y: 790
-          w: 9
-          h: 78
+          w: 78
+          h: 10
           height3d: 50
-          color: '#7a5548'
+          color: '#f1f1ef'
           elevation:
             from: 12
           entity: climate.heating_zone
           activeColor: '#ff8a50'
+          angle: 270
           tap_action:
             action: more-info
         - id: f11
-          type: block
+          type: radiator-small
           x: 567
           y: 959
           w: 44
           h: 8
           height3d: 35
-          color: '#7a5548'
+          color: '#f1f1ef'
           elevation:
             from: 25
           entity: climate.heating_zone
           activeColor: '#ff8a50'
+          angle: 180
           tap_action:
             action: more-info
         - id: f12
@@ -2183,6 +2489,38 @@ config:
           color: '#c79f6b'
           elevation:
             from: 72
+        - id: dining-lamp
+          type: round
+          x: 125
+          y: 487.5
+          w: 55
+          h: 55
+          height3d: 32
+          color: '#22352b'
+          elevation:
+            from: 195
+          lining: '#efe8d6'
+        - id: dining-lamp-cord
+          type: round
+          x: 125
+          y: 487.5
+          w: 1.2
+          h: 1.2
+          height3d: 41
+          color: '#17181b'
+          elevation:
+            from: 209
+        - id: painting
+          type: highland-cow
+          x: 41.5
+          y: 806
+          w: 150
+          h: 3
+          height3d: 50
+          color: '#454345'
+          elevation:
+            from: 133
+          angle: 270
         - id: f36
           type: block
           x: 58
@@ -2258,7 +2596,7 @@ config:
           elevation:
             from: 0
         - id: f45
-          type: block
+          type: cube-cabinet
           x: 375
           y: 638
           w: 40
@@ -2267,6 +2605,7 @@ config:
           color: '#23262b'
           elevation:
             from: 0
+          angle: 90
         - id: f46
           type: block
           x: 375
@@ -2320,25 +2659,16 @@ config:
           elevation:
             from: 95
         - id: f51
-          type: block
-          x: 606
+          type: kitchen-units
+          x: 604
           y: 500
-          w: 68
-          h: 310
-          height3d: 88
+          w: 310
+          h: 72
+          height3d: 106
           color: '#8a8783'
           elevation:
             from: 0
-        - id: f52
-          type: block
-          x: 604
-          y: 500
-          w: 72
-          h: 310
-          height3d: 4
-          color: '#1b1c1f'
-          elevation:
-            from: 88
+          angle: 90
         - id: f53
           type: block
           x: 596
@@ -2375,7 +2705,7 @@ config:
           y: 410
           w: 25
           h: 30
-          height3d: 75
+          height3d: 47
           color: '#1b1c1f'
           elevation:
             from: 161
@@ -2390,6 +2720,28 @@ config:
           elevation:
             from: 142
           angle: 90
+        - id: kitchen-soffit
+          type: soffit
+          x: 622.5
+          y: 500
+          w: 310
+          h: 35
+          height3d: 42
+          color: '#e9e9e6'
+          elevation:
+            from: 208
+          angle: 90
+        - id: sliding-rail
+          type: sliding-rail
+          x: 458
+          y: 311.5
+          w: 217
+          h: 7
+          height3d: 22
+          color: '#17181b'
+          elevation:
+            from: 206
+          angle: 180
         - id: f58
           type: block
           x: 368
@@ -2411,15 +2763,16 @@ config:
           elevation:
             from: 89
         - id: f60
-          type: block
+          type: utility-units
           x: 380
           y: 189
-          w: 62
-          h: 128
+          w: 128
+          h: 62
           height3d: 89
           color: '#e4e6e8'
           elevation:
             from: 0
+          angle: 270
         - id: f61
           type: block
           x: 381
@@ -2471,25 +2824,27 @@ config:
           elevation:
             from: 141
         - id: f66
-          type: block
+          type: utility-sink
           x: 369
           y: 279
-          w: 40
-          h: 48
+          w: 48
+          h: 40
           height3d: 25
           color: '#f4f5f6'
           elevation:
             from: 62
+          angle: 270
         - id: f68
-          type: block
+          type: tall-cabinet
           x: 606
           y: 158
-          w: 68
-          h: 62
+          w: 62
+          h: 68
           height3d: 225
           color: '#e4e6e8'
           elevation:
             from: 0
+          angle: 90
         - id: f69
           type: front-washer
           x: 607.5
@@ -2523,15 +2878,16 @@ config:
           elevation:
             from: 190
         - id: f72
-          type: block
+          type: tall-cabinet
           x: 606
           y: 283.5
-          w: 68
-          h: 63
+          w: 63
+          h: 68
           height3d: 225
           color: '#e4e6e8'
           elevation:
             from: 0
+          angle: 90
         - id: f73
           type: block
           x: 608
@@ -2563,45 +2919,16 @@ config:
           elevation:
             from: 62
         - id: f76
-          type: block
-          x: 429
+          type: coat-rack
+          x: 430
           y: 796.5
-          w: 36
-          h: 101
-          height3d: 5
+          w: 101
+          h: 38
+          height3d: 193
           color: '#c79f6b'
           elevation:
-            from: 188
-        - id: f77
-          type: block
-          x: 439
-          y: 796
-          w: 4
-          h: 102
-          height3d: 3
-          color: '#23262b'
-          elevation:
-            from: 172
-        - id: f78
-          type: block
-          x: 439
-          y: 747
-          w: 4
-          h: 4
-          height3d: 188
-          color: '#23262b'
-          elevation:
             from: 0
-        - id: f79
-          type: block
-          x: 439
-          y: 845
-          w: 4
-          h: 4
-          height3d: 188
-          color: '#23262b'
-          elevation:
-            from: 0
+          angle: 270
         - id: f80
           type: block
           x: 435.5
@@ -2625,9 +2952,9 @@ config:
         - id: f82
           type: block
           x: 625
-          y: 907.5
+          y: 920
           w: 30
-          h: 65
+          h: 90
           height3d: 115
           color: '#1f2422'
           elevation:
@@ -2635,9 +2962,9 @@ config:
         - id: f83
           type: block
           x: 624
-          y: 907.5
+          y: 920
           w: 32
-          h: 65
+          h: 90
           height3d: 4
           color: '#c79f6b'
           elevation:
@@ -2645,7 +2972,7 @@ config:
         - id: f84
           type: wall-toilet
           x: 583.5
-          y: 914
+          y: 920
           w: 36
           h: 53
           height3d: 43
@@ -2653,6 +2980,16 @@ config:
           elevation:
             from: 0
           angle: 90
+        - id: flush-plate
+          type: block
+          x: 609.5
+          y: 920
+          w: 1
+          h: 22
+          height3d: 14
+          color: '#c3c8ce'
+          elevation:
+            from: 92
         - id: f85
           type: block
           x: 552.5
@@ -2673,6 +3010,16 @@ config:
           color: '#c9cdd2'
           elevation:
             from: 0
+        - id: meter-cupboard-knob
+          type: block
+          x: 451.5
+          y: 733
+          w: 3
+          h: 3
+          height3d: 5
+          color: '#c3c8cd'
+          elevation:
+            from: 96
         - id: tv-foot
           type: tv-foot
           x: 380.5
@@ -2777,9 +3124,29 @@ config:
           height3d: 3
           color: '#5f3b31'
           elevation:
-            from: 57
+            from: 45
           outside: true
-        - id: outside-ground-f5
+        - id: toilet-slit-brick
+          type: block
+          x: 588
+          y: 990
+          w: 12
+          h: 11
+          height3d: 9
+          color: '#5f3b31'
+          elevation:
+            from: 145
+        - id: toilet-slit-sill
+          type: block
+          x: 588
+          y: 990
+          w: 12
+          h: 12
+          height3d: 10
+          color: '#f0f1f2'
+          elevation:
+            from: 154
+        - id: outside-ground-f7
           type: block
           x: 464
           y: 6
@@ -2844,7 +3211,7 @@ config:
           elevation:
             from: 88
           outside: always
-        - id: outside-ground-f11
+        - id: outside-ground-f13
           type: block
           x: 524
           y: 999
@@ -3116,7 +3483,7 @@ config:
           x: 56
           y: 926
           elevation:
-            from: 62
+            from: 50
           kind: generic
           icon: mdi:shield-home
           name: HomeBase
@@ -3251,86 +3618,110 @@ config:
           y2: 606.05
           thickness: 9.9
         - id: first-w6
-          x1: 407.85
-          y1: 606.15
-          x2: 407.85
-          y2: 833.35
-          thickness: 10.1
-        - id: first-w7
-          x1: 44.95
-          y1: 703.95
-          x2: 407.95
-          y2: 703.95
-          thickness: 9.9
-        - id: first-w8
           x1: 412.75
           y1: 833.45
           x2: 529.55
           y2: 833.45
           thickness: 9.9
-        - id: first-w9
+        - id: first-w7
           x1: 529.45
           y1: 833.55
           x2: 529.45
           y2: 878.85
           thickness: 10.1
-        - id: first-w10
+        - id: first-w8
           x1: 529.35
           y1: 878.95
           x2: 635.05
           y2: 878.95
           thickness: 9.9
-        - id: first-w11
+        - id: first-w9
           x1: 543.5
           y1: 616
           x2: 543.5
           y2: 660.4
           thickness: 10
-        - id: first-w12
+        - id: first-w10
           x1: 543.45
           y1: 660.45
           x2: 635.05
           y2: 660.45
           thickness: 9.9
-        - id: first-w13
-          x1: 76.2
-          y1: 659.5
-          x2: 76.2
-          y2: 697
-          thickness: 4
-        - id: first-w14
-          x1: 41.95
-          y1: 659.45
-          x2: 76.25
-          y2: 659.45
-          thickness: 3.9
-        - id: first-w15
+        - id: first-w11
           x1: 607.8
           y1: 613
           x2: 607.8
           y2: 653.5
           thickness: 4
+        - id: first-w12
+          x1: 407.85
+          y1: 606.15
+          x2: 407.85
+          y2: 833.35
+          thickness: 10.1
+          finishes:
+          - side: right
+            color: '#928f82'
+            from: 611
+            to: 699
+            wallpaper: true
+        - id: first-w13
+          x1: 44.95
+          y1: 703.95
+          x2: 407.95
+          y2: 703.95
+          thickness: 9.9
+          finishes:
+          - side: left
+            color: '#928f82'
+            wallpaper: true
+        - id: first-w14
+          x1: 76.2
+          y1: 659.5
+          x2: 76.2
+          y2: 697
+          thickness: 4
+          finishes:
+          - side: left
+            color: '#98a191'
+        - id: first-w15
+          x1: 41.95
+          y1: 659.45
+          x2: 76.25
+          y2: 659.45
+          thickness: 3.9
+          finishes:
+          - side: left
+            color: '#98a191'
+          - side: end
+            color: '#98a191'
         - id: first-w16
           x1: 317.4
           y1: 833.5
           x2: 317.4
           y2: 960
           thickness: 10
-          leftColor: '#7c776c'
+          finishes:
+          - side: left
+            color: '#7c776c'
         - id: first-w17
           x1: 407.85
           y1: 910.75
           x2: 407.85
           y2: 959.95
           thickness: 10.1
-          rightColor: '#7c776c'
+          finishes:
+          - side: right
+            color: '#7c776c'
         - id: first-w18
           x1: 317.35
           y1: 833.45
           x2: 407.95
           y2: 833.45
           thickness: 9.9
-          rightColor: '#7c776c'
+          finishes:
+          - side: right
+            color: '#7c776c'
         openings:
         - id: first-o0
           type: door
@@ -3747,46 +4138,46 @@ config:
           elevation:
             from: 0
         - id: first-f18
-          type: hat-black
+          type: hat-feather
           x: 46
-          y: 639.7
-          w: 30
+          y: 640.7
+          w: 24.1
           h: 12
-          height3d: 30
+          height3d: 29.4
           color: '#9e9e9e'
           elevation:
-            from: 165
+            from: 162.8
           angle: 270
         - id: first-f19
-          type: hat-brown
+          type: hat-leather
           x: 46
-          y: 612
-          w: 30
+          y: 611
+          w: 29.1
           h: 12
-          height3d: 30
+          height3d: 35.1
           color: '#9e9e9e'
           elevation:
-            from: 165
+            from: 162.4
           angle: 270
         - id: first-f20
-          type: hat-tan
+          type: hat-felt
           x: 46
-          y: 584.3
-          w: 30
+          y: 581.3
+          w: 25.8
           h: 12
-          height3d: 30
+          height3d: 34.2
           color: '#9e9e9e'
           elevation:
-            from: 165
+            from: 163.9
           angle: 270
         - id: first-f21
-          type: block
+          type: radiator-wide
           x: 159.6
           y: 353.9
           w: 226
           h: 10
           height3d: 45
-          color: '#7a5548'
+          color: '#f1f1ef'
           elevation:
             from: 12
           entity: climate.heating_zone
@@ -3840,8 +4231,8 @@ config:
         - id: first-f26
           type: bookcase
           x: 388.2
-          y: 471.6
-          w: 240
+          y: 481.5
+          w: 220
           h: 35
           height3d: 202
           color: '#eceef0'
@@ -3879,13 +4270,13 @@ config:
           elevation:
             from: 4
         - id: first-f30
-          type: block
+          type: radiator-wide
           x: 519.4
           y: 353.9
           w: 222
           h: 10
           height3d: 45
-          color: '#7a5548'
+          color: '#f1f1ef'
           elevation:
             from: 12
           entity: climate.heating_zone
@@ -4335,15 +4726,16 @@ config:
             from: 74
           angle: 180
         - id: first-f74
-          type: block
+          type: radiator-wide
           x: 175.7
           y: 956.1
           w: 258
           h: 10
           height3d: 45
-          color: '#7a5548'
+          color: '#f1f1ef'
           elevation:
             from: 12
+          angle: 180
           entity: climate.heating_zone
           activeColor: '#ff8a50'
           tap_action:
