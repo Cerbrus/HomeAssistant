@@ -377,6 +377,37 @@ config:
               - 56
               - 48
               - 90
+        drip-candle:
+          name: drip-candle
+          category: other
+          size:
+            w: 34
+            h: 34
+          parts:
+          - circle:
+            - 50
+            - 50
+            - 50
+          - circle:
+            - 40
+            - 57
+            - 30
+          - circle:
+            - 35
+            - 56
+            - 6
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 34
+              depth: 34
+              height: 43.5
+            parts:
+            - box:
+              - 34
+              - 34
+              - 43.5
         floor-heating:
           name: floor-heating
           category: other
@@ -1909,16 +1940,15 @@ config:
           elevation:
             from: 40
         - id: f15
-          type: round
+          type: drip-candle
           x: 97.5
           y: 870.5
-          w: 27.3
-          h: 27.3
-          height3d: 36
-          color: '#d9cfc0'
+          w: 34
+          h: 34
+          height3d: 43.5
+          color: '#6f7180'
           elevation:
             from: 45
-          taper: 0.5
         - id: f16
           type: round
           x: 210.3
