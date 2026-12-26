@@ -15,13 +15,13 @@
 | Living Room | Shutter - Back | Tuya Local | `cover.shutter_back` |
 | Living Room | Shutter - Front | Tuya Local | `cover.shutter_front` |
 | Living Room | LG TV | LG webOS TV, Wake on LAN | 55UJ634V-ZD, an older webOS model. `media_player.lg_tv` (power off, volume, sources, apps), `switch.lg_tv_screen` (disabled by the integration), `button.lg_tv_wake`. In standby the TV does not listen on the network, so turning it on sends a Wake on LAN packet (automation Media - Wake LG TV); this needs **Mobile TV On** switched on in the TV's settings |
+| Living Room | Chromecast | Google Cast, Android TV Remote | Chromecast HD on the LG TV. `media_player.chromecast` (Cast: playback and casting), `media_player.chromecast_remote` and `remote.chromecast` (Android TV Remote: remote control, apps). A factory reset gives it a new Cast identity, so Google Cast adds it as a new device, and Android TV Remote has to be paired again |
 | Living Room | HomeBase | Anker eufy Home Security | HomeBase 2: alarm panel, siren, storage |
 | Front of house | Lights - Front Entrance | Tuya Local | Switched at sunset and sunrise |
 | Front of house | Doorbell | Anker eufy Home Security | Video Doorbell Dual, behind the HomeBase. `camera.doorbell`, `event.doorbell_doorbell`, `event.doorbell_detection` |
 | Office | Lights - Office | Tuya Local | |
 | Office | Printer | IPP | Ink levels |
 | Bathroom | Bathroom Fan | Tuya Local | `switch.bathroom_fan`, see below |
-| Bedroom | Bedroom TV | Google Cast, Android TV Remote | Chromecast on the older TV, which the LG TV replaced in the living room; it moves to the bedroom later. `media_player.bedroom_tv` (Cast: playback and casting), `media_player.bedroom_tv_remote` and `remote.bedroom_tv` (Android TV Remote: remote control, apps) |
 | Bedroom | Bedroom Light | ICS-2000 | `light.lamp` |
 | Utility room | Power socket - Freezer | Tuya Local | `switch.power_socket_freezer` |
 | Utility room | 3D printer | OctoPrint | Usually off |

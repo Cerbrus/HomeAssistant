@@ -204,19 +204,19 @@ config:
         icon_tap_action:
           action: toggle
       - type: media-control
-        entity: media_player.bedroom_tv
+        entity: media_player.chromecast
         visibility:
         - condition: state
-          entity: media_player.bedroom_tv
+          entity: media_player.chromecast
           state_not: 'off'
         - condition: state
-          entity: media_player.bedroom_tv
+          entity: media_player.chromecast
           state_not: unavailable
         grid_options:
           columns: full
       - type: tile
-        entity: media_player.bedroom_tv_remote
-        name: Bedroom TV
+        entity: media_player.chromecast_remote
+        name: Chromecast
         features:
         - type: media-player-volume-buttons
         grid_options:
@@ -2096,8 +2096,8 @@ config:
 
             '
       - type: custom:mini-media-player
-        entity: media_player.bedroom_tv
-        name: Bedroom TV
+        entity: media_player.chromecast
+        name: Chromecast
         artwork: cover
         source: icon
         hide:
