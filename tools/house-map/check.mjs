@@ -2,6 +2,23 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { open } from "./stage.mjs";
 
 const EXPECTED = new URL("./check.txt", import.meta.url);
+const fallback = ({ page, errors }) => page.evaluate(() => {
+  const { card } = window.orbit;
+  const shown = [...card.shadowRoot.querySelectorAll(".plan-zoom svg")].some((svg) => svg.getBoundingClientRect().width > 0);
+  return `our view ${card.hasAttribute("orbit") || card.shadowRoot.querySelector(".orbit-canvas") ? "on" : "off"}, the card's view ${shown ? "on" : "off"}`;
+}).then((views) => `${views}; ${errors.map((error) => error.split("\n")[0]).join(" | ")}`);
+const broken = async (card, sabotage) => {
+  const stage = await open(1310, 760, card);
+  await stage.page.evaluate(sabotage);
+  await stage.button("First");
+  const result = await fallback(stage);
+  await stage.browser.close();
+  return result;
+};
+const fallbacks = Promise.all([
+  broken((source) => source.replaceAll("_furnitureControl", "_renamed"), () => {}),
+  broken(undefined, () => { window.orbit.view.load = () => { throw new Error("test"); }; }),
+]);
 const { browser, page, errors, settled, button } = await open(1310, 760);
 const lines = [];
 const note = (...parts) => lines.push(parts.join(" "));
@@ -88,6 +105,10 @@ await button("3D");
 note("stored:", await page.evaluate(() => Object.keys(localStorage).sort().join(" ")));
 note("errors:", errors.join(" | ") || "none");
 await browser.close();
+
+const [renamed, failing] = await fallbacks;
+note("a hook is gone:", renamed);
+note("an error while drawing:", failing);
 
 const result = `${lines.join("\n")}\n`;
 if (process.argv.includes("--update")) writeFileSync(EXPECTED, result);

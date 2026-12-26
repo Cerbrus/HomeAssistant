@@ -27,3 +27,5 @@ drag: 330.6 46.1 1 340 503.5 125
 3D in the 2D view: off
 stored: house-map-style:/cerbrus-home/pis house-map-view:/cerbrus-home/pis:ground-floor
 errors: none
+a hook is gone: our view off, the card's view on; House map: 3D renderer switched off, the card's own view is used. Easy Floorplan no longer has _furnitureControl
+an error while drawing: our view off, the card's view on; House map: 3D renderer switched off, the card's own view is used. Error: test

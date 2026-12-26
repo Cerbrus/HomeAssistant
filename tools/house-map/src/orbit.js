@@ -12,6 +12,8 @@ const HOLD_MS = 500;
 const DOUBLE_MS = 250;
 const GESTURES = ["tap", "hold", "double_tap"];
 const RAD = Math.PI / 180;
+const METHODS = ["_activeFloor", "_areaGestures", "_displayConfig", "_furnitureControl", "_onAreaAction", "_onOpeningAction", "_onPanDown", "_onPlanWheel", "_openingPress", "_resetView", "_zoomStep"];
+const FIELDS = ["_appearanceOverride", "_viewOverride", "_zoomedAreaId"];
 const STYLE = `
 :host([fill-page]) ha-card { height: calc(100dvh - var(--header-height, 56px) - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px)) !important; }
 :host([fill-page]) .stage { aspect-ratio: auto !important; flex: 1 1 0 !important; }
@@ -38,9 +40,22 @@ const shaped = (config) => !!config?.action && config.action !== "none";
 
 const within = (value, low, high) => Math.max(low, Math.min(high, value));
 
+const missing = (card) => [
+  ...METHODS.filter((name) => typeof card[name] !== "function"),
+  ...FIELDS.filter((name) => !(name in card)),
+  ...(typeof card._rotation?.turn === "function" ? [] : ["_rotation.turn"]),
+];
+
 class Orbit {
   constructor(card) {
     this.card = card;
+    const gone = missing(card);
+    if (gone.length) this.stop(`Easy Floorplan no longer has ${gone.join(", ")}`);
+    else this.attach();
+  }
+
+  attach() {
+    const { card } = this;
     this.pointers = new Map();
     this.camera = { turn: 0, tilt: START_TILT, zoom: 1 };
     const root = card.shadowRoot;
@@ -89,9 +104,24 @@ class Orbit {
     });
   }
 
+  stop(reason) {
+    const { card } = this;
+    this.stopped = true;
+    console.warn(`House map: 3D renderer switched off, the card's own view is used. ${reason}`);
+    if (this.canvas) {
+      this.halt();
+      cancelAnimationFrame(this.frame);
+      this.resize?.disconnect();
+      for (const { el } of this.anchors ?? []) Object.assign(el.style, { translate: "", visibility: "" });
+      for (const el of [this.canvas, this.keys, this.button]) el?.remove();
+    }
+    for (const name of ["orbit", "fill-page", "orbit-target", "orbit-drag"]) card.removeAttribute(name);
+    card.requestUpdate();
+  }
+
   get on() {
     const { card } = this;
-    return card._config?.freeRotation === true && (card._viewOverride ?? card._config.view) === "3d" && this.start();
+    return !this.stopped && card._config?.freeRotation === true && (card._viewOverride ?? card._config.view) === "3d" && this.start();
   }
 
   get styleKey() {
@@ -634,7 +664,13 @@ customElements.whenDefined(TAG).then(() => {
       orbits.set(this, new Orbit(this));
       this.requestUpdate();
     }
-    orbits.get(this).sync();
+    const orbit = orbits.get(this);
+    if (orbit.stopped) return;
+    try {
+      orbit.sync();
+    } catch (error) {
+      orbit.stop(error.stack ?? error);
+    }
   };
   const refresh = (root) => {
     for (const el of root.querySelectorAll("*")) {

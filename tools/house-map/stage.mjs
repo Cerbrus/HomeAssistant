@@ -12,7 +12,7 @@ for (const { entity } of config.floors.flatMap((floor) => floor.items)) if (enti
 state("climate.heating_zone", "heat", { current_temperature: 20.5, temperature: 21, hvac_action: "idle" });
 for (const side of ["front", "back"]) state(`cover.shutter_${side}`, "open", { current_position: 80 });
 
-export async function open(width, height) {
+export async function open(width, height, card = (source) => source) {
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const page = await browser.newPage({ viewport: { width, height } });
   const errors = [];
@@ -20,7 +20,7 @@ export async function open(width, height) {
   page.on("console", (message) => /error|warn/.test(message.type()) && errors.push(message.text().slice(0, 300)));
   await page.route("http://house.test/", (route) => route.fulfill({ contentType: "text/html", body: PAGE }));
   await page.goto("http://house.test/");
-  await page.addScriptTag({ type: "module", content: read("easy-floorplan-card.js") });
+  await page.addScriptTag({ type: "module", content: card(read("easy-floorplan-card.js")) });
   await page.evaluate(async ([config, states]) => {
     window.calls = [];
     document.addEventListener("hass-more-info", (event) => window.calls.push(`info ${event.detail.entityId}`));
@@ -38,7 +38,7 @@ export async function open(width, height) {
     await card.updateComplete;
   }, [config, states]);
   await page.addScriptTag({ type: "module", content: read("house-map.js").replace("orbits.set(this, new Orbit(this))", "orbits.set(this, window.orbit = new Orbit(this))") });
-  await page.waitForFunction(() => window.orbit?.view);
+  await page.waitForFunction(() => window.orbit?.view || window.orbit?.stopped);
   await page.waitForTimeout(400);
   const settled = () => page.waitForFunction(() => !window.orbit.gliding);
   const button = async (name) => {
