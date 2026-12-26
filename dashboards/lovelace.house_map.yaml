@@ -247,6 +247,30 @@ config:
                 - - 0
                   - 0
                 height: 216
+        access-point:
+          name: access-point
+          category: other
+          size:
+            w: 17
+            h: 17
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 17
+              depth: 17
+              height: 3.4
+            parts:
+            - box:
+              - 17
+              - 17
+              - 3.4
         bedside:
           name: bedside
           category: other
@@ -271,6 +295,30 @@ config:
               - 40
               - 40
               - 55
+        boiler-cabinet:
+          name: boiler-cabinet
+          category: other
+          size:
+            w: 63
+            h: 68
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 63
+              depth: 68
+              height: 225
+            parts:
+            - box:
+              - 63
+              - 68
+              - 225
         bookcase:
           name: bookcase
           category: other
@@ -377,6 +425,30 @@ config:
               - 60
               - 40
               - 71.1
+        desk-switch:
+          name: desk-switch
+          category: other
+          size:
+            w: 16
+            h: 10
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 16
+              depth: 10
+              height: 2.6
+            parts:
+            - box:
+              - 16
+              - 10
+              - 2.6
         director:
           name: director
           category: other
@@ -405,7 +477,7 @@ config:
           name: door-canopy
           category: other
           size:
-            w: 68
+            w: 66
             h: 232
           parts:
           - rect:
@@ -417,14 +489,14 @@ config:
             version: 1
             units: cm
             size:
-              width: 68
+              width: 66
               depth: 232
-              height: 80
+              height: 82
             parts:
             - box:
-              - 68
+              - 66
               - 232
-              - 80
+              - 82
         doorbell:
           name: doorbell
           category: other
@@ -480,6 +552,30 @@ config:
               - 34
               - 34
               - 43.5
+        ender-printer:
+          name: ender-printer
+          category: other
+          size:
+            w: 44
+            h: 40
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 44
+              depth: 40
+              height: 74
+            parts:
+            - box:
+              - 44
+              - 40
+              - 74
         floor-heating:
           name: floor-heating
           category: other
@@ -568,6 +664,54 @@ config:
               - 61
               - 65
               - 85
+        fuse-box:
+          name: fuse-box
+          category: other
+          size:
+            w: 55
+            h: 12
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 55
+              depth: 12
+              height: 45
+            parts:
+            - box:
+              - 55
+              - 12
+              - 45
+        gas-meter:
+          name: gas-meter
+          category: other
+          size:
+            w: 28
+            h: 18.4
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 28
+              depth: 18.4
+              height: 36
+            parts:
+            - box:
+              - 28
+              - 18.4
+              - 36
         hat-feather:
           name: hat-feather
           category: other
@@ -664,6 +808,54 @@ config:
               - 150
               - 3
               - 50
+        home-base:
+          name: home-base
+          category: other
+          size:
+            w: 11
+            h: 11
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 11
+              depth: 11
+              height: 16
+            parts:
+            - box:
+              - 11
+              - 11
+              - 16
+        inverter:
+          name: inverter
+          category: other
+          size:
+            w: 33
+            h: 18.5
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 33
+              depth: 18.5
+              height: 57
+            parts:
+            - box:
+              - 33
+              - 18.5
+              - 57
         keyboard:
           name: keyboard
           category: other
@@ -765,6 +957,54 @@ config:
               - 31.2
               - 22
               - 42.5
+        light-tube:
+          name: light-tube
+          category: other
+          size:
+            w: 60
+            h: 4
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 60
+              depth: 4
+              height: 4
+            parts:
+            - box:
+              - 60
+              - 4
+              - 4
+        loft-ladder:
+          name: loft-ladder
+          category: other
+          size:
+            w: 64
+            h: 117
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 64
+              depth: 117
+              height: 20
+            parts:
+            - box:
+              - 64
+              - 117
+              - 20
         mailbox:
           name: mailbox
           category: other
@@ -789,6 +1029,30 @@ config:
               - 35
               - 16
               - 46
+        modem-gateway:
+          name: modem-gateway
+          category: other
+          size:
+            w: 16
+            h: 16
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 16
+              depth: 16
+              height: 7.6
+            parts:
+            - box:
+              - 16
+              - 16
+              - 7.6
         monitor:
           name: monitor
           category: other
@@ -946,6 +1210,30 @@ config:
               - 40
               - 50
               - 70
+        rack-switch:
+          name: rack-switch
+          category: other
+          size:
+            w: 4.4
+            h: 18
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 4.4
+              depth: 18
+              height: 44
+            parts:
+            - box:
+              - 4.4
+              - 18
+              - 44
         radiator-small:
           name: radiator-small
           category: other
@@ -1018,6 +1306,30 @@ config:
               - 38
               - 42
               - 212
+        raspberry-pi:
+          name: raspberry-pi
+          category: other
+          size:
+            w: 10
+            h: 3.2
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 10
+              depth: 3.2
+              height: 7
+            parts:
+            - box:
+              - 10
+              - 3.2
+              - 7
         sewing-machine:
           name: sewing-machine
           category: other
@@ -1162,6 +1474,30 @@ config:
               - 183
               - 7
               - 22
+        smart-meter:
+          name: smart-meter
+          category: other
+          size:
+            w: 20
+            h: 11
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 20
+              depth: 11
+              height: 38
+            parts:
+            - box:
+              - 20
+              - 11
+              - 38
         stair-trim:
           name: stair-trim
           category: other
@@ -1354,6 +1690,30 @@ config:
               - 4
               - 16
               - 20
+        thermostat:
+          name: thermostat
+          category: other
+          size:
+            w: 10.1
+            h: 2.2
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 10.1
+              depth: 2.2
+              height: 15.4
+            parts:
+            - box:
+              - 10.1
+              - 2.2
+              - 15.4
         track-light:
           name: track light
           category: other
@@ -1432,6 +1792,30 @@ config:
               - 60
               - 17
               - 17
+        utility-drawers:
+          name: utility-drawers
+          category: other
+          size:
+            w: 60
+            h: 38
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 60
+              depth: 38
+              height: 89
+            parts:
+            - box:
+              - 60
+              - 38
+              - 89
         utility-sink:
           name: utility-sink
           category: other
@@ -1918,6 +2302,7 @@ config:
               between:
               - -4.5
               - 4.5
+              patterned: true
         - id: o6
           type: door
           x: 493
@@ -1965,6 +2350,8 @@ config:
           angle: 90
           motion: fixed
           inactiveColor: '#3a3f45'
+          panes:
+            rows: 1
         - id: o0a
           type: window
           x: 75.5
@@ -2869,11 +3256,12 @@ config:
             from: 206
           angle: 180
         - id: f58
-          type: block
+          type: utility-drawers
           x: 368
-          y: 84
-          w: 38
-          h: 82
+          y: 95
+          w: 60
+          h: 38
+          angle: 270
           height3d: 89
           color: '#e4e6e8'
           elevation:
@@ -2910,45 +3298,16 @@ config:
           elevation:
             from: 89
         - id: f62
-          type: block
-          x: 372
-          y: 107
-          w: 42
+          type: ender-printer
+          x: 371
+          y: 101
+          w: 44
           h: 40
-          height3d: 8
-          color: '#23262b'
+          height3d: 74
+          color: '#17191c'
           elevation:
             from: 93
-        - id: f63
-          type: block
-          x: 372
-          y: 89
-          w: 4
-          h: 4
-          height3d: 40
-          color: '#23262b'
-          elevation:
-            from: 101
-        - id: f64
-          type: block
-          x: 372
-          y: 125
-          w: 4
-          h: 4
-          height3d: 40
-          color: '#23262b'
-          elevation:
-            from: 101
-        - id: f65
-          type: block
-          x: 372
-          y: 107
-          w: 4
-          h: 40
-          height3d: 4
-          color: '#23262b'
-          elevation:
-            from: 141
+          angle: 270
         - id: f66
           type: utility-sink
           x: 369
@@ -3004,7 +3363,7 @@ config:
           elevation:
             from: 190
         - id: f72
-          type: tall-cabinet
+          type: boiler-cabinet
           x: 606
           y: 283.5
           w: 63
@@ -3273,6 +3632,127 @@ config:
           elevation:
             from: 214
           outside: true
+        - id: access-point
+          type: access-point
+          x: 56
+          y: 382
+          w: 17
+          h: 17
+          height3d: 3.4
+          color: '#9e9e9e'
+          elevation:
+            from: 0
+          angle: 0
+        - id: home-base
+          type: home-base
+          x: 56
+          y: 926
+          w: 11
+          h: 11
+          height3d: 16
+          color: '#9e9e9e'
+          elevation:
+            from: 0
+          angle: 270
+        - id: modem-gateway
+          type: modem-gateway
+          x: 380
+          y: 945
+          w: 16
+          h: 16
+          height3d: 7.6
+          color: '#9e9e9e'
+          elevation:
+            from: 0
+          angle: 305
+        - id: thermostat
+          type: thermostat
+          x: 361
+          y: 614.1
+          w: 10.1
+          h: 2.2
+          height3d: 15.4
+          color: '#9e9e9e'
+          elevation:
+            from: 151
+          angle: 0
+        - id: rack-switch
+          type: rack-switch
+          x: 420
+          y: 739.6
+          w: 4.4
+          h: 18
+          height3d: 44
+          color: '#9e9e9e'
+          elevation:
+            from: 155
+          angle: 270
+        - id: fuse-box
+          type: fuse-box
+          x: 417
+          y: 707
+          w: 55
+          h: 12
+          height3d: 45
+          color: '#9e9e9e'
+          elevation:
+            from: 113
+          angle: 270
+        - id: smart-meter
+          type: smart-meter
+          x: 416.5
+          y: 697
+          w: 20
+          h: 11
+          height3d: 38
+          color: '#9e9e9e'
+          elevation:
+            from: 70
+          angle: 270
+        - id: gas-meter
+          type: gas-meter
+          x: 420.5
+          y: 700
+          w: 28
+          h: 18.4
+          height3d: 36
+          color: '#9e9e9e'
+          elevation:
+            from: 16
+          angle: 270
+        - id: server-pi
+          type: raspberry-pi
+          x: 414.6
+          y: 716
+          w: 10
+          h: 3.2
+          height3d: 7
+          color: '#1c1e21'
+          elevation:
+            from: 158
+          angle: 270
+        - id: home-assistant-pi
+          type: raspberry-pi
+          x: 417.8
+          y: 716
+          w: 10
+          h: 3.2
+          height3d: 7
+          color: '#1c1e21'
+          elevation:
+            from: 158
+          angle: 270
+        - id: pi-hole-1
+          type: raspberry-pi
+          x: 421
+          y: 716
+          w: 10
+          h: 3.2
+          height3d: 7
+          color: '#1c1e21'
+          elevation:
+            from: 158
+          angle: 270
         - id: tap-kitchen
           type: tap
           x: 621
@@ -3344,16 +3824,16 @@ config:
         - id: door-canopy
           type: door-canopy
           x: 508
-          y: 1029
-          w: 68
+          y: 1028
+          w: 66
           h: 232
-          height3d: 80
-          color: '#1b1d20'
+          height3d: 82
+          color: '#1f3a2e'
           elevation:
             from: 172
           angle: 90
           outside: true
-        - id: outside-ground-f14
+        - id: outside-ground-f25
           type: block
           x: 44.5
           y: 997.5
@@ -3364,7 +3844,7 @@ config:
           elevation:
             from: 48
           outside: true
-        - id: outside-ground-f15
+        - id: outside-ground-f26
           type: block
           x: 339.5
           y: 997.5
@@ -3375,7 +3855,7 @@ config:
           elevation:
             from: 48
           outside: true
-        - id: outside-ground-f16
+        - id: outside-ground-f27
           type: block
           x: 47.5
           y: 312.5
@@ -3386,7 +3866,7 @@ config:
           elevation:
             from: 48
           outside: true
-        - id: outside-ground-f17
+        - id: outside-ground-f28
           type: block
           x: 286.5
           y: 312.5
@@ -3475,7 +3955,7 @@ config:
           x: 56
           y: 382
           elevation:
-            from: 5
+            from: 8
           kind: binary_sensor
           icon: mdi:access-point
           name: Access point living room
@@ -3491,10 +3971,10 @@ config:
             action: more-info
         - id: i1
           entity: binary_sensor.gateway
-          x: 376
-          y: 890
+          x: 380
+          y: 945
           elevation:
-            from: 10
+            from: 12
           kind: binary_sensor
           icon: mdi:router-network
           name: Gateway
@@ -3510,10 +3990,10 @@ config:
             action: more-info
         - id: i2
           entity: binary_sensor.internet
-          x: 376
-          y: 927
+          x: 380
+          y: 916
           elevation:
-            from: 10
+            from: 12
           kind: binary_sensor
           icon: mdi:web
           name: Modem and internet
@@ -3529,10 +4009,10 @@ config:
             action: more-info
         - id: i3
           entity: binary_sensor.switch_meter_cupboard
-          x: 430
-          y: 735
+          x: 428
+          y: 739
           elevation:
-            from: 40
+            from: 178
           kind: binary_sensor
           icon: mdi:switch
           name: Switch meter cupboard
@@ -3548,10 +4028,10 @@ config:
             action: more-info
         - id: i4
           entity: sensor.home_assistant_pi_board
-          x: 430
-          y: 675
+          x: 428
+          y: 696
           elevation:
-            from: 120
+            from: 178
           kind: sensor
           icon: mdi:home-assistant
           name: Home Assistant Pi
@@ -3570,10 +4050,10 @@ config:
             navigation_path: /cerbrus-home/pis
         - id: i5
           entity: binary_sensor.server_pi_online
-          x: 430
-          y: 695
+          x: 428
+          y: 675
           elevation:
-            from: 100
+            from: 178
           kind: binary_sensor
           icon: mdi:raspberry-pi
           name: Server Pi
@@ -3590,10 +4070,10 @@ config:
             navigation_path: /cerbrus-home/pis
         - id: i6
           entity: binary_sensor.pi_hole_1_online
-          x: 430
-          y: 715
+          x: 428
+          y: 717
           elevation:
-            from: 80
+            from: 178
           kind: binary_sensor
           icon: mdi:pi-hole
           name: Pi-hole 1
@@ -3664,9 +4144,9 @@ config:
         - id: i10
           entity: sensor.octoprint_current_state
           x: 372
-          y: 107
+          y: 101
           elevation:
-            from: 145
+            from: 172
           kind: sensor
           icon: mdi:printer-3d
           name: 3D printer
@@ -3687,7 +4167,7 @@ config:
           x: 56
           y: 926
           elevation:
-            from: 50
+            from: 24
           kind: generic
           icon: mdi:shield-home
           name: HomeBase
@@ -3724,7 +4204,7 @@ config:
           x: 361
           y: 622
           elevation:
-            from: 165
+            from: 182
           kind: climate
           icon: mdi:thermostat
           name: Set to
@@ -3778,6 +4258,34 @@ config:
           - state: unavailable
             color: '#ef5350'
           - color: '#4fc3f7'
+        - id: smart-meter
+          kind: sensor
+          icon: mdi:meter-electric
+          name: Smart meter
+          size: 20
+          showState: true
+          x: 428
+          y: 697
+          elevation:
+            from: 92
+          color: '#4fc3f7'
+          tap_action:
+            action: more-info
+          entity: sensor.dsmr_reading_electricity_currently_delivered
+        - id: boiler
+          kind: sensor
+          icon: mdi:water-boiler
+          name: Boiler
+          size: 24
+          showState: true
+          x: 571
+          y: 283.5
+          elevation:
+            from: 170
+          color: '#ff8a50'
+          tap_action:
+            action: more-info
+          entity: sensor.boiler_supply_temperature
         texts: []
       - id: first-floor
         name: First floor
@@ -3960,9 +4468,9 @@ config:
         openings:
         - id: first-o0
           type: door
-          x: 474.2
+          x: 479.7
           y: 606
-          length: 86
+          length: 75
           angle: 0
           motion: fixed
           inactiveColor: '#3a3f45'
@@ -4548,7 +5056,17 @@ config:
           color: '#f1efe6'
           elevation:
             from: 242
-        - id: first-f34
+        - id: den-cupboard-ceiling
+          type: block
+          x: 566.6
+          y: 633.2
+          w: 78
+          h: 45
+          height3d: 3
+          color: '#eceef0'
+          elevation:
+            from: 217
+        - id: first-f35
           type: block
           x: 566.6
           y: 634.7
@@ -4557,8 +5075,8 @@ config:
           height3d: 3
           color: '#eceef0'
           elevation:
-            from: 185
-        - id: first-f35
+            from: 166
+        - id: first-f36
           type: block
           x: 566.6
           y: 632.8
@@ -4567,7 +5085,7 @@ config:
           height3d: 2
           color: '#8b8f94'
           elevation:
-            from: 172
+            from: 156
         - id: chimney-bedroom
           type: block
           x: 55.1
@@ -4588,7 +5106,7 @@ config:
           color: '#121314'
           elevation:
             from: 0
-        - id: first-f38
+        - id: first-f39
           type: block
           x: 458.1
           y: 691.1
@@ -4598,7 +5116,7 @@ config:
           color: '#1d1e20'
           elevation:
             from: 0
-        - id: first-f39
+        - id: first-f40
           type: block
           x: 458.1
           y: 639.7
@@ -4608,7 +5126,7 @@ config:
           color: '#b7a468'
           elevation:
             from: 0.2
-        - id: first-f40
+        - id: first-f41
           type: block
           x: 458.1
           y: 660.9
@@ -4618,7 +5136,7 @@ config:
           color: '#b7a468'
           elevation:
             from: 0.2
-        - id: first-f41
+        - id: first-f42
           type: block
           x: 458.1
           y: 681.2
@@ -4628,7 +5146,7 @@ config:
           color: '#b7a468'
           elevation:
             from: 0.2
-        - id: first-f42
+        - id: first-f43
           type: block
           x: 458.1
           y: 701.5
@@ -4638,7 +5156,7 @@ config:
           color: '#b7a468'
           elevation:
             from: 0.2
-        - id: first-f43
+        - id: first-f44
           type: block
           x: 458.1
           y: 721.3
@@ -4648,7 +5166,7 @@ config:
           color: '#b7a468'
           elevation:
             from: 0.2
-        - id: first-f44
+        - id: first-f45
           type: block
           x: 458.1
           y: 742.5
@@ -4658,7 +5176,7 @@ config:
           color: '#b7a468'
           elevation:
             from: 0.2
-        - id: first-f45
+        - id: first-f46
           type: block
           x: 539
           y: 821.4
@@ -4678,7 +5196,7 @@ config:
           color: '#3a3f45'
           elevation:
             from: -26
-        - id: first-f47
+        - id: first-f48
           type: stair-trim
           x: 539
           y: 815.4
@@ -4688,7 +5206,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 90
-        - id: first-f48
+        - id: first-f49
           type: block
           x: 539
           y: 758.3
@@ -4698,7 +5216,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 0
-        - id: first-f49
+        - id: first-f50
           type: block
           x: 542.5
           y: 712.6
@@ -4708,7 +5226,7 @@ config:
           color: '#c2a27a'
           elevation:
             from: -30
-        - id: first-f50
+        - id: first-f51
           type: block
           x: 541.7
           y: 711.1
@@ -4718,7 +5236,7 @@ config:
           color: '#c3c8cd'
           elevation:
             from: -0.5
-        - id: first-f51
+        - id: first-f52
           type: block
           x: 591.8
           y: 660.4
@@ -4728,7 +5246,7 @@ config:
           color: '#eceef0'
           elevation:
             from: -26
-        - id: first-f52
+        - id: first-f53
           type: block
           x: 591.8
           y: 870.1
@@ -4738,7 +5256,7 @@ config:
           color: '#eceef0'
           elevation:
             from: -26
-        - id: first-f53
+        - id: first-f54
           type: block
           x: 591.8
           y: 869.1
@@ -4748,7 +5266,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: -6
-        - id: first-f54
+        - id: first-f55
           type: side-desk
           x: 110.4
           y: 746
@@ -4758,7 +5276,7 @@ config:
           color: '#9e9e9e'
           elevation:
             from: 0
-        - id: first-f55
+        - id: first-f56
           type: storage-rack
           x: 222.9
           y: 728.7
@@ -4768,7 +5286,7 @@ config:
           color: '#9e9e9e'
           elevation:
             from: 0
-        - id: first-f56
+        - id: first-f57
           type: cube-cabinet
           x: 285.2
           y: 728.7
@@ -4778,7 +5296,7 @@ config:
           color: '#9e9e9e'
           elevation:
             from: 0
-        - id: first-f57
+        - id: first-f58
           type: block
           x: 152.6
           y: 721.7
@@ -4788,7 +5306,7 @@ config:
           color: '#eceef0'
           elevation:
             from: 192
-        - id: first-f58
+        - id: first-f59
           type: block
           x: 53.1
           y: 834
@@ -4798,7 +5316,7 @@ config:
           color: '#eceef0'
           elevation:
             from: 192
-        - id: first-f59
+        - id: first-f60
           type: sword
           x: 309.3
           y: 860.2
@@ -4809,7 +5327,7 @@ config:
           elevation:
             from: 72
           angle: 90
-        - id: first-f60
+        - id: first-f61
           type: office-chair
           x: 231
           y: 864.1
@@ -4820,7 +5338,7 @@ config:
           elevation:
             from: 0
           angle: 8
-        - id: first-f61
+        - id: first-f62
           type: printer-cabinet
           x: 60.1
           y: 921.5
@@ -4831,7 +5349,7 @@ config:
           elevation:
             from: 0
           angle: 180
-        - id: first-f62
+        - id: first-f63
           type: printer
           x: 60.1
           y: 921.5
@@ -4843,7 +5361,7 @@ config:
             from: 70
           angle: 180
           entity: sensor.canon_ts5100_series
-        - id: first-f63
+        - id: first-f64
           type: office-desk
           x: 197.8
           y: 925.4
@@ -4854,7 +5372,7 @@ config:
           elevation:
             from: 0
           angle: 180
-        - id: first-f64
+        - id: first-f65
           type: monitor
           x: 228.4
           y: 952.6
@@ -4865,7 +5383,7 @@ config:
           elevation:
             from: 74
           angle: 180
-        - id: first-f65
+        - id: first-f66
           type: monitor
           x: 176.2
           y: 945.6
@@ -4876,7 +5394,7 @@ config:
           elevation:
             from: 74
           angle: 196
-        - id: first-f66
+        - id: first-f67
           type: laptop
           x: 271.2
           y: 939.8
@@ -4887,7 +5405,7 @@ config:
           elevation:
             from: 74
           angle: 158
-        - id: first-f67
+        - id: first-f68
           type: desk-lamp
           x: 281.2
           y: 940.3
@@ -4908,7 +5426,7 @@ config:
           color: '#1b1d20'
           elevation:
             from: 74
-        - id: first-f69
+        - id: first-f70
           type: keyboard
           x: 226.4
           y: 917
@@ -4959,7 +5477,7 @@ config:
           color: '#f4f6f7'
           elevation:
             from: 76.7
-        - id: first-f74
+        - id: first-f75
           type: block
           x: 219.9
           y: 949.7
@@ -4969,7 +5487,7 @@ config:
           color: '#b3282d'
           elevation:
             from: 75.2
-        - id: first-f75
+        - id: first-f76
           type: sewing-machine
           x: 121.4
           y: 927.4
@@ -4980,7 +5498,7 @@ config:
           elevation:
             from: 74
           angle: 180
-        - id: first-f76
+        - id: first-f77
           type: radiator-wide
           x: 175.7
           y: 956.1
@@ -4995,7 +5513,7 @@ config:
           activeColor: '#ff8a50'
           tap_action:
             action: more-info
-        - id: first-f77
+        - id: first-f78
           type: block
           x: 175.7
           y: 959.1
@@ -5005,7 +5523,7 @@ config:
           color: '#eceef0'
           elevation:
             from: 66
-        - id: first-f78
+        - id: first-f79
           type: round
           x: 190.8
           y: 814.7
@@ -5017,7 +5535,7 @@ config:
             from: 243
           entity: switch.lights_office
           activeColor: '#ffd54f'
-        - id: first-f79
+        - id: first-f80
           type: round
           x: 190.8
           y: 814.7
@@ -5029,7 +5547,7 @@ config:
             from: 242
           entity: switch.lights_office
           activeColor: '#ffe9a8'
-        - id: first-f80
+        - id: first-f81
           type: glassbox
           x: 407.6
           y: 872
@@ -5039,7 +5557,7 @@ config:
           color: '#9fb4c0'
           elevation:
             from: 2
-        - id: first-f81
+        - id: first-f82
           type: block
           x: 407.6
           y: 839.4
@@ -5049,7 +5567,7 @@ config:
           color: '#1f2023'
           elevation:
             from: 0
-        - id: first-f82
+        - id: first-f83
           type: block
           x: 407.6
           y: 904.7
@@ -5059,7 +5577,7 @@ config:
           color: '#1f2023'
           elevation:
             from: 0
-        - id: first-f83
+        - id: first-f84
           type: block
           x: 407.6
           y: 872
@@ -5069,7 +5587,7 @@ config:
           color: '#1f2023'
           elevation:
             from: 201
-        - id: first-f84
+        - id: first-f85
           type: rain-shower
           x: 362.6
           y: 944.2
@@ -5080,7 +5598,7 @@ config:
           elevation:
             from: 0
           angle: 180
-        - id: first-f85
+        - id: first-f86
           type: shower-niche
           x: 324.9
           y: 917.5
@@ -5091,7 +5609,7 @@ config:
           elevation:
             from: 118
           angle: 270
-        - id: first-f86
+        - id: first-f87
           type: block
           x: 363.6
           y: 949.7
@@ -5101,7 +5619,7 @@ config:
           color: '#b9bec4'
           elevation:
             from: 0
-        - id: first-f87
+        - id: first-f88
           type: block
           x: 433
           y: 935.3
@@ -5111,7 +5629,7 @@ config:
           color: '#b9803f'
           elevation:
             from: 32
-        - id: first-f88
+        - id: first-f89
           type: block
           x: 434
           y: 935.3
@@ -5121,7 +5639,7 @@ config:
           color: '#f4f5f6'
           elevation:
             from: 82
-        - id: first-f89
+        - id: first-f90
           type: block
           x: 439
           y: 935.3
@@ -5131,7 +5649,7 @@ config:
           color: '#d3d7db'
           elevation:
             from: 86
-        - id: first-f90
+        - id: first-f91
           type: tap
           x: 421.9
           y: 935.3
@@ -5142,7 +5660,7 @@ config:
           elevation:
             from: 86
           angle: 270
-        - id: first-f91
+        - id: first-f92
           type: wall-basket
           x: 427.9
           y: 935.3
@@ -5153,7 +5671,7 @@ config:
           elevation:
             from: 128
           angle: 270
-        - id: first-f92
+        - id: first-f93
           type: block
           x: 625.4
           y: 924.5
@@ -5163,7 +5681,7 @@ config:
           color: '#1f2422'
           elevation:
             from: 0
-        - id: first-f93
+        - id: first-f94
           type: block
           x: 624.4
           y: 924.5
@@ -5173,7 +5691,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 115
-        - id: first-f94
+        - id: first-f95
           type: block
           x: 610.4
           y: 925.4
@@ -5183,7 +5701,7 @@ config:
           color: '#c3c8ce'
           elevation:
             from: 92
-        - id: first-f95
+        - id: first-f96
           type: wall-toilet
           x: 584.2
           y: 925.4
@@ -5194,7 +5712,7 @@ config:
           elevation:
             from: 0
           angle: 90
-        - id: first-f96
+        - id: first-f97
           type: block
           x: 523.4
           y: 964.5
@@ -5204,7 +5722,7 @@ config:
           color: '#c79f6b'
           elevation:
             from: 138
-        - id: first-f97
+        - id: first-f98
           type: floor-heating
           x: 466.6
           y: 901.7
@@ -5218,7 +5736,7 @@ config:
           activeColor: '#ff8a50'
           tap_action:
             action: more-info
-        - id: first-f98
+        - id: first-f99
           type: round
           x: 395.8
           y: 847.3
@@ -5230,7 +5748,7 @@ config:
             from: 246
           entity: switch.bathroom_fan
           activeColor: '#4fc3f7'
-        - id: first-f99
+        - id: first-f100
           type: round
           x: 625.9
           y: 893.8
@@ -5563,25 +6081,68 @@ config:
           elevation:
             from: 0.5
         - id: attic-f2
-          type: block
-          x: 434
-          y: 935.3
-          w: 16
-          h: 12
-          height3d: 4
-          color: '#f4f5f6'
+          type: loft-ladder
+          x: 472.2
+          y: 719.3
+          w: 64
+          h: 117
+          height3d: 20
+          color: '#c79f6b'
           elevation:
-            from: 3
+            from: 1.5
         - id: attic-f3
-          type: block
-          x: 471.2
-          y: 935.3
-          w: 26
-          h: 12
-          height3d: 4
-          color: '#3a7d4f'
+          type: access-point
+          x: 484.2
+          y: 916.5
+          w: 17
+          h: 17
+          height3d: 3.4
+          color: '#f3f4f5'
           elevation:
             from: 0
+        - id: attic-f4
+          type: desk-switch
+          x: 436
+          y: 935.3
+          w: 16
+          h: 10
+          height3d: 2.6
+          color: '#1c1e21'
+          elevation:
+            from: 0
+          angle: 180
+        - id: attic-f5
+          type: inverter
+          x: 422.2
+          y: 763.8
+          w: 33
+          h: 18.5
+          height3d: 57
+          color: '#f3f4f5'
+          elevation:
+            from: 62
+          angle: 270
+          entity: sensor.solis_inverter_1002020226290079_solis_ac_output_total_power
+        - id: attic-f6
+          type: light-tube
+          x: 220.9
+          y: 655
+          w: 60
+          h: 4
+          height3d: 4
+          color: '#fbfdff'
+          elevation:
+            from: 226
+        - id: attic-f7
+          type: light-tube
+          x: 523.4
+          y: 655
+          w: 60
+          h: 4
+          height3d: 4
+          color: '#fbfdff'
+          elevation:
+            from: 226
         items:
         - id: access-point-attic
           kind: binary_sensor
@@ -5589,8 +6150,8 @@ config:
           name: Access point attic
           size: 28
           showState: false
-          x: 434
-          y: 935.3
+          x: 484.2
+          y: 916.5
           elevation:
             from: 14
           tap_action:
@@ -5608,7 +6169,7 @@ config:
           name: Switch attic
           size: 28
           showState: false
-          x: 471.2
+          x: 436
           y: 935.3
           elevation:
             from: 14
@@ -5621,6 +6182,20 @@ config:
           - state: 'off'
             color: '#ef5350'
           - color: '#8c98a8'
+        - id: inverter
+          kind: sensor
+          icon: mdi:solar-power
+          name: Solar inverter
+          size: 20
+          showState: true
+          x: 423.9
+          y: 763.8
+          elevation:
+            from: 128
+          color: '#ffb300'
+          tap_action:
+            action: more-info
+          entity: sensor.solis_inverter_1002020226290079_solis_ac_output_total_power
         texts: []
       - id: house
         name: Whole house
