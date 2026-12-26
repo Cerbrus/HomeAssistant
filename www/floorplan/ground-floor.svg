@@ -84,7 +84,7 @@
 <g id="modem" class="device" transform="translate(366,880)"><title>Modem and internet</title><circle class="hit" r="13"/><rect class="mark" x="-12" y="-12" width="24" height="24" rx="5"/><text class="ink" y="5">M</text></g>
 <rect id="thermostat" class="thermostat" x="340" y="571" width="22" height="13" rx="3"/>
 <text class="label" x="250" y="535">Living room</text>
-<text class="label" x="448" y="470">Kitchen</text>
+<text class="label" x="408" y="470">Kitchen</text>
 <text class="label" x="484" y="170">Utility room</text>
 <text class="small" x="484" y="775">Hall</text>
 <text class="small" x="537" y="850">Toilet</text>
