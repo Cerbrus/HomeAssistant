@@ -1943,9 +1943,9 @@ config:
           type: drip-candle
           x: 97.5
           y: 870.5
-          w: 34
-          h: 34
-          height3d: 43.5
+          w: 40
+          h: 40
+          height3d: 50
           color: '#6f7180'
           elevation:
             from: 45
