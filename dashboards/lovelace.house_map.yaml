@@ -6863,7 +6863,7 @@ config:
           y: 718.3
           w: 25
           h: 13
-          height3d: 16
+          height3d: 17.2
           color: '#9e9e9e'
           elevation:
             from: 111
