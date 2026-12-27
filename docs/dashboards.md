@@ -83,6 +83,8 @@ The sidebar is the main navigation ([ADR-0006](adr/0006-sidebar-as-main-navigati
 | Tools | Studio Code Server, Terminal, pgAdmin, Nginx Proxy Manager, Tailscale, Google Drive Backup | Yes |
 | Activity | Logbook, History, Logs | Yes |
 
-The To-do panel is hidden through `hidden_items`: no to-do lists are in use. The Seerr app's own ingress panel is hidden the same way: an ingress panel takes its title from the app and cannot be renamed, so the "Requests - Seerr" iframe dashboard replaces it.
+The Seerr app's own ingress panel is off in the app's settings ("Show in sidebar"): an ingress panel takes its title from the app and cannot be renamed, so the "Requests - Seerr" iframe dashboard replaces it. There is no To-do panel, since no to-do lists are in use.
+
+List only panels that exist in `www/sidebar-organizer.yaml`, also under `hidden_items`: the module logs "Config is not valid" in the browser console for any other entry.
 
 After a Sidebar Organizer update, bump the `hacstag` value in `configuration.yaml` so browsers load the new file.
