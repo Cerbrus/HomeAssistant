@@ -411,8 +411,11 @@ STATED = {"showState": True}
 POSITION = {"readings": [{"attribute": "current_position"}]}
 LABELS = {
     "i0": {"name": "Access point", **NAMED}, "i1": NAMED, "i2": {"name": "Internet", **NAMED}, "i3": {"name": "Switch", **NAMED, "y": 712, "elevation": {"from": 137}}, "i4": {"name": "Home Assistant", **NAMED}, "i5": NAMED, "i6": NAMED,
-    "i9": {"x": 372, "y": 750, "elevation": {"from": 58}},
-    "i10": {**STATED, "enableHideStateByEntity": True, "hideStateMatch": "unavailable"}, "i11": STATED,
+    "i7": NAMED, "i8": NAMED, "i12": {"name": "Light", **NAMED}, "chromecast": NAMED,
+    "light-bedroom": {"name": "Light", **NAMED}, "light-office": {"name": "Light", **NAMED}, "printer": NAMED,
+    "fan-shower": {"name": "Fan", **NAMED}, "fan-toilet": {"name": "Fan", **NAMED},
+    "i9": {"name": "TV", **NAMED, "x": 372, "y": 750, "elevation": {"from": 58}},
+    "i10": {**NAMED, **STATED, "enableHideStateByEntity": True, "hideStateMatch": "unavailable"}, "i11": STATED,
     "i13": {"name": "Set to", **NAMED, "readings": [{"attribute": "temperature"}]},
     "shutter-back": POSITION, "shutter-front": POSITION,
     "ics-2000-marker": NAMED, "pi-hole-2": NAMED,

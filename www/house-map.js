@@ -4518,7 +4518,7 @@ vec3 ribbed(vec3 base, vec3 spot, float direction, bool lying, vec2 pixel) {
 vec3 shingles(vec3 base, float x, float row, float pixel) {
   float along = x / 17.857 + 0.5 * mod(row, 2.0);
   float tint = 0.24 * (speck(vec2(floor(along), row + 11.0)) - 0.5) * (1.0 - smoothstep(0.3, 0.6, pixel / 17.857));
-  return base * (1.0 + tint) * (1.0 - 0.5 * joint(fract(along) * 17.857, 17.857, 0.7, pixel));
+  return base * (1.0 + tint) * (1.0 - 0.5 * joint(fract(along) * 17.857, 17.857, 0.3, pixel));
 }
 vec3 dressed(vec3 base) {
   vec3 spot = cloth.xyz;
