@@ -17,13 +17,14 @@ export function rgb(css) {
   return colours.get(css);
 }
 
-const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered", "cut", "ridge", "ribbed", "frosted", "shingles", "brick-top", "inner-top", "shaft", "bay", "glow", "bright"];
+const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered", "cut", "ridge", "ribbed", "frosted", "shingles", "brick-top", "inner-top", "shaft", "bay", "glow", "bright", "shutter"];
 const FROSTED = TEXTURES.indexOf("frosted");
 export const GLOW = TEXTURES.indexOf("glow");
 export const BRIGHT = TEXTURES.indexOf("bright");
 export const DETAILS = 128;
 export const TILE_SIZE = 90;
 export const BRICK_COURSE = 6.5;
+export const SLAT = 3.8;
 export const TILE_ROW = 965 % TILE_SIZE;
 export const textured = (colour, name, detail = 0) => Object.assign([...colour], { weave: TEXTURES.indexOf(name || "plain") + detail / DETAILS });
 
@@ -35,6 +36,7 @@ const SEAMS = Object.fromEntries(Object.entries({
   shingles: { size: 17.857, on: ([, , z]) => z > 0.3, from: (row) => 387 - (17.857 / 2) * (row % 2) },
   cladding: { size: 14.6, on: upright, from: () => 1043.2, along: ([x, y]) => x + y },
   bitumen: { size: 100, on: ([, , z]) => z > 0.3 },
+  shutter: { size: SLAT, on: upright, from: (phase, base) => (phase / DETAILS) * SLAT - base, along: ([, , z]) => z },
 }).map(([name, seam]) => [TEXTURES.indexOf(name), { from: () => 0, along: ([x]) => x, ...seam }]));
 
 const minus = (a, b) => a.map((v, k) => v - b[k]);
@@ -242,7 +244,7 @@ export class Sketch {
     const seam = SEAMS[Math.floor(weave)];
     if (!seam?.on(normal)) return;
     const { size, along } = seam;
-    const from = seam.from(Math.round((weave % 1) * DETAILS));
+    const from = seam.from(Math.round((weave % 1) * DETAILS), this.base);
     const places = points.map((p) => (along(p) - from) / size);
     for (let line = Math.floor(Math.min(...places)) + 1; line < Math.max(...places) - 0.01; line++) {
       if (line - Math.min(...places) < 0.01) continue;

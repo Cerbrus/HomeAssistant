@@ -73,20 +73,21 @@ def winding():
 
 
 def cellar():
-    w, d, h = 99, 100, 55
-    wide, tall, joint = 40, 25, 0.6
+    w, d, floor, tiled = 99, 100, 72, 120
+    wide, tall, joint = 33, 25, 0.6
     parts = [box(0, 0, 0, w, d, 0.6, "#7d7c79", texture="tiles", row=70)]
     walls = [
-        (w, lambda u, z, long, high, out: box(u, out, z, long, 0.4, high)),
-        (w, lambda u, z, long, high, out: box(u, d - 0.4 - out, z, long, 0.4, high)),
-        (d, lambda u, z, long, high, out: box(out, u, z, 0.4, long, high)),
-        (d, lambda u, z, long, high, out: box(w - 0.4 - out, u, z, 0.4, long, high)),
+        (w, tiled, lambda u, z, long, high, out: box(u, out, z, long, 0.4, high)),
+        (d, tiled, lambda u, z, long, high, out: box(w - 0.4 - out, u, z, 0.4, long, high)),
+        (w, floor - 0.4, lambda u, z, long, high, out: box(u, d - 0.4 - out, z, long, 0.4, high)),
+        (d, floor - 0.4, lambda u, z, long, high, out: box(out, u, z, 0.4, long, high)),
     ]
-    for length, place in walls:
-        parts.append({**place(0, 0.6, length, h - 1, 0), "color": GROUT, "plain": True})
+    for length, top, place in walls:
+        parts.append({**place(0, 0.6, length, top - 0.6, 0), "color": GROUT, "plain": True})
         for column in range(math.ceil(length / wide)):
-            for row in range(math.ceil(h / tall)):
-                low, high = max(0.6, h - 0.4 - (row + 1) * tall), h - 0.4 - row * tall
+            for row in range(math.ceil(tiled / tall)):
+                low, high = max(0.6, tiled - (row + 1) * tall), min(top, tiled - row * tall)
+                if high - joint <= low: continue
                 left, right = max(0.8, column * wide), min(length - 0.8, (column + 1) * wide - joint)
                 parts.append({**place(left, low, right - left, high - joint - low, 0.4), "color": TILE})
-    return model(w, d, h, [*parts, box(0.8, 12, 0.6, 22, 76, 28, "#6d7175")])
+    return model(w, d, tiled, [*parts, box(0.8, 12, 0.6, 22, 76, 36, "#6d7175")])

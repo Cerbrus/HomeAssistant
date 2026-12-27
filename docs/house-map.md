@@ -181,7 +181,8 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - The front windows: the one of the office is 273 cm wide (measured). The one of the living room is drawn just as wide because they look equal on a photo of the front, and both start 6 cm from the inside of the neighbours' wall
 - Heights of the bathroom window (75 by 65 cm, measured), of the ridge under the glass shower door (2.5 cm) and of its knob
 - From photos: the side of the hinges and the direction of every door, the height of the handles (105 cm), and the places of the ceiling spots, of the lamp in the cupboard under the stairs, of the strips under the kitchen rack and of the light at the washbasin. The toilet door opens 60 degrees on the map, so it stays clear of the front door
-- The cupboard under the stairs, from photos and a video: its floor 55 cm below the hall, the step behind the door, the two shelves, the size of the tiles (40 × 25 cm) and the gray plates under the stairs. The owner gave the finish: white tiles below the level of the hall, white walls above it, and the floor of the shower and the toilet
+- The cupboard under the stairs, from photos and a video: the step behind the door, the two shelves, the top of the tiles (48 cm above the hall) and the gray plates under the stairs. The owner gave the rest: the floor 72 cm below the hall, white tiles of 33 × 25 cm with a white wall above them, and the floor of the shower and the toilet
+- The slats of the shutters (3.8 cm) and the bar at their bottom (4.7 cm), from a photo with the bricks as the ruler
 - The width of the landing at the bathroom door: 41 cm of wall, the door (75 cm) and 13 cm of wall were measured, and 93 cm from there to the neighbours' wall. The map has 98 cm for that last one
 - Thickness of the gray pole at the stairs (9 cm) and height of the gray boards along the steps
 

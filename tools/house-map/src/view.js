@@ -3,7 +3,7 @@ import {
   OrthographicCamera, Plane, Raycaster, RedFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from "three";
 import { RAMP, inside } from "./house.js";
-import { BRICK_COURSE, BRIGHT, DETAILS, GLOW, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
+import { BRICK_COURSE, BRIGHT, DETAILS, GLOW, SLAT, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
 import { LIGHT_VERTEX, Lighting, lightFragment } from "./light.js";
 import { LIMB, Swinging } from "./swing.js";
 import { PIPE_BAY } from "./section.js";
@@ -254,6 +254,11 @@ vec3 cladding(vec3 base, float x, float pixel) {
   float line = joint(fract(board) * 14.6, 14.6, 1.3, pixel);
   return base * (1.0 + 0.14 * (speck(vec2(floor(board), 5.0)) - 0.5)) * (1.0 - 0.6 * line);
 }
+vec3 slats(vec3 base, float at, float pixel) {
+  float part = fract(at);
+  float line = joint(part * ${SLAT}, ${SLAT}, 0.35, pixel);
+  return base * (1.0 - 0.13 * smoothstep(0.5, 1.0, part)) * (1.0 - 0.75 * line);
+}
 vec3 bitumen(vec3 base, vec2 at, vec2 pixel) {
   float blur = max(pixel.x, pixel.y);
   float fine = (speck(floor(at * 2.5)) - 0.5) * (1.0 - smoothstep(0.3, 0.7, blur));
@@ -292,7 +297,7 @@ vec3 dressed(vec3 base) {
   float code = cloth.w + 0.002;
   int kind = int(code);
   float detail = floor(fract(code) * ${DETAILS}.0);
-  if (kind == 0 || kind >= ${GLOW}) return base;
+  if (kind == 0 || kind == ${GLOW} || kind == ${BRIGHT}) return base;
   vec2 at = lying ? spot.xy : vec2(spot.x + spot.y, spot.z);
   vec2 pixel = max(lying ? pixels.xy : pixels.wz, vec2(1e-4));
   float near = clamp(1.3 - 1.4 * max(pixel.x, pixel.y), 0.0, 1.0);
@@ -322,6 +327,7 @@ vec3 dressed(vec3 base) {
   if (kind == 18) return shingles(base, spot.x - 387.0, detail, max(pixels.x, 1e-4));
   if (kind == 19 || kind == 20) return bricktop(base, spot, pixels, kind == 19 ? ${BRICK_COURSE.toFixed(1)} : 8.2);
   if (kind == 22) return bay(spot, pixels);
+  if (kind == 25) return lying ? base : slats(base, spot.z / ${SLAT} - detail / ${DETAILS}.0, pixel.y);
   return base * fabric(at, near);
 }`;
 

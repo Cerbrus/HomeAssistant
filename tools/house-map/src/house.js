@@ -1,5 +1,5 @@
 import MODELS from "../build/models.json";
-import { HANGING, BRICK_COURSE, DETAILS, Sketch, TILE_SIZE, rgb, textured } from "./sketch.js";
+import { HANGING, BRICK_COURSE, DETAILS, SLAT, Sketch, TILE_SIZE, rgb, textured } from "./sketch.js";
 import { pierTop, sectionOf } from "./section.js";
 
 const RAD = Math.PI / 180;
@@ -27,6 +27,8 @@ const RAMP_STEPS = 10;
 export const RAMP = 125;
 export const LAMP_LIMIT = 26;
 const CASING = 5;
+const SHUTTER = "#eceded";
+const SHUTTER_BAR = 4.7;
 const CASING_DEPTH = 5.6;
 const LEVER = { level: 105, inset: 6, reach: 12.5 };
 const IDLE = new Set(["off", "unavailable", "unknown", "idle", "closed", "not_home"]);
@@ -330,7 +332,14 @@ function buildOpening(sketch, opening, height, states, { limb = 0, solid = false
   });
   if (opening.lever) sketch.swinging(limb + 0.5, () => buildLevers(sketch, opening, at));
   if (cover && position < 100) {
-    sketch.toned(tone, () => sketch.prism(slab(at(-half, shutterOffset), at(half, shutterOffset), 1.5), z1 - ((z1 - z0) * (100 - position)) / 100, z1, rgb("#8793a1"), solid ? 1 : 0.92));
+    const low = z1 - ((z1 - z0) * (100 - position)) / 100;
+    const slats = Math.min(low + SHUTTER_BAR, z1);
+    const phase = Math.floor((((slats + sketch.base) / SLAT) % 1) * DETAILS);
+    const curtain = (from, to, texture, detail) => sketch.prism(slab(at(-half, shutterOffset), at(half, shutterOffset), 1.5), from, to, textured(rgb(SHUTTER), texture, detail), solid ? 1 : 0.92);
+    sketch.toned(tone, () => {
+      curtain(low, slats);
+      if (slats < z1) curtain(slats, z1, "shutter", phase);
+    });
   }
 }
 
