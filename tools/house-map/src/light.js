@@ -9,7 +9,7 @@ const FADE_MS = 350;
 const SUN_SIZE = 2048;
 const SUN_STEP = Math.cos(Math.PI / 720);
 const SUN_MARGIN = 45;
-const TILE = matchMedia("(pointer: coarse)").matches ? 256 : 384;
+const TILE = matchMedia("(pointer: coarse)").matches ? 192 : 320;
 const COLUMNS = 12;
 const ROWS = (LAMP_LIMIT * 6) / COLUMNS;
 const NEAR = 2;
@@ -49,7 +49,7 @@ const TINT = "uniform vec3 sky; varying vec3 facing; varying float lid;";
 const SHADOWS = `
 uniform highp sampler2DShadow sunMap; uniform highp sampler2D lampMap;
 uniform mat4 sunView; uniform vec3 sunWay; uniform vec3 sunTone;
-uniform int lampCount; uniform vec4 lampSpot[${LAMP_LIMIT}]; uniform vec4 lampTone[${LAMP_LIMIT}]; uniform vec2 lampSpan[${LAMP_LIMIT}]; uniform float glow[${LAMP_LIMIT}];
+uniform int lampCount; uniform vec4 lampSpot[${LAMP_LIMIT}]; uniform vec4 lampTone[${LAMP_LIMIT}]; uniform vec2 lampSpan[${LAMP_LIMIT}]; uniform vec2 lampRow[${LAMP_LIMIT}]; uniform float glow[${LAMP_LIMIT}];
 float sunny(vec3 spot, vec3 face) {
   float slope = dot(face, sunWay);
   if (slope <= 0.0 || sunTone.r <= 0.0) return 0.0;
@@ -65,10 +65,12 @@ float sunny(vec3 spot, vec3 face) {
 }
 float reached(vec3 ray, float far, float lamp) {
   vec3 size = abs(ray);
-  int axis = size.x > size.y && size.x > size.z ? 0 : size.y > size.z ? 1 : 2;
-  float along = size[axis];
-  vec2 at = vec2(ray[(axis + 1) % 3], ray[(axis + 2) % 3]) / along;
-  float tile = lamp * 6.0 + 2.0 * float(axis) + step(0.0, ray[axis]);
+  bool first = size.x > size.y && size.x > size.z;
+  bool second = size.y > size.z;
+  vec3 turned = first ? ray : second ? ray.yzx : ray.zxy;
+  float along = abs(turned.x);
+  vec2 at = turned.yz / along;
+  float tile = lamp * 6.0 + (first ? 0.0 : second ? 2.0 : 4.0) + step(0.0, turned.x);
   along = max(along * 0.995 - 0.6, ${NEAR.toFixed(1)});
   float depth = 0.5 + 0.5 * (far + ${NEAR.toFixed(1)} - 2.0 * far * ${NEAR.toFixed(1)} / along) / (far - ${NEAR.toFixed(1)});
   at = (at * 0.5 + 0.5) * ${TILE}.0;
@@ -84,16 +86,19 @@ float reached(vec3 ray, float far, float lamp) {
 vec3 lamplight(vec3 spot, vec3 face) {
   vec3 sum = vec3(0.0);
   for (int i = 0; i < lampCount; i++) {
+    if (spot.z < lampSpan[i].x || spot.z > lampSpan[i].y) continue;
     vec4 lamp = lampSpot[i];
     vec3 way = lamp.xyz - spot;
+    vec2 row = lampRow[i];
+    way.xy += row * clamp(-dot(way.xy, row) / max(dot(row, row), 0.01), -1.0, 1.0);
     float far = dot(way, way) / (lamp.w * lamp.w);
     float slope = dot(face, way);
-    if (far > 1.0 || slope <= 0.0 || spot.z < lampSpan[i].x || spot.z > lampSpan[i].y) continue;
+    if (far > 1.0 || slope <= 0.0) continue;
     slope *= inversesqrt(dot(way, way));
     float fade = (1.0 - far) * (1.0 - far) / (1.0 + dot(way, way) / 25600.0);
     sum += lampTone[i].rgb * slope * fade * reached(spot + face * 2.5 - lamp.xyz, lamp.w, lampTone[i].w);
   }
-  return sum;
+  return sum / (1.0 + 0.4 * max(sum.r, sum.b));
 }
 `;
 const SHINE = "vec3(1.0, 0.9, 0.66)";
@@ -124,6 +129,7 @@ export class Lighting {
       lampSpot: { value: Array.from({ length: LAMP_LIMIT }, () => new Vector4()) },
       lampTone: { value: Array.from({ length: LAMP_LIMIT }, () => new Vector4()) },
       lampSpan: { value: Array.from({ length: LAMP_LIMIT }, () => new Vector2()) },
+      lampRow: { value: Array.from({ length: LAMP_LIMIT }, () => new Vector2()) },
       glow: { value: new Array(LAMP_LIMIT).fill(0) },
     };
     this.cast = new ShaderMaterial({
@@ -136,6 +142,7 @@ export class Lighting {
     this.lamps = [];
     this.levels = [];
     this.traced = new Set();
+    this.stale = new Set();
   }
 
   load({ casters, lamps, box, tall, shape }) {
@@ -145,11 +152,12 @@ export class Lighting {
       shape.setDrawRange(from, to - from);
       return Object.assign(new Mesh(shape, this.cast), { frustumCulled: false, userData: { storey } });
     }));
+    if (lamps.length !== this.lamps.length) this.traced.clear();
     Object.assign(this, { lamps, box, tall });
     if (shape === this.shape) return;
     this.shape = shape;
     this.sunDrawn = undefined;
-    this.traced.clear();
+    this.stale = new Set(this.traced);
   }
 
   approach({ sky, sun, lit }, step) {
@@ -172,19 +180,20 @@ export class Lighting {
     if (!whole) Object.assign(goal, { sun: [0, 0, 0], lit: new Set() });
     else {
       if (goal.sun.some(Boolean)) this.shine(renderer, way);
-      const fresh = [...goal.lit].filter((i) => !this.traced.has(i));
+      const fresh = [...goal.lit].filter((i) => !this.traced.has(i) || this.stale.has(i));
       for (const i of fresh.slice(0, LAMPS_PER_FRAME)) this.trace(renderer, i);
       waiting = fresh.length > LAMPS_PER_FRAME;
     }
     const moving = this.approach(goal, step);
     let count = 0;
-    lamps.forEach(({ at, reach, tone, low, high }, i) => {
+    lamps.forEach(({ at, reach, tone, low, high, row = [0, 0] }, i) => {
       const level = this.levels[i];
       uniforms.glow.value[i] = level;
       if (!level || low >= cut) return;
       const strength = level * (1 - 0.65 * daylight);
       uniforms.lampSpot.value[count].set(...at, reach);
       uniforms.lampTone.value[count].set(...tone.map((v) => v * strength), i);
+      uniforms.lampRow.value[count].set(...row);
       uniforms.lampSpan.value[count++].set(low, high);
     });
     uniforms.lampCount.value = count;
@@ -229,6 +238,7 @@ export class Lighting {
     }
     this.uniforms.lampMap.value = this.lampMap.depthTexture;
     this.traced.add(i);
+    this.stale.delete(i);
     const [scale, shift] = [(reach + NEAR) / (reach - NEAR), (-2 * reach * NEAR) / (reach - NEAR)];
     for (let face = 0; face < 6; face++) {
       const axis = face >> 1;

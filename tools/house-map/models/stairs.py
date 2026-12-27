@@ -1,6 +1,6 @@
 import math
 
-from .parts import model
+from .parts import box, model
 
 RISE = 245 / 12
 ABOVE, BELOW, THICK = 6, 22, 3
@@ -49,12 +49,16 @@ def winding():
         [0, 0],
     ]
     corners = {3: [[100, 198]], 8: [[100, 0]]}
-    parts = []
+    parts = [box(0, 97.5, 0, 100, 1.5, 108, "#4b4f55")]
     for step, front in enumerate(rim[:-1]):
+        polygon = [pole, front, *corners.get(step, []), rim[step + 1]]
+        foot = 18 * step - 4 if step > 5 else 0
         parts.append(
             {
-                "extrude": {"polygon": [pole, front, *corners.get(step, []), rim[step + 1]], "height": 18 * (step + 1)},
+                "extrude": {"polygon": polygon, "height": 18 * (step + 1) - foot},
+                "position": [0, 0, foot],
                 "grain": round(math.degrees(math.atan2(front[1] - pole[1], front[0] - pole[0])), 1),
             }
         )
+        if foot: parts.append({"extrude": {"polygon": polygon, "height": 1.5}, "position": [0, 0, foot - 1.5], "color": "#4b4f55"})
     return model(100, 198, 216, parts)

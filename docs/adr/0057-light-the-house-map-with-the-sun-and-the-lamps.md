@@ -25,5 +25,5 @@ The map is lit by the calculated position of the sun and by the lamps in the hou
 ## Consequences
 
 - In the evening the map shows light in rooms where it may be off. The marker of a lamp still shows its real state, and a lamp follows its switch once it gets an `entity`.
-- Drawing a frame takes 1 to 2 ms longer by day and 2 to 5 ms in the evening, and the textures appear about 0.3 seconds later in Firefox.
+- Drawing a frame takes 1 to 3 ms longer by day and 2 to 10 ms in the evening, when all lamps of a floor are on, and the textures appear about 0.3 seconds later in Firefox.
 - A model that gives light needs a light source in `house.py` and a part with `glow`.

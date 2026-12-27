@@ -120,6 +120,7 @@ const TOOLS = `
 <div class="orbit-slice"><div class="scale"><i class="rail"></i><i class="kept"></i><span class="marks"></span><i class="knob" role="slider" tabindex="0" aria-label="Hide the top of the house" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="99"></i></div></div>
 <button type="button" class="orbit-switch orbit-walls" role="switch">Lower walls<i></i></button>
 <button type="button" class="orbit-switch orbit-light" role="switch">Lighting<i></i></button>
+<button type="button" class="orbit-switch orbit-doors" role="switch">Open doors<i></i></button>
 <div class="orbit-steps">${ICON("in", "plus", "Zoom in")}${ICON("out", "minus", "Zoom out")}${ICON("home", "home-outline", "Reset view")}</div>
 ${ICON("bare left", "restore", "Rotate left")}${ICON("bare right", "reload", "Rotate right")}
 <div class="orbit-time">
@@ -189,6 +190,7 @@ class Orbit {
     press(".right", () => card._rotation.turn(90));
     press(".orbit-walls", () => this.lowerWalls(!this.lower));
     press(".orbit-light", () => this.lightUp(!this.bright));
+    press(".orbit-doors", () => this.openDoors(!this.doors));
     press(".now", () => this.travel());
     press(".chip", () => {
       this.time.panel.hidden = !this.time.panel.hidden;
@@ -219,6 +221,7 @@ class Orbit {
     for (const input of [this.time.minutes, this.time.day]) input.addEventListener("input", () => this.travel(new Date(new Date().getFullYear(), 0, input === this.time.day ? input.value : dayOf(this.moment), 0, this.time.minutes.value)));
     this.lowerWalls(localStorage.getItem(this.wallsKey) !== "off");
     this.lightUp(localStorage.getItem(this.lightKey) !== "off");
+    this.openDoors(localStorage.getItem(this.doorsKey) === "on");
     this.busy = Object.assign(document.createElement("div"), { className: "orbit-busy", role: "status", ariaLabel: "Loading the textures" });
     this.busy.toggleAttribute("done", true);
     this.keys = Object.assign(document.createElement("div"), { className: "orbit-keys" });
@@ -257,6 +260,7 @@ class Orbit {
       original.call(card);
       this.choose(START_STYLE);
       this.lowerWalls(true);
+      if (this.doors) this.openDoors(false);
       this.travel();
       this.slideTo(this.stopOf(this.floor));
       this.room = undefined;
@@ -318,6 +322,19 @@ class Orbit {
     this.tools.toggleAttribute("bright", bright);
     localStorage.setItem(this.lightKey, bright ? "on" : "off");
     if (this.scene) this.schedule();
+  }
+
+  get doorsKey() {
+    return `house-map-doors:${location.pathname}`;
+  }
+
+  openDoors(doors) {
+    this.doors = doors;
+    this.tools.querySelector(".orbit-doors").setAttribute("aria-checked", doors);
+    localStorage.setItem(this.doorsKey, doors ? "on" : "off");
+    if (!this.scene) return;
+    this.build();
+    this.schedule();
   }
 
   get moment() {
@@ -503,7 +520,7 @@ class Orbit {
   build() {
     const states = this.card.hass?.states ?? {};
     const shutters = this.config.floors.flatMap(({ openings = [] }) => openings).map(({ shutterEntity }) => [states[shutterEntity]?.state, states[shutterEntity]?.attributes.current_position]);
-    this.scene = { ...buildHouse(this.config, states, this.unfinished), partial: this.unfinished !== undefined, shape: JSON.stringify([this.revision, shutters, this.unfinished === undefined]) };
+    this.scene = { ...buildHouse(this.config, states, { ...this.unfinished, open: this.doors }), partial: this.unfinished !== undefined, shape: JSON.stringify([this.revision, this.doors, shutters, this.unfinished === undefined]) };
     this.view.load(this.scene);
   }
 

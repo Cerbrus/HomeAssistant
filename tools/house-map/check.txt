@@ -58,12 +58,14 @@ view after moving the mouse 1 px sideways: 1 px
 light at midsummer, 14:00: ●
 21 Jun, 14:00 - lamps front-door bedroom office, sun up
 light at midwinter, 20:00: ●
-21 Dec, 20:00 - lamps dining sofa television kitchen utility-room counter front-door back-door bedroom den office desk attic-210 attic-511, sun down
+21 Dec, 20:00 - lamps dining sofa television kitchen utility-room counter street-spots garden-spots kitchen-spots rack hall toilet stairs-cupboard front-door back-door landing bathroom shower basin bedroom den office desk attic-210 attic-511, sun down
 light at midwinter, 03:00: ●
 21 Dec, 03:00 - lamps front-door bedroom office, sun down
 lighting switched off: lamps off, sun down - time control hidden
 time after a reset: ●
 Now
+doors open: true - model changed
+doors after a reset: false - model back
 lighting switch in Outline: hidden
 3D in the 2D view: off
 styles in 2D: Normal (on), Outline
@@ -71,7 +73,7 @@ floors in 2D: Ground (on), First, Attic
 back in 3D after First in 2D: 34% hidden, First floor
 floors in 2D from the roof: Ground, First, Attic (on)
 back in 3D: 0% hidden, Whole house
-stored: house-map-light:/ house-map-light:/cerbrus-home/pis house-map-style:/ house-map-style:/cerbrus-home/pis house-map-view:/cerbrus-home/pis:ground-floor house-map-view:/cerbrus-home/pis:house house-map-walls:/ house-map-walls:/cerbrus-home/pis
+stored: house-map-doors:/ house-map-doors:/cerbrus-home/pis house-map-light:/ house-map-light:/cerbrus-home/pis house-map-style:/ house-map-style:/cerbrus-home/pis house-map-view:/cerbrus-home/pis:ground-floor house-map-view:/cerbrus-home/pis:house house-map-walls:/ house-map-walls:/cerbrus-home/pis
 errors: none
 a hook is gone: our view off, the card's view on; House map: 3D renderer switched off, the card's own view is used. Easy Floorplan no longer has _furnitureControl
 an error while drawing: our view off, the card's view on; House map: 3D renderer switched off, the card's own view is used. Error: test

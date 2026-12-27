@@ -25,7 +25,10 @@ const ARCH = { bricks: 13, tall: 21, bearing: 8, splay: 5, joint: 0.08, mortar: 
 const ROUND_ERROR = 0.05;
 const RAMP_STEPS = 10;
 export const RAMP = 125;
-export const LAMP_LIMIT = 16;
+export const LAMP_LIMIT = 26;
+const CASING = 5;
+const CASING_DEPTH = 5.6;
+const LEVER = { level: 105, inset: 6, reach: 12.5 };
 const IDLE = new Set(["off", "unavailable", "unknown", "idle", "closed", "not_home"]);
 
 export const activity = (entity) => entity?.attributes.hvac_action ?? entity?.state;
@@ -172,17 +175,44 @@ const slab = (a, b, half) => {
   return [[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]];
 };
 
-function buildLeaf(sketch, { leaf, length }, at, z0, z1) {
-  const { outside, inside, frame, out, glass, panels, handle, knob } = leaf;
+const turned = ([x, y], [px, py], angle) => {
+  const [c, s] = [Math.cos(angle * RAD), Math.sin(angle * RAD)];
+  return [px + (x - px) * c - (y - py) * s, py + (x - px) * s + (y - py) * c];
+};
+
+function opened({ swing, slide = 0, length }, at) {
+  if (!swing) return (d, shift) => at(d + slide, shift);
+  const { hinge, side, turn = 90 } = swing;
+  return (d, shift = 0) => at(...turned([d, shift], [hinge * (length / 2 - CASING), side * 2], -hinge * side * turn));
+}
+
+function knob(sketch, at, middle, level, r, near, far, colour) {
+  const ring = (depth) => circle(r).map(([u, v]) => [...at(middle + u - r, depth), level + v - r]);
+  sketch.solid(ring(near), ring(far), colour);
+}
+
+function buildLevers(sketch, { lever, length, swing: { hinge } }, at) {
+  const colour = rgb(lever);
+  const { level, inset, reach } = LEVER;
+  const grip = -hinge * (length / 2 - CASING - inset);
+  const bar = (from, to, low, high, near, far) => sketch.prism([at(from, near), at(to, near), at(to, far), at(from, far)], low, high, colour);
+  sketch.over(() => {
+    for (const side of [-1, 1]) {
+      knob(sketch, at, grip, level, 2.6, side * 2, side * 2.9, colour);
+      bar(grip - 1, grip + 1, level - 1, level + 1, side * 2.9, side * 5.2);
+      bar(grip - hinge, grip + hinge * reach, level - 1, level + 1, side * 5.2, side * 6.8);
+    }
+  });
+}
+
+function buildLeaf(sketch, { leaf, length }, fixed, at, z0, z1) {
+  const { outside, inside, frame, out, glass, panels, handle, knob: rounded } = leaf;
   const half = length / 2;
-  const bar = (from, to, low, high, near, far, colour, shade = 1) => sketch.prism([at(from, out * near), at(to, out * near), at(to, out * far), at(from, out * far)], low, high, rgb(colour).map((v) => v * shade));
-  bar(-half, 5 - half, z0, z1, -4, 4, frame);
-  bar(half - 5, half, z0, z1, -4, 4, frame);
-  bar(5 - half, half - 5, z1 - 5, z1, -4, 4, frame);
-  const round = (middle, level, r, near, far, colour) => {
-    const ring = (depth) => circle(r).map(([u, v]) => [...at(middle + u - r, out * depth), level + v - r]);
-    sketch.solid(ring(near), ring(far), rgb(colour));
-  };
+  const bar = (from, to, low, high, near, far, colour, shade = 1, place = at) => sketch.prism([place(from, out * near), place(to, out * near), place(to, out * far), place(from, out * far)], low, high, rgb(colour).map((v) => v * shade));
+  bar(-half, CASING - half, z0, z1, -4, 4, frame, 1, fixed);
+  bar(half - CASING, half, z0, z1, -4, 4, frame, 1, fixed);
+  bar(CASING - half, half - CASING, z1 - CASING, z1, -4, 4, frame, 1, fixed);
+  const round = (middle, level, r, near, far, colour) => knob(sketch, at, middle, level, r, out * near, out * far, rgb(colour));
   const [left, right, top] = [5.4 - half, half - 5.4, z1 - 5.4];
   const { low, high, panes } = glass;
   const stiles = [left, ...panes.flat(), right];
@@ -200,7 +230,7 @@ function buildLeaf(sketch, { leaf, length }, at, z0, z1) {
     if (glass.between) raised(...glass.between, low, high);
     const grip = handle > 0 ? right - 5 : left + 5;
     sketch.over(() => {
-      if (knob && near === 0) {
+      if (rounded && near === 0) {
         bar(grip - 1.8, grip + 1.8, 93, 117.6, 2.5, 3.6, "#dcd8ce");
         for (const level of [93, 117.6]) round(grip, level, 1.8, 2.5, 3.6, "#dcd8ce");
         round(grip, 97.5, 1.4, 3.6, 4.4, "#b3afa5");
@@ -215,15 +245,28 @@ function buildLeaf(sketch, { leaf, length }, at, z0, z1) {
   for (const [from, to] of panes) sketch.pane(at(from), at(to), low, high, rgb("#a9cdf0"), 0.35, glass.patterned ? sketch.rippled : sketch.clear);
 }
 
-function buildOpening(sketch, opening, height, states, solid = false, cuts = []) {
+function buildOpening(sketch, opening, height, states, { open, solid = false, cuts = [] }) {
   if (opening.type === "passage") return;
   const c = Math.cos((opening.angle ?? 0) * RAD);
   const s = Math.sin((opening.angle ?? 0) * RAD);
   const { offset = 0, shutterOffset = 0 } = opening;
-  const at = (d, shift = 0) => [opening.x + d * c - (offset + shift) * s, opening.y + d * s + (offset + shift) * c];
-  const half = opening.length / 2;
-  const { z0, z1 } = span(opening, height);
+  const fixed = (d, shift = 0) => [opening.x + d * c - (offset + shift) * s, opening.y + d * s + (offset + shift) * c];
+  const at = open ? opened(opening, fixed) : fixed;
+  const cased = opening.swing && !opening.leaf;
+  const half = opening.length / 2 - (cased ? CASING : 0);
+  const { z0, z1: top } = span(opening, height);
+  const z1 = cased ? top - CASING : top;
   sketch.pick("opening", opening, () => sketch.prism(slab(at(-half), at(half), 6), z0, z1, [0, 0, 0], 0, false));
+  const strips = (from, to, draw) => {
+    const stops = [from, ...cuts.filter((cut) => cut > from && cut < to), to];
+    for (const [i, stop] of stops.slice(1).entries()) draw(stops[i], stop, stops.length === 2);
+  };
+  if (cased) {
+    const { depth = CASING_DEPTH } = opening.swing;
+    const frame = rgb(opening.inactiveColor);
+    for (const side of [-1, 1]) sketch.prism(slab(fixed(side * half), fixed(side * (half + CASING)), depth), z0, top, frame);
+    strips(-half, half, (from, to, lines) => sketch.prism(slab(fixed(from), fixed(to), depth), z1, top, frame, 1, lines));
+  }
   const first = sketch.order;
   sketch.order += SILL_LAYER;
   for (const { width, depth, shift, low, tall, color, texture } of opening.sills ?? []) {
@@ -234,11 +277,12 @@ function buildOpening(sketch, opening, height, states, solid = false, cuts = [])
   const cover = states[opening.shutterEntity];
   const position = cover ? cover.attributes.current_position ?? (cover.state === "closed" ? 0 : 100) : 0;
   const tone = position > 0 ? [...rgb(opening.shutterActiveColor ?? opening.activeColor ?? "#4fc3f7"), 1] : undefined;
-  if (opening.leaf) buildLeaf(sketch, opening, at, z0, z1);
+  if (opening.leaf) buildLeaf(sketch, opening, fixed, at, z0, z1);
   else if (opening.panes) {
-    const { rows = 1, columns = 1, stile = 12, bar = 9, foot = stile } = opening.panes;
+    const { rows = 1, columns = 1, bar = 9 } = opening.panes;
+    const { stile = 12, foot = stile } = opening.panes;
     const colour = rgb(opening.inactiveColor ?? "#cfd4da");
-    const wide = (opening.length - 2 * stile - (columns - 1) * bar) / columns;
+    const wide = (2 * half - 2 * stile - (columns - 1) * bar) / columns;
     const tall = (z1 - z0 - stile - foot - (rows - 1) * bar) / rows;
     sketch.prism(slab(at(-half), at(-half + stile), 2), z0, z1, colour);
     sketch.prism(slab(at(half - stile), at(half), 2), z0, z1, colour);
@@ -264,9 +308,9 @@ function buildOpening(sketch, opening, height, states, solid = false, cuts = [])
     sketch.toned(tone, () => sketch.prism(slab(at(-half + bar), at(half - bar), 3), z1 - bar, z1, frame));
     sketch.pane(at(-half + bar), at(half - bar), z0 + bar, z1 - bar, textured(rgb("#a9cdf0"), opening.hammered && "hammered"), 0.22, opening.hammered ? sketch.rippled : sketch.clear);
   } else {
-    const stops = [-half, ...cuts.filter((cut) => cut > -half && cut < half), half];
-    for (const [i, stop] of stops.slice(1).entries()) sketch.prism(slab(at(stops[i]), at(stop), 2), z0, z1, rgb(opening.inactiveColor ?? "#cfd4da"), solid ? 1 : 0.55, stops.length === 2);
+    strips(-half, half, (from, to, lines) => sketch.prism(slab(at(from), at(to), 2), z0, z1, rgb(opening.inactiveColor ?? "#cfd4da"), solid ? 1 : 0.55, lines));
   }
+  if (opening.lever) buildLevers(sketch, opening, at);
   if (cover && position < 100) {
     sketch.toned(tone, () => sketch.prism(slab(at(-half, shutterOffset), at(half, shutterOffset), 1.5), z1 - ((z1 - z0) * (100 - position)) / 100, z1, rgb("#8793a1"), solid ? 1 : 0.92));
   }
@@ -754,7 +798,7 @@ function outwardOf(walls) {
   };
 }
 
-function solidWalls(floor, { storey, base, height, inner, states }) {
+function solidWalls(floor, { storey, base, height, inner, states, open }) {
   const openings = floor.openings ?? [];
   const walls = (floor.walls ?? []).filter((wall) => trace(wall).long);
   const outwards = new Map(walls.map((wall) => [wall, outwardOf(walls)(wall)]));
@@ -837,7 +881,7 @@ function solidWalls(floor, { storey, base, height, inner, states }) {
     buildWall(sketch, wall, openings, reach, { outward, borders, pitch: floor.pitch, roofed: true, mitres: mitresOf(wall), scale: floor.wallHeight, cuts: floor.pitch ? [...steps(trace(wall).long), ...slopes].sort((p, q) => p - q) : slopes });
     const finer = slopes.flatMap((cut) => Array.from({ length: DOOR_STEPS }, (_, i) => cut + (i * RAMP) / RAMP_STEPS / DOOR_STEPS));
     const { reach: along } = trace(wall);
-    for (const opening of owned) buildOpening(sketch, opening, floor.wallHeight, states, true, finer.map((cut) => cut - along(opening[wall.x1 === wall.x2 ? "y" : "x"])).sort((p, q) => p - q));
+    for (const opening of owned) buildOpening(sketch, opening, floor.wallHeight, states, { open, solid: true, cuts: finer.map((cut) => cut - along(opening[wall.x1 === wall.x2 ? "y" : "x"])).sort((p, q) => p - q) });
     buildShelves(sketch, wall);
     const columns = columnsOf(wall).map((column) => {
       const own = Object.assign(new Sketch(), { base });
@@ -861,13 +905,15 @@ function grainOf(bottom, top, grain, angle = 0) {
   return Math.abs(z) > Math.hypot(x, y) ? UPRIGHT : Math.round((((Math.atan2(y, x) + Math.PI) % Math.PI) / Math.PI) * UPRIGHT) % UPRIGHT;
 }
 
-function pieceOf(piece, states, { symbols, lamps }) {
+function pieceOf(piece, states, { symbols, lamps, open }) {
   const model = symbols[piece.type];
   if (!model || piece.flat) return undefined;
   const on = running(states[piece.entity]);
-  if (drawn.get(piece)?.on === on) return drawn.get(piece).own;
+  const swing = open ? piece.swing : undefined;
+  const known = drawn.get(piece);
+  if (known?.on === on && known.swing === swing) return known.own;
   const own = new Sketch();
-  drawn.set(piece, { on, own });
+  drawn.set(piece, { on, swing, own });
   const colour = rgb((on && piece.activeColor) || piece.color || "#9e9e9e");
   const c = Math.cos((piece.angle ?? 0) * RAD);
   const s = Math.sin((piece.angle ?? 0) * RAD);
@@ -876,7 +922,8 @@ function pieceOf(piece, states, { symbols, lamps }) {
   const place = ([x, y, z]) => {
     const dx = (x / model.size.width - 0.5) * piece.w;
     const dy = (y / model.size.depth - 0.5) * piece.h;
-    return [piece.x + dx * c - dy * s, piece.y + dx * s + dy * c, lift + z * tall];
+    const spot = [piece.x + dx * c - dy * s, piece.y + dx * s + dy * c];
+    return [...(swing ? turned(spot, swing.at, swing.turn) : spot), lift + z * tall];
   };
   const [leanX = 0, leanY = 0] = piece.lean ?? [];
   const scale = Math.min(1, Math.max(piece.w / model.size.width, piece.h / model.size.depth));
@@ -922,7 +969,7 @@ function furnish(sketch, floor, states, kit, veilFor) {
   }
   for (const piece of floor.furniture ?? []) {
     const own = piece.outside !== true && pieceOf(piece, states, kit);
-    if (own) (piece.reveal ? veilFor(piece.reveal) : sketch).append(own);
+    if (own) (piece.reveal && !(kit.open && piece.swing) ? veilFor(piece.reveal) : sketch).append(own);
   }
 }
 
@@ -930,7 +977,7 @@ const lampsOf = (config) => storeysOf(config).flatMap(({ lamps = [], base, store
   ...lamp, storey, outside, at: [x, y, base + z], tone: rgb(lamp.color).map((v) => v * lamp.power), low: outside ? 0 : base - 2, high: outside ? 1e6 : base + high,
 })));
 
-const kitOf = (config) => ({ lamps: lampsOf(config), symbols: symbolsOf(config) });
+const kitOf = (config, open) => ({ lamps: lampsOf(config), symbols: symbolsOf(config), open });
 
 const symbolsOf = (config) => ({ ...Object.fromEntries(Object.entries(config.symbols ?? {}).map(([k, v]) => [k, v.model3d]).filter(([, v]) => v)), ...MODELS });
 
@@ -1021,8 +1068,8 @@ export function middleOf(config, floor) {
   return [(x0 + x1) / 2, (y0 + y1) / 2];
 }
 
-export function buildHouse(config, states, { highest = Infinity, enclosed = true } = {}) {
-  const kit = kitOf(config);
+export function buildHouse(config, states, { highest = Infinity, enclosed = true, open = false } = {}) {
+  const kit = kitOf(config, open);
   const { wallHeight } = config;
   const whole = wholeOf(config);
   const storeys = storeysOf(config).map((storey) => ({ ...storey, wallHeight }));
@@ -1064,7 +1111,7 @@ export function buildHouse(config, states, { highest = Infinity, enclosed = true
     const frame = Object.assign(new Sketch(), { base });
     const details = (storey.furniture ?? []).filter(({ outside }) => outside === true).map((piece) => ({ piece, own: pieceOf(piece, states, kit) }));
     for (const { own: detail } of details) frame.append(detail);
-    for (const opening of openings) buildOpening(opening.reveal ? veilFor(opening.reveal, true) : frame, opening, wallHeight, states);
+    for (const opening of openings) buildOpening(opening.reveal && !(open && opening.swing) ? veilFor(opening.reveal, true) : frame, opening, wallHeight, states, { open });
     for (const wall of own) {
       buildShelves(frame, wall);
       buildNiche(frame, wall);
@@ -1074,7 +1121,7 @@ export function buildHouse(config, states, { highest = Infinity, enclosed = true
       outlineWalls(frame, [...own, ...own.flatMap(columnsOf)], reach);
       for (const wall of own) outlineHoles(frame, wall, holesIn(wall, openings, wallHeight));
     }
-    const solid = solidWalls(storey, { storey: index, base, height: reach, inner: storey.storey - 1, states });
+    const solid = solidWalls(storey, { storey: index, base, height: reach, inner: storey.storey - 1, states, open });
     for (const { piece, own: detail } of details) {
       const holder = holderOf(solid, piece);
       holder.sketch.append(detail);
