@@ -8766,6 +8766,211 @@ config:
             from: 0
           flat: true
         items:
+        - id: house-i0
+          entity: binary_sensor.access_point_living_room
+          x: 44
+          y: 372
+          elevation:
+            from: 26
+          kind: binary_sensor
+          icon: mdi:access-point
+          name: Access point
+          size: 28
+          showState: false
+          stateColor:
+          - state: 'on'
+            color: '#66bb6a'
+          - state: 'off'
+            color: '#ef5350'
+          - color: '#8c98a8'
+          tap_action:
+            action: more-info
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 0
+          ceiling: 275
+        - id: house-i1
+          entity: binary_sensor.gateway
+          x: 386.5
+          y: 944
+          elevation:
+            from: 32
+          kind: binary_sensor
+          icon: mdi:router-network
+          name: Gateway
+          size: 20
+          showState: false
+          stateColor:
+          - state: 'on'
+            color: '#66bb6a'
+          - state: 'off'
+            color: '#ef5350'
+          - color: '#8c98a8'
+          tap_action:
+            action: more-info
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 0
+          ceiling: 275
+        - id: house-i2
+          entity: binary_sensor.internet
+          x: 386.5
+          y: 944
+          elevation:
+            from: 6
+          kind: binary_sensor
+          icon: mdi:web
+          name: Internet
+          size: 20
+          showState: false
+          stateColor:
+          - state: 'on'
+            color: '#66bb6a'
+          - state: 'off'
+            color: '#ef5350'
+          - color: '#8c98a8'
+          tap_action:
+            action: more-info
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 0
+          ceiling: 275
+        - id: house-i3
+          entity: binary_sensor.switch_meter_cupboard
+          x: 428
+          y: 712
+          elevation:
+            from: 137
+          kind: binary_sensor
+          icon: mdi:switch
+          name: Switch
+          size: 20
+          showState: false
+          stateColor:
+          - state: 'on'
+            color: '#66bb6a'
+          - state: 'off'
+            color: '#ef5350'
+          - color: '#8c98a8'
+          tap_action:
+            action: more-info
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 0
+          ceiling: 275
+        - id: house-i4
+          entity: sensor.home_assistant_pi_board
+          x: 428
+          y: 712
+          elevation:
+            from: 189
+          kind: sensor
+          icon: mdi:home-assistant
+          name: Home Assistant
+          size: 20
+          showState: false
+          stateColor:
+          - state: unavailable
+            color: '#8c98a8'
+          - state: unknown
+            color: '#8c98a8'
+          - state: triggered
+            color: '#ef5350'
+          - color: '#66bb6a'
+          tap_action:
+            action: navigate
+            navigation_path: /cerbrus-home/pis
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 0
+          ceiling: 275
+        - id: house-i5
+          entity: binary_sensor.server_pi_online
+          x: 428
+          y: 712
+          elevation:
+            from: 215
+          kind: binary_sensor
+          icon: mdi:raspberry-pi
+          name: Server Pi
+          size: 20
+          showState: false
+          stateColor:
+          - state: 'on'
+            color: '#66bb6a'
+          - state: 'off'
+            color: '#ef5350'
+          - color: '#8c98a8'
+          tap_action:
+            action: navigate
+            navigation_path: /cerbrus-home/pis
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 0
+          ceiling: 275
+        - id: house-i6
+          entity: binary_sensor.pi_hole_1_online
+          x: 428
+          y: 712
+          elevation:
+            from: 163
+          kind: binary_sensor
+          icon: mdi:pi-hole
+          name: Pi-hole 1
+          size: 20
+          showState: false
+          stateColor:
+          - state: 'on'
+            color: '#66bb6a'
+          - state: 'off'
+            color: '#ef5350'
+          - color: '#8c98a8'
+          tap_action:
+            action: navigate
+            navigation_path: /cerbrus-home/pis
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 0
+          ceiling: 275
+        - id: house-i7
+          entity: switch.power_socket_freezer
+          x: 381
+          y: 189
+          elevation:
+            from: 95
+          kind: switch
+          icon: mdi:fridge-industrial
+          name: Freezer
+          size: 28
+          showState: false
+          stateColor:
+          - state: 'on'
+            color: '#66bb6a'
+          - state: 'off'
+            color: '#ef5350'
+          - color: '#8c98a8'
+          tap_action:
+            action: more-info
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 0
+          ceiling: 248
         - id: house-i8
           entity: image.doorbell_last_event
           x: 408
@@ -8791,9 +8996,85 @@ config:
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
+          level: 0
+          ceiling: 275
           facing:
           - 0
           - 1
+        - id: house-i9
+          entity: media_player.lg_tv
+          x: 372
+          y: 750
+          elevation:
+            from: 58
+          kind: media_player
+          icon: mdi:television
+          name: TV
+          size: 28
+          showState: false
+          tap_action:
+            action: more-info
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 0
+          ceiling: 275
+        - id: house-i10
+          entity: sensor.octoprint_current_state
+          x: 372
+          y: 101
+          elevation:
+            from: 172
+          kind: sensor
+          icon: mdi:printer-3d
+          name: 3D printer
+          size: 28
+          showState: true
+          stateColor:
+          - state: unavailable
+            color: '#8c98a8'
+          - state: unknown
+            color: '#8c98a8'
+          - state: triggered
+            color: '#ef5350'
+          - color: '#66bb6a'
+          tap_action:
+            action: more-info
+          showName: true
+          enableHideStateByEntity: true
+          hideStateMatch: unavailable
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 0
+          ceiling: 248
+        - id: house-i11
+          entity: alarm_control_panel.homebase
+          x: 56
+          y: 926
+          elevation:
+            from: 24
+          kind: generic
+          icon: mdi:shield-home
+          name: HomeBase
+          size: 28
+          showState: true
+          stateColor:
+          - state: unavailable
+            color: '#8c98a8'
+          - state: unknown
+            color: '#8c98a8'
+          - state: triggered
+            color: '#ef5350'
+          - color: '#66bb6a'
+          tap_action:
+            action: more-info
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 0
+          ceiling: 275
         - id: house-i12
           entity: switch.front_door_light
           x: 542
@@ -8814,9 +9095,34 @@ config:
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
+          level: 0
+          ceiling: 275
           facing:
           - 0
           - 1
+        - id: house-i13
+          entity: climate.heating_zone
+          x: 361
+          y: 622
+          elevation:
+            from: 182
+          kind: climate
+          icon: mdi:thermostat
+          name: Set to
+          size: 34
+          showState: false
+          tap_action:
+            action: more-info
+          attribute: current_temperature
+          badgeContent: value
+          showName: true
+          readings:
+          - attribute: temperature
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 0
+          ceiling: 275
         - id: house-shutter-back
           entity: cover.shutter_back
           x: 167
@@ -8842,6 +9148,8 @@ config:
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
+          level: 0
+          ceiling: 275
           facing:
           - 0
           - -1
@@ -8870,9 +9178,300 @@ config:
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
+          level: 0
+          ceiling: 275
           facing:
           - 0
           - 1
+        - id: house-smart-meter
+          kind: sensor
+          icon: mdi:meter-electric
+          name: Smart meter
+          size: 20
+          showState: true
+          x: 428
+          y: 697
+          elevation:
+            from: 92
+          color: '#4fc3f7'
+          tap_action:
+            action: more-info
+          entity: sensor.dsmr_reading_electricity_currently_delivered
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 0
+          ceiling: 275
+        - id: house-boiler
+          kind: sensor
+          icon: mdi:water-boiler
+          name: Boiler
+          size: 24
+          showState: true
+          x: 571
+          y: 283.5
+          elevation:
+            from: 170
+          color: '#ff8a50'
+          tap_action:
+            action: more-info
+          entity: sensor.boiler_supply_temperature
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 0
+          ceiling: 248
+        - id: house-chromecast
+          kind: media_player
+          icon: mdi:cast
+          name: Chromecast
+          size: 20
+          showState: false
+          x: 386
+          y: 737.6
+          elevation:
+            from: 98
+          tap_action:
+            action: more-info
+          entity: media_player.chromecast
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 0
+          ceiling: 275
+        - id: house-light-bedroom
+          kind: light
+          icon: mdi:lightbulb
+          name: Light
+          size: 28
+          showState: false
+          x: 175.7
+          y: 522
+          elevation:
+            from: 511
+          tap_action:
+            action: toggle
+          hold_action:
+            action: more-info
+          activeColor: '#ffd54f'
+          entity: light.lamp
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 275
+          ceiling: 550
+        - id: house-light-office
+          kind: light
+          icon: mdi:lightbulb
+          name: Light
+          size: 28
+          showState: false
+          x: 190.8
+          y: 814.7
+          elevation:
+            from: 511
+          tap_action:
+            action: toggle
+          hold_action:
+            action: more-info
+          activeColor: '#ffd54f'
+          entity: switch.lights_office
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 275
+          ceiling: 550
+        - id: house-ics-2000-marker
+          kind: generic
+          icon: mdi:remote
+          name: KaKu ICS-2000
+          size: 20
+          showState: false
+          x: 350.3
+          y: 415.2
+          elevation:
+            from: 292
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 275
+          ceiling: 550
+        - id: house-printer
+          kind: sensor
+          icon: mdi:printer
+          name: Printer
+          size: 28
+          showState: false
+          x: 62.6
+          y: 920.5
+          elevation:
+            from: 367
+          tap_action:
+            action: more-info
+          entity: sensor.canon_ts5100_series
+          stateColor:
+          - state: unavailable
+            color: '#8c98a8'
+          - state: unknown
+            color: '#8c98a8'
+          - state: triggered
+            color: '#ef5350'
+          - color: '#66bb6a'
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 275
+          ceiling: 550
+        - id: house-pi-hole-2
+          kind: binary_sensor
+          icon: mdi:pi-hole
+          name: Pi-hole 2
+          size: 20
+          showState: false
+          x: 244.8
+          y: 944.9
+          elevation:
+            from: 354
+          tap_action:
+            action: navigate
+            navigation_path: /cerbrus-home/pis
+          entity: binary_sensor.pi_hole_2_online
+          stateColor:
+          - state: 'on'
+            color: '#66bb6a'
+          - state: 'off'
+            color: '#ef5350'
+          - color: '#8c98a8'
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 275
+          ceiling: 550
+        - id: house-fan-shower
+          kind: fan
+          icon: mdi:fan
+          name: Fan
+          size: 24
+          showState: false
+          x: 429.9
+          y: 847.3
+          elevation:
+            from: 515
+          tap_action:
+            action: call-service
+            service: script.turn_on
+            service_data:
+              entity_id: script.toggle_bathroom_fan
+          hold_action:
+            action: more-info
+          activeColor: '#4fc3f7'
+          entity: switch.bathroom_fan
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 275
+          ceiling: 550
+        - id: house-fan-toilet
+          kind: fan
+          icon: mdi:fan
+          name: Fan
+          size: 24
+          showState: false
+          x: 625.9
+          y: 893.8
+          elevation:
+            from: 515
+          tap_action:
+            action: call-service
+            service: script.turn_on
+            service_data:
+              entity_id: script.toggle_bathroom_fan
+          hold_action:
+            action: more-info
+          activeColor: '#4fc3f7'
+          entity: switch.bathroom_fan
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 275
+          ceiling: 550
+        - id: house-access-point-attic
+          kind: binary_sensor
+          icon: mdi:access-point
+          name: Access point
+          size: 20
+          showState: false
+          x: 484.2
+          y: 916.5
+          elevation:
+            from: 586
+          tap_action:
+            action: more-info
+          entity: binary_sensor.access_point_attic
+          stateColor:
+          - state: 'on'
+            color: '#66bb6a'
+          - state: 'off'
+            color: '#ef5350'
+          - color: '#8c98a8'
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 550
+          ceiling: 625.9
+        - id: house-switch-attic
+          kind: binary_sensor
+          icon: mdi:switch
+          name: Switch
+          size: 20
+          showState: false
+          x: 458.1
+          y: 930.4
+          elevation:
+            from: 554
+          tap_action:
+            action: more-info
+          entity: binary_sensor.switch_attic
+          stateColor:
+          - state: 'on'
+            color: '#66bb6a'
+          - state: 'off'
+            color: '#ef5350'
+          - color: '#8c98a8'
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 550
+          ceiling: 616.8
+        - id: house-inverter
+          kind: sensor
+          icon: mdi:solar-power
+          name: Solar inverter
+          size: 20
+          showState: true
+          x: 423.9
+          y: 763.8
+          elevation:
+            from: 678
+          color: '#ffb300'
+          tap_action:
+            action: more-info
+          entity: sensor.solis_inverter_1002020226290079_solis_ac_output_total_power
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
+          level: 550
+          ceiling: 727
         texts: []
       defaultFloor: ground-floor
       floorSwitcher:
