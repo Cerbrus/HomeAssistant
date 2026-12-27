@@ -42,7 +42,7 @@ export async function open(width, height, card = (source) => source) {
     await card.updateComplete;
   }, [config, states]);
   await page.addScriptTag({ type: "module", content: read("house-map.js").replace("orbits.set(this, new Orbit(this))", "orbits.set(this, window.orbit = new Orbit(this))") });
-  await page.waitForFunction(() => window.orbit?.view || window.orbit?.stopped);
+  await page.waitForFunction(() => window.orbit?.stopped || window.orbit?.view?.look.dressing.value === 1);
   await page.waitForTimeout(400);
   const settled = () => page.waitForFunction(() => !window.orbit.gliding);
   const button = async (name) => {

@@ -3,7 +3,7 @@ import {
   OrthographicCamera, Plane, Raycaster, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from "three";
 import { RAMP } from "./house.js";
-import { DETAILS, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
+import { DETAILS, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
 
 ColorManagement.enabled = false;
 
@@ -14,6 +14,7 @@ const SIDE_LIGHT = { bright: 0.85, dark: 0.63 };
 const TOP_LIGHT = 0.26;
 const CROP = 0.5;
 const CROP_MS = 350;
+const DRESS_MS = 500;
 const HIDDEN_DEPTH = 45;
 const MOST_RAMPS = 4;
 const REVEAL = Math.cos(Math.PI / 4);
@@ -68,7 +69,7 @@ float grain(vec2 at) {
 `;
 
 const DRESSING = `
-varying vec4 cloth;
+varying vec4 cloth; uniform float dressing;
 ${NOISE}float joint(float at, float size, float gap, float pixel) {
   float wide = max(gap, pixel);
   float edge = min(at, size - at);
@@ -208,7 +209,7 @@ void main() {
   if (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 const RIPPLE_FRAGMENT = `
-uniform sampler2D behind; uniform vec2 size; uniform float scale;
+uniform sampler2D behind; uniform vec2 size; uniform float scale; uniform float dressing;
 varying vec3 spot; varying vec2 part; varying float hammered;
 ${NOISE}vec2 strokes(vec2 at) {
   vec2 one = mat2(0.83, 0.56, -0.56, 0.83) * at;
@@ -224,6 +225,10 @@ float relief(vec2 at, vec2 kept) {
   return hammered > 0.5 ? dents : waves;
 }
 void main() {
+  vec2 here = gl_FragCoord.xy / size;
+  vec4 seen = vec4(0.0);
+  float shine = 0.0;
+#ifdef RIPPLED
   vec2 at = vec2(spot.x + spot.y, spot.z);
   vec2 kept = 1.0 - smoothstep(vec2(0.5), vec2(1.7), fwidth(strokes(at)));
   if (hammered > 0.5) kept = vec2(1.0 - smoothstep(0.4, 1.2, max(fwidth(at.x), fwidth(at.y))));
@@ -233,11 +238,13 @@ void main() {
   vec2 shift = slope * 2.2 * scale;
   vec2 rim = (1.0 - abs(part)) / max(fwidth(part), vec2(1e-5));
   shift *= min(1.0, 0.65 * min(rim.x, rim.y) / max(length(shift), 1e-3));
-  vec2 here = gl_FragCoord.xy / size;
-  vec4 seen = vec4(0.0);
-  for (int i = 0; i < 5; i++) seen += texture2D(behind, here + shift / size * (0.6 + 0.2 * float(i)));
-  vec4 mixed = mix(seen / 5.0, vec4(${GLASS}, 1.0), 0.3);
-  float shine = clamp(0.1 * (slope.x + slope.y), -0.12, 0.18);
+  shift *= dressing;
+  for (int i = 0; i < 5; i++) seen += texture2D(behind, here + shift / size * (0.6 + 0.2 * float(i))) / 5.0;
+  shine = dressing * clamp(0.1 * (slope.x + slope.y), -0.12, 0.18);
+#else
+  seen = texture2D(behind, here);
+#endif
+  vec4 mixed = mix(seen, vec4(${GLASS}, 1.0), 0.3);
   gl_FragColor = vec4(clamp(mixed.rgb + shine * mixed.a, 0.0, 1.0), mixed.a);
 }`;
 
@@ -253,15 +260,18 @@ void main() { gl_FragColor = vec4(texture2D(seen, (gl_FragCoord.xy - frame.xy) /
 const MIRROR_STEP = 64;
 const SMALLEST_MIRROR = 8;
 
-const layered = (material, crop, ramps) => Object.assign(material, {
+const PLAIN = { textured: false };
+
+const layered = (material, look, crop, ramps) => Object.assign(material, {
   onBeforeCompile(shader) {
     shader.vertexShader = shader.vertexShader
       .replace("void main() {", "attribute float bias; attribute float weave; varying vec4 cloth;\nvoid main() {")
       .replace("#include <project_vertex>", "#include <project_vertex>\ngl_Position.z -= bias;\ncloth = vec4(transformed, weave);");
-    if (material.isMeshLambertMaterial) {
+    if (look.textured) {
+      shader.uniforms.dressing = look.dressing;
       shader.fragmentShader = shader.fragmentShader
         .replace("void main() {", `${DRESSING}\nvoid main() {`)
-        .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = dressed(diffuseColor.rgb);");
+        .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, dressed(diffuseColor.rgb), dressing);");
     }
     if (!crop) return;
     shader.uniforms.crop = crop;
@@ -280,19 +290,21 @@ transformed.z = min(transformed.z, limit);
 above = limit - foot;`);
     shader.fragmentShader = shader.fragmentShader.replace("void main() {", "varying float above;\nvoid main() {\nif (above <= 0.0) discard;");
   },
-  customProgramCacheKey: () => (ramps ? "ramped" : crop ? "cropped" : "whole"),
+  customProgramCacheKey: () => `${ramps ? "ramped" : crop ? "cropped" : "whole"} ${look.textured}`,
 });
 
-const lit = (crop, ramps) => layered(new MeshLambertMaterial({ vertexColors: true }), crop, ramps);
-const glassy = (crop, ramps) => layered(new MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false }), crop, ramps);
-const masked = (crop, ramps) => Object.assign(glassy(crop, ramps), { colorWrite: false, depthWrite: true });
-const overlay = (crop) => layered(new MeshLambertMaterial({ vertexColors: true, transparent: true }), crop);
+const lit = (...layers) => layered(new MeshLambertMaterial({ vertexColors: true }), ...layers);
+const glassy = (...layers) => layered(new MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false }), ...layers);
+const masked = (...layers) => Object.assign(glassy(...layers), { colorWrite: false, depthWrite: true });
+const overlay = (...layers) => layered(new MeshLambertMaterial({ vertexColors: true, transparent: true }), ...layers);
 const drawn = (geometry, material, renderOrder) => Object.assign(new Mesh(geometry, material), { renderOrder, frustumCulled: false });
 
 const world = ([x, y, z]) => new Vector3(x, z, y);
 
 export class View {
-  constructor(canvas) {
+  constructor(canvas, redraw) {
+    this.redraw = redraw;
+    this.look = { textured: false, dressing: { value: 0 } };
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.outputColorSpace = LinearSRGBColorSpace;
     this.camera = new OrthographicCamera();
@@ -300,11 +312,11 @@ export class View {
     this.side = new HemisphereLight(0xffffff, 0xffffff, Math.PI);
     this.side.color.setScalar(SIDE_LIGHT.bright);
     this.side.groundColor.setScalar(SIDE_LIGHT.dark);
-    this.solid = lit();
-    this.glass = glassy();
-    this.front = overlay();
-    this.mask = masked();
-    this.paper = layered(new MeshBasicMaterial());
+    this.solid = lit(this.look);
+    this.glass = glassy(this.look);
+    this.front = overlay(this.look);
+    this.mask = masked(this.look);
+    this.paper = layered(new MeshBasicMaterial(), PLAIN);
     this.ink = new ShaderMaterial({ vertexShader: INK_VERTEX, fragmentShader: INK_FRAGMENT, side: DoubleSide, uniforms: { ink: { value: [0, 0, 0] }, pixel: { value: new Vector2() } } });
     this.wire = new ShaderMaterial({ vertexShader: WIRE_VERTEX, fragmentShader: WIRE_FRAGMENT, wireframe: true, transparent: true, depthTest: false, depthWrite: false, uniforms: { ink: this.ink.uniforms.ink } });
     this.behind = { value: null };
@@ -326,8 +338,38 @@ export class View {
     return group;
   }
 
-  ripple(crop) {
-    return new ShaderMaterial({ vertexShader: RIPPLE_VERTEX, fragmentShader: RIPPLE_FRAGMENT, vertexColors: true, transparent: true, blending: NoBlending, uniforms: { crop, behind: this.behind, size: this.canvasSize, scale: this.pixels } });
+  ripple(crop, look = this.look) {
+    const material = new ShaderMaterial({ vertexShader: RIPPLE_VERTEX, fragmentShader: RIPPLE_FRAGMENT, vertexColors: true, transparent: true, blending: NoBlending, uniforms: { crop, behind: this.behind, size: this.canvasSize, scale: this.pixels, dressing: look.dressing } });
+    return Object.assign(material, {
+      onBeforeCompile(shader) {
+        if (look.textured) shader.fragmentShader = `#define RIPPLED\n${shader.fragmentShader}`;
+      },
+      customProgramCacheKey: () => `ripple ${look.textured}`,
+    });
+  }
+
+  async prepare() {
+    const look = { ...this.look, textured: true };
+    const { opaque, clear } = new Sketch();
+    const [plain, seeThrough] = [opaque.geometry(), clear.geometry()];
+    const crop = { value: 0 };
+    const kinds = [[], [crop], [crop, { plane: { value: [] }, low: { value: [] } }]];
+    this.prepared = new Group().add(
+      new Mesh(plain, this.ripple(crop, look)),
+      ...kinds.flatMap((layers) => [new Mesh(plain, lit(look, ...layers)), new Mesh(plain, glassy(look, ...layers)), new Mesh(seeThrough, glassy(look, ...layers))]),
+    );
+    await this.renderer.compileAsync(this.prepared, this.camera, this.scene);
+    this.look.textured = true;
+    const materials = [this.solid, this.glass, this.front, this.mask, this.ripples, ...this.walls.flatMap((wall) => Object.values(wall.materials)), ...this.veils.flatMap(({ faded }) => faded)];
+    for (const material of materials) material.needsUpdate = true;
+    this.redraw();
+  }
+
+  dress(share) {
+    if (!this.look.textured) return false;
+    const { dressing } = this.look;
+    dressing.value = Math.min(1, dressing.value + share);
+    return dressing.value < 1;
   }
 
   mirror({ corners, normal, bias }) {
@@ -395,7 +437,7 @@ export class View {
   }
 
   veil({ sketch, reveal, seeThrough }) {
-    const faded = [glassy(), glassy()];
+    const faded = [glassy(this.look), glassy(this.look)];
     const [body, clear, lines] = [drawn(sketch.opaque.geometry(), this.solid, 4), drawn(sketch.clear.geometry(), faded[1], 4), this.strokes(sketch)];
     const mask = drawn(body.geometry, this.mask, 3);
     return { reveal, seeThrough, shown: 1, faded, body, clear, mask, whole: this.solid, meshes: [body, clear, lines, mask] };
@@ -432,7 +474,7 @@ export class View {
       const crop = { value: wall.tall + wall.sketch.base };
       const slopes = Array.from({ length: MOST_RAMPS }, (_, i) => wall.ramps?.[i] ?? { plane: [0, 0, 1e6] });
       const ramps = wall.ramps?.length ? { plane: { value: slopes.map(({ plane }) => new Vector3(...plane)) }, low: { value: slopes.map(() => crop.value) } } : undefined;
-      const materials = { whole: lit(crop, ramps), rippled: this.ripple(crop), front: overlay(crop), clear: glassy(crop, ramps), faded: glassy(crop, ramps), mask: masked(crop, ramps) };
+      const materials = { whole: lit(this.look, crop, ramps), rippled: this.ripple(crop), front: overlay(this.look, crop), clear: glassy(this.look, crop, ramps), faded: glassy(this.look, crop, ramps), mask: masked(this.look, crop, ramps) };
       const parts = [
         [drawn(wall.sketch.opaque.geometry(), materials.whole, wall.reveal ? 4 : 0), "whole"],
         [this.rippled(wall.sketch, materials.rippled), "rippled"],
@@ -547,9 +589,11 @@ export class View {
     this.solidWalls = solid;
     this.opaque.geometry.setDrawRange(wire ? this.own.vertices : 0, solid ? this.furnished.vertices : Infinity);
     const now = performance.now();
-    const share = Math.min(now - this.stepped, 32) / CROP_MS;
+    const passed = Math.min(now - this.stepped, 32);
+    const share = passed / CROP_MS;
     this.stepped = now;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dressing = this.dress(flat || still ? 1 : passed / DRESS_MS);
     const fading = this.unveil(Boolean(flat), this.begun && !still ? share : 1);
     const cutting = solid && this.cutaway(this.settled && !still ? share : undefined);
     this.begun = true;
@@ -570,7 +614,8 @@ export class View {
     }
     this.copied = false;
     renderer.render(this.scene, this.camera);
-    return fading || cutting;
+    this.preparing ??= this.prepare();
+    return fading || cutting || dressing;
   }
 
   project(at) {

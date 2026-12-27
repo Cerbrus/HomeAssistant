@@ -215,7 +215,7 @@ class Orbit {
     if (this.view) return true;
     if (this.failed) return false;
     try {
-      this.view = new View(this.canvas);
+      this.view = new View(this.canvas, () => this.schedule());
     } catch {
       this.failed = true;
     }

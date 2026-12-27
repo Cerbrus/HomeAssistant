@@ -61,7 +61,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Wall | `cove` | Lowered part of the ceiling on the right side of the wall: `from`, `to`, `low` (height of its underside), `depth` and `lights`. It is drawn and hidden with its wall |
 | Wall | `columns` | Brick columns on its outside: `side` (`left` or `right`, as for `finishes`), `from` and `to` (plan coordinate along the wall). They are as high as the wall, and are only lowered when both their wall and the side wall at that corner are |
 | Wall | `brick` | Colour of its bricks when they differ from the house, as on the extension |
-| Wall | `shared` | `true`: its outside borders the neighbours, so it is drawn as a cut surface (gray with slanted lines) instead of brick. `house.py` sets it on the side walls of every floor and of the extension |
+| Wall | `shared` | `true`: its outside borders the neighbours, so it is drawn as a cut surface (gray with slanted lines) instead of brick. Every other outer face in the same plane (a brick column, the end of the front or back wall) follows. `house.py` sets it on the side walls of every floor and of the extension |
 | Wall | `lowersWith` | List of outer walls: this wall is lowered to the same height as soon as one of them is, like the pipe cove in the toilet |
 | Wall | `indoors` | `true`: an outer wall with a room on both sides, so without bricks, as between the kitchen and the utility room |
 | Opening | `hammered` | `true`: a window with bumpy glass, as in the bathroom and the toilet |
@@ -90,6 +90,8 @@ The Lego sets are in `models/lego.py`, one function per kind, with names that st
 ## Textures
 
 The textures are formulas in the shader (`DRESSING` in `view.js`), not pictures, so they stay sharp up close. They fade out when the pattern gets smaller than the pixels, and Line art and 2D do not have them.
+
+Compiling the shaders with textures takes seconds, so the map opens in plain colours with smooth glass. `prepare()` in `view.js` compiles all of them in the background, also those that only Solid walls needs, and then the textures and the ripples of the glass fade in over half a second (`DRESS_MS`). A new kind of material with a texture has to be added there, otherwise the map stops for its shader on first use.
 
 - Outer walls get `brick` and the roof gets `roof` and `ridge` by themselves. The sides shared with the neighbours (walls, roof and chimneys) get the striped `cut`. Everything in a colour of `WOODS` (`models/parts.py`) gets the wood texture named there, with the grain along its longest edge unless the part has a `grain`. The rest is set with the `texture` key.
 - Sizes: bricks 22 × 6.5 cm with their joint, roof tiles 20 cm wide, ridge tiles 40 cm long, planks 20 × 130 cm running from the front to the back of the house, tiles 90 cm, herringbone 7 × 28 cm, boards of the green panel 14.6 cm.
