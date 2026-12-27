@@ -5609,6 +5609,7 @@ config:
           - color: '#8c98a8'
           tap_action:
             action: more-info
+          showName: true
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
@@ -5633,6 +5634,7 @@ config:
           - color: '#66bb6a'
           tap_action:
             action: more-info
+          showName: true
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
@@ -5644,11 +5646,12 @@ config:
             from: 58
           kind: media_player
           icon: mdi:television
-          name: LG TV
+          name: TV
           size: 28
           showState: false
           tap_action:
             action: more-info
+          showName: true
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
@@ -5673,6 +5676,7 @@ config:
           - color: '#66bb6a'
           tap_action:
             action: more-info
+          showName: true
           enableHideStateByEntity: true
           hideStateMatch: unavailable
           labelPosition: right
@@ -5710,7 +5714,7 @@ config:
             from: 176
           kind: light
           icon: mdi:lightbulb
-          name: Front entrance light
+          name: Light
           size: 28
           showState: false
           tap_action:
@@ -5718,6 +5722,7 @@ config:
           hold_action:
             action: more-info
           activeColor: '#ffd54f'
+          showName: true
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
@@ -5839,6 +5844,7 @@ config:
           tap_action:
             action: more-info
           entity: media_player.chromecast
+          showName: true
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
@@ -7955,7 +7961,7 @@ config:
         - id: light-bedroom
           kind: light
           icon: mdi:lightbulb
-          name: Bedroom light
+          name: Light
           size: 28
           showState: false
           x: 175.7
@@ -7968,13 +7974,14 @@ config:
             action: more-info
           activeColor: '#ffd54f'
           entity: light.lamp
+          showName: true
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
         - id: light-office
           kind: light
           icon: mdi:lightbulb
-          name: Office light
+          name: Light
           size: 28
           showState: false
           x: 190.8
@@ -7987,6 +7994,7 @@ config:
             action: more-info
           activeColor: '#ffd54f'
           entity: switch.lights_office
+          showName: true
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
@@ -8025,6 +8033,7 @@ config:
           - state: triggered
             color: '#ef5350'
           - color: '#66bb6a'
+          showName: true
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
@@ -8055,7 +8064,7 @@ config:
         - id: fan-shower
           kind: fan
           icon: mdi:fan
-          name: Bathroom fan, shower
+          name: Fan
           size: 24
           showState: false
           x: 429.9
@@ -8071,13 +8080,14 @@ config:
             action: more-info
           activeColor: '#4fc3f7'
           entity: switch.bathroom_fan
+          showName: true
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
         - id: fan-toilet
           kind: fan
           icon: mdi:fan
-          name: Bathroom fan, toilet
+          name: Fan
           size: 24
           showState: false
           x: 625.9
@@ -8093,6 +8103,7 @@ config:
             action: more-info
           activeColor: '#4fc3f7'
           entity: switch.bathroom_fan
+          showName: true
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
@@ -8786,6 +8797,7 @@ config:
           - color: '#66bb6a'
           tap_action:
             action: more-info
+          showName: true
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
@@ -8800,7 +8812,7 @@ config:
             from: 176
           kind: light
           icon: mdi:lightbulb
-          name: Front entrance light
+          name: Light
           size: 28
           showState: false
           tap_action:
@@ -8808,6 +8820,7 @@ config:
           hold_action:
             action: more-info
           activeColor: '#ffd54f'
+          showName: true
           labelPosition: right
           labelSize: 14
           disableLabelColor: true
