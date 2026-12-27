@@ -19,7 +19,8 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | `tools/house-map/src/sketch.js` | Collects faces and edges into geometry |
 | `tools/house-map/src/view.js` | three.js scene, shaders, wall cropping, hit testing |
 | `tools/house-map/check.mjs`, `check.txt` | Automatic check in a headless browser and its expected result |
-| `tools/house-map/render.mjs`, `stage.mjs` | Pictures from any angle, and the test page both scripts share |
+| `tools/house-map/perf.mjs` | Measures loading and drawing speed in Firefox or Chromium |
+| `tools/house-map/render.mjs`, `stage.mjs` | Pictures from any angle, and the test page all three scripts share |
 | `tools/house-map/build/` | Build output, ignored by git: `config.json` (the dashboard), `models.json`, the unminified renderer |
 
 ## Using the map
@@ -182,7 +183,8 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 2. Change `house.py`, `models/`, `ground-floor.json` or `src/`.
 3. `npm run build` writes `www/house-map.js` and `build/config.json`.
 4. `npm run check` clicks through all floors and compares the result with `check.txt`. After an intended change: `npm run check -- --update`.
-5. Look at it: `npm run render -- shots.json "Solid"` writes `build/shots/<name>.png` for each entry of a list like `[{"name": "desk", "floor": "first-floor", "turn": 180, "tilt": 30, "zoom": 7, "target": [230, 940, 90]}]`. `target` is the point in the middle of the picture; the style can be left out.
+5. After a change to the shaders or to what is drawn each frame, measure the speed: `npm run perf -- firefox 3` (or `chromium`; Firefox needs `npx playwright install firefox` once). It opens a browser window, loads the map three times while turning it, and prints the time to the first picture and to the textures, how long the page was blocked in between, and the milliseconds per frame for every floor and style. Compare with a run on the code before the change, on the same computer and with little else running: the numbers differ a lot between runs.
+6. Look at it: `npm run render -- shots.json "Solid"` writes `build/shots/<name>.png` for each entry of a list like `[{"name": "desk", "floor": "first-floor", "turn": 180, "tilt": 30, "zoom": 7, "target": [230, 940, 90]}]`. `target` is the point in the middle of the picture; the style can be left out.
 
 ## Publishing
 

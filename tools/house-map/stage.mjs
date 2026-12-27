@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { chromium } from "playwright";
+import { chromium, firefox } from "playwright";
 
 const read = (name) => readFileSync(new URL(`./build/${name}`, import.meta.url), "utf8");
 const PAGE = '<!doctype html><body style="margin:0;background:#1c1c1c;--primary-background-color:#1c1c1c;--card-background-color:#1c1c1c;--primary-text-color:#e1e1e1;--divider-color:#444"><easy-floorplan-card style="display:block"></easy-floorplan-card>';
@@ -16,9 +16,14 @@ state("sensor.boiler_supply_temperature", "35.0", { unit_of_measurement: "°C" }
 state("sensor.solis_inverter_1002020226290079_solis_ac_output_total_power", "1240", { unit_of_measurement: "W" });
 for (const side of ["front", "back"]) state(`cover.shutter_${side}`, "open", { current_position: 80 });
 
-export async function open(width, height, card = (source) => source) {
-  const browser = await chromium.launch({ args: ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"] });
-  const page = await browser.newPage({ viewport: { width, height } });
+const FIREFOX_PREFS = { "widget.windows.window_occlusion_tracking.enabled": false, "privacy.reduceTimerPrecision": false };
+const launch = (engine, shown) => (engine === "firefox"
+  ? firefox.launch({ headless: !shown, firefoxUserPrefs: FIREFOX_PREFS })
+  : chromium.launch({ headless: !shown, args: shown ? [] : ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"] }));
+
+export async function open(width, height, card = (source) => source, { engine = "chromium", shown = false, scale = 1, watch = () => {} } = {}) {
+  const browser = await launch(engine, shown);
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => /error|warn/.test(message.type()) && errors.push(message.text().slice(0, 300)));
@@ -43,6 +48,7 @@ export async function open(width, height, card = (source) => source) {
     };
     await card.updateComplete;
   }, [config, states]);
+  await page.evaluate(watch);
   await page.addScriptTag({ type: "module", content: read("house-map.js").replace("orbits.set(this, new Orbit(this))", "orbits.set(this, window.orbit = new Orbit(this))") });
   await page.waitForFunction(() => window.orbit?.stopped || window.orbit?.view?.look.dressing.value === 1);
   await page.waitForTimeout(400);
