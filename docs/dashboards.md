@@ -49,13 +49,13 @@ The House dashboard is one full-width view with a 3D map of the house: ground fl
 | Doorbell | Green when available | The picture of the last event |
 | Radiators and the bathroom's floor heating | Orange while the boiler heats, dull otherwise. There is one heating zone, so they all change together | Thermostat |
 | Thermostat | Measured temperature, with the set temperature next to it | Thermostat |
-| Living room windows | The shutters, closed as far as they really are | Shutter details |
-| Chromecast | Marker behind the TV | Details |
-| TV, office printer, 3D printer | The TV's screen turns blue when it is on; a printer is grey when it is unavailable | Details |
+| Living room windows | The shutters, closed as far as they really are, with how far they are open in percent | Shutter details |
+| Chromecast | Marker on the TV's screen, above the one of the TV at its foot | Details |
+| TV, office printer, 3D printer | The TV's screen turns blue when it is on; a printer is grey when it is unavailable. The 3D printer shows its state while it is available | Details |
 | Solar inverter | Current solar power | Details |
 | Smart meter | Power taken from the grid now | Details |
 | Boiler | Supply temperature | Details |
-| HomeBase | Green when available, red while its alarm goes off | The alarm panel |
+| HomeBase | Its state, green when available, red while its alarm goes off | The alarm panel |
 | Bathroom fan, one marker for each vent (shower and toilet) | Blue when the fan's switch is on | Runs `script.toggle_bathroom_fan`; holding it opens the details |
 
 Everything else is decoration. The KlikAanKlikUit hub has a marker without an entity. The view of the whole house has the front door's doorbell and light and the shutters; a marker hides while its wall faces away.

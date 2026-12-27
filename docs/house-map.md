@@ -22,7 +22,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 
 ## Using the map
 
-- The floor buttons sit in the top right corner of the map and the zoom buttons in the bottom right corner, in 2D and 3D. On a phone (a touch screen up to 600 px wide, or 500 px high) the markers are drawn twice as large. Both are set in `STYLE` in `orbit.js`.
+- The floor buttons sit in the top right corner of the map and the zoom buttons in the bottom right corner, in 2D and 3D. On a phone (a touch screen up to 600 px wide, or 500 px high) the markers and room names are drawn twice as large. Both are set in `STYLE` in `orbit.js`.
 - Drag to turn and tilt, scroll or pinch to zoom, drag with the middle button, Shift or two fingers to move. A tap on a room zooms to it, a second tap goes back. The rotate buttons turn a quarter; Reset view returns to the start.
 - The styles, in the order of their buttons: **Solid**, the one the map opens with and returns to with Reset view (`START_STYLE` in `orbit.js`), draws closed walls and cuts the outer walls between the viewer and the rooms to half their height; an inner wall that ends at a lowered outer wall slopes down to it over 125 cm (`RAMP` in `house.js`). **Transparent** draws see-through walls, **Outline** draws lines only, **Wireframe** draws every edge of every triangle of the floor that is shown, without anything hidden. **Transparent** and **Outline** are the card's own Normal and Line art buttons, renamed in `offer()` in `orbit.js`; in 2D the first one is still called Normal.
 - In **Transparent** the walls of a floor are merged into one shape (`buildShell` in `house.js`), so nothing shows where walls meet. This needs walls that run along `x` or `y`; a slanted wall is not supported there.
@@ -32,6 +32,12 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 - The browser remembers the style, and the view of each floor.
 - Furniture is built once and kept (`pieceOf` in `house.js`); a floor switch only copies it into the scene. After loading, `prepare` builds the furniture of the other floors in small steps while nothing else happens. A piece is built again only when its entity turns on or off.
 - Without WebGL, and in 2D, the card's own drawing is used.
+
+## Labels
+
+- Every marker label sits on the right of its marker, in the same size and colour. `LABELS` in `house.py` says what it shows: a value (shutter position, temperature, power, state of the alarm and the 3D printer) or, for network devices that look alike, the name.
+- In 3D a label is hidden while it would cover another marker, label or room name (`declutter()` in `orbit.js`). Values go before names. Zooming in or turning brings it back.
+- All room names have one size, `ROOM_NAME` in `house.py`.
 
 ## Coordinates
 
@@ -73,7 +79,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Model part | `grain` | Direction of the wood grain in degrees, `0` along the width of the model |
 | Model part | `mirror` | `true` on a `panel()`: reflects the room |
 | Model part | `lining` | `true`: also draws the inner faces and leaves the top open |
-| Furniture, area, model part, finish | `texture` | `brick`, `roof`, `planks`, `wood`, `birch` (wood with a soft grain), `concrete`, `tiles`, `herringbone`, `fabric`, `cladding` (upright boards), `bitumen`, `cut` (slanted lines), `ribbed` (the striped mesh of the office chair), `frosted` (milky plastic that blurs what is behind it; only the sides of a part, so give the part `lining` and no lid) or `wallpaper`; see below |
+| Furniture, area, model part, finish | `texture` | `brick`, `roof`, `planks`, `wood`, `birch` (wood with a soft grain), `concrete`, `tiles`, `herringbone`, `fabric`, `cladding` (upright boards), `bitumen`, `cut` (slanted lines), `ribbed` (the striped mesh of the office chair), `shingles` (the flat tiles of the canopy; the part's `row` shifts every other row by half a tile), `frosted` (milky plastic that blurs what is behind it; only the sides of a part, so give the part `lining` and no lid) or `wallpaper`; see below |
 | Wall | `slopeWith` | `{"w2": "w1"}`: where this wall meets outer wall `w2`, it slopes down when `w1` is lowered instead |
 | Opening | `type: passage` | A gap without a door |
 | Opening | `arch` | A row of upright bricks above the gap: `color` and `mortar`, as in the attic. Only in Solid |
@@ -97,7 +103,7 @@ The textures are formulas in the shader (`DRESSING` in `view.js`), not pictures,
 Compiling the shaders with textures takes seconds, so the map opens in plain colours with smooth glass. `prepare()` in `view.js` compiles the textured ones in the background, and then the textures and the ripples of the glass fade in over half a second (`DRESS_MS`). Firefox may lack `KHR_parallel_shader_compile`; every shader then blocks the page while it compiles, so they are compiled one at a time in idle moments. Keep their number low for that reason: there are three, because opaque and see-through surfaces share one program (colours always have four channels) and an uncropped surface uses the cropped program with a crop far away (`UNCUT`). The noise comes from a small texture made once (`NOISE_MAP`), which compiles faster than calculating it in the shader. A material that needs another program has to be added to `prepare()`, otherwise the map stops for its shader on first use.
 
 - Outer walls get `brick` and the roof gets `roof` and `ridge` by themselves. The sides shared with the neighbours (walls, roof and chimneys) get the striped `cut`. Everything in a colour of `WOODS` (`models/parts.py`) gets the wood texture named there, with the grain along its longest edge unless the part has a `grain`. The rest is set with the `texture` key.
-- Sizes: bricks 22 × 6.5 cm with their joint (22 × 8.2 cm in the attic, where the colours also vary less), roof tiles 20 cm wide, ridge tiles 40 cm long, planks 20 × 130 cm running from the front to the back of the house, tiles 90 cm, herringbone 7 × 28 cm, boards of the green panel 14.6 cm.
+- Sizes: bricks 22 × 6.5 cm with their joint (22 × 8.2 cm in the attic, where the colours also vary less), roof tiles 20 cm wide, ridge tiles 40 cm long, planks 20 × 130 cm running from the front to the back of the house, tiles 90 cm, herringbone 7 × 28 cm, tiles of the canopy 17.9 cm wide in four rows, boards of the green panel 14.6 cm.
 - Bricks that break the pattern are separate pieces (`models/masonry.py`), placed with `masonry()` or `mounted()` in `house.py`: the upright row above the front door, the six air vents (24 × 18.5 cm), the sloping dark sills under the windows, and the upright bricks on the street side of the right chimney. The ledge above the canopy, where the wall sticks out 1 to 2 cm, is a single row of bricks: only its shadow line shows.
 - The OSB floor of the attic is `bitumen` in the colour of wood: its grains look like the chips.
 - A new texture is a name at the end of `TEXTURES` in `sketch.js` and a function with its line in `dressed()`. The position in the list is the number the shader gets.
@@ -144,7 +150,7 @@ Things that look like mistakes but are right:
 - The gray pole, the end of the half-wall and the point where the steps come together are in one place.
 - The oak trim on the wall at the top of the stairs runs on past the start of the bathroom wall, to the end of the stairwell.
 - The doors of the meter cupboard and of the boiler cabinet show glass when looked at from the front; the real ones are closed.
-- The markers of the gateway and the modem, of the three Raspberry Pis, and of the devices in the attic are higher or lower than the devices, to keep all of them within reach.
+- The markers of the gateway and the modem, of the three Raspberry Pis and the switch above the meters, and of the devices in the attic are higher or lower than the devices, to keep all of them within reach.
 - The access point in the living room is drawn on the wall, where it is easy to see; the real one lies on the floor below it.
 - The Chromecast hangs behind the TV.
 - The worktop with the 3D printer runs on to the back wall, but the drawers below it stop earlier.

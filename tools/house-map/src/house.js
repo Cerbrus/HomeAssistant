@@ -154,7 +154,7 @@ function modelParts(model, scale, narrowing = 1) {
     const place = (level) => ([u, v]) => (upright ? [u, level, v] : [u, v, level]);
     const alpha = part.hidden ? 0 : part.alpha ?? (part.material === "glass" ? 0.3 : 1);
     const around = part.box && alpha === 1 && taper === 1 && !part.lean ? boxAround(at, part.box) : undefined;
-    parts.push({ texture: part.texture, grain: part.grain, lining: part.lining, mirror: part.mirror, bottom: flat.map(place(from)), top: far.map(place(to)), alpha, around, color: part.color, concave: part.concave, hidden: part.hidden, plain: part.plain, back: Boolean(upright) && !part.plain });
+    parts.push({ texture: part.texture, row: part.row, grain: part.grain, lining: part.lining, mirror: part.mirror, bottom: flat.map(place(from)), top: far.map(place(to)), alpha, around, color: part.color, concave: part.concave, hidden: part.hidden, plain: part.plain, back: Boolean(upright) && !part.plain });
   };
   model.parts.forEach((part) => add(part, [0, 0, 0]));
   return parts;
@@ -737,7 +737,7 @@ function pieceOf(piece, states, symbols) {
       }
       const bottom = part.bottom.map(place);
       const top = part.top.map(place).map(([x, y, z]) => [x + leanX, y + leanY, z]);
-      const dressed = textured(base, texture, GRAINED.has(texture) ? grainOf(bottom, top, part.grain, piece.angle) : 0);
+      const dressed = textured(base, texture, GRAINED.has(texture) ? grainOf(bottom, top, part.grain, piece.angle) : part.row);
       own.solid(bottom, top, dressed, { alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.sides ?? (part.plain && part.bottom.map(() => null)), open: part.open, concave: part.concave, back: part.back, lining: part.lining ? dressed : piece.lining && rgb(piece.lining) });
       if (part.mirror) own.mirror(top, [-s, c, 0]);
     }

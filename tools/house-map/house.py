@@ -11,6 +11,8 @@ Y = lambda y: round(345 + (y - 30) * 620 / 627, 1)
 
 PLANKS, OSB, WALL = "#a98f70", "#c0a67f", "#dcdddb"
 
+ROOM_NAME = 15
+
 class Floor:
     def __init__(self, prefix):
         self.prefix, self.walls, self.openings, self.areas, self.furniture, self.items = prefix, [], [], [], [], []
@@ -45,8 +47,8 @@ class Floor:
         for i in range(panes):
             self.openings.append({"id": self.name("o"), "type": "window", "x": round(a + (b - a) * (i + .5) / panes, 2), "y": y, "length": round((b - a) / panes, 2), "angle": 0, "motion": "fixed", "sill": sill, "openingHeight": height, **more})
 
-    def area(self, name, points, color=PLANKS, size=18, texture="planks", **more):
-        self.areas.append({"id": self.name("a"), "name": name, "points": [{"x": X(x), "y": Y(y)} for x, y in points], "color": color, "opacity": 1, "labelSize": size, **({"texture": texture} if texture else {}), **more})
+    def area(self, name, points, color=PLANKS, texture="planks", **more):
+        self.areas.append({"id": self.name("a"), "name": name, "points": [{"x": X(x), "y": Y(y)} for x, y in points], "color": color, "opacity": 1, "labelSize": ROOM_NAME, **({"texture": texture} if texture else {}), **more})
 
     def shelve(self, x0, y0, x1, y1, low, tall, color):
         self.put("block", x0, y0, x1, y1, low, tall, color, flat=True)
@@ -112,9 +114,9 @@ f.window(465.8, 540.4, 980, 1, .56, 65, hammered=True, frame=11, sills=[{"width"
 f.area("Bedroom", [(30, 30), (354, 30), (354, 294), (396, 294), (396, 393), (30, 393)])
 f.area("Den", [(354, 30), (627, 30), (627, 294), (354, 294)])
 f.area("Office", [(30, 393), (396, 393), (396, 524), (324.5, 524), (324.5, 657), (30, 657)])
-f.area("Landing", [(396, 294), (627, 294), (627, 354), (531, 354), (531, 519), (529, 519), (529, 524), (396, 524)], size=12)
-f.area("Bathroom", [(429.5, 524), (524.4, 524), (524.4, 570), (627, 570), (627, 657), (429.5, 657)], "#7d7c79", 12, "tiles", seam=SHOWER[0])
-f.area("Shower", [(324.5, 524), (429.5, 524), (429.5, 657), (324.5, 657)], "#8a8272", 12, "tiles", seam=SHOWER[0])
+f.area("Landing", [(396, 294), (627, 294), (627, 354), (531, 354), (531, 519), (529, 519), (529, 524), (396, 524)])
+f.area("Bathroom", [(429.5, 524), (524.4, 524), (524.4, 570), (627, 570), (627, 657), (429.5, 657)], "#7d7c79", "tiles", seam=SHOWER[0])
+f.area("Shower", [(324.5, 524), (429.5, 524), (429.5, 657), (324.5, 657)], "#8a8272", "tiles", seam=SHOWER[0])
 
 f.put("bed", 30, 80, 243, 256, 0, 93, "#605d62")
 f.put("vitrine", 309, 34, 346, 77, 0, 163, "#e4e6e8")
@@ -377,7 +379,7 @@ for piece in ground['furniture']:
     if piece['id'] in TEXTURES: piece['texture'] = TEXTURES[piece['id']]
     if piece['id'] == 'f86': piece.update(color=WALL, flat=True)
     if piece['type'] == 'winding': piece['color'] = STAIR_WOOD
-for area in ground['areas']: area.update({'texture': 'tiles', 'color': '#7d7c79', 'seam': 520} if area['name'] == 'Toilet' else {'texture': 'planks', 'color': PLANKS})
+for area in ground['areas']: area.update({'texture': 'tiles', 'color': '#7d7c79', 'seam': 520} if area['name'] == 'Toilet' else {'texture': 'planks', 'color': PLANKS}, labelSize=ROOM_NAME)
 ground['walls'][4]['y1'] = 330
 ground['walls'][6]['indoors'] = True
 ground['walls'].append({'id': 'w4-extension', 'x1': 655, 'y1': 27, 'x2': 655, 'y2': 300.4, 'thickness': 30})
@@ -389,9 +391,7 @@ ground['walls'][5]['columns'] = COLUMNS['front']
 ground['walls'][1]['columns'] = COLUMNS['back'][:1]
 ground['furniture'] = [{**p, 'type': 'vitrine', 'w': 37, 'height3d': 163, 'elevation': {'from': 0}, 'color': '#e4e6e8'} if p['id'] == 'f43' else p for p in ground['furniture'] if p['id'] not in ('f42', 'f44')]
 ground['areas'] = [e for e in ground['areas'] if e['name'] != 'Meter cupboard'] 
-ground['areas'].append({"id": "meter-cupboard", "name": "Meter cupboard", "points": [{"x": x, "y": y} for x, y in ((408, 660), (453, 660), (453, 749), (408, 749))], "color": PLANKS, "texture": "planks", "opacity": 1, "labelSize": 8})
-for item in ground['items']:
-    if item['id'] == 'i13': item.update(name="Set to", showName=True, readings=[{"attribute": "temperature"}], labelPosition="right")
+ground['areas'].append({"id": "meter-cupboard", "name": "Meter cupboard", "points": [{"x": x, "y": y} for x, y in ((408, 660), (453, 660), (453, 749), (408, 749))], "color": PLANKS, "texture": "planks", "opacity": 1, "labelSize": ROOM_NAME})
 live = Floor("live")
 live.item("smart-meter", POWER, "sensor", "mdi:meter-electric", "Smart meter", 428, 697, 92, 20, mapped=False, showState=True, color="#4fc3f7", **INFO)
 live.item("boiler", "sensor.boiler_supply_temperature", "sensor", "mdi:water-boiler", "Boiler", 571, 283.5, 170, 24, mapped=False, showState=True, color="#ff8a50", **INFO)
@@ -406,6 +406,20 @@ for part in ground['walls'] + ground['openings']:
     if part['id'] in ('w12', 'o9'): part['reveal'] = {**METER, "opacity": .16}
 g.raw("block", 448, 705.5, 4, 54, 0, 203, "#3a3f45", id="meter-cupboard-door", reveal={**METER, "opacity": 0})
 g.raw("boiler-cabinet-doors", 572.2, 283.5, 62.2, 0.8, 9, 216, "#e4e6e8", id="boiler-cabinet-door", angle=90, reveal={**BOILER, "opacity": 0})
+NAMED = {"showName": True}
+STATED = {"showState": True}
+POSITION = {"readings": [{"attribute": "current_position"}]}
+LABELS = {
+    "i0": {"name": "Access point", **NAMED}, "i1": NAMED, "i2": {"name": "Internet", **NAMED}, "i3": {"name": "Switch", **NAMED, "y": 712, "elevation": {"from": 137}}, "i4": {"name": "Home Assistant", **NAMED}, "i5": NAMED, "i6": NAMED,
+    "i9": {"x": 372, "y": 750, "elevation": {"from": 58}},
+    "i10": {**STATED, "enableHideStateByEntity": True, "hideStateMatch": "unavailable"}, "i11": STATED,
+    "i13": {"name": "Set to", **NAMED, "readings": [{"attribute": "temperature"}]},
+    "shutter-back": POSITION, "shutter-front": POSITION,
+    "ics-2000-marker": NAMED, "pi-hole-2": NAMED,
+    "access-point-attic": {"name": "Access point", **NAMED}, "switch-attic": {"name": "Switch", **NAMED},
+}
+for item in ground['items'] + f.items + a.items:
+    item.update(LABELS.get(item['id'], {}), labelPosition="right", labelSize=14, disableLabelColor=True)
 house_items = []
 for item in ground['items']:
     if item['id'] in ('shutter-back', 'shutter-front', 'i8', 'i12'):

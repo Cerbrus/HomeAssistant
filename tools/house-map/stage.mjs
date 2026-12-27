@@ -11,6 +11,7 @@ const state = (entity_id, value, attributes = {}) => { states[entity_id] = { ent
 for (const { entity } of config.floors.flatMap((floor) => floor.items)) if (entity) state(entity, "on", { current_temperature: 21 });
 state("climate.heating_zone", "heat", { current_temperature: 20.5, temperature: 21, hvac_action: "idle" });
 state("sensor.dsmr_reading_electricity_currently_delivered", "0.234", { unit_of_measurement: "kW" });
+state("alarm_control_panel.homebase", "Armed home");
 state("sensor.boiler_supply_temperature", "35.0", { unit_of_measurement: "°C" });
 state("sensor.solis_inverter_1002020226290079_solis_ac_output_total_power", "1240", { unit_of_measurement: "W" });
 for (const side of ["front", "back"]) state(`cover.shutter_${side}`, "open", { current_position: 80 });
@@ -36,6 +37,7 @@ export async function open(width, height, card = (source) => source) {
     card.setConfig(freeze(config));
     card.hass = {
       states, entities: {}, config: {},
+      formatEntityAttributeValue: ({ attributes }, name) => `${attributes[name]}${{ temperature: " °C", current_temperature: " °C", current_position: "%" }[name] ?? ""}`,
       formatEntityState: ({ state, attributes }) => [state, attributes.unit_of_measurement].filter(Boolean).join(" "),
       callService: async (domain, service, data, target) => { window.calls.push(`call ${domain}.${service} ${JSON.stringify({ ...data, ...target })}`); },
     };

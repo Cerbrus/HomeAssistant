@@ -29,9 +29,11 @@ const STYLE = `
 :host([fill-page]) .zoom-out { top: calc(8px - var(--stage-top, 0px)); left: calc(8px - var(--stage-side, 0px)); }
 :host([fill-page]:not([orbit])) .stage { box-sizing: border-box; padding-top: 60px; }
 @container fp-card (max-width: 449px) { .orbit-style small { display: none; } }
+:host([orbit]) .item > .label { transition: opacity 0.15s; }
+:host([orbit]) .item > .label[crowded] { opacity: 0; pointer-events: none; }
 .orbit-style small { font: inherit; }
 @media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
-  :host([fill-page]) .plan.scale-plan .items .item { --fp-u: calc(200cqw / var(--fp-plan-w)); }
+  :host([fill-page]) .plan.scale-plan .items :is(.item, .area-label) { --fp-u: calc(200cqw / var(--fp-plan-w)); }
 }
 :host([orbit-target]) .stage { cursor: pointer; }
 :host([orbit-drag]) .stage { cursor: grabbing; }
@@ -375,6 +377,7 @@ class Orbit {
     Object.assign(this.canvas.style, box);
     const items = new Map((this.floor.items ?? []).map((i) => [i.id, [i.x, i.y, i.elevation?.from ?? 0]]));
     const facing = new Map((this.floor.items ?? []).map((i) => [i.id, i.facing]));
+    const named = new Set((this.floor.items ?? []).filter((i) => i.showName && !i.readings).map((i) => i.id));
     const texts = new Map((this.floor.texts ?? []).map((t) => [t.id, [t.x, t.y, 0]]));
     const areas = [...(this.floor.areas ?? [])];
     const areaOf = (el) => {
@@ -387,7 +390,7 @@ class Orbit {
       ...[...root.querySelectorAll(".items .text[data-id]")].map((el) => [el, texts.get(el.dataset.id)]),
       ...[...root.querySelectorAll(".items .area-label")].map((el) => [el, areaOf(el)]),
     ].filter(([, at]) => at).map(([el, at]) => ({
-      el, at, facing: facing.get(el.dataset.id), x: from(el.style.left, plan.width, () => el.offsetLeft), y: from(el.style.top, plan.height, () => el.offsetTop),
+      el, at, facing: facing.get(el.dataset.id), named: named.has(el.dataset.id), x: from(el.style.left, plan.width, () => el.offsetLeft), y: from(el.style.top, plan.height, () => el.offsetTop),
     }));
     this.degrees = [...(root.querySelector(".view-rotation output")?.childNodes ?? [])].find((n) => n.nodeType === 3 && /^\d+$/.test(n.data));
     for (const button of root.querySelectorAll(".view-reset, .zoom-steps button")) button.disabled = false;
@@ -416,11 +419,37 @@ class Orbit {
     this.view.aim(this.axes(), this.camera.target, this.fit * this.camera.zoom, this.size);
   }
 
+  declutter() {
+    const { view } = this;
+    const markers = this.anchors
+      .filter(({ el, facing }) => el.matches(".item") && (!facing || facing[0] * view.ray[0] + facing[1] * view.ray[1] > 0))
+      .map(({ el, at, named }) => {
+        const [x, y] = view.project(at);
+        const half = el.offsetWidth / 2;
+        const label = el.querySelector(":scope > .label");
+        const start = x - half + (label?.offsetLeft ?? 0);
+        const tall = (label?.offsetHeight ?? 0) / 2;
+        return { named, label, badge: [x - half, y - half, x + half, y + half], box: [start, y - tall, start + (label?.offsetWidth ?? 0), y + tall] };
+      });
+    const rooms = this.anchors.filter(({ el }) => el.matches(".area-label")).map(({ el, at }) => {
+      const [x, y] = view.project(at);
+      const [wide, tall] = [el.offsetWidth / 2, el.offsetHeight / 2];
+      return [x - wide, y - tall, x + wide, y + tall];
+    });
+    const taken = [...rooms, ...markers.map(({ badge }) => badge)];
+    for (const { label, badge, box } of markers.filter((marker) => marker.label).sort((a, b) => a.named - b.named)) {
+      const free = !taken.some((other) => other !== badge && box[0] < other[2] && other[0] < box[2] && box[1] < other[3] && other[1] < box[3]);
+      label.toggleAttribute("crowded", !free);
+      if (free) taken.push(box);
+    }
+  }
+
   draw() {
     const { view, offset, paper, ink, style } = this;
     if (!this.size?.every(Boolean)) return;
     this.aim();
     if (view.draw({ style, paper, ink })) this.schedule();
+    this.declutter();
     for (const { el, at, facing, x, y } of [...this.anchors, ...this.stops]) {
       if (facing) el.style.visibility = facing[0] * view.ray[0] + facing[1] * view.ray[1] > 0 ? "" : "hidden";
       const [left, top] = view.project(at);

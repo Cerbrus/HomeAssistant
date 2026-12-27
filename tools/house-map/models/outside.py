@@ -131,20 +131,10 @@ def door_canopy():
         parts.append(box(0, y - 0.5, 0, 5, 7, 62, wood))
         parts.append(side([[5, 14], [5, 23], [45, under(45) - 7], [54, under(54) - 7]], y))
         parts += [box(5, y + 1.8, z, 0.5, 2.4, 2.4, "#b4b9bc") for z in (5, 50)]
-    browns = ("#5f564c", "#6b6156", "#544c44", "#665b4d", "#5a5047")
-    rows, columns = 4, 14
-    step, tile = out / rows, wide / columns
+    rows = 4
+    step = out / rows
     for row in range(rows):
         far, near = out - row * step, max(out - (row + 1) * step - 2, 0)
         shape = [[near, under(near)], [far, under(far)], [far, under(far) + 2.6], [near, under(near) + 0.8]]
-        start = -tile / 2 if row % 2 else 0
-        for i in range(columns + row % 2):
-            ends = [max(start + i * tile, 0), min(start + (i + 1) * tile, wide)]
-            parts.append(
-                {
-                    "profile": shape,
-                    "y": [round(v, 2) for v in ends],
-                    "color": browns[(37 * i + 91 * row + 13 * i * i * (row + 1)) % 11 % 5],
-                }
-            )
+        parts.append({"profile": shape, "y": [0, wide], "color": "#5f564c", "texture": "shingles", "row": row})
     return model(out, wide, h, parts)
