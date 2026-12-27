@@ -574,7 +574,7 @@ export class View {
   rippled(sketch, material) {
     const mesh = drawn(sketch.rippled.geometry(), material, 1);
     mesh.onBeforeRender = () => {
-      if (this.copied) return;
+      if (this.copied || mesh.material.uniforms?.behind !== this.behind) return;
       this.copied = true;
       this.renderer.copyFramebufferToTexture(this.behind.value, CORNER);
     };
