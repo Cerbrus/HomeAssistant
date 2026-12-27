@@ -54,7 +54,9 @@
     for (const [name, value] of Object.entries(THEME)) document.body.style.setProperty(name, value);
     document.body.style.fontFamily = '"Segoe UI", sans-serif';
     document.body.insertAdjacentHTML("beforeend", `<div class="film">${overlay}</div>`);
-    style(".zoom-out { visibility: hidden !important; }");
+    style(".zoom-out, .orbit-time { visibility: hidden !important; }");
+    window.orbit.travel(new Date(2026, 5, 21, 9));
+    window.orbit.travel = () => {};
     card().hass = {
       ...card().hass,
       callService: async (_, __, { entity_id }) => {

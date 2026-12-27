@@ -305,7 +305,7 @@ def ender_printer():
 
 
 def light_tube():
-    return model(60, 4, 4, [box(0, 0, 2.6, 60, 4, 1.4, "#d9dcdf"), box(1, 0.8, 0, 58, 2.4, 2.6, "#fbfdff")])
+    return model(60, 4, 4, [box(0, 0, 2.6, 60, 4, 1.4, "#d9dcdf"), box(1, 0.8, 0, 58, 2.4, 2.6, "#fbfdff", glow=True)])
 
 
 def loft_ladder():

@@ -18,6 +18,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | `tools/house-map/src/section.js` | What the walls are made of, seen on their tops |
 | `tools/house-map/src/sketch.js` | Collects faces and edges into geometry |
 | `tools/house-map/src/view.js` | three.js scene, shaders, wall cropping, hit testing |
+| `tools/house-map/src/light.js`, `sun.js` | The [lighting](#lighting) and where the sun stands |
 | `tools/house-map/check.mjs`, `check.txt` | Automatic check in a headless browser and its expected result |
 | `tools/house-map/perf.mjs` | Measures loading and drawing speed in Firefox or Chromium |
 | `tools/house-map/render.mjs`, `stage.mjs` | Pictures from any angle, and the test page all scripts share |
@@ -40,9 +41,23 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 - Faces that can never be seen are left out: undersides, and faces of furniture that lie inside or against another part of the same model (`bury` in `house.js`). Small round parts get fewer sides, and the lines of **Outline** are only prepared once that style is opened.
 - The stairs, the cupboard under them and the doors of the meter cupboard and the boiler cabinet are solid, and turn see-through while the view is within 45 degrees of looking straight at the cupboard behind them (`reveal`, below).
 - Changing floors keeps the angle and moves the centre of rotation to that floor. The floors below stay visible.
-- The browser remembers the style, Lower walls, and the view of each floor.
+- **Lighting** turns the [lighting](#lighting) on or off. The button above the styles shows the time it is drawn for and opens two sliders, for the time and the day; "Back to now" and Reset view return to the present. Both controls only show in Solid and Transparent.
+- The browser remembers the style, Lower walls, Lighting, and the view of each floor.
 - The whole house is one scene (`buildHouse` in `house.js`). The first picture only has the floors up to the one the map opens with; `prepare` makes the rest in small steps while nothing else happens, or `complete()` in `orbit.js` at once when another floor or style is picked before that. After that the slider and a floor change only change numbers for the graphics card. The scene is built again when a shutter moves or an entity of a piece of furniture turns on or off, and pieces that did not change are kept (`pieceOf`).
 - Without WebGL, and in 2D, the card's own drawing is used.
+
+## Lighting
+
+The map is lit by the sun as it stands at that moment, and by the lamps that are on ([ADR-0057](adr/0057-light-the-house-map-with-the-sun-and-the-lamps.md)). Only Solid and Transparent have it.
+
+- **Sun:** `sunAt` in `sun.js` calculates its height and direction from the date and the location in Home Assistant's own settings, so no coordinates are in the repository. The result is within 0.02 degrees of `sun.sun`. `lighting.front` on the card is the compass direction the front of the house faces.
+- **Opened house:** a floor is lit as if the roof and the floors above it are still there, so the sun only comes in through the windows. A closed shutter keeps it out.
+- **Clouds:** the cloud cover of the entity in `lighting.clouds` weakens the sun and makes the sky grayer. A chosen time always has a clear sky.
+- **Night:** a dim blue light keeps the map readable. The colours of the sky and the sun per height are the tables at the top of `light.js`.
+- **Lamps:** a lamp with an `entity` follows it. A lamp without one is on from sunset to midnight. To connect it to a new switch, give its line in `house.py` an `entity`. In daylight the lamps are drawn weaker. There can be 16 (`LAMP_LIMIT` in `house.js`).
+- **Shadows** are pictures of the distance to the sun or a lamp, and are only drawn again when something changed: for the sun when it moved a quarter of a degree, for both when a shutter moves. Two lamps are drawn per frame at most. A lamp's shadows are 384 pixels wide, 256 on a touch screen (`TILE`).
+- The lighting is part of the shaders with textures, so it fades in together with them.
+- The thin bright line on the wall of the toilet is real: the lamp next to the front door shines through the 12 cm opening of its window.
 
 ## Labels
 
@@ -65,6 +80,10 @@ These keys are ours; Easy Floorplan does not know them.
 | Where | Key | Meaning |
 | --- | --- | --- |
 | Card | `freeRotation: true` | Turns our renderer on for this card. Other Easy Floorplan cards are left alone |
+| Card | `lighting` | `front`: compass direction of the front of the house, `clouds`: weather entity with a `cloud_coverage`. Without it there is no lighting |
+| Floor | `lamps` | The light sources: `id`, `at` (`[x, y, height]`), `color`, `power`, `reach` in cm, `entity`, and `outside` for a lamp on an outer wall. Made with `lamp()` in `house.py` |
+| Furniture | `lamp` | `id` of the light source it belongs to: its parts with `glow` shine while that is on, otherwise its `lining`, otherwise the whole piece |
+| Model part | `glow` | `true`: this part of a lamp gives the light |
 | Floor | `base`, `storey`, `height`, `pitch` | Height above the ground floor, distance to the next floor, wall height, slope of the walls under the roof |
 | Floor | `whole`, `roof` | The view of the whole house, and its roof with tiles and solar panels |
 | Furniture | `outside` | `true`: a detail on an outer wall. It hangs on the nearest wall (`holderOf` in `house.js`) and is lowered or hidden with it; without an entity a tap goes through it to what is behind. `"always"`: a normal piece, such as the flat roof. Never in 2D, whatever the value |
@@ -189,7 +208,7 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 3. `npm run build` writes `www/house-map.js` and `build/config.json`.
 4. `npm run check` clicks through all floors and compares the result with `check.txt`. After an intended change: `npm run check -- --update`.
 5. After a change to the shaders or to what is drawn each frame, measure the speed: `npm run perf -- firefox 3` (or `chromium`; Firefox needs `npx playwright install firefox` once). It opens a browser window, loads the map three times while turning it, and prints the time to the first picture and to the textures, how long the page was blocked in between, and the milliseconds per frame for every floor and style. Compare with a run on the code before the change, on the same computer and with little else running: the numbers differ a lot between runs.
-6. Look at it: `npm run render -- shots.json "Solid"` writes `build/shots/<name>.png` for each entry of a list like `[{"name": "desk", "floor": "first-floor", "turn": 180, "tilt": 30, "zoom": 7, "target": [230, 940, 90]}]`. `target` is the point in the middle of the picture; the style can be left out.
+6. Look at it: `npm run render -- shots.json "Solid"` writes `build/shots/<name>.png` for each entry of a list like `[{"name": "desk", "floor": "first-floor", "turn": 180, "tilt": 30, "zoom": 7, "target": [230, 940, 90]}]`. `target` is the point in the middle of the picture; the style can be left out. With `"time": "2026-06-21T09:00"` it is drawn with the lighting of that moment, without it the lighting is off.
 
 ## Publishing
 
@@ -212,6 +231,7 @@ How it works, and what goes wrong otherwise:
 
 - `page.js` replaces the clock of the page. Every frame moves it by 1/60 second, so the video is smooth however long a frame takes.
 - The scale is set on the browser itself (`native` in `stage.mjs`). With the scale of Playwright the page falls back to normal size while it is captured: the text stays sharp, but the 3D picture is drawn small and enlarged. The recorder reports an error when the 3D picture is not drawn at full size.
+- The lighting is fixed at a summer morning (`travel` in `page.js`), or the video would depend on the time it is made.
 - ffmpeg converts the colours to bt709, or the video turns slightly green.
 - `icons.json` holds the drawings of the icons, which come from Home Assistant on the real dashboard. The recorder names any icon that is missing.
 

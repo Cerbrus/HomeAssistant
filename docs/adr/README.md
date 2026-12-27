@@ -62,6 +62,7 @@ One file per decision, numbered in the order the decisions were taken. A decisio
 | [0054](0054-house-map-in-3d-with-our-own-renderer.md) | 2026-12-26 | Show the house map in 3D with Easy Floorplan and our own renderer | Recorded |
 | [0055](0055-wait-for-firefox-shaders-behind-a-fence.md) | 2026-12-27 | Wait for the house map's shaders in Firefox behind a fence | Recorded |
 | [0056](0056-pick-the-floor-of-the-house-map-with-the-slider.md) | 2026-12-27 | Pick the floor of the house map with the slider | Recorded |
+| [0057](0057-light-the-house-map-with-the-sun-and-the-lamps.md) | 2026-12-27 | Light the house map with the sun and the lamps | Recorded |
 
 "Backfilled" ADRs were written on 2026-11-21 from the configuration and git history, and their rationale was confirmed by the owner afterwards; the date is when the decision took effect.
 

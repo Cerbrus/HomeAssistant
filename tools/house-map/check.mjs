@@ -200,6 +200,30 @@ note("view after moving the mouse 1 px sideways:", `${Math.round((await spot())[
 await page.mouse.up({ button: "middle" });
 await settled();
 
+const lamps = () => page.evaluate(() => {
+  const { lamps, levels, uniforms } = window.orbit.view.lighting;
+  return `lamps ${lamps.filter((_, i) => levels[i] === 1).map(({ id }) => id).join(" ") || "off"}, sun ${uniforms.sunTone.value.x ? "up" : "down"}`;
+});
+const chip = page.locator(".orbit-time .chip");
+await page.locator(".orbit-icon.home").click();
+await chip.click();
+for (const [name, day, minutes] of [["midsummer, 14:00", 172, 840], ["midwinter, 20:00", 355, 1200], ["midwinter, 03:00", 355, 180]]) {
+  await page.locator(".orbit-time .day").fill(`${day}`);
+  await page.locator(".orbit-time .minutes").fill(`${minutes}`);
+  await page.waitForTimeout(1500);
+  note(`light at ${name}:`, await chip.innerText(), "-", await lamps());
+}
+await page.locator(".orbit-light").click();
+await page.waitForTimeout(1500);
+note("lighting switched off:", await lamps(), "- time control", (await chip.isVisible()) ? "shown" : "hidden");
+await page.locator(".orbit-light").click();
+await page.locator(".orbit-icon.home").click();
+note("time after a reset:", await chip.innerText());
+await chip.click();
+await button("Outline");
+note("lighting switch in Outline:", (await page.locator(".orbit-light").isVisible()) ? "shown" : "hidden");
+await button("Transparent");
+
 await button("2D");
 note("3D in the 2D view:", await page.evaluate(() => (window.orbit.card.hasAttribute("orbit") ? "on" : "off")));
 note("styles in 2D:", await styles());

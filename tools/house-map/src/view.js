@@ -3,7 +3,8 @@ import {
   OrthographicCamera, Plane, Raycaster, RedFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from "three";
 import { RAMP } from "./house.js";
-import { BRICK_COURSE, DETAILS, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
+import { BRICK_COURSE, DETAILS, GLOW, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
+import { LIGHT_VERTEX, Lighting, lightFragment } from "./light.js";
 import { PIPE_BAY } from "./section.js";
 
 ColorManagement.enabled = false;
@@ -14,6 +15,7 @@ const SIDE_LIGHT = { bright: 0.85, dark: 0.63 };
 const TOP_LIGHT = 0.26;
 const CROP = 0.5;
 const CROP_MS = 350;
+const LIGHT_MS = 600;
 const DRESS_MS = 500;
 const IDLE_MS = 500;
 const COMPILE_POLL_MS = 50;
@@ -276,7 +278,7 @@ vec3 dressed(vec3 base) {
   float code = cloth.w + 0.002;
   int kind = int(code);
   float detail = floor(fract(code) * ${DETAILS}.0);
-  if (kind == 0) return base;
+  if (kind == 0 || kind >= ${GLOW}) return base;
   vec2 at = lying ? spot.xy : vec2(spot.x + spot.y, spot.z);
   vec2 pixel = max(lying ? pixels.xy : pixels.wz, vec2(1e-4));
   float near = clamp(1.3 - 1.4 * max(pixel.x, pixel.y), 0.0, 1.0);
@@ -324,7 +326,7 @@ void main() {
   if (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 const RIPPLE_FRAGMENT = `
-uniform sampler2D behind; uniform vec2 size; uniform float scale; uniform float dressing;
+uniform sampler2D behind; uniform vec2 size; uniform float scale; uniform float dressing; uniform vec3 sky;
 varying vec3 spot; varying vec2 part; varying float hammered; varying float frosted; varying float light;
 ${NOISE}vec2 strokes(vec2 at) {
   vec2 one = mat2(0.83, 0.56, -0.56, 0.83) * at;
@@ -350,7 +352,7 @@ vec4 milky(vec2 here) {
   }
   seen = mix(seen, spread, dressing);
 #endif
-  return vec4(mix(seen.rgb, vec3(0.9, 0.91, 0.9), 0.55) * light, 1.0);
+  return vec4(mix(seen.rgb, vec3(0.9, 0.91, 0.9) * sky, 0.55) * light, 1.0);
 }
 void main() {
   vec2 here = gl_FragCoord.xy / size;
@@ -376,7 +378,7 @@ void main() {
 #else
   seen = textureLod(behind, here, 0.0);
 #endif
-  vec4 mixed = mix(seen, vec4(${GLASS}, 1.0), 0.3);
+  vec4 mixed = mix(seen, vec4(${GLASS} * sky, 1.0), 0.3);
   gl_FragColor = vec4(clamp(mixed.rgb + shine * mixed.a, 0.0, 1.0), mixed.a);
 }`;
 
@@ -406,10 +408,15 @@ const layered = (material, look, crop = UNCUT, ramps) => Object.assign(material,
         .replace("void main() {", `${DRESSING}\nvoid main() {`)
         .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, dressed(diffuseColor.rgb), dressing);");
     }
+    const light = lightFragment(look.textured);
+    Object.assign(shader.uniforms, look.light);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("void main() {", `${light.declare}\nvoid main() {`)
+      .replace("#include <opaque_fragment>", `${light.write}#include <opaque_fragment>`);
     shader.uniforms.crop = crop;
     shader.vertexShader = shader.vertexShader
-      .replace("void main() {", "attribute float foot; attribute vec2 drift; uniform float crop;\nvoid main() {")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.xy -= drift * max(transformed.z - crop, 0.0);\ntransformed.z = min(transformed.z, crop);")
+      .replace("void main() {", `attribute float foot; attribute vec2 drift; uniform float crop; ${LIGHT_VERTEX.declare}\nvoid main() {`)
+      .replace("#include <begin_vertex>", `#include <begin_vertex>\n${LIGHT_VERTEX.write}\ntransformed.xy -= drift * max(transformed.z - crop, 0.0);\ntransformed.z = min(transformed.z, crop);`)
       .replace("gl_Position.z -= bias;", "gl_Position.z -= bias;\nif (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);");
     if (!ramps) return;
     Object.assign(shader.uniforms, ramps);
@@ -419,6 +426,7 @@ const layered = (material, look, crop = UNCUT, ramps) => Object.assign(material,
 float limit = crop;
 for (int i = 0; i < ${MOST_RAMPS}; i++) limit = min(limit, mix(low[i], crop, clamp(dot(plane[i], vec3(position.xy, 1.0)) / ${RAMP.toFixed(1)}, 0.0, 1.0)));
 transformed.z = min(transformed.z, limit);
+lid = limit;
 above = limit - foot;`);
     shader.fragmentShader = shader.fragmentShader.replace("void main() {", "varying float above;\nvoid main() {\nif (above <= 0.0) discard;");
   },
@@ -456,7 +464,8 @@ const compiled = async (gl) => {
 export class View {
   constructor(canvas, redraw) {
     this.redraw = redraw;
-    this.look = { textured: false, dressing: { value: 0 }, gaze: { value: new Vector3() } };
+    this.lighting = new Lighting();
+    this.look = { textured: false, dressing: { value: 0 }, gaze: { value: new Vector3() }, light: this.lighting.uniforms };
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.outputColorSpace = LinearSRGBColorSpace;
     this.camera = new OrthographicCamera();
@@ -493,7 +502,7 @@ export class View {
   }
 
   ripple(crop, look = this.look) {
-    const material = new ShaderMaterial({ vertexShader: RIPPLE_VERTEX, fragmentShader: RIPPLE_FRAGMENT, vertexColors: true, transparent: true, blending: NoBlending, uniforms: { crop, behind: this.behind, size: this.canvasSize, scale: this.pixels, dressing: look.dressing, noise: NOISE_MAP } });
+    const material = new ShaderMaterial({ vertexShader: RIPPLE_VERTEX, fragmentShader: RIPPLE_FRAGMENT, vertexColors: true, transparent: true, blending: NoBlending, uniforms: { crop, behind: this.behind, size: this.canvasSize, scale: this.pixels, dressing: look.dressing, sky: look.light.sky, noise: NOISE_MAP } });
     return Object.assign(material, {
       onBeforeCompile(shader) {
         if (look.textured) shader.fragmentShader = `#define RIPPLED\n${shader.fragmentShader}`;
@@ -684,7 +693,7 @@ export class View {
     return mesh;
   }
 
-  load({ sketch, starts, frames, walls, veils, radius, tall }) {
+  load({ sketch, starts, frames, walls, veils, radius, tall, box, lamps, shape, partial }) {
     this.unwritten = [];
     for (const { userData } of this.wavies ?? []) this.renderer.getContext().deleteQuery(userData.query ?? null);
     this.renderer.getContext().deleteSync(this.asked?.fence ?? null);
@@ -725,6 +734,15 @@ export class View {
       return { ...wall, level, crop, low: ramps?.low, materials, parts, meshes: [...parts.map(([mesh]) => mesh), ...(mask ? [mask] : [])], shown: 1, faded: [materials.faded, materials.clear], body, mask, whole: materials.whole };
     });
     this.wavies = [this.wavy, ...this.frames.map(([, rippled]) => rippled), ...this.walls.flatMap(({ parts }) => parts.filter(([, part]) => part === "rippled").map(([mesh]) => mesh))];
+    this.partial = partial;
+    this.lighting.load({
+      lamps, box, tall, shape,
+      casters: [
+        ...starts.map((from, storey) => ({ geometry: this.opaque.geometry, storey, from, to: starts[storey + 1] })),
+        ...this.walls.map(({ body: { geometry }, storey }) => ({ geometry, storey })),
+        ...this.veils.filter(({ seeThrough }) => !seeThrough).map(({ body: { geometry }, storey }) => ({ geometry, storey })),
+      ],
+    });
     this.settled = false;
     this.begun = false;
     this.shell.clear().add(...this.walls.flatMap(({ meshes }) => meshes));
@@ -812,7 +830,7 @@ export class View {
     this.clear.geometry.setDrawRange(0, at);
   }
 
-  draw({ style, paper, ink }) {
+  draw({ style, paper, ink, light }) {
     const { renderer } = this;
     if (renderer.getContext().isContextLost()) return false;
     const lineArt = style === "line-art";
@@ -848,6 +866,7 @@ export class View {
     this.stepped = now;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dressing = this.dress(flat || still ? 1 : passed / DRESS_MS);
+    const lighting = this.lighting.update(renderer, flat ? undefined : light, { whole: this.look.textured && !this.partial, step: flat || still || !this.begun ? 1 : passed / LIGHT_MS, cut: UNCUT.value });
     const fading = this.unveil(Boolean(flat), this.begun && !still ? share : 1);
     const cutting = this.cutaway(solid && this.settled && !still ? share : undefined);
     this.begun = true;
@@ -880,7 +899,7 @@ export class View {
       this.watch();
     }
     this.preparing ??= this.prepare();
-    return fading || cutting || dressing;
+    return fading || cutting || dressing || lighting;
   }
 
   project(at) {

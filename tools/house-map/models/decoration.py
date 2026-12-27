@@ -245,6 +245,7 @@ def track_light():
                 "position": [8.2 - lean[0], y - 2.8 - lean[1], 1],
                 "lean": list(lean),
                 "color": white,
+                "glow": True,
             },
         ]
     return model(22, 68, 16, parts)

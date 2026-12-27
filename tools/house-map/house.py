@@ -15,7 +15,7 @@ ROOM_NAME = 15
 
 class Floor:
     def __init__(self, prefix):
-        self.prefix, self.walls, self.openings, self.areas, self.furniture, self.items = prefix, [], [], [], [], []
+        self.prefix, self.walls, self.openings, self.areas, self.furniture, self.items, self.lamps = prefix, [], [], [], [], [], []
 
     def name(self, kind):
         return f"{self.prefix}-{kind}{len(getattr(self, {'w': 'walls', 'o': 'openings', 'a': 'areas', 'f': 'furniture'}[kind]))}"
@@ -62,6 +62,9 @@ class Floor:
 
     def raw(self, kind, x, y, w, h, low, tall, color="#9e9e9e", **more):
         self.furniture.append({"id": more.pop("id", self.name("f")), "type": kind, "x": x, "y": y, "w": round(w, 2), "h": round(h, 2), "height3d": tall, "color": color, "elevation": {"from": low}, **more})
+
+    def lamp(self, id, x, y, z, power=1.5, reach=560, color="#ffdfb0", **more):
+        self.lamps.append({"id": id, "at": [x, y, z], "color": color, "power": power, "reach": reach, **more})
 
     def lego(self, *sets, x=0, y=0, low=0):
         for name, dx, dy, lift, angle in sets:
@@ -136,8 +139,8 @@ f.put("block", 31, 22, 258, 50, 66, 3, W)
 f.put("block", 268, 71, 270, 73, 0, 0.1, W)
 f.furniture.pop()
 f.put("ics-2000", 332.4, 94.65, 345, 107.35, 12, 3.46, "#1d1e20", id="ics-2000", angle=90)
-f.put("round", 145, 189, 185, 229, 243, 7, "#2b2d31", entity="light.lamp", activeColor="#ffd54f")
-f.put("round", 148, 192, 182, 226, 242, 2, "#f1efe6", entity="light.lamp", activeColor="#ffe9a8")
+f.put("round", 145, 189, 185, 229, 243, 7, "#2b2d31", entity="light.lamp", activeColor="#ffd54f", lamp="bedroom")
+f.put("round", 148, 192, 182, 226, 242, 2, "#f1efe6", entity="light.lamp", activeColor="#ffe9a8", lamp="bedroom")
 
 f.put("bookcase", 359, 58, 394, 278, 0, 202, W, angle=270)
 f.put("block", 569, 80, 627, 180, 0, 201, W)
@@ -145,8 +148,8 @@ for y in (80, 130): f.put("block", 567, y + .4, 569, y + 49.6, 4, 196, "#23262b"
 for y in (80, 130): f.put("wardrobe-knobs", 565, y, 567, y + 50, 14, 122, W, angle=90)
 f.put("radiator-wide", 396, 34, 618, 44, 12, 45, WHITE, **HEAT)
 f.put("block", 398, 22, 625, 50, 66, 3, W)
-f.put("round", 473, 205, 513, 245, 243, 7, "#2b2d31")
-f.put("round", 476, 208, 510, 242, 242, 2, "#f1efe6")
+f.put("round", 473, 205, 513, 245, 243, 7, "#2b2d31", lamp="den")
+f.put("round", 476, 208, 510, 242, 242, 2, "#f1efe6", lamp="den")
 f.shelve(515, 299, 593, 344, 217, 3, W)
 f.shelve(515, 302, 593, 344, 166, 3, W)
 f.shelve(515, 320, 593, 322, 156, 2, "#8b8f94")
@@ -193,8 +196,8 @@ f.put("block", 222.4, 637, 224.4, 646, 75.2, 1.4, "#b3282d")
 f.put("sewing-machine", 91, 609, 143, 629, 74, 31, angle=180)
 f.put("radiator-wide", 36, 643, 294, 653, 12, 45, WHITE, angle=180, **HEAT)
 f.put("block", 30, 637, 317, 665, 66, 3, W)
-f.put("round", 160, 485, 200, 525, 243, 7, "#2b2d31", entity="switch.lights_office", activeColor="#ffd54f")
-f.put("round", 163, 488, 197, 522, 242, 2, "#f1efe6", entity="switch.lights_office", activeColor="#ffe9a8")
+f.put("round", 160, 485, 200, 525, 243, 7, "#2b2d31", entity="switch.lights_office", activeColor="#ffd54f", lamp="office")
+f.put("round", 163, 488, 197, 522, 242, 2, "#f1efe6", entity="switch.lights_office", activeColor="#ffe9a8", lamp="office")
 
 f.put("glassbox", 429, 529, 430, 597, 2.5, 200.5, "#9fb4c0")
 f.put("block", 425, 529, 434, 597, 0, 2.5, "#1b1c1e", texture="concrete", id="shower-ridge")
@@ -242,7 +245,7 @@ a.put("loft-ladder", 428, 350, 492, 467, 1.5, 20, OAK)
 a.put("access-point", 463.5, 599.5, 480.5, 616.5, 0, 3.4, "#f3f4f5")
 a.put("desk-switch", 438, 617, 454, 627, 0, 2.6, "#1c1e21", angle=180)
 a.put("inverter", 401, 437, 419.5, 470, 62, 57, "#f3f4f5", angle=270, entity=SOLAR)
-for x in (210, 511): a.put("light-tube", x - 30, 341.5, x + 30, 345.5, 226, 4, "#fbfdff")
+for x in (210, 511): a.put("light-tube", x - 30, 341.5, x + 30, 345.5, 226, 4, "#fbfdff", lamp=f"attic-{x}")
 a.item("access-point-attic", "binary_sensor.access_point_attic", "binary_sensor", "mdi:access-point", "Access point attic", 472, 608, 36, 20, states=PING, **INFO)
 a.item("switch-attic", "binary_sensor.switch_attic", "binary_sensor", "mdi:switch", "Switch attic", 446, 622, 4, 20, states=PING, **INFO)
 
@@ -284,8 +287,8 @@ for x in (386.5, 490.5): g.raw("block", x, 9.5, 5, 5, 0, 214, white, **OUT)
 g.raw("block", 322.5, 178, 13, 152, 216, 22, white, **OUT)
 g.raw("block", 324.5, 178, 1.5, 142, 194, 22, "#dfe2e4", **OUT)
 for y in (104.5, 251.5): g.raw("block", 326.5, y, 5, 5, 64, 152, white, **OUT)
-g.raw("wall-lantern", 542, 1000.5, 16, 11, 157, 33, "#dfe3e4", id="lantern-front", entity="switch.front_door_light", **TOGGLE, **OUT)
-g.raw("wall-lantern", 343, 6.5, 16, 11, 166, 33, "#dfe3e4", id="lantern-back", angle=180, **OUT)
+g.raw("wall-lantern", 542, 1000.5, 16, 11, 157, 33, "#dfe3e4", id="lantern-front", lamp="front-door", entity="switch.front_door_light", **TOGGLE, **OUT)
+g.raw("wall-lantern", 343, 6.5, 16, 11, 166, 33, "#dfe3e4", id="lantern-back", lamp="back-door", angle=180, **OUT)
 
 g.lego(("horse", -11, 6, 163, 100), ("defender-technic", 6, 0, 163, 75), x=319.5, y=379.5)
 g.lego(("bmw", 0, 0, 0, 62), ("train", -10, 14, 0, 40), ("mini-defender", -3, 17, 0, 70), x=319.5, y=379.5, low=119.8)
@@ -365,7 +368,7 @@ for row in range(2):
 
 HERE = Path(__file__).resolve().parent
 card = json.loads((HERE / 'ground-floor.json').read_text(encoding='utf-8'))
-KEYS = ('walls', 'openings', 'areas', 'furniture', 'items', 'texts')
+KEYS = ('walls', 'openings', 'areas', 'furniture', 'items', 'texts', 'lamps')
 ground = {k: card.pop(k, []) for k in KEYS}
 for piece in ground['furniture']:
     if piece.get('entity') == 'climate.heating_zone': piece['tap_action'] = {'action': 'more-info'}
@@ -429,6 +432,25 @@ house_items = [
     {**item, 'id': 'house-' + item['id'], 'facing': FACING[item['id']]}
     for item in ground['items'] if item['id'] in FACING
 ]
+ON_THE_WALL = {"power": 2.6, "reach": 420, "outside": True}
+g.lamp("dining", 125, 487.5, 208, 1.7)
+g.lamp("sofa", 58, 595, 141, 1.5, 450)
+g.lamp("television", 374, 867, 141, 1.5, 450)
+g.lamp("kitchen", 494, 495, 228)
+g.lamp("utility-room", 494, 143, 228)
+g.lamp("counter", 622, 557, 204, 1, 400)
+g.lamp("front-door", 542, 1021, 168, entity="switch.front_door_light", **ON_THE_WALL)
+g.lamp("back-door", 343, -14, 185, **ON_THE_WALL)
+f.lamp("bedroom", X(165), Y(209), 238, entity="light.lamp")
+f.lamp("den", 505.3, 537.8, 238)
+f.lamp("office", X(180), Y(505), 238, entity="switch.lights_office")
+f.lamp("desk", 278.7, 932.8, 124, 1, 240)
+for x in (210, 511): a.lamp(f"attic-{x}", X(x), Y(343.5), 222, color="#f3f6ff")
+ground['lamps'] = g.lamps
+for piece in ground['furniture']:
+    lamp = {"dining-lamp": "dining", "f38": "sofa", "f41": "television", "light-kitchen": "kitchen", "light-utility-room": "utility-room"}.get(piece['id'])
+    if lamp: piece['lamp'] = lamp
+card['lighting'] = {"front": 105, "clouds": "weather.forecast_home"}
 layer = lambda floor: {k: getattr(floor, k, []) for k in KEYS}
 first = layer(f); first['furniture'] = first['furniture'] + u.furniture
 card['floors'] = [

@@ -1,5 +1,6 @@
-import { activity, buildHouse, inside, middleOf, prepare, span, storeysOf, wholeOf } from "./house.js";
+import { activity, buildHouse, inside, middleOf, prepare, running, span, storeysOf, wholeOf } from "./house.js";
 import { View } from "./view.js";
+import { sunAt } from "./sun.js";
 import { CUBE_STYLE, ViewCube, towards } from "./cube.js";
 
 const TAG = "easy-floorplan-card";
@@ -41,6 +42,8 @@ const STYLE = `
   :host([fill-page]) .view-controls { top: 0; bottom: auto; }
   :host([fill-page]) .zoom-out { top: calc(64px - var(--stage-top, 0px)); }
   :host([fill-page]) .orbit-tools { top: 64px; }
+  .orbit-tools .orbit-time { bottom: 0; }
+  .orbit-time .panel { width: 210px; }
   :host([fill-page]:not([orbit])) .stage { padding: 64px 8px; }
 }
 @container fp-card (max-width: 449px) { .orbit-style small { display: none; } }
@@ -69,7 +72,7 @@ const STYLE = `
 @media (prefers-reduced-motion: reduce) { .orbit-busy { animation: none; } }
 .orbit-tools { position: absolute; z-index: 2; inset: 8px; display: none; pointer-events: none; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 14px; color: var(--primary-text-color); --halo: 0 0 3px var(--card-background-color, #fff), 0 0 3px var(--card-background-color, #fff), 0 0 5px var(--card-background-color, #fff); }
 :host([fill-page]) .orbit-tools { display: flex; }
-:host(:not([orbit])) .orbit-tools :is(.orbit-slice, .orbit-walls, .view-cube) { display: none; }
+:host(:not([orbit])) .orbit-tools :is(.orbit-slice, .orbit-switch, .orbit-time, .view-cube) { display: none; }
 .orbit-tools button { pointer-events: auto; cursor: pointer; touch-action: manipulation; color: inherit; }
 .orbit-steps { display: flex; flex-direction: column; gap: 4px; }
 .orbit-icon { width: var(--step); height: var(--step); display: grid; place-items: center; padding: 0; border: 1px solid var(--divider-color, #ccc); border-radius: 8px; background: var(--card-background-color, #fff); --mdc-icon-size: 20px; }
@@ -78,13 +81,24 @@ const STYLE = `
 :host([orbit]) .orbit-icon.bare { bottom: calc(2 * var(--step) + 8px); right: calc(var(--step) / 2 + 35px); }
 :host([orbit]) .orbit-icon.bare.left { right: calc(var(--step) / 2 + 109px); }
 .orbit-tools button:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 1px; }
-.orbit-walls { height: 20px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; font: 500 var(--name) sans-serif; text-shadow: var(--halo); }
-.orbit-walls i { position: relative; width: 34px; height: 20px; border-radius: 10px; background: var(--disabled-text-color, #777); transition: background 0.15s; }
-.orbit-walls i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: translate 0.15s; }
-.orbit-walls[aria-checked="true"] i { background: color-mix(in srgb, var(--primary-color, #03a9f4) 80%, #000); }
-.orbit-walls[aria-checked="true"] i::after { translate: 14px; }
-.orbit-walls:disabled { opacity: 0.4; cursor: default; }
-.orbit-tools:not([solid]) .orbit-walls { display: none; }
+.orbit-switch { height: 20px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; font: 500 var(--name) sans-serif; text-shadow: var(--halo); }
+.orbit-switch i { position: relative; width: 34px; height: 20px; border-radius: 10px; background: var(--disabled-text-color, #777); transition: background 0.15s; }
+.orbit-switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: translate 0.15s; }
+.orbit-switch[aria-checked="true"] i { background: color-mix(in srgb, var(--primary-color, #03a9f4) 80%, #000); }
+.orbit-switch[aria-checked="true"] i::after { translate: 14px; }
+.orbit-switch:disabled { opacity: 0.4; cursor: default; }
+.orbit-tools:not([solid]) .orbit-walls, .orbit-tools:not([shaded]) :is(.orbit-light, .orbit-time), .orbit-tools:not([bright]) .orbit-time { display: none; }
+.orbit-time { position: absolute; left: 0; bottom: 58px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font: 500 var(--name) sans-serif; }
+.orbit-time :is(.chip, .panel) { border: 1px solid var(--divider-color, #ccc); border-radius: 8px; background: var(--card-background-color, #fff); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.orbit-time .chip { height: var(--step); display: flex; align-items: center; gap: 6px; padding: 0 12px 0 8px; font: inherit; --mdc-icon-size: 20px; }
+.orbit-time .chip[aria-expanded="true"] { border-color: var(--primary-color, #03a9f4); }
+.orbit-time .panel { width: 250px; box-sizing: border-box; padding: 10px 12px; display: grid; gap: 8px; pointer-events: auto; cursor: default; }
+.orbit-time .panel[hidden] { display: none; }
+.orbit-time label { display: grid; grid-template-columns: 1fr auto; gap: 2px; }
+.orbit-time output { font-weight: 700; }
+.orbit-time input { grid-column: 1 / -1; width: 100%; height: 24px; margin: 0; accent-color: var(--primary-color, #03a9f4); cursor: pointer; }
+.orbit-time .now { justify-self: end; min-height: 28px; padding: 0 4px; border: 0; background: none; font: inherit; color: var(--primary-color, #03a9f4); }
+.orbit-time .now:disabled { opacity: 0.4; cursor: default; }
 .orbit-slice { position: relative; flex: 0 1 364px; min-height: 0; width: var(--step); pointer-events: auto; cursor: ns-resize; touch-action: none; }
 .orbit-slice .scale { position: absolute; inset: 12px 0; }
 .orbit-slice :is(.rail, .kept) { position: absolute; left: calc(50% - 3px); bottom: 0; width: 6px; border-radius: 3px; }
@@ -104,9 +118,23 @@ const SLICE_ROOM = 46;
 const ICON = (name, icon, label) => `<button type="button" class="orbit-icon ${name}" aria-label="${label}" title="${label}"><ha-icon icon="mdi:${icon}"></ha-icon></button>`;
 const TOOLS = `
 <div class="orbit-slice"><div class="scale"><i class="rail"></i><i class="kept"></i><span class="marks"></span><i class="knob" role="slider" tabindex="0" aria-label="Hide the top of the house" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="99"></i></div></div>
-<button type="button" class="orbit-walls" role="switch">Lower walls<i></i></button>
+<button type="button" class="orbit-switch orbit-walls" role="switch">Lower walls<i></i></button>
+<button type="button" class="orbit-switch orbit-light" role="switch">Lighting<i></i></button>
 <div class="orbit-steps">${ICON("in", "plus", "Zoom in")}${ICON("out", "minus", "Zoom out")}${ICON("home", "home-outline", "Reset view")}</div>
-${ICON("bare left", "restore", "Rotate left")}${ICON("bare right", "reload", "Rotate right")}`;
+${ICON("bare left", "restore", "Rotate left")}${ICON("bare right", "reload", "Rotate right")}
+<div class="orbit-time">
+<div class="panel" hidden>
+<label>Time<output class="hour"></output><input class="minutes" type="range" min="0" max="1435" step="5"></label>
+<label>Day<output class="date"></output><input class="day" type="range" min="1" max="365"></label>
+<button type="button" class="now">Back to now</button>
+</div>
+<button type="button" class="chip" aria-expanded="false" title="Light at another time"><ha-icon></ha-icon><span></span></button>
+</div>`;
+const TICK_MS = 60000;
+const HOUR = { hour: "2-digit", minute: "2-digit" };
+const DATE = { day: "numeric", month: "short" };
+const written = (moment, parts) => moment.toLocaleString("en-GB", parts);
+const dayOf = (moment) => Math.round((new Date(moment.getFullYear(), moment.getMonth(), moment.getDate()) - new Date(moment.getFullYear(), 0, 1)) / 86400000) + 1;
 const ATTIC_CUT = 64;
 const STOREY_CUT = 24;
 
@@ -160,6 +188,13 @@ class Orbit {
     press(".left", () => card._rotation.turn(-90));
     press(".right", () => card._rotation.turn(90));
     press(".orbit-walls", () => this.lowerWalls(!this.lower));
+    press(".orbit-light", () => this.lightUp(!this.bright));
+    press(".now", () => this.travel());
+    press(".chip", () => {
+      this.time.panel.hidden = !this.time.panel.hidden;
+      this.time.chip.setAttribute("aria-expanded", !this.time.panel.hidden);
+      this.showTime();
+    });
     this.tools.append(this.cube.el);
     this.slicer = this.tools.querySelector(".orbit-slice");
     this.knob = this.slicer.querySelector(".knob");
@@ -180,7 +215,10 @@ class Orbit {
       ev.preventDefault();
       this.slideTo(this.hidden + step, 0);
     });
+    this.time = Object.fromEntries(["panel", "chip", "hour", "date", "minutes", "day", "now"].map((name) => [name, this.tools.querySelector(`.orbit-time .${name}`)]));
+    for (const input of [this.time.minutes, this.time.day]) input.addEventListener("input", () => this.travel(new Date(new Date().getFullYear(), 0, input === this.time.day ? input.value : dayOf(this.moment), 0, this.time.minutes.value)));
     this.lowerWalls(localStorage.getItem(this.wallsKey) !== "off");
+    this.lightUp(localStorage.getItem(this.lightKey) !== "off");
     this.busy = Object.assign(document.createElement("div"), { className: "orbit-busy", role: "status", ariaLabel: "Loading the textures" });
     this.busy.toggleAttribute("done", true);
     this.keys = Object.assign(document.createElement("div"), { className: "orbit-keys" });
@@ -219,6 +257,7 @@ class Orbit {
       original.call(card);
       this.choose(START_STYLE);
       this.lowerWalls(true);
+      this.travel();
       this.slideTo(this.stopOf(this.floor));
       this.room = undefined;
       this.before = undefined;
@@ -267,6 +306,50 @@ class Orbit {
     this.walls.setAttribute("aria-checked", lower);
     localStorage.setItem(this.wallsKey, lower ? "on" : "off");
     if (this.scene) this.schedule();
+  }
+
+  get lightKey() {
+    return `house-map-light:${location.pathname}`;
+  }
+
+  lightUp(bright) {
+    this.bright = bright;
+    this.tools.querySelector(".orbit-light").setAttribute("aria-checked", bright);
+    this.tools.toggleAttribute("bright", bright);
+    localStorage.setItem(this.lightKey, bright ? "on" : "off");
+    if (this.scene) this.schedule();
+  }
+
+  get moment() {
+    return this.preview ?? new Date();
+  }
+
+  travel(moment) {
+    this.preview = moment;
+    this.schedule();
+  }
+
+  showTime(sun) {
+    const { moment, preview, time } = this;
+    const [hour, date] = [HOUR, DATE].map((parts) => written(moment, parts));
+    time.chip.querySelector("span").textContent = preview ? `${date}, ${hour}` : "Now";
+    if (sun) time.chip.querySelector("ha-icon").icon = `mdi:${sun.elevation > 0 ? "white-balance-sunny" : "weather-night"}`;
+    if (time.panel.hidden) return;
+    time.now.disabled = !preview;
+    Object.assign(time.hour, { textContent: hour });
+    Object.assign(time.date, { textContent: date });
+    time.minutes.value = moment.getHours() * 60 + moment.getMinutes();
+    time.day.value = dayOf(moment);
+  }
+
+  get light() {
+    const { bright, moment, preview, card: { hass }, config: { lighting }, scene: { lamps } } = this;
+    const { latitude, longitude } = hass?.config ?? {};
+    if (!bright || !lighting || !Number.isFinite(latitude)) return undefined;
+    const sun = sunAt(moment, latitude, longitude);
+    const evening = sun.elevation < 0 && moment.getHours() >= 12;
+    const lit = new Set(lamps.keys().filter((i) => (lamps[i].entity ? running(hass.states[lamps[i].entity]) : evening)));
+    return { sun, lit, front: lighting.front, clouds: preview ? 0 : (hass.states[lighting.clouds]?.attributes.cloud_coverage ?? 0) / 100 };
   }
 
   get style() {
@@ -364,6 +447,7 @@ class Orbit {
     const stage = zoom?.closest(".stage");
     if (stage && this.tools.parentNode !== stage) stage.append(this.tools);
     this.tools.toggleAttribute("solid", this.style === "solid");
+    this.tools.toggleAttribute("shaded", ["solid", "normal"].includes(this.style));
     const floor = card._activeFloor(card._config);
     if (!on && floor.whole) {
       this.resting = storeysOf(card._config).at(-1).id;
@@ -387,6 +471,7 @@ class Orbit {
     const key = JSON.stringify([...new Set(watched)].map((id) => [id, activity(states[id]), states[id]?.attributes.current_position]));
     if (key !== this.key || card._config !== this.config) {
       const changed = card._config !== this.config;
+      if (changed) this.revision = (this.revision ?? 0) + 1;
       this.key = key;
       this.config = card._config;
       if (changed) {
@@ -416,7 +501,9 @@ class Orbit {
   }
 
   build() {
-    this.scene = buildHouse(this.config, this.card.hass?.states ?? {}, this.unfinished);
+    const states = this.card.hass?.states ?? {};
+    const shutters = this.config.floors.flatMap(({ openings = [] }) => openings).map(({ shutterEntity }) => [states[shutterEntity]?.state, states[shutterEntity]?.attributes.current_position]);
+    this.scene = { ...buildHouse(this.config, states, this.unfinished), partial: this.unfinished !== undefined, shape: JSON.stringify([this.revision, shutters, this.unfinished === undefined]) };
     this.view.load(this.scene);
   }
 
@@ -699,7 +786,11 @@ class Orbit {
     this.aim();
     view.stand({ cut: this.cut, storey: storeysOf(this.config).indexOf(this.standing(this.hidden)), lower: this.lower });
     this.cube.draw(this.axes());
-    if (view.draw({ style, paper, ink })) this.schedule();
+    const { light } = this;
+    if (light) this.showTime(light.sun);
+    if (view.draw({ style, paper, ink, light })) this.schedule();
+    clearTimeout(this.ticking);
+    if (light && !this.preview) this.ticking = setTimeout(() => this.card.isConnected && this.schedule(), TICK_MS);
     this.busy.toggleAttribute("done", !view.stalling);
     this.declutter();
     for (const anchor of [...this.anchors, ...this.stops]) {

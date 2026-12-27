@@ -14,6 +14,7 @@ state("sensor.dsmr_reading_electricity_currently_delivered", "0.234", { unit_of_
 state("alarm_control_panel.homebase", "Armed home");
 state("sensor.boiler_supply_temperature", "35.0", { unit_of_measurement: "°C" });
 state("sensor.solis_inverter_1002020226290079_solis_ac_output_total_power", "1240", { unit_of_measurement: "W" });
+state("weather.forecast_home", "sunny", { cloud_coverage: 0 });
 for (const side of ["front", "back"]) state(`cover.shutter_${side}`, "open", { current_position: 80 });
 
 const FIREFOX_PREFS = { "widget.windows.window_occlusion_tracking.enabled": false, "privacy.reduceTimerPrecision": false };
@@ -41,7 +42,7 @@ export async function open(width, height, card = (source) => source, { engine = 
     const card = document.querySelector("easy-floorplan-card");
     card.setConfig(freeze(config));
     card.hass = {
-      states, entities: {}, config: {},
+      states, entities: {}, config: { latitude: 52.1, longitude: 5.1 },
       formatEntityAttributeValue: ({ attributes }, name) => `${attributes[name]}${{ temperature: " °C", current_temperature: " °C", current_position: "%" }[name] ?? ""}`,
       formatEntityState: ({ state, attributes }) => [state, attributes.unit_of_measurement].filter(Boolean).join(" "),
       callService: async (domain, service, data, target) => { window.calls.push(`call ${domain}.${service} ${JSON.stringify({ ...data, ...target })}`); },
