@@ -6703,19 +6703,19 @@ config:
           outside: always
         - id: first-lego-tank
           type: lego-tank
-          x: 46.1
+          x: 47.7
           y: 839.3
-          w: 26
-          h: 9
-          height3d: 9.6
+          w: 41
+          h: 15
+          height3d: 14
           color: '#9e9e9e'
           elevation:
             from: 197
-          angle: 270
+          angle: 90
           outside: always
         - id: first-lego-brickheadz
           type: lego-brickheadz
-          x: 58.1
+          x: 60.5
           y: 839.3
           w: 46
           h: 11
