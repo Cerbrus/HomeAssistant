@@ -44,15 +44,33 @@ def spire(x, y, z, size, height, color):
     return box(x, y, z, size, size, height, color, taper=0.05)
 
 
-def car(size, body, color, cabin, roof, wheels, tyre=BLACK, rim=None, more=(), tread=None, share=0.55):
+def car(size, body, color, cabin, roof, wheels, rim=None, more=()):
     length, width, height = size
     parts = [side(body, 0.3, width - 0.3, color), side(cabin, 0.8, width - 0.8, GLASS), *roof]
     for x, r in wheels:
-        tyres = ((0, tread), (width - tread, width)) if tread else ((0, width),)
-        parts += [wheel(x, r, near, far, tyre) for near, far in tyres] + (
-            [hub(x, r, 0, width, rim, share)] if rim else []
-        )
+        parts += [wheel(x, r, 0, width, BLACK)] + ([hub(x, r, 0, width, rim)] if rim else [])
     return model(length, width, height, [*parts, *more])
+
+
+def ford():
+    width, brass = 13, "#c08d2c"
+    guard = "3,80 47,79 66,68 76,56 158,56 196,79 239,80 238,73 205,73 170,40 74,40 70,52 58,66 44,73 3,72"
+    canopy = "70,172 118,171 139,169 151,159 141,152 122,164 107,162 99,151 96,125 89,100 75,97"
+    parts = [
+        *(wheel(x, 3.2, near, near + 1.4, WHITE) for x in (3.2, 21.6) for near in (0, width - 1.4)),
+        *(hub(x, 3.2, near, near + 1.4, BLACK, 0.76) for x in (3.2, 21.6) for near in (0, width - 1.4)),
+        *(side(guard, near, near + 2.4, BLACK) for near in (-0.2, width - 2.2)),
+        side("20,68 38,81 82,92 82,101 92,98 165,98 209,100 209,62 90,48 30,52", 2.2, 10.8, BLACK),
+        side(canopy, 1.8, 11.2, "#26272b"),
+        {**side("139,155 143,155 153,134 167,98 161,98 148,131", 2.2, 10.8, "#aebcc8"), "alpha": 0.45},
+        *(box(11.9, y, 9.8, 0.4, 0.4, 6.6, BLACK) for y in (2.2, 10.4)),
+        box(9.4, 3, 9.8, 1.4, 7, 2, DARK),
+        box(12.6, 7.4, 9.8, 0.6, 2, 1.8, "#8a4a20"),
+        box(15, 2.6, 9.8, 1.5, 7.8, 0.9, "#5a2618"),
+        box(20.9, 3.4, 7.6, 1, 6.2, 2.8, brass),
+        *(box(21.9, y, 7.9, 1, 1.4, 1.4, brass) for y in (2.8, 8.8)),
+    ]
+    return model(25, width, 17.2, parts)
 
 
 def cars():
@@ -146,30 +164,7 @@ def cars():
             ((6.5, 2.7), (25, 2.7)),
             rim=SILVER,
         ),
-        "ford-t": car(
-            (25, 13, 16),
-            "5,45 235,42 235,85 165,88 160,70 120,62 95,92 60,92 50,75 5,70",
-            BLACK,
-            "160,85 168,85 152,130 146,130",
-            [side("58,90 72,90 72,130 150,125 162,134 120,152 66,148", 1, 12, DARK)],
-            ((4.5, 3.8), (20.5, 3.8)),
-            tyre=WHITE,
-            rim=BLACK,
-            more=[
-                box(23.4, 3, 4.6, 0.8, 7, 4.4, "#c08d2c"),
-                *(
-                    side(
-                        f"{x - 48},58 {x - 34},86 {x + 34},86 {x + 58},48 {x + 48},48 {x + 28},79 {x - 28},79 {x - 40},55",
-                        *span,
-                        BLACK,
-                    )
-                    for x in (45, 205)
-                    for span in ((-0.3, 2.2), (10.8, 13.3))
-                ),
-            ],
-            tread=1.5,
-            share=0.76,
-        ),
+        "ford-t": ford(),
     }
 
 
