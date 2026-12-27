@@ -49,6 +49,7 @@ const STYLE = `
 .orbit-keys button:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); }`;
 
 const START_STYLE = "solid";
+const ROOM_NAME_HEIGHT = 200;
 const EXTRA_STYLES = { solid: ["Solid", ""], wireframe: ["Wire", "frame"] };
 const rename = (button, name) => {
   if (button.textContent !== name) button.textContent = name;
@@ -382,7 +383,9 @@ class Orbit {
     const areas = [...(this.floor.areas ?? [])];
     const areaOf = (el) => {
       const at = areas.findIndex((a) => a.name === el.textContent.trim());
-      return at < 0 ? undefined : [...middle(areas.splice(at, 1)[0].points), 0];
+      if (at < 0) return undefined;
+      const [{ points, nameHeight = ROOM_NAME_HEIGHT }] = areas.splice(at, 1);
+      return [...middle(points), nameHeight];
     };
     const from = (value, size, offset) => (value.endsWith("%") ? (parseFloat(value) / 100) * size : offset());
     this.anchors = [
