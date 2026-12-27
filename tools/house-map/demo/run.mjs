@@ -8,8 +8,10 @@ const AT_ONCE = 5;
 const COLUMNS = 4;
 const folder = fileURLToPath(new URL("../build/demo/", import.meta.url));
 const full = process.argv.includes("full");
+const small = process.argv.includes("small");
+const python = (script) => spawnSync("python", [fileURLToPath(new URL(script, import.meta.url)), folder], { stdio: "inherit" }).status;
 const picked = process.argv.slice(2).filter((name) => /^\d/.test(name));
-const chosen = scenes.filter(({ name }) => !picked.length || picked.some((start) => name.startsWith(start)));
+const chosen = small ? [] : scenes.filter(({ name }) => !picked.length || picked.some((start) => name.startsWith(start)));
 
 mkdirSync(folder, { recursive: true });
 const kind = full ? ".mp4" : ".jpg";
@@ -24,4 +26,5 @@ await Promise.all(Array.from({ length: AT_ONCE }, async () => {
     if (!full) spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", `${base}-%03d.jpg`, "-vf", `scale=640:-1,tile=${COLUMNS}x${Math.ceil(scene.length / COLUMNS)}`, "-frames:v", "1", `${folder}sheet-${scene.name}.jpg`], { stdio: "inherit" });
   }
 }));
-if (full && !process.exitCode) process.exitCode = spawnSync("python", [fileURLToPath(new URL("./join.py", import.meta.url)), folder], { stdio: "inherit" }).status;
+if (full && !process.exitCode) process.exitCode = python("./join.py");
+if ((full || small) && !process.exitCode) process.exitCode = python("./small.py");

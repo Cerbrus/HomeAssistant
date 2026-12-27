@@ -60,7 +60,24 @@ export const scenes = [
     },
   },
   {
-    name: "5-cube", length: 15.5,
+    name: "5-light", length: 14,
+    async setup(s) { await s.button("Ground"); await s.showTime(); await s.view({ turn: 25, tilt: 48, zoom: 1.15 }); },
+    camera: [
+      { at: [0, 6.6], turn: -8, linear: true },
+      { at: [6.6, 8.6], turn: -18, tilt: 56, zoom: 3.2, target: [540, 800, 70] },
+    ],
+    cursor: [
+      { t: 9.4, target: { door: "o8" } },
+      { t: 11.4, target: { door: "o9" } },
+    ],
+    captions: [
+      { at: [0.3, 7], title: "Real light", sub: "The sun of that moment by day, the lamps in the evening" },
+      { at: [7.6, 13.6], title: "Doors open", sub: "Click a handle, and the light comes along" },
+    ],
+    async frame(s, t) { if (t < 7) await s.travel(mix(7, 22.6, span(t, 0.4, 6.6))); },
+  },
+  {
+    name: "6-cube", length: 15.5,
     async setup(s) { await s.button("Ground"); await s.view({ turn: 0, tilt: 35 }); },
     cursor: [
       { t: 1.3, target: [430, 480, 0] },
@@ -77,7 +94,7 @@ export const scenes = [
     ],
   },
   {
-    name: "6-styles", length: 18,
+    name: "7-styles", length: 18,
     async setup(s) { await s.button("Ground"); await s.view({ turn: -30, tilt: 38, zoom: 1.15 }); },
     camera: [{ at: [0, 18], turn: 40, linear: true }],
     cursor: [
@@ -95,7 +112,7 @@ export const scenes = [
     ],
   },
   {
-    name: "7-outro", length: 7,
+    name: "8-outro", length: 7,
     async setup(s) { await s.button("Ground"); await s.hideTools(); await s.view({ turn: 60, tilt: 38, zoom: 0.9 }); },
     camera: [{ at: [0, 7], turn: -20, tilt: 24, aside: 170, linear: true }],
     events: [{ t: 0.5, run: (s) => s.slideTo(0, 3000) }],

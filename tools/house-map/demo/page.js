@@ -55,7 +55,9 @@
     document.body.style.fontFamily = '"Segoe UI", sans-serif';
     document.body.insertAdjacentHTML("beforeend", `<div class="film">${overlay}</div>`);
     style(".zoom-out, .orbit-time { visibility: hidden !important; }");
-    window.orbit.travel(new Date(2026, 5, 21, 9));
+    const travel = window.orbit.travel.bind(window.orbit);
+    film.travel = (hours) => travel(new Date(2026, 5, 21, 0, Math.round(hours * 60)));
+    film.travel(9);
     window.orbit.travel = () => {};
     card().hass = {
       ...card().hass,
@@ -68,6 +70,8 @@
     film.set("sensor.canon_ts5100_series", "idle");
     film.set("switch.bathroom_fan", "off");
   };
+
+  film.showTime = () => style(".orbit-time { visibility: visible !important; }");
 
   film.hideTools = () => style(".orbit-tools, .view-controls { visibility: hidden !important; }");
 
@@ -95,6 +99,11 @@
       orbit.aim();
       const [x, y] = orbit.view.project(target);
       return [left + x, top + y];
+    }
+    if (target.door) {
+      const { swinging } = orbit.view;
+      const index = swinging.doors.findIndex(({ id }) => id === target.door);
+      return film.at(swinging.moved(index + 1, swinging.doors[index].handle));
     }
     if (target.marker) return middle(root.querySelector(`.item[data-id="${target.marker}"]`));
     if (target.slider !== undefined) {

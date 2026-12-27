@@ -233,19 +233,19 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 
 ## Demo video
 
-`tools/house-map/demo/` films the real map, with made-up sensor values, and joins seven scenes into one video of a minute and a half. It needs ffmpeg and the build of [Changing the map](#changing-the-map).
+`tools/house-map/demo/` films the real map, with made-up sensor values, and joins eight scenes into one video of about 100 seconds. It needs ffmpeg and the build of [Changing the map](#changing-the-map).
 
 1. `build/names.json` says which room names the video replaces: `{"Real name": "Shown name"}`, or `{}` for none. Git ignores it, so a name that should stay private is not in the repository either.
-2. Change `scenes.mjs`: per scene its length, camera moves, clicks and captions, all in seconds. A click aims at a marker, a button, a side of the view cube or a point in the house, not at pixels, so it still hits after a change to the map.
+2. Change `scenes.mjs`: per scene its length, camera moves, clicks and captions, all in seconds. A click aims at a marker, a door handle, a button, a side of the view cube or a point in the house, not at pixels, so it still hits after a change to the map.
 3. `npm run demo` takes a picture per second and puts them on one sheet per scene, `build/demo/sheet-<scene>.jpg`, in about a minute. Check the captions and whether each click hits.
-4. `npm run demo -- full` renders `build/demo/demo.mp4` in 4K at 60 frames per second, in about 20 minutes. With numbers behind it (`full 4 6`) it renders only those scenes and joins them with the earlier ones.
+4. `npm run demo -- full` renders `build/demo/demo-2160p.mp4` in 4K at 60 frames per second, in a little over 20 minutes. With numbers behind it (`full 4 6`) it renders only those scenes and joins them with the earlier ones. From the result it makes two small copies for sharing, `demo-1080p.mp4` and `demo-720p.mp4`, at 30 frames per second. `npm run demo -- small` makes only those copies again.
 5. The log must say `errors: none` for every scene. Look at a part of a frame at full size as well: a soft picture does not show on a small one.
 
 How it works, and what goes wrong otherwise:
 
 - `page.js` replaces the clock of the page. Every frame moves it by 1/60 second, so the video is smooth however long a frame takes.
 - The scale is set on the browser itself (`native` in `stage.mjs`). With the scale of Playwright the page falls back to normal size while it is captured: the text stays sharp, but the 3D picture is drawn small and enlarged. The recorder reports an error when the 3D picture is not drawn at full size.
-- The lighting is fixed at a summer morning (`travel` in `page.js`), or the video would depend on the time it is made.
+- The lighting is fixed at a summer morning (`travel` in `page.js`), or the video would depend on the time it is made. A scene can move the time itself, as the one about the light does.
 - ffmpeg converts the colours to bt709, or the video turns slightly green.
 - `icons.json` holds the drawings of the icons, which come from Home Assistant on the real dashboard. The recorder names any icon that is missing.
 

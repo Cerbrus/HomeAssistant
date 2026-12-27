@@ -114,6 +114,8 @@ export async function shoot(scene, { scale, every = 1, video, pictures }) {
     at: (target) => page.evaluate((target) => window.film.at(target), target),
     view: (camera) => page.evaluate((camera) => window.film.view(camera), camera),
     set: (...state) => page.evaluate((state) => window.film.set(...state), state),
+    travel: (hours) => page.evaluate((hours) => window.film.travel(hours), hours),
+    showTime: () => page.evaluate(() => window.film.showTime()),
     hideTools: () => page.evaluate(() => window.film.hideTools()),
     slideTo: (...cut) => page.evaluate((cut) => window.orbit.slideTo(...cut), cut),
   };

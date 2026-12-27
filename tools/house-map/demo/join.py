@@ -22,6 +22,6 @@ filters.append(f"[{last}]fade=in:0:30,fade=out:st={total - 0.7:.3f}:d=0.7,format
 
 inputs = [part for scene in scenes for part in ("-i", scene)]
 colours = ["-color_range", "tv", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"]
-video = folder / "demo.mp4"
+video = folder / "demo-2160p.mp4"
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(filters), "-map", "[out]", "-r", "60", "-c:v", "libx264", "-preset", "fast", "-crf", "20", *colours, "-movflags", "+faststart", video], check=True)
 print(f"{video}: {total:.1f} s, {video.stat().st_size / 1e6:.0f} MB")
