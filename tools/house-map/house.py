@@ -56,6 +56,12 @@ class Floor:
     def raw(self, kind, x, y, w, h, low, tall, color="#9e9e9e", **more):
         self.furniture.append({"id": more.pop("id", self.name("f")), "type": kind, "x": x, "y": y, "w": round(w, 2), "h": round(h, 2), "height3d": tall, "color": color, "elevation": {"from": low}, **more})
 
+    def lego(self, *sets, x=0, y=0, low=0):
+        for name, dx, dy, lift, angle in sets:
+            kind = f"lego-{name}"
+            size = MODELS[kind]["size"]
+            self.raw(kind, round(x + dx, 1), round(y + dy, 1), size["width"], size["depth"], low + lift, size["height"], id=f"{self.prefix}-{kind}", angle=angle, outside="always")
+
     def item(self, id, entity, kind, icon, name, x, y, low, size=28, states=None, mapped=True, **more):
         entry = {"id": id, "kind": kind, "icon": icon, "name": name, "size": size, "showState": False, "x": X(x) if mapped else x, "y": Y(y) if mapped else y, "elevation": {"from": low}, **more}
         if entity: entry["entity"] = entity
@@ -228,6 +234,14 @@ a.item("switch-attic", "binary_sensor.switch_attic", "binary_sensor", "mdi:switc
 
 a.item("inverter", SOLAR, "sensor", "mdi:solar-power", "Solar inverter", 412, 453.5, 128, 20, showState=True, color="#ffb300", **INFO)
 
+f.lego(("pirate-bay", 0, 0, 163, 45), x=X(327.5), y=Y(55.5))
+f.lego(("stormtrooper", -9, -11, 0, 5), ("red-five", -9, 9, 0, 20), ("scout-trooper", 5, -8, 0, 0), ("captain-rex", 9, 10, 0, 350), x=X(327.5), y=Y(55.5), low=119.8)
+f.lego(("darth-vader", -9, -11, 0, 10), ("tie-pilot", 6, -12, 0, 0), ("dark-trooper", 0, 3, 0, 5), ("boba-fett", 10, 9, 0, 350), ("sith-trooper", -9, 13, 0, 15), x=X(327.5), y=Y(55.5), low=81.8)
+f.lego(("blacksmith", 2, -3, 43.8, 0), ("minifigures", 0, -12, 5, 90), ("corvette", 0, 7, 5, 172), x=X(327.5), y=Y(55.5))
+f.lego(("tree-house", 0, 612, 0, 270), ("crafting-table", -3, 586, 0, 270), ("yoda", -2, 561, 0, 270), ("tank", -7, 524, 0, 270), ("brickheadz", 5, 524, 0, 270), ("sauron", 5, 494, 0, 270), ("tow-truck", -4, 472, 0, 270), ("volvo-hauler", 8, 430, 0, 125), ("mini-hauler", 10, 452, 0, 90), x=X(43), low=197, y=Y(0))
+f.lego(("bulldozer", 108, 0, 0, 0), ("crocodile", 158, 0, 0, 0), ("crane", 184, 0, 0, 0), ("excavator", 234, 0, 0, 0), x=X(0), y=Y(411), low=197)
+f.lego(("mandalorian", 75, 0, 148, 0), ("jango-fett", 89, 0, 148, 0), ("commander-cody", 103, 0, 148, 0), ("ford-t", 145, 0, 111, 12), ("hogwarts", 274, 10, 147, 0), x=X(0), y=Y(407.5))
+
 white, green, zinc = "#f0f1f2", "#1f3a2e", "#8f959b"
 OUT, BITUMEN = {"outside": True}, "#3d3f42"
 g = Floor("outside-ground")
@@ -258,6 +272,13 @@ g.raw("block", 324.5, 178, 1.5, 142, 194, 22, "#dfe2e4", **OUT)
 for y in (104.5, 251.5): g.raw("block", 326.5, y, 5, 5, 102, 114, white, **OUT)
 g.raw("wall-lantern", 542, 1000.5, 16, 11, 157, 33, "#dfe3e4", id="lantern-front", entity="switch.front_door_light", **TOGGLE, **OUT)
 g.raw("wall-lantern", 343, 6.5, 16, 11, 166, 33, "#dfe3e4", id="lantern-back", angle=180, **OUT)
+
+g.lego(("horse", -11, 6, 163, 100), ("defender-technic", 6, 0, 163, 75), x=319.5, y=379.5)
+g.lego(("bmw", 0, 0, 0, 62), ("train", -10, 14, 0, 40), ("mini-defender", -3, 17, 0, 70), x=319.5, y=379.5, low=119.8)
+g.lego(("beetle", -9, -4, 0, 95), ("fiat-500", -7, -6, 13, 82), ("camper", 8, -3, 0, 85), ("mini-fiat", -4, 16, 0, 80), ("mini-camper", 1, 15.5, 0, 90), x=319.5, y=379.5, low=81.8)
+g.lego(("mini-cooper", -1, 8, 0, 165), ("caravan", 6, -11, 0, 150), ("mini-mini", -11, -7, 0, 150), x=319.5, y=379.5, low=43.8)
+g.lego(("fat-boy", -10, -1, 0, 95), ("london-bus", 9, -2, 0, 88), ("ducati", 9, -2, 18, 80), ("mini-bus", -1, 12, 0, 80), ("mini-motorbike", -7, 17.5, 0, 100), x=319.5, y=379.5, low=5)
+g.lego(("defender-classic", 375, 638, 147, 95))
 
 for name, x, y, w, angle in (("street", 590, 861.7, 100, 0), ("side", 638.7, 764, 198, 90), ("garden", 590, 666.3, 100, 0)):
     kind = f"stringer-{name}"

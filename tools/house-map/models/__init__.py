@@ -13,6 +13,7 @@ from . import (
     stairs,
     storage,
 )
+from .lego import lego
 from .parts import WOODS
 from .symbols import symbols
 
@@ -96,10 +97,11 @@ MODELS = {
     "wall-tap": bathroom.wall_tap(),
     "wall-toilet": bathroom.wall_toilet(),
     "winding": stairs.winding(),
+    **lego(),
 }
 for made in MODELS.values():
     for part in made["parts"]:
         wooden = part.get("part", part)
         if wooden.get("color") in WOODS:
             wooden["texture"] = WOODS[wooden["color"]]
-SYMBOLS = symbols(MODELS)
+SYMBOLS = symbols({kind: made for kind, made in MODELS.items() if not kind.startswith("lego-")})

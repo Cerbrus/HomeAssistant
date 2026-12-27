@@ -11,7 +11,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | `www/house-map.js` | The built renderer with the furniture models in it. Generated, never edited by hand |
 | `tools/house-map/house.py` | The generator: first floor, attic, outside, roof and markers |
 | `tools/house-map/ground-floor.json` | The ground floor and the card's options, in the card's own format |
-| `tools/house-map/models/` | The furniture models by theme (`seating`, `storage`, `office`, `bathroom`, `laundry`, `kitchen` with the utility room, `heating`, `stairs`, `candle`, `decoration`). `__init__.py` lists them all, `parts.py` has the helpers and shared colours, `symbols.py` the 2D symbols |
+| `tools/house-map/models/` | The furniture models by theme (`seating`, `storage`, `office`, `bathroom`, `laundry`, `kitchen` with the utility room, `heating`, `stairs`, `candle`, `decoration`, `lego`). `__init__.py` lists them all, `parts.py` has the helpers and shared colours, `symbols.py` the 2D symbols |
 | `tools/house-map/src/orbit.js` | Hooks into the card: camera, gestures, buttons, markers, floor changes |
 | `tools/house-map/src/house.js` | Turns the card's configuration into walls, openings, furniture and roof |
 | `tools/house-map/src/sketch.js` | Collects faces and edges into geometry |
@@ -78,6 +78,14 @@ These keys are ours; Easy Floorplan does not know them.
 
 A furniture `type` is a model name. A model has a `size` (`width`, `depth`, `height`) and `parts`: `box`, `cylinder`, `extrude` (a floor shape pulled up), `disc` and `profile` (upright shapes with a `y` range), or `repeat` with a `step`. Options per part: `position`, `color`, `alpha`, `taper` (size of the top relative to the bottom), `lean` (shift of the top), `concave` (needed for shapes with a dent), `plain` (front only, no lines), `hidden` (invisible but clickable). A part without a `color` takes the colour of the piece. A new model is a function in the module of its theme plus a line in `MODELS` in `models/__init__.py`. It gets a rectangle as its 2D symbol, unless `OUTLINES` in `models/symbols.py` has a better shape. The models of the card's own types (`chair`, `sofa`) keep the card's symbol.
 
+### Lego
+
+The Lego sets are in `models/lego.py`, one function per kind, with names that start with `lego-`. `Floor.lego()` in `house.py` places them as `(name, x, y, height, angle)` from the middle of a cabinet or shelf. Vehicles have their nose towards `+x`, everything else its front towards `+y`.
+
+- They stay cheap: about 100 triangles per set, 5,500 in total, 12% of the house. A vehicle is a side view pulled to its width, a wheel has eight sides, and both wheels of an axle are one shape.
+- They have no 2D symbol and are not drawn in 2D (`outside: "always"`).
+- The ten BrickHeadz and their case are one model.
+
 ## Textures
 
 The textures are formulas in the shader (`DRESSING` in `view.js`), not pictures, so they stay sharp up close. They fade out when the pattern gets smaller than the pixels, and Line art and 2D do not have them.
@@ -105,6 +113,7 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - Heights in the built-in cupboard in the den: ceiling 217 cm, shelf 166 cm, rod 156 cm
 - The candle in the living room (50 cm high, plate 40 cm wide), calculated from photos with its 55 cm table as the ruler
 - Sizes of the bricks, planks and tiles
+- Places of the Lego sets, from photos and videos. The long vehicles on the shelf in the office are drawn a little shorter than they are, so that they fit
 - The wall between the office and the shower (22 cm): 12 cm of blocks plus metal studs with the pipes. The studs are what is left of the width of the house after the measured sizes: 45 cm next to the desk, desk 240 cm, shower 90 cm, wall of the washbasin 9 cm, bathroom 194 cm
 - The front windows: the one of the office is 273 cm wide (measured). The one of the living room is drawn just as wide because they look equal on a photo of the front, and both start 6 cm from the inside of the neighbours' wall
 - Heights of the bathroom window (75 by 65 cm, measured), of the ridge under the glass shower door (2.5 cm) and of its knob
