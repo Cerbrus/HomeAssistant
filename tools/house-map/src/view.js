@@ -182,6 +182,11 @@ vec3 ridge(vec3 base, float x, float pixel) {
   float tint = 0.26 * (along - 0.5) + 0.2 * (speck(vec2(floor(x / 40.0), 3.0)) - 0.5);
   return base * (1.0 + near * tint) * (1.0 - 0.5 * joint(along * 40.0, 40.0, 1.6, pixel));
 }
+vec3 ribbed(vec3 base, vec3 spot, float direction, bool lying, vec2 pixel) {
+  float turn = direction * PI / ${DETAILS - 1}.0;
+  float across = lying ? dot(spot.xy, vec2(-sin(turn), cos(turn))) : spot.z;
+  return base * (1.0 - 0.6 * joint(fract(across / 0.8) * 0.8, 0.8, 0.32, lying ? max(pixel.x, pixel.y) : pixel.y));
+}
 vec3 dressed(vec3 base) {
   vec3 spot = cloth.xyz;
   vec4 spread = vec4(spot, spot.x + spot.y);
@@ -209,6 +214,7 @@ vec3 dressed(vec3 base) {
   if (kind == 12) return lying ? bitumen(base, at, pixel) : base;
   if (kind == 14) return lying ? base : cut(base, at, pixel);
   if (kind == 15) return ridge(base, spot.x, max(pixels.x, 1e-4));
+  if (kind == 16) return ribbed(base, spot, detail, lying, pixel);
   return base * fabric(at, near);
 }`;
 

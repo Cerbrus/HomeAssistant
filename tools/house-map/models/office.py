@@ -1,4 +1,4 @@
-from .parts import BEECH, BIRCH, box, model, panel
+from .parts import BEECH, BIRCH, CHAIR_GRAY, box, model, panel
 
 
 def office_desk():
@@ -136,6 +136,52 @@ def laptop():
 def pc_tower():
     clips = [box(x, 44.9, 27 + 4 * i, 1.6, 0.4, 3, "#4aa3c7") for x in (0.8, 18.6) for i in range(4)]
     return model(21, 45.3, 46, [box(0, 0, 0, 21, 44.9, 46), *clips])
+
+
+def mesh_bin():
+    frame, mesh = CHAIR_GRAY, "#66686a"
+    return model(
+        25,
+        25,
+        30,
+        [
+            {"cylinder": {"radius": 10, "height": 0.6}, "position": [2.5, 2.5, 0], "color": frame, "concave": True},
+            {"cylinder": {"radius": 10, "height": 6}, "position": [2.5, 2.5, 0], "color": frame, "taper": 1.04},
+            {
+                "cylinder": {"radius": 10.4, "height": 22.8},
+                "position": [2.1, 2.1, 6],
+                "color": mesh,
+                "taper": 1.15,
+                "alpha": 0.5,
+            },
+            {"cylinder": {"radius": 12.5, "height": 1.2}, "position": [0, 0, 28.8], "color": frame, "taper": 1},
+        ],
+    )
+
+
+def plastic_bin():
+    milky = "#e8e9e6"
+    return model(
+        25,
+        25,
+        28,
+        [
+            {
+                "cylinder": {"radius": 8.2, "height": 0.6},
+                "position": [4.3, 4.3, 0],
+                "color": milky,
+                "concave": True,
+                "alpha": 0.8,
+            },
+            {
+                "cylinder": {"radius": 8.2, "height": 28},
+                "position": [4.3, 4.3, 0],
+                "color": milky,
+                "taper": 1.52,
+                "alpha": 0.55,
+            },
+        ],
+    )
 
 
 def keyboard():

@@ -1,6 +1,6 @@
 import math
 
-from .parts import box, model, soft
+from .parts import CHAIR_GRAY, box, frame, model, rounded, soft
 
 
 def sofa():
@@ -69,7 +69,8 @@ def director():
 
 
 def office_chair():
-    gray, black = "#5a5b5c", "#1b1c1e"
+    gray, black = CHAIR_GRAY, "#1b1c1e"
+    mesh = {"color": "#8d8a87", "texture": "ribbed"}
 
     def strut(a, b, z, wide, tall):
         size = math.dist(a, b)
@@ -96,7 +97,15 @@ def office_chair():
         {"cylinder": {"radius": 1.8, "height": 6}, "position": [28.2, 28.2, 36], "color": gray},
         box(19, 16, 40, 22, 26, 4, gray),
     ]
-    parts += [box(6, 9, 44, 48, 47, 3, gray), box(8.5, 11.5, 47, 43, 42, 0.6, gray)]
+    parts += [
+        {"extrude": {"polygon": rounded(6, 9, 48, 47, 9), "height": 3}, "position": [0, 0, 44], "color": gray},
+        {
+            "extrude": {"polygon": rounded(6.8, 9.8, 46.4, 45.4, 8.4), "height": 0.8},
+            "position": [0, 0, 47],
+            "grain": 0,
+            **mesh,
+        },
+    ]
     for side in (1, -1):
         at = lambda x, wide: x if side > 0 else 60 - x - wide
         parts += [
@@ -111,8 +120,8 @@ def office_chair():
         ]
         parts += [box(at(26, 1.2), -4, 100, 1.2, 1.2, 18, gray, lean=[0, -1.5], taper=1)]
     parts += [
-        box(15, 6.8, 49, 30, 0.8, 23, gray, lean=[0, -3], taper=1.3, alpha=0.84),
-        box(10.5, 3.8, 72, 39, 0.8, 34, gray, lean=[0, -6], taper=0.82, alpha=0.84),
+        box(15, 6.8, 49, 30, 0.8, 23, lean=[0, -3], taper=1.3, alpha=0.84, **mesh),
+        box(10.5, 3.8, 72, 39, 0.8, 34, lean=[0, -6], taper=0.82, alpha=0.84, **mesh),
     ]
     parts += [
         box(14, 6, 48, 32, 2.6, 2.4, gray),
@@ -120,10 +129,12 @@ def office_chair():
         box(27, -4.5, 88, 6, 3.4, 13, gray),
     ]
     parts += [
-        box(15, -4, 110, 30, 2, 1.8, gray),
-        box(17, -1.5, 124, 26, 2, 1.8, gray),
-        box(15, -4, 111, 1.8, 2, 14, gray, lean=[2, 2.5], taper=1),
-        box(43.2, -4, 111, 1.8, 2, 14, gray, lean=[-2, 2.5], taper=1),
-        box(16.5, -3.4, 111.5, 27, 0.8, 13, gray, lean=[0, 2.4], taper=0.9, alpha=0.84),
+        *frame(12, 109, 36, 17, 7.5, 2.8, -3.6, -0.8, gray),
+        {
+            "profile": rounded(13.5, 110.5, 33, 14, 6),
+            "y": [-1.4, -0.9],
+            "alpha": 0.84,
+            **mesh,
+        },
     ]
     return model(60, 60, 126, parts)

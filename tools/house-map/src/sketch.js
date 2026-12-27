@@ -16,7 +16,7 @@ export function rgb(css) {
   return colours.get(css);
 }
 
-const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered", "cut", "ridge"];
+const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered", "cut", "ridge", "ribbed"];
 export const DETAILS = 128;
 export const TILE_SIZE = 90;
 export const BRICK_COURSE = 6.5;

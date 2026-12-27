@@ -1,4 +1,7 @@
+import math
+
 BLACK, STEEL = "#17181b", "#1f2023"
+CHAIR_GRAY = "#5a5b5c"
 OAK, OAK_SHELF = "#c79f6b", "#c4986a"
 BIRCH, OFF_WHITE = "#d9c79c", "#eceef0"
 BEECH, STAIR_WOOD, VANITY = "#cf9a5c", "#a68c6a", "#b9803f"
@@ -25,6 +28,32 @@ def soft(x, y, z, w, d, h, rounding, color=None, **more):
 
 def disc(x, z, r, y0, y1, color, taper=1):
     return {"disc": r, "position": [x, 0, z], "y": [y0, y1], "color": color, "taper": taper}
+
+
+def rounded(x, y, w, d, r, steps=4):
+    centres = ((x + w - r, y + r, -90), (x + w - r, y + d - r, 0), (x + r, y + d - r, 90), (x + r, y + r, 180))
+    angles = [(cx, cy, math.radians(turn + 90 * i / steps)) for cx, cy, turn in centres for i in range(steps + 1)]
+    return [[round(cx + r * math.cos(a), 2), round(cy + r * math.sin(a), 2)] for cx, cy, a in angles]
+
+
+def frame(x, z, w, h, r, thick, y0, y1, color):
+    outer = rounded(x, z, w, h, r)
+    inner = rounded(x + thick, z + thick, w - 2 * thick, h - 2 * thick, r - thick)
+    half = len(outer) // 2
+    halves = [range(half), range(half, len(outer))]
+    shift = lambda ring, picks: [ring[i] for i in picks]
+    parts = []
+    for picks, after in zip(halves, reversed(halves)):
+        band = [*picks, after[0]]
+        parts.append(
+            {
+                "profile": [*shift(outer, band), *reversed(shift(inner, band))],
+                "y": [y0, y1],
+                "color": color,
+                "concave": True,
+            }
+        )
+    return parts
 
 
 def panel(x, z, w, h, y, color):

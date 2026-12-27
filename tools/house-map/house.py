@@ -170,9 +170,8 @@ f.put("cube-cabinet", 254, 398, 294, 438, 0, 147)
 f.put("block", 30, 398, 254, 424, 192, 5, W)
 f.put("block", 30, 424, 56, 625, 192, 5, W)
 f.put("sword", 307.6, 536, 313.6, 566, 72, 134.2, angle=90)
-for y, color, lining in ((534, "#d9dbdc", "#c3c6c8"), (562, "#1d1e20", "#121315")):
-    f.put("round", 289, y - 9.5, 308, y + 9.5, 0, .5, lining)
-    f.put("round", 289, y - 9.5, 308, y + 9.5, .5, 30, color, taper=1.3, lining=lining)
+f.put("plastic-bin", 286, 521.5, 311, 546.5, 0, 28, "#e8e9e6", lining="#e8e9e6")
+f.put("mesh-bin", 286, 549.5, 311, 574.5, 0, 30, "#66686a", lining="#66686a")
 f.put("pc-tower", 279, 592, 300, 637, 0, 46, "#17181b", angle=180)
 f.put("office-chair", 201.6, 525, 261.6, 585, 0, 123, angle=8)
 f.put("printer-cabinet", 30, 588, 73, 638, 0, 70, angle=180)
@@ -263,7 +262,6 @@ g.raw("block", 499.5, 162, 345, 308, 275, 1.5, BITUMEN, texture="bitumen", **OUT
 for x, y, w, d in ((499.5, 6, 355, 6), (499.5, 317, 355, 6), (325, 161.5, 6, 305), (674, 161.5, 6, 305)): g.raw("block", x, y, w, d, 273, 6, "#cfd3d6", **OUT)
 g.raw("block", 182.5, 1001, 281, 12, 230, 26, white, **OUT)
 g.raw("block", 167, 309, 250, 12, 230, 26, white, **OUT)
-g.raw("block", 182.5, 1000, 281, 12, 45, 3, "#5f3b31", **OUT)
 g.raw("block", 438.5, 6, 112, 12, 214, 22, white, **OUT)
 chrome = "#c3c8cd"
 for kind, x, y, w, d, low, angle in (
@@ -309,13 +307,30 @@ BRICK = "#96604c"
 for x, y in ((657, 1007), (318, 309)): u.raw("round", x, y, 8, 8, -275, 537, "#dfe2e4", **OUT)
 g.raw("round", 324.5, 296, 8, 8, 0, 248, "#dfe2e4", **OUT)
 
+def masonry(floor, kind, x, y, low, angle, name=None):
+    size = MODELS[kind]["size"]
+    floor.raw(kind, x, y, size["width"], size["depth"], low, size["height"], BRICK, id=name or kind, angle=angle, **OUT)
+
+masonry(g, "sill-living", 182.5, 993.5, 42, 90)
+masonry(g, "sill-dining", 167, 316.5, 46, 270)
+masonry(g, "sill-extension", 328.5, 178, 99, 180)
+masonry(u, "sill-bathroom", 515.5, 992.5, 134, 90)
+for x, name in ((155, "bedroom"), (525, "den")): masonry(u, "sill-bedroom", x, 317.5, 64, 270, f"sill-{name}")
+masonry(g, "door-bricks", 461, 995.3, 210, 0)
+for x, y, angle, name in ((102, 995.3, 0, "front-left"), (343, 995.3, 0, "front-right"), (100, 314.7, 180, "back-right"), (272, 314.7, 180, "back-left")): masonry(g, "air-bricks", x, y, 5, angle, f"air-bricks-{name}")
+masonry(g, "air-bricks-extension", 553.5, 11.7, 20, 180)
+g.raw("block", 476.5, 995.6, 307, 1.2, 244, 6.5, BRICK, texture="brick", id="brick-ledge", **OUT)
+g.raw("block", 476.5, 995.15, 307, .3, 243, 1, "#4d342b", id="brick-ledge-shadow", **OUT)
+
 h = Floor("house")
-for x, cap, half, pipe in ((28.2, 29.2, 9.8, 21), (651.8, 650.8, 670.2, 659)):
-    h.raw("block", x, 655, 36.4, 48, 768, 92, BRICK, texture="brick")
-    h.raw("block", cap, 655, 38.4, 54, 860, 5, "#8f9296", texture="concrete")
-    h.raw("block", half, 655, .4, 48, 768, 92, "#b9bab8", texture="cut")
-    h.raw("block", half, 655, .4, 54, 860, 5, "#b9bab8", texture="cut")
-    h.raw("round", pipe, 655, 18, 18, 865, 16, "#6b6f73")
+for x, cap, half, pipe, lead, angle in ((28.2, 29.2, 9.8, 25, 28.5, 90), (651.8, 650.8, 670.2, 655, 651.5, 270)):
+    h.raw("block", x, 655, 36.4, 48, 768, 83.5, BRICK, texture="brick")
+    h.raw("block", cap, 655, 38.4, 53, 851.5, 13, "#714a3c", texture="brick")
+    h.raw("block", half, 655, .4, 48, 768, 83.5, "#b9bab8", texture="cut")
+    h.raw("block", half, 655, .4, 53, 851.5, 13, "#b9bab8", texture="cut")
+    h.raw("chimney-cowl", pipe, 655, 29, 29, 864.5, 17)
+    h.raw("chimney-lead", lead, 655, 49, 37, 781, 31.2, angle=angle)
+h.raw("chimney-bricks", 653, 679.3, 19.4, .6, 838.5, 12.5, BRICK)
 h.raw("block", 340, 655, 660, 680, 0, 1, "#b8613f", flat=True, id="roof-plan")
 h.raw("block", 499.5, 162, 341, 306, 0, 1, BITUMEN, flat=True, id="flat-roof-plan")
 h.raw("block", 340, 655, 660, 6, 0, 1, "#9a4e33", flat=True, id="ridge-plan")

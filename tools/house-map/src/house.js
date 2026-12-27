@@ -686,7 +686,7 @@ const PREPARE_DELAY = 600;
 const PREPARE_PAUSE = 25;
 const PREPARE_MS = 6;
 const UPRIGHT = DETAILS - 1;
-const GRAINED = new Set(["wood", "birch"]);
+const GRAINED = new Set(["wood", "birch", "ribbed"]);
 
 function grainOf(bottom, top, grain, angle = 0) {
   if (grain !== undefined) return Math.round((((((grain + angle) % 180) + 180) % 180) / 180) * UPRIGHT) % UPRIGHT;
