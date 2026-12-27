@@ -3233,7 +3233,7 @@ config:
             y: 965
           color: '#a98f70'
           opacity: 1
-          labelSize: 18
+          labelSize: 15
           texture: planks
         - id: a1
           name: Kitchen
@@ -3252,7 +3252,7 @@ config:
             y: 594
           color: '#a98f70'
           opacity: 1
-          labelSize: 18
+          labelSize: 15
           texture: planks
         - id: a2
           name: Utility room
@@ -3267,7 +3267,7 @@ config:
             y: 330
           color: '#a98f70'
           opacity: 1
-          labelSize: 18
+          labelSize: 15
           texture: planks
         - id: a3
           name: Hall
@@ -3290,7 +3290,7 @@ config:
             y: 749
           color: '#a98f70'
           opacity: 1
-          labelSize: 12
+          labelSize: 15
           texture: planks
         - id: a4
           name: Toilet
@@ -3305,7 +3305,7 @@ config:
             y: 965
           color: '#7d7c79'
           opacity: 1
-          labelSize: 12
+          labelSize: 15
           texture: tiles
           seam: 520
         - id: meter-cupboard
@@ -3322,7 +3322,8 @@ config:
           color: '#a98f70'
           texture: planks
           opacity: 1
-          labelSize: 8
+          labelSize: 15
+          nameHeight: 243
         furniture:
         - id: f0
           type: block
@@ -5431,7 +5432,7 @@ config:
             from: 26
           kind: binary_sensor
           icon: mdi:access-point
-          name: Access point living room
+          name: Access point
           size: 28
           showState: false
           stateColor:
@@ -5442,6 +5443,10 @@ config:
           - color: '#8c98a8'
           tap_action:
             action: more-info
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: i1
           entity: binary_sensor.gateway
           x: 386.5
@@ -5461,6 +5466,10 @@ config:
           - color: '#8c98a8'
           tap_action:
             action: more-info
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: i2
           entity: binary_sensor.internet
           x: 386.5
@@ -5469,7 +5478,7 @@ config:
             from: 6
           kind: binary_sensor
           icon: mdi:web
-          name: Modem and internet
+          name: Internet
           size: 20
           showState: false
           stateColor:
@@ -5480,15 +5489,19 @@ config:
           - color: '#8c98a8'
           tap_action:
             action: more-info
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: i3
           entity: binary_sensor.switch_meter_cupboard
           x: 428
-          y: 739
+          y: 712
           elevation:
-            from: 178
+            from: 137
           kind: binary_sensor
           icon: mdi:switch
-          name: Switch meter cupboard
+          name: Switch
           size: 20
           showState: false
           stateColor:
@@ -5499,6 +5512,10 @@ config:
           - color: '#8c98a8'
           tap_action:
             action: more-info
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: i4
           entity: sensor.home_assistant_pi_board
           x: 428
@@ -5507,7 +5524,7 @@ config:
             from: 189
           kind: sensor
           icon: mdi:home-assistant
-          name: Home Assistant Pi
+          name: Home Assistant
           size: 20
           showState: false
           stateColor:
@@ -5521,6 +5538,10 @@ config:
           tap_action:
             action: navigate
             navigation_path: /cerbrus-home/pis
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: i5
           entity: binary_sensor.server_pi_online
           x: 428
@@ -5541,6 +5562,10 @@ config:
           tap_action:
             action: navigate
             navigation_path: /cerbrus-home/pis
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: i6
           entity: binary_sensor.pi_hole_1_online
           x: 428
@@ -5561,6 +5586,10 @@ config:
           tap_action:
             action: navigate
             navigation_path: /cerbrus-home/pis
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: i7
           entity: switch.power_socket_freezer
           x: 381
@@ -5580,6 +5609,9 @@ config:
           - color: '#8c98a8'
           tap_action:
             action: more-info
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: i8
           entity: image.doorbell_last_event
           x: 408
@@ -5601,12 +5633,15 @@ config:
           - color: '#66bb6a'
           tap_action:
             action: more-info
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: i9
           entity: media_player.lg_tv
-          x: 382
+          x: 372
           y: 750
           elevation:
-            from: 138
+            from: 58
           kind: media_player
           icon: mdi:television
           name: LG TV
@@ -5614,6 +5649,9 @@ config:
           showState: false
           tap_action:
             action: more-info
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: i10
           entity: sensor.octoprint_current_state
           x: 372
@@ -5624,7 +5662,7 @@ config:
           icon: mdi:printer-3d
           name: 3D printer
           size: 28
-          showState: false
+          showState: true
           stateColor:
           - state: unavailable
             color: '#8c98a8'
@@ -5635,6 +5673,11 @@ config:
           - color: '#66bb6a'
           tap_action:
             action: more-info
+          enableHideStateByEntity: true
+          hideStateMatch: unavailable
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: i11
           entity: alarm_control_panel.homebase
           x: 56
@@ -5645,7 +5688,7 @@ config:
           icon: mdi:shield-home
           name: HomeBase
           size: 28
-          showState: false
+          showState: true
           stateColor:
           - state: unavailable
             color: '#8c98a8'
@@ -5656,6 +5699,9 @@ config:
           - color: '#66bb6a'
           tap_action:
             action: more-info
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: i12
           entity: switch.front_door_light
           x: 542
@@ -5672,6 +5718,9 @@ config:
           hold_action:
             action: more-info
           activeColor: '#ffd54f'
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: i13
           entity: climate.heating_zone
           x: 361
@@ -5691,6 +5740,8 @@ config:
           readings:
           - attribute: temperature
           labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: shutter-back
           entity: cover.shutter_back
           x: 167
@@ -5711,6 +5762,11 @@ config:
           - state: unavailable
             color: '#ef5350'
           - color: '#4fc3f7'
+          readings:
+          - attribute: current_position
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: shutter-front
           entity: cover.shutter_front
           x: 182.5
@@ -5731,6 +5787,11 @@ config:
           - state: unavailable
             color: '#ef5350'
           - color: '#4fc3f7'
+          readings:
+          - attribute: current_position
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: smart-meter
           kind: sensor
           icon: mdi:meter-electric
@@ -5745,6 +5806,9 @@ config:
           tap_action:
             action: more-info
           entity: sensor.dsmr_reading_electricity_currently_delivered
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: boiler
           kind: sensor
           icon: mdi:water-boiler
@@ -5759,6 +5823,9 @@ config:
           tap_action:
             action: more-info
           entity: sensor.boiler_supply_temperature
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: chromecast
           kind: media_player
           icon: mdi:cast
@@ -5772,6 +5839,9 @@ config:
           tap_action:
             action: more-info
           entity: media_player.chromecast
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         texts: []
       - id: first-floor
         name: First floor
@@ -6178,7 +6248,7 @@ config:
             y: 703.9
           color: '#a98f70'
           opacity: 1
-          labelSize: 18
+          labelSize: 15
           texture: planks
         - id: first-a1
           name: Den
@@ -6193,7 +6263,7 @@ config:
             y: 606.1
           color: '#a98f70'
           opacity: 1
-          labelSize: 18
+          labelSize: 15
           texture: planks
         - id: first-a2
           name: Office
@@ -6212,7 +6282,7 @@ config:
             y: 965
           color: '#a98f70'
           opacity: 1
-          labelSize: 18
+          labelSize: 15
           texture: planks
         - id: first-a3
           name: Landing
@@ -6235,7 +6305,7 @@ config:
             y: 833.5
           color: '#a98f70'
           opacity: 1
-          labelSize: 12
+          labelSize: 15
           texture: planks
         - id: first-a4
           name: Bathroom
@@ -6254,7 +6324,7 @@ config:
             y: 965
           color: '#7d7c79'
           opacity: 1
-          labelSize: 12
+          labelSize: 15
           texture: tiles
           seam: 347
         - id: first-a5
@@ -6270,7 +6340,7 @@ config:
             y: 965
           color: '#8a8272'
           opacity: 1
-          labelSize: 12
+          labelSize: 15
           texture: tiles
           seam: 347
         furniture:
@@ -7898,6 +7968,9 @@ config:
             action: more-info
           activeColor: '#ffd54f'
           entity: light.lamp
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: light-office
           kind: light
           icon: mdi:lightbulb
@@ -7914,6 +7987,9 @@ config:
             action: more-info
           activeColor: '#ffd54f'
           entity: switch.lights_office
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: ics-2000-marker
           kind: generic
           icon: mdi:remote
@@ -7924,6 +8000,10 @@ config:
           y: 415.2
           elevation:
             from: 17
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: printer
           kind: sensor
           icon: mdi:printer
@@ -7945,6 +8025,9 @@ config:
           - state: triggered
             color: '#ef5350'
           - color: '#66bb6a'
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: pi-hole-2
           kind: binary_sensor
           icon: mdi:pi-hole
@@ -7965,6 +8048,10 @@ config:
           - state: 'off'
             color: '#ef5350'
           - color: '#8c98a8'
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: fan-shower
           kind: fan
           icon: mdi:fan
@@ -7984,6 +8071,9 @@ config:
             action: more-info
           activeColor: '#4fc3f7'
           entity: switch.bathroom_fan
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: fan-toilet
           kind: fan
           icon: mdi:fan
@@ -8003,6 +8093,9 @@ config:
             action: more-info
           activeColor: '#4fc3f7'
           entity: switch.bathroom_fan
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         texts: []
       - id: attic
         name: Attic
@@ -8164,7 +8257,7 @@ config:
             y: 966
           color: '#c0a67f'
           opacity: 1
-          labelSize: 18
+          labelSize: 15
           texture: bitumen
         - id: attic-a1
           name: Storage
@@ -8183,7 +8276,7 @@ config:
             y: 606.1
           color: '#c0a67f'
           opacity: 1
-          labelSize: 18
+          labelSize: 15
           texture: bitumen
         furniture:
         - id: attic-f0
@@ -8275,7 +8368,7 @@ config:
         - id: access-point-attic
           kind: binary_sensor
           icon: mdi:access-point
-          name: Access point attic
+          name: Access point
           size: 20
           showState: false
           x: 484.2
@@ -8291,10 +8384,14 @@ config:
           - state: 'off'
             color: '#ef5350'
           - color: '#8c98a8'
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: switch-attic
           kind: binary_sensor
           icon: mdi:switch
-          name: Switch attic
+          name: Switch
           size: 20
           showState: false
           x: 458.1
@@ -8310,6 +8407,10 @@ config:
           - state: 'off'
             color: '#ef5350'
           - color: '#8c98a8'
+          showName: true
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         - id: inverter
           kind: sensor
           icon: mdi:solar-power
@@ -8324,6 +8425,9 @@ config:
           tap_action:
             action: more-info
           entity: sensor.solis_inverter_1002020226290079_solis_ac_output_total_power
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
         texts: []
       - id: house
         name: Whole house
@@ -8682,6 +8786,9 @@ config:
           - color: '#66bb6a'
           tap_action:
             action: more-info
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
           facing:
           - 0
           - 1
@@ -8701,6 +8808,9 @@ config:
           hold_action:
             action: more-info
           activeColor: '#ffd54f'
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
           facing:
           - 0
           - 1
@@ -8724,6 +8834,11 @@ config:
           - state: unavailable
             color: '#ef5350'
           - color: '#4fc3f7'
+          readings:
+          - attribute: current_position
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
           facing:
           - 0
           - -1
@@ -8747,6 +8862,11 @@ config:
           - state: unavailable
             color: '#ef5350'
           - color: '#4fc3f7'
+          readings:
+          - attribute: current_position
+          labelPosition: right
+          labelSize: 14
+          disableLabelColor: true
           facing:
           - 0
           - 1
