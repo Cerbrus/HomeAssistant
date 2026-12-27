@@ -46,6 +46,7 @@ const STYLE = `
 .orbit-keys button { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; pointer-events: none; }
 .orbit-keys button:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); }`;
 
+const START_STYLE = "solid";
 const EXTRA_STYLES = { solid: ["Solid", " walls"], wireframe: ["Wire", "frame"] };
 
 const shaped = (config) => !!config?.action && config.action !== "none";
@@ -84,7 +85,7 @@ class Orbit {
       button.addEventListener("click", () => this.choose(style));
       return { style, button };
     });
-    this.choose(localStorage.getItem(this.styleKey) ?? this.style);
+    this.choose(localStorage.getItem(this.styleKey) ?? START_STYLE);
     this.resize = new ResizeObserver(() => {
       this.frameStage();
       this.measure();
@@ -107,7 +108,7 @@ class Orbit {
     instead(card, "_zoomStep", (_, [step]) => this.zoomTo(this.goal.zoom * ZOOM_STEP ** step));
     instead(card, "_resetView", (original) => {
       original.call(card);
-      this.extra = undefined;
+      this.choose(START_STYLE);
       this.room = undefined;
       this.before = undefined;
       this.glide({ ...this.home(), turn: Math.round(this.camera.turn / 360) * 360, tilt: START_TILT });
@@ -161,15 +162,15 @@ class Orbit {
     const [plain, lineArt] = this.card.shadowRoot.querySelectorAll('.view-segment[aria-label="Appearance"] button:not(.orbit-style)');
     if (!plain) return;
     const [solid, wireframe] = this.buttons.map(({ button }) => button);
-    if (solid.nextSibling !== lineArt) {
+    if (lineArt.nextSibling !== wireframe) {
       plain.addEventListener("click", () => this.choose("normal"));
-      lineArt.before(solid);
+      plain.before(solid);
       lineArt.after(wireframe);
     }
     const { style } = this;
     for (const { button, style: own } of this.buttons) button.setAttribute("aria-pressed", style === own);
     plain.setAttribute("aria-pressed", style === "normal" || (style in EXTRA_STYLES && !this.on));
-    if (style !== (localStorage.getItem(this.styleKey) ?? "normal")) localStorage.setItem(this.styleKey, style);
+    if (style !== (localStorage.getItem(this.styleKey) ?? START_STYLE)) localStorage.setItem(this.styleKey, style);
   }
 
   get goal() {

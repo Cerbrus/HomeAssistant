@@ -24,7 +24,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 
 - The floor buttons sit in the top right corner of the map and the zoom buttons in the bottom right corner, in 2D and 3D. On a phone (a touch screen up to 600 px wide, or 500 px high) the markers are drawn twice as large. Both are set in `STYLE` in `orbit.js`.
 - Drag to turn and tilt, scroll or pinch to zoom, drag with the middle button, Shift or two fingers to move. A tap on a room zooms to it, a second tap goes back. The rotate buttons turn a quarter; Reset view returns to the start.
-- **Normal** draws see-through walls, **Solid walls** draws them closed and cuts the outer walls between the viewer and the rooms to half their height; an inner wall that ends at a lowered outer wall slopes down to it over 125 cm (`RAMP` in `house.js`), **Line art** draws lines only, **Wireframe** draws every edge of every triangle of the floor that is shown, without anything hidden.
+- The styles, in the order of their buttons: **Solid walls**, the one the map opens with and returns to with Reset view (`START_STYLE` in `orbit.js`), draws closed walls and cuts the outer walls between the viewer and the rooms to half their height; an inner wall that ends at a lowered outer wall slopes down to it over 125 cm (`RAMP` in `house.js`). **Normal** draws see-through walls, **Line art** draws lines only, **Wireframe** draws every edge of every triangle of the floor that is shown, without anything hidden.
 - In **Normal** the walls of a floor are merged into one shape (`buildShell` in `house.js`), so nothing shows where walls meet. This needs walls that run along `x` or `y`; a slanted wall is not supported there.
 - Faces that can never be seen are left out: undersides, and faces of furniture that lie inside or against another part of the same model (`bury` in `house.js`). Small round parts get fewer sides, and the lines of **Line art** are only prepared once that style is opened.
 - The stairs, the cupboard under them and the doors of the meter cupboard and the boiler cabinet are solid, and turn see-through while the view is within 45 degrees of looking straight at the cupboard behind them (`reveal`, below).
@@ -151,7 +151,7 @@ Things that look like mistakes but are right:
 - The side window of the utility room used to be lower. Its sill and shutter rails are still at the old height; green boards and an aluminium sill fill the part between.
 - The canopy covers the upright bricks above the front door almost completely, as it does in reality.
 - The front wall gets no darker bottom rows: what looks like it on photos is shadow.
-- The mailbox and the doorbell are drawn on the ground floor too; the other outside pieces are not.
+- The mailbox, the doorbell, the green boards and the sills under the windows are drawn on their own floor too; the other outside pieces are not. The sill of the bathroom window is left out as well: it is higher than the lowered wall.
 - The chimneys on the roof are shared with the neighbours: only our half is drawn, with our own pipe close to the neighbours' side and the same cut face as the shared walls.
 - The shutter of the side window of the utility room is worked by hand, so it is always drawn rolled up.
 - The wall between the kitchen and the utility room stays at full height until the back wall is lowered.

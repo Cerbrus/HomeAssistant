@@ -120,8 +120,8 @@ def office_chair():
         ]
         parts += [box(at(26, 1.2), -4, 100, 1.2, 1.2, 18, gray, lean=[0, -1.5], taper=1)]
     parts += [
-        box(15, 6.8, 49, 30, 0.8, 23, lean=[0, -3], taper=1.3, alpha=0.84, **mesh),
-        box(10.5, 3.8, 72, 39, 0.8, 34, lean=[0, -6], taper=0.82, alpha=0.84, **mesh),
+        box(13.2, 8.5, 48, 33.6, 0.8, 24, lean=[0, -3], taper=1.3, alpha=0.84, **mesh),
+        box(8.16, 5.5, 72, 43.68, 0.8, 35.4, lean=[0, -6], taper=0.82, alpha=0.84, **mesh),
     ]
     parts += [
         box(14, 6, 48, 32, 2.6, 2.4, gray),

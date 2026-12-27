@@ -1,9 +1,9 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { config, open } from "./stage.mjs";
 
-const [, , list, style = "Normal"] = process.argv;
+const [, , list, style = "Solid walls"] = process.argv;
 const { browser, page, errors, button } = await open(1100, 800);
-if (style !== "Normal") await button(style);
+await button(style);
 mkdirSync(new URL("./build/shots", import.meta.url), { recursive: true });
 let current;
 for (const { name, floor, turn, tilt, zoom, target } of JSON.parse(readFileSync(list, "utf8"))) {

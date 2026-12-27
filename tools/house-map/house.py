@@ -255,7 +255,7 @@ f.lego(("bulldozer", 96.7, 0, 0, 0), ("crocodile", 140, 0, 0, 0), ("crane", 178.
 f.lego(("mandalorian", 75, 0, 148, 0), ("jango-fett", 89, 0, 148, 0), ("commander-cody", 103, 0, 148, 0), ("ford-t", 129.2, 0, 111, 8), ("hogwarts", 274, 10, 147, 0), x=X(0), y=Y(407.5))
 
 white, green, zinc = "#f0f1f2", "#1f3a2e", "#8f959b"
-OUT, BITUMEN = {"outside": True}, "#3d3f42"
+OUT, ALWAYS, BITUMEN = {"outside": True}, {"outside": "always"}, "#3d3f42"
 g = Floor("outside-ground")
 g.raw("block", 499.5, 162, 353, 316, 248, 26, "#414d56", **OUT)
 g.raw("block", 499.5, 162, 345, 308, 275, 1.5, BITUMEN, texture="bitumen", **OUT)
@@ -297,7 +297,7 @@ for name, x, y, w, angle in (("street", 590, 861.7, 100, 0), ("side", 638.7, 764
 g.raw("block", X(526.5), Y(454), 9, 9, 0, 249, ANTHRACITE, id="stair-pole")
 
 u = Floor("outside-first")
-u.raw("block", 182.5, 996, 273, 2.4, -19, 89, green, texture="cladding", **OUT)
+u.raw("block", 182.5, 996, 273, 2.4, -19, 89, green, texture="cladding", id="office-panel", **ALWAYS)
 u.raw("block", 182.5, 1001, 281, 12, 217, 26, white, **OUT)
 u.raw("block", X(144.5), 309, 242, 12, 217, 26, white, **OUT)
 u.raw("block", X(511.5), 309, 242, 12, 217, 26, white, **OUT)
@@ -307,15 +307,15 @@ BRICK = "#96604c"
 for x, y in ((657, 1007), (318, 309)): u.raw("round", x, y, 8, 8, -275, 537, "#dfe2e4", **OUT)
 g.raw("round", 324.5, 296, 8, 8, 0, 248, "#dfe2e4", **OUT)
 
-def masonry(floor, kind, x, y, low, angle, name=None):
+def masonry(floor, kind, x, y, low, angle, name=None, shown=OUT):
     size = MODELS[kind]["size"]
-    floor.raw(kind, x, y, size["width"], size["depth"], low, size["height"], BRICK, id=name or kind, angle=angle, **OUT)
+    floor.raw(kind, x, y, size["width"], size["depth"], low, size["height"], BRICK, id=name or kind, angle=angle, **shown)
 
-masonry(g, "sill-living", 182.5, 993.5, 42, 90)
-masonry(g, "sill-dining", 167, 316.5, 46, 270)
-masonry(g, "sill-extension", 328.5, 178, 60, 180)
+masonry(g, "sill-living", 182.5, 993.5, 42, 90, shown=ALWAYS)
+masonry(g, "sill-dining", 167, 316.5, 46, 270, shown=ALWAYS)
+masonry(g, "sill-extension", 328.5, 178, 60, 180, shown=ALWAYS)
 masonry(u, "sill-bathroom", 515.5, 992.5, 134, 90)
-for x, name in ((155, "bedroom"), (525, "den")): masonry(u, "sill-bedroom", x, 317.5, 64, 270, f"sill-{name}")
+for x, name in ((155, "bedroom"), (525, "den")): masonry(u, "sill-bedroom", x, 317.5, 64, 270, f"sill-{name}", ALWAYS)
 masonry(g, "door-bricks", 461, 995.3, 210, 0)
 SIDES = {"front": (0, 995, 1), "back": (180, 315, -1), "extension-back": (180, 12, -1), "extension-side": (90, 329, -1)}
 def mounted(kind, side, along, middle, name=None):
@@ -336,8 +336,8 @@ mounted("outside-socket", "front", 595, 10.5, "outside-socket-door")
 mounted("outside-tap", "front", 358, 59)
 mounted("outside-tap-brass", "extension-side", 263, 57)
 mounted("louver-vent", "extension-side", 270, 197)
-g.raw("block", 328.2, 178, 1.6, 142, 65, 39.5, green, texture="cladding", id="extension-panel", **OUT)
-masonry(g, "panel-sill", 331.8, 178, 104, 180)
+g.raw("block", 328.2, 178, 1.6, 142, 65, 39.5, green, texture="cladding", id="extension-panel", **ALWAYS)
+masonry(g, "panel-sill", 331.8, 178, 104, 180, shown=ALWAYS)
 g.raw("block", 476.5, 995.6, 307, 1.2, 244, 6.5, BRICK, texture="brick", id="brick-ledge", **OUT)
 g.raw("block", 476.5, 995.15, 307, .3, 243, 1, "#4d342b", id="brick-ledge-shadow", **OUT)
 

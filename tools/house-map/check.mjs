@@ -50,6 +50,11 @@ const marker = async (id) => {
 };
 const visibility = (id) => page.locator(`.item[data-id="${id}"]`).evaluate((item) => item.style.visibility || "visible");
 
+const styles = () => page.locator('.view-segment[aria-label="Appearance"] button').evaluateAll((all) => all.filter((one) => one.offsetWidth).map((one) => one.textContent.trim() + (one.ariaPressed === "true" ? " (on)" : "")).join(", "));
+
+note("styles:", await styles());
+await button("Normal");
+note("styles after a choice:", await styles());
 for (const name of ["Ground", "First", "Attic", "House"]) {
   await button(name);
   note(name, await page.evaluate(() => `${window.orbit.card.shadowRoot.querySelectorAll(".area-label").length} labels, ${window.orbit.anchors.length} markers`));
@@ -88,6 +93,7 @@ await button("Ground");
 await page.locator('button[aria-label="Reset view"]').click();
 await settled();
 note("reset:", await camera());
+note("styles after a reset:", await styles());
 const { left, top, width, height } = await page.evaluate(() => {
   const { left, top, width, height } = window.orbit.canvas.getBoundingClientRect();
   return { left, top, width, height };
@@ -124,6 +130,7 @@ await settled();
 
 await button("2D");
 note("3D in the 2D view:", await page.evaluate(() => (window.orbit.card.hasAttribute("orbit") ? "on" : "off")));
+note("styles in 2D:", await styles());
 await button("3D");
 note("stored:", await page.evaluate(() => Object.keys(localStorage).sort().join(" ")));
 note("errors:", errors.join(" | ") || "none");
