@@ -4379,10 +4379,10 @@ config:
           outside: always
         - id: outside-ground-f1
           type: block
-          x: 498.5
-          y: 161.5
-          w: 343
-          h: 307
+          x: 497.5
+          y: 160.5
+          w: 345
+          h: 309
           height3d: 1.5
           color: '#3d3f42'
           elevation:
