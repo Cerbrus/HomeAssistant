@@ -33,7 +33,7 @@ const circle = (r, scale = 1) => {
   return Array.from({ length: 2 * half }, (_, i) => [r + r * Math.cos((i * Math.PI) / half), r + r * Math.sin((i * Math.PI) / half)]);
 };
 
-const ROUNDING = [0, 0.35, 0.7, 1];
+const ROUNDING = [0, 0.55, 1];
 const FOLD_STEP = 7;
 
 const wrinkles = (x, y) => 0.5 * Math.sin(x * 0.085 + 1.8 * Math.sin(y * 0.045)) + 0.35 * Math.sin(y * 0.11 + 2.1 * Math.sin(x * 0.05 + 1)) + 0.15 * Math.sin((x - y) * 0.21 + 0.6);

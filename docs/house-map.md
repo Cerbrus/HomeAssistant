@@ -82,7 +82,7 @@ A furniture `type` is a model name. A model has a `size` (`width`, `depth`, `hei
 
 The Lego sets are in `models/lego.py`, one function per kind, with names that start with `lego-`. `Floor.lego()` in `house.py` places them as `(name, x, y, height, angle)` from the middle of a cabinet or shelf. Vehicles have their nose towards `+x`, everything else its front towards `+y`.
 
-- They stay cheap: about 125 triangles per set, 6,700 in total, 13% of the house. A vehicle is a side view pulled to its width, a wheel has eight sides, and both wheels of an axle are one shape.
+- They stay cheap: about 125 triangles per set, 6,700 in total, 15% of the house. A vehicle is a side view pulled to its width, a wheel has eight sides, and both wheels of an axle are one shape.
 - They have no 2D symbol and are not drawn in 2D (`outside: "always"`).
 - The ten BrickHeadz and their case are one model.
 - The Ford and the six large vehicles in the office are traced from side photos, the other sets are drawn by eye.
