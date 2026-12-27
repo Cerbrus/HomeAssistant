@@ -35,7 +35,6 @@ const circle = (r, scale = 1) => {
 
 const ROUNDING = [0, 0.35, 0.7, 1];
 const FOLD_STEP = 7;
-const SWELL_STEP = 26;
 
 const wrinkles = (x, y) => 0.5 * Math.sin(x * 0.085 + 1.8 * Math.sin(y * 0.045)) + 0.35 * Math.sin(y * 0.11 + 2.1 * Math.sin(x * 0.05 + 1)) + 0.15 * Math.sin((x - y) * 0.21 + 0.6);
 
@@ -45,7 +44,7 @@ function cushion({ soft, round, bulge = 0, folds = 0, lean = [0, 0] }, at) {
   const inner = half.map((size, k) => size - curve[k]);
   const stops = half.map((size, k) => {
     const corner = ROUNDING.map((part) => size - curve[k] * part);
-    const parts = Math.max(1, Math.ceil((2 * inner[k]) / (folds ? FOLD_STEP : bulge ? SWELL_STEP : Infinity)));
+    const parts = folds ? Math.max(1, Math.ceil((2 * inner[k]) / FOLD_STEP)) : 1;
     const middle = Array.from({ length: parts - 1 }, (_, i) => -inner[k] + (2 * inner[k] * (i + 1)) / parts);
     return [...new Set([...corner.map((v) => -v), ...middle, ...corner.reverse()])];
   });

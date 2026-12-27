@@ -68,7 +68,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Opening | `frame` | Width in cm of the border of a window, 4 when left out |
 | Finish, area | `seam` | Plan coordinate where a seam of the 90 cm tiles has to be: along the wall for a finish, `x` for a floor. The seams in the other direction start at the front wall |
 | Opening | `sills` | List of window sills and tiles that are lowered and hidden together with the wall: `width`, `depth`, `shift` (from the middle of the wall towards `+y`), `low`, `tall`, `color` and `texture`. The same sill as furniture gets `flat` for the 2D drawing |
-| Model part | `soft` | A cushion of `[width, depth, height]` with `round` (radius per direction), and optionally `bulge` and `folds` in cm. Only a bulge or folds divide its flat middle into more triangles. Made with `soft()` in `models/parts.py` |
+| Model part | `soft` | A cushion of `[width, depth, height]` with `round` (radius per direction), and optionally `bulge` and `folds` in cm. Only folds divide its flat middle into more triangles, so a bulge on a long cushion stays small. Made with `soft()` in `models/parts.py` |
 | Model part | `grain` | Direction of the wood grain in degrees, `0` along the width of the model |
 | Model part | `mirror` | `true` on a `panel()`: reflects the room |
 | Furniture, area, model part, finish | `texture` | `brick`, `roof`, `planks`, `wood`, `birch` (wood with a soft grain), `concrete`, `tiles`, `herringbone`, `fabric`, `cladding` (upright boards), `bitumen`, `cut` (slanted lines) or `wallpaper`; see below |
