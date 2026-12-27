@@ -6761,8 +6761,8 @@ config:
             from: 315
             to: 995
           sides:
-          - 8
-          - 672
+          - 10
+          - 670
           overhang: 28
           thickness: 14
           courses: 13
@@ -6780,9 +6780,9 @@ config:
         furniture:
         - id: house-f0
           type: block
-          x: 26.4
+          x: 28.2
           y: 655
-          w: 40
+          w: 36.4
           h: 48
           height3d: 92
           color: '#96604c'
@@ -6791,15 +6791,38 @@ config:
           texture: brick
         - id: house-f1
           type: block
-          x: 26.4
+          x: 29.2
           y: 655
-          w: 44
+          w: 38.4
           h: 54
           height3d: 5
           color: '#8f9296'
           elevation:
             from: 860
+          texture: concrete
         - id: house-f2
+          type: block
+          x: 9.8
+          y: 655
+          w: 0.4
+          h: 48
+          height3d: 92
+          color: '#b9bab8'
+          elevation:
+            from: 768
+          texture: cut
+        - id: house-f3
+          type: block
+          x: 9.8
+          y: 655
+          w: 0.4
+          h: 54
+          height3d: 5
+          color: '#b9bab8'
+          elevation:
+            from: 860
+          texture: cut
+        - id: house-f4
           type: round
           x: 21
           y: 655
@@ -6809,28 +6832,51 @@ config:
           color: '#6b6f73'
           elevation:
             from: 865
-        - id: house-f3
+        - id: house-f5
           type: block
-          x: 653.6
+          x: 651.8
           y: 655
-          w: 40
+          w: 36.4
           h: 48
           height3d: 92
           color: '#96604c'
           elevation:
             from: 768
           texture: brick
-        - id: house-f4
+        - id: house-f6
           type: block
-          x: 653.6
+          x: 650.8
           y: 655
-          w: 44
+          w: 38.4
           h: 54
           height3d: 5
           color: '#8f9296'
           elevation:
             from: 860
-        - id: house-f5
+          texture: concrete
+        - id: house-f7
+          type: block
+          x: 670.2
+          y: 655
+          w: 0.4
+          h: 48
+          height3d: 92
+          color: '#b9bab8'
+          elevation:
+            from: 768
+          texture: cut
+        - id: house-f8
+          type: block
+          x: 670.2
+          y: 655
+          w: 0.4
+          h: 54
+          height3d: 5
+          color: '#b9bab8'
+          elevation:
+            from: 860
+          texture: cut
+        - id: house-f9
           type: round
           x: 659
           y: 655
