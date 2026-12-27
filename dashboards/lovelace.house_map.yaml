@@ -3939,6 +3939,7 @@ config:
           color: '#c6cacd'
           elevation:
             from: 2
+          shadow: false
         - id: f38
           type: round
           x: 58
@@ -3972,6 +3973,7 @@ config:
           color: '#c6cacd'
           elevation:
             from: 2
+          shadow: false
         - id: f41
           type: round
           x: 374
