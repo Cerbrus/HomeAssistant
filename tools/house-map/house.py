@@ -259,9 +259,10 @@ f.lego(("mandalorian", 75, 0, 148, 0), ("jango-fett", 89, 0, 148, 0), ("commande
 white, green, zinc = "#f0f1f2", "#1f3a2e", "#8f959b"
 OUT, ABOVE, BITUMEN = {"outside": True}, {"outside": "above"}, "#3d3f42"
 g = Floor("outside-ground")
-g.raw("block", 499.5, 162, 353, 316, 248, 26, "#414d56", **ABOVE)
-g.raw("block", 499.5, 162, 345, 308, 275, 1.5, BITUMEN, texture="bitumen", **ABOVE)
-for x, y, w, d in ((499.5, 6, 355, 6), (499.5, 317, 355, 6), (325, 161.5, 6, 305), (674, 161.5, 6, 305)): g.raw("block", x, y, w, d, 273, 6, "#cfd3d6", **ABOVE)
+g.raw("block", 496.5, 159.5, 347, 311, 248, 26, "#414d56", **ABOVE)
+g.raw("block", 498.5, 161.5, 343, 307, 275, 1.5, BITUMEN, texture="bitumen", **ABOVE)
+g.raw("block", 670.2, 159.5, .4, 311, 248, 28.5, "#b9bab8", texture="cut", **ABOVE)
+for x, y, w, d in ((496, 6, 348, 6), (325, 162.5, 6, 307)): g.raw("block", x, y, w, d, 273, 6, "#cfd3d6", **ABOVE)
 g.raw("block", 182.5, 1001, 281, 12, 230, 26, white, **OUT)
 g.raw("block", 167, 309, 250, 12, 230, 26, white, **OUT)
 g.raw("block", 438.5, 6, 112, 12, 214, 22, white, **OUT)
