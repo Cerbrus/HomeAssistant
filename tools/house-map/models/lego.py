@@ -44,11 +44,14 @@ def spire(x, y, z, size, height, color):
     return box(x, y, z, size, size, height, color, taper=0.05)
 
 
-def car(size, body, color, cabin, roof, wheels, tyre=BLACK, rim=None, more=()):
+def car(size, body, color, cabin, roof, wheels, tyre=BLACK, rim=None, more=(), tread=None, share=0.55):
     length, width, height = size
     parts = [side(body, 0.3, width - 0.3, color), side(cabin, 0.8, width - 0.8, GLASS), *roof]
     for x, r in wheels:
-        parts += [wheel(x, r, 0, width, tyre)] + ([hub(x, r, 0, width, rim)] if rim else [])
+        tyres = ((0, tread), (width - tread, width)) if tread else ((0, width),)
+        parts += [wheel(x, r, near, far, tyre) for near, far in tyres] + (
+            [hub(x, r, 0, width, rim, share)] if rim else []
+        )
     return model(length, width, height, [*parts, *more])
 
 
@@ -152,7 +155,20 @@ def cars():
             ((4.5, 3.8), (20.5, 3.8)),
             tyre=WHITE,
             rim=BLACK,
-            more=[box(23.4, 3, 4.6, 0.8, 7, 4.4, "#c08d2c")],
+            more=[
+                box(23.4, 3, 4.6, 0.8, 7, 4.4, "#c08d2c"),
+                *(
+                    side(
+                        f"{x - 48},58 {x - 34},86 {x + 34},86 {x + 58},48 {x + 48},48 {x + 28},79 {x - 28},79 {x - 40},55",
+                        *span,
+                        BLACK,
+                    )
+                    for x in (45, 205)
+                    for span in ((-0.3, 2.2), (10.8, 13.3))
+                ),
+            ],
+            tread=1.5,
+            share=0.76,
         ),
     }
 
