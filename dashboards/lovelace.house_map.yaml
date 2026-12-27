@@ -5129,7 +5129,7 @@ config:
           elevation:
             from: 42
           angle: 90
-          outside: true
+          outside: always
         - id: sill-dining
           type: sill-dining
           x: 167
@@ -5141,7 +5141,7 @@ config:
           elevation:
             from: 46
           angle: 270
-          outside: true
+          outside: always
         - id: sill-extension
           type: sill-extension
           x: 328.5
@@ -5153,7 +5153,7 @@ config:
           elevation:
             from: 60
           angle: 180
-          outside: true
+          outside: always
         - id: door-bricks
           type: door-bricks
           x: 461
@@ -5333,7 +5333,7 @@ config:
           elevation:
             from: 65
           texture: cladding
-          outside: true
+          outside: always
         - id: panel-sill
           type: panel-sill
           x: 331.8
@@ -5345,7 +5345,7 @@ config:
           elevation:
             from: 104
           angle: 180
-          outside: true
+          outside: always
         - id: brick-ledge
           type: block
           x: 476.5
@@ -7734,7 +7734,7 @@ config:
             from: 147
           angle: 0
           outside: always
-        - id: outside-first-f0
+        - id: office-panel
           type: block
           x: 182.5
           y: 996
@@ -7745,7 +7745,7 @@ config:
           elevation:
             from: -19
           texture: cladding
-          outside: true
+          outside: always
         - id: outside-first-f1
           type: block
           x: 182.5
@@ -7846,7 +7846,7 @@ config:
           elevation:
             from: 64
           angle: 270
-          outside: true
+          outside: always
         - id: sill-den
           type: sill-bedroom
           x: 525
@@ -7858,7 +7858,7 @@ config:
           elevation:
             from: 64
           angle: 270
-          outside: true
+          outside: always
         items:
         - id: light-bedroom
           kind: light
