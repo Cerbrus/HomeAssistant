@@ -53,6 +53,17 @@ def glass_knob():
     return model(3, 9.1, 3, [disc(1.5, 1.5, 1.5, 0, 9.1, "#c3c8cd")])
 
 
+def shower_drain():
+    rim = "#b9bec4"
+    parts = [
+        box(0, 0, 0, 60, 0.4, 0.3, rim),
+        box(0, 6.6, 0, 60, 0.4, 0.3, rim),
+        box(0, 0.4, 0, 0.4, 6.2, 0.3, rim),
+        box(59.6, 0.4, 0, 0.4, 6.2, 0.3, rim),
+    ]
+    return model(60, 7, 0.3, parts)
+
+
 def wall_tap():
     parts = [
         box(0, 3, 0, 16, 4, 4),

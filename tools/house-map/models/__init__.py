@@ -87,6 +87,7 @@ MODELS = {
     "rack-switch": devices.rack_switch(),
     "radiator-small": heating.radiator(72),
     "radiator-wide": heating.radiator(240),
+    "shower-drain": bathroom.shower_drain(),
     "rain-shower": bathroom.rain_shower(),
     "raspberry-pi": devices.raspberry_pi(),
     "sewing-machine": office.sewing_machine(),

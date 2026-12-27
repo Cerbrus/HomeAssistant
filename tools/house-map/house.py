@@ -201,7 +201,7 @@ f.put("block", 425, 529, 434, 597, 0, 2.5, "#1b1c1e", texture="concrete", id="sh
 f.put("glass-knob", 424.95, 589, 434.05, 592, 104, 3, "#c3c8cd", angle=90)
 f.put("rain-shower", 361.3, 615, 399.3, 657, 0, 212, angle=180)
 f.put("block", 325.7, 566, 335.7, 657, 118, 32, "#121315", flat=True)
-f.put("block", 350.3, 638, 410.3, 645, 0, .6, "#b9bec4")
+f.put("shower-drain", 350.3, 638, 410.3, 645, 0, .3)
 f.put("block", 434, 598, 474, 656, 32, 50, VANITY)
 f.put("block", 434, 597, 476, 657, 82, 4, "#f4f5f6")
 f.put("block", 448, 604, 472, 650, 86, .5, "#d3d7db")
