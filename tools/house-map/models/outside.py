@@ -1,4 +1,4 @@
-from .parts import box, disc, model
+from .parts import box, disc, model, panel
 
 
 def wall_lantern():
@@ -52,6 +52,63 @@ def doorbell():
             box(1.6, d, 2.2, w - 3.2, 0.1, 0.5, "#6d737a"),
         ],
     )
+
+
+def louver_vent():
+    size, metal = 16, "#a4a9ad"
+    parts = [box(0, 0, 0, size, 0.5, size, metal)]
+    for i in range(8):
+        z = 1.6 + i * 1.65
+        parts += [panel(2.6, z, 10.8, 0.6, 0.65, "#4b4f53"), box(2.6, 0.5, z + 0.6, 10.8, 0.7, 0.7, "#bcc1c5")]
+    parts += [disc(x, z, 0.4, 0.5, 0.7, "#6d7277") for x in (1.1, size - 1.1) for z in (1.1, size - 1.1)]
+    return model(size, 1.2, size, parts)
+
+
+def round_vent():
+    parts = [disc(5.3, 5.3, 5.3, 0, 0.9, "#1d1e20")]
+    parts += [panel(5.3 - half, 5.05 + z, 2 * half, 0.5, 1.1, "#3b3d40") for z, half in VENT_SLATS]
+    parts += [disc(x, 5.3, 0.4, 0.9, 1.15, "#b9bdc0") for x in (0.9, 9.7)]
+    return model(10.6, 1.15, 10.6, parts)
+
+
+VENT_SLATS = [(z, round((3.9**2 - z**2) ** 0.5, 2)) for z in (-3, -2, -1, 0, 1, 2, 3)]
+
+
+def outside_socket():
+    case = "#2f343b"
+    return model(
+        10,
+        6,
+        21,
+        [
+            {"cylinder": {"radius": 1, "height": 12.4}, "position": [4, 0.6, 0], "color": "#8b9197"},
+            box(3.2, 0, 3.4, 3.6, 3, 2, "#d6d8d8"),
+            box(0, 0, 12.4, 10, 5, 8.5, case),
+            box(0.7, 5, 13.2, 8.6, 1, 6.2, "#3a4048"),
+            box(0.4, 0.4, 20.2, 9.2, 5.4, 0.8, "#23272d"),
+        ],
+    )
+
+
+def outside_tap(metal, handle):
+    return model(
+        7,
+        12.5,
+        12,
+        [
+            disc(3.5, 6.5, 2.4, 0, 0.8, metal),
+            box(2.6, 0.8, 5.6, 1.8, 9.6, 1.8, metal),
+            {"cylinder": {"radius": 1, "height": 5.6}, "position": [2.5, 8.6, 0], "color": metal},
+            {"cylinder": {"radius": 1.5, "height": 2.4}, "position": [2, 8.1, 0.8], "color": "#cfd2d3"},
+            {"cylinder": {"radius": 0.8, "height": 3.2}, "position": [2.7, 5, 7.4], "color": metal},
+            box(0, 5, 10.6, 7, 1.6, 1.2, handle),
+        ],
+    )
+
+
+def panel_sill():
+    shape = [[0, 2.4], [9.9, 0.9], [9.9, 0], [10.4, 0], [10.4, 1.4], [0, 3.2]]
+    return model(10.4, 142, 3.2, [{"profile": shape, "y": [0, 142], "color": "#b4b9bd", "concave": True}])
 
 
 def door_canopy():

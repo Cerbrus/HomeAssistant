@@ -16,7 +16,8 @@ export function rgb(css) {
   return colours.get(css);
 }
 
-const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered", "cut", "ridge", "ribbed"];
+const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered", "cut", "ridge", "ribbed", "frosted"];
+const FROSTED = TEXTURES.indexOf("frosted");
 export const DETAILS = 128;
 export const TILE_SIZE = 90;
 export const BRICK_COURSE = 6.5;
@@ -151,7 +152,7 @@ export class Sketch {
     return [x, y, z + this.base];
   }
 
-  face(flat, normal, colour, alpha = 1, shading = normal, faces = alpha < 1 ? this.clear : this.main) {
+  face(flat, normal, colour, alpha = 1, shading = normal, faces = colour.weave === FROSTED ? this.rippled : alpha < 1 ? this.clear : this.main) {
     if (normal[2] < UNDERSIDE) return;
     const points = flat.map((p) => this.raised(p));
     const first = faces.count;

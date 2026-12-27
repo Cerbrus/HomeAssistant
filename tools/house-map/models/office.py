@@ -1,4 +1,4 @@
-from .parts import BEECH, BIRCH, CHAIR_GRAY, box, model, panel
+from .parts import BEECH, BIRCH, CHAIR_GRAY, box, model, panel, ring
 
 
 def office_desk():
@@ -139,47 +139,43 @@ def pc_tower():
 
 
 def mesh_bin():
-    frame, mesh = CHAIR_GRAY, "#66686a"
+    edge, mesh = CHAIR_GRAY, {"color": "#66686a", "alpha": 0.5, "lining": True}
     return model(
         25,
         25,
         30,
         [
-            {"cylinder": {"radius": 10, "height": 0.6}, "position": [2.5, 2.5, 0], "color": frame, "concave": True},
-            {"cylinder": {"radius": 10, "height": 6}, "position": [2.5, 2.5, 0], "color": frame, "taper": 1.04},
+            {"cylinder": {"radius": 10, "height": 0.6}, "position": [2.5, 2.5, 0], "color": edge},
             {
-                "cylinder": {"radius": 10.4, "height": 22.8},
-                "position": [2.1, 2.1, 6],
-                "color": mesh,
-                "taper": 1.15,
-                "alpha": 0.5,
+                "cylinder": {"radius": 10, "height": 6},
+                "position": [2.5, 2.5, 0],
+                "color": edge,
+                "taper": 1.04,
+                "lining": True,
             },
-            {"cylinder": {"radius": 12.5, "height": 1.2}, "position": [0, 0, 28.8], "color": frame, "taper": 1},
+            {"cylinder": {"radius": 10.4, "height": 22.4}, "position": [2.1, 2.1, 6], "taper": 1.12, **mesh},
+            *ring(12.5, 12.5, 11, 28.2, 1.8, edge),
         ],
     )
 
 
 def plastic_bin():
-    milky = "#e8e9e6"
+    milky = "#dfe1de"
     return model(
         25,
         25,
         28,
         [
+            {"cylinder": {"radius": 8.1, "height": 0.8}, "position": [4.4, 4.4, 0], "color": milky},
             {
-                "cylinder": {"radius": 8.2, "height": 0.6},
+                "cylinder": {"radius": 8.2, "height": 27.4},
                 "position": [4.3, 4.3, 0],
                 "color": milky,
-                "concave": True,
-                "alpha": 0.8,
+                "taper": 1.44,
+                "texture": "frosted",
+                "lining": True,
             },
-            {
-                "cylinder": {"radius": 8.2, "height": 28},
-                "position": [4.3, 4.3, 0],
-                "color": milky,
-                "taper": 1.52,
-                "alpha": 0.55,
-            },
+            *ring(12.5, 12.5, 11.5, 27, 1, "#eceeeb"),
         ],
     )
 

@@ -48,6 +48,20 @@ def chimney_lead():
     return model(long, wide, rise + 15, parts)
 
 
+def chimney_cement():
+    cement = {"color": "#a19e97", "texture": "concrete"}
+    return model(
+        38.4,
+        53,
+        2.8,
+        [
+            box(0, 0, 0, 38.4, 53, 0.6, **cement),
+            box(0, 0, 0.6, 38.4, 53, 1.3, taper=0.8, lean=[-3.84, 0], **cement),
+            box(0, 5.3, 1.9, 30.72, 42.4, 0.9, taper=0.5, lean=[-7.68, 0], **cement),
+        ],
+    )
+
+
 def chimney_cowl():
     dark, legs = "#2a2b2d", ((14, 0.5), (3.2, 20), (24.3, 20))
     return model(

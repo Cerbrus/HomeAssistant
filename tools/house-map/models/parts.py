@@ -56,6 +56,26 @@ def frame(x, z, w, h, r, thick, y0, y1, color):
     return parts
 
 
+def ring(middle, outer, inner, z, height, color, steps=12):
+    turn = lambda r, i: [
+        round(middle + r * math.cos(math.pi * i / steps), 2),
+        round(middle + r * math.sin(math.pi * i / steps), 2),
+    ]
+    return [
+        {
+            "extrude": {
+                "polygon": [turn(outer, i) for i in range(first, first + steps + 1)]
+                + [turn(inner, i) for i in range(first + steps, first - 1, -1)],
+                "height": height,
+            },
+            "position": [0, 0, z],
+            "color": color,
+            "concave": True,
+        }
+        for first in (0, steps)
+    ]
+
+
 def panel(x, z, w, h, y, color):
     return {
         "profile": [

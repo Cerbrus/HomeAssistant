@@ -53,7 +53,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Furniture | `outside` | `true`: only drawn when looking at a higher floor or the whole house. `"always"`: also on its own floor. Never in 2D |
 | Furniture | `flat` | Only in 2D |
 | Marker | `facing` | Direction `[x, y]` of its wall; the marker hides when the wall faces away |
-| Opening | `leaf`, `offset`, `panes` | A panelled door with glass (`panes`) and optionally a panel `between` them, `patterned` for glass that bends what is behind it, its place in the wall, the number of panes of a glass door |
+| Opening | `leaf`, `offset`, `panes` | A panelled door with glass (`panes`) and optionally a panel `between` them, `patterned` for glass that bends what is behind it, `knob: true` for a round knob instead of a lever on the outside, its place in the wall, the number of panes of a glass door |
 | Opening | `panes.foot` | Height of the bottom rail of a glass door when it differs from `stile`; `0` lets the glass run to the floor, as in the meter cupboard |
 | Opening | `shutterOffset` | Distance in cm from the middle of the wall to its shutter, towards `+y` |
 | Opening | `slit` | Width in cm that the outer brickwork leaves open; the rest of the window sits behind the bricks |
@@ -72,7 +72,8 @@ These keys are ours; Easy Floorplan does not know them.
 | Model part | `soft` | A cushion of `[width, depth, height]` with `round` (radius per direction), and optionally `bulge` and `folds` in cm. Only folds divide its flat middle into more triangles, so a bulge on a long cushion stays small. Made with `soft()` in `models/parts.py` |
 | Model part | `grain` | Direction of the wood grain in degrees, `0` along the width of the model |
 | Model part | `mirror` | `true` on a `panel()`: reflects the room |
-| Furniture, area, model part, finish | `texture` | `brick`, `roof`, `planks`, `wood`, `birch` (wood with a soft grain), `concrete`, `tiles`, `herringbone`, `fabric`, `cladding` (upright boards), `bitumen`, `cut` (slanted lines), `ribbed` (the striped mesh of the office chair) or `wallpaper`; see below |
+| Model part | `lining` | `true`: also draws the inner faces and leaves the top open |
+| Furniture, area, model part, finish | `texture` | `brick`, `roof`, `planks`, `wood`, `birch` (wood with a soft grain), `concrete`, `tiles`, `herringbone`, `fabric`, `cladding` (upright boards), `bitumen`, `cut` (slanted lines), `ribbed` (the striped mesh of the office chair), `frosted` (milky plastic that blurs what is behind it; only the sides of a part, so give the part `lining` and no lid) or `wallpaper`; see below |
 | Wall | `slopeWith` | `{"w2": "w1"}`: where this wall meets outer wall `w2`, it slopes down when `w1` is lowered instead |
 | Opening | `type: passage` | A gap without a door |
 | Opening | `arch` | A row of upright bricks above the gap: `color` and `mortar`, as in the attic. Only in Solid walls |
@@ -97,7 +98,7 @@ Compiling the shaders with textures takes seconds, so the map opens in plain col
 
 - Outer walls get `brick` and the roof gets `roof` and `ridge` by themselves. The sides shared with the neighbours (walls, roof and chimneys) get the striped `cut`. Everything in a colour of `WOODS` (`models/parts.py`) gets the wood texture named there, with the grain along its longest edge unless the part has a `grain`. The rest is set with the `texture` key.
 - Sizes: bricks 22 × 6.5 cm with their joint (22 × 8.2 cm in the attic, where the colours also vary less), roof tiles 20 cm wide, ridge tiles 40 cm long, planks 20 × 130 cm running from the front to the back of the house, tiles 90 cm, herringbone 7 × 28 cm, boards of the green panel 14.6 cm.
-- Bricks that break the pattern are separate pieces (`models/masonry.py`), placed with `masonry()` in `house.py`: the upright row above the front door, the five air vents (24 × 18.5 cm), the sloping dark sills under the windows, and the upright bricks on the street side of the right chimney. The ledge above the canopy, where the wall sticks out 1 to 2 cm, is a single row of bricks: only its shadow line shows.
+- Bricks that break the pattern are separate pieces (`models/masonry.py`), placed with `masonry()` or `mounted()` in `house.py`: the upright row above the front door, the six air vents (24 × 18.5 cm), the sloping dark sills under the windows, and the upright bricks on the street side of the right chimney. The ledge above the canopy, where the wall sticks out 1 to 2 cm, is a single row of bricks: only its shadow line shows.
 - The OSB floor of the attic is `bitumen` in the colour of wood: its grains look like the chips.
 - A new texture is a name at the end of `TEXTURES` in `sketch.js` and a function with its line in `dressed()`. The position in the list is the number the shader gets.
 
@@ -120,7 +121,7 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - Heights in the built-in cupboard in the den: ceiling 217 cm, shelf 166 cm, rod 156 cm
 - The candle in the living room (50 cm high, plate 40 cm wide), calculated from photos with its 55 cm table as the ruler
 - Sizes of the bricks, planks and tiles
-- Places of the air vents, sizes of the sills, the height of the ledge and the tops of the chimneys. The height of a vent comes from a photo with a tape measure
+- Places of the air vents, vent covers, taps and outdoor sockets, sizes of the sills, the height of the ledge and the tops of the chimneys. The height of a vent comes from a photo with a tape measure
 - Sizes and places of the waste bins and the computer in the office, and of the knobs on the wardrobe in the den
 - Places of the Lego sets, from photos and videos. The long vehicles on the shelf in the office are drawn a little shorter than they are, so that they fit
 - The wall between the office and the shower (22 cm): 12 cm of blocks plus metal studs with the pipes. The studs are what is left of the width of the house after the measured sizes: 45 cm next to the desk, desk 240 cm, shower 90 cm, wall of the washbasin 9 cm, bathroom 194 cm
@@ -147,6 +148,7 @@ Things that look like mistakes but are right:
 - The access point in the living room is drawn on the wall, where it is easy to see; the real one lies on the floor below it.
 - The Chromecast hangs behind the TV.
 - The worktop with the 3D printer runs on to the back wall, but the drawers below it stop earlier.
+- The side window of the utility room used to be lower. Its sill and shutter rails are still at the old height; green boards and an aluminium sill fill the part between.
 - The canopy covers the upright bricks above the front door almost completely, as it does in reality.
 - The front wall gets no darker bottom rows: what looks like it on photos is shadow.
 - The mailbox and the doorbell are drawn on the ground floor too; the other outside pieces are not.

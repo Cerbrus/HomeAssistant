@@ -170,8 +170,8 @@ f.put("cube-cabinet", 254, 398, 294, 438, 0, 147)
 f.put("block", 30, 398, 254, 424, 192, 5, W)
 f.put("block", 30, 424, 56, 625, 192, 5, W)
 f.put("sword", 307.6, 536, 313.6, 566, 72, 134.2, angle=90)
-f.put("plastic-bin", 286, 521.5, 311, 546.5, 0, 28, "#e8e9e6", lining="#e8e9e6")
-f.put("mesh-bin", 286, 549.5, 311, 574.5, 0, 30, "#66686a", lining="#66686a")
+f.put("plastic-bin", 286, 521.5, 311, 546.5, 0, 28, "#dfe1de")
+f.put("mesh-bin", 286, 549.5, 311, 574.5, 0, 30, "#66686a")
 f.put("pc-tower", 279, 592, 300, 637, 0, 46, "#17181b", angle=180)
 f.put("office-chair", 201.6, 525, 261.6, 585, 0, 123, angle=8)
 f.put("printer-cabinet", 30, 588, 73, 638, 0, 70, angle=180)
@@ -280,7 +280,7 @@ for x, y in ((44.5, 997.5), (320.5, 997.5), (47.5, 312.5), (286.5, 312.5)): g.ra
 for x in (386.5, 490.5): g.raw("block", x, 9.5, 5, 5, 0, 214, white, **OUT)
 g.raw("block", 322.5, 178, 13, 152, 216, 22, white, **OUT)
 g.raw("block", 324.5, 178, 1.5, 142, 194, 22, "#dfe2e4", **OUT)
-for y in (104.5, 251.5): g.raw("block", 326.5, y, 5, 5, 102, 114, white, **OUT)
+for y in (104.5, 251.5): g.raw("block", 326.5, y, 5, 5, 64, 152, white, **OUT)
 g.raw("wall-lantern", 542, 1000.5, 16, 11, 157, 33, "#dfe3e4", id="lantern-front", entity="switch.front_door_light", **TOGGLE, **OUT)
 g.raw("wall-lantern", 343, 6.5, 16, 11, 166, 33, "#dfe3e4", id="lantern-back", angle=180, **OUT)
 
@@ -313,17 +313,37 @@ def masonry(floor, kind, x, y, low, angle, name=None):
 
 masonry(g, "sill-living", 182.5, 993.5, 42, 90)
 masonry(g, "sill-dining", 167, 316.5, 46, 270)
-masonry(g, "sill-extension", 328.5, 178, 99, 180)
+masonry(g, "sill-extension", 328.5, 178, 60, 180)
 masonry(u, "sill-bathroom", 515.5, 992.5, 134, 90)
 for x, name in ((155, "bedroom"), (525, "den")): masonry(u, "sill-bedroom", x, 317.5, 64, 270, f"sill-{name}")
 masonry(g, "door-bricks", 461, 995.3, 210, 0)
-for x, y, angle, name in ((102, 995.3, 0, "front-left"), (343, 995.3, 0, "front-right"), (100, 314.7, 180, "back-right"), (272, 314.7, 180, "back-left")): masonry(g, "air-bricks", x, y, 5, angle, f"air-bricks-{name}")
-masonry(g, "air-bricks-extension", 553.5, 11.7, 20, 180)
+SIDES = {"front": (0, 995, 1), "back": (180, 315, -1), "extension-back": (180, 12, -1), "extension-side": (90, 329, -1)}
+def mounted(kind, side, along, middle, name=None):
+    angle, wall, away = SIDES[side]
+    size = MODELS[kind]["size"]
+    out = wall + away * size["depth"] / 2
+    x, y = (out, along) if side == "extension-side" else (along, out)
+    masonry(g, kind, x, y, middle - size["height"] / 2, angle, f"{name or kind}-{side}")
+
+for along, name in ((102, "air-bricks-left"), (343, "air-bricks-right")): mounted("air-bricks", "front", along, 14.25, name)
+for along, name in ((100, "air-bricks-right"), (272, "air-bricks-left")): mounted("air-bricks", "back", along, 14.25, name)
+mounted("air-bricks-extension", "extension-back", 553.5, 29.25)
+mounted("air-bricks-extension", "extension-side", 263, 29.25)
+mounted("round-vent", "front", 153, 9)
+mounted("round-vent", "back", 126, 15.4)
+mounted("outside-socket", "front", 183, 10.5)
+mounted("outside-socket", "front", 595, 10.5, "outside-socket-door")
+mounted("outside-tap", "front", 358, 59)
+mounted("outside-tap-brass", "extension-side", 263, 57)
+mounted("louver-vent", "extension-side", 270, 197)
+g.raw("block", 328.2, 178, 1.6, 142, 65, 39.5, green, texture="cladding", id="extension-panel", **OUT)
+masonry(g, "panel-sill", 331.8, 178, 104, 180)
 g.raw("block", 476.5, 995.6, 307, 1.2, 244, 6.5, BRICK, texture="brick", id="brick-ledge", **OUT)
 g.raw("block", 476.5, 995.15, 307, .3, 243, 1, "#4d342b", id="brick-ledge-shadow", **OUT)
 
 h = Floor("house")
 for x, cap, half, pipe, lead, angle in ((28.2, 29.2, 9.8, 25, 28.5, 90), (651.8, 650.8, 670.2, 655, 651.5, 270)):
+    h.raw("chimney-cement", cap, 655, 38.4, 53, 864.5, 2.8, angle=angle - 90)
     h.raw("block", x, 655, 36.4, 48, 768, 83.5, BRICK, texture="brick")
     h.raw("block", cap, 655, 38.4, 53, 851.5, 13, "#714a3c", texture="brick")
     h.raw("block", half, 655, .4, 48, 768, 83.5, "#b9bab8", texture="cut")
@@ -349,7 +369,7 @@ for opening in ground['openings']:
     half = opening['length'] / 2
     if opening['id'] == 'o3': opening.update(hammered=True, sills=[{"width": 13, "depth": 13, "shift": 10.5, "low": 143.5, "tall": 3.5, "color": "#5f3b31"}, {"width": 47, "depth": 14, "shift": -10, "low": 144, "tall": 3, "color": OAK, "texture": "wood"}])
     if opening['id'] == 'o4': opening.update(offset=-6, leaf={**DOOR, "out": -1, "panels": 5, "handle": -1, "glass": {"low": 84, "high": 192, "panes": [[17 - half, half - 17]]}})
-    if opening['id'] == 'o5': opening.update(offset=6, leaf={**DOOR, "out": 1, "panels": 1, "handle": 1, "glass": {"low": 92, "high": 192, "panes": [[-34, -12], [12, 34]], "between": [-4.5, 4.5], "patterned": True}})
+    if opening['id'] == 'o5': opening.update(offset=6, leaf={**DOOR, "out": 1, "panels": 1, "handle": 1, "knob": True, "glass": {"low": 92, "high": 192, "panes": [[-34, -12], [12, 34]], "between": [-4.5, 4.5], "patterned": True}})
 TEXTURES = {'f0': 'fabric', 'f12': 'fabric', 'f13': 'fabric', 'f82': 'herringbone'}
 for piece in ground['furniture']:
     if piece['id'] in TEXTURES: piece['texture'] = TEXTURES[piece['id']]

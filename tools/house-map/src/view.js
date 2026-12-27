@@ -210,7 +210,7 @@ vec3 dressed(vec3 base) {
   if (kind == 6) return base * (1.0 + 0.15 * clouds(at) + 0.06 * near * (grain(at * vec2(1.4, 0.25)) - 0.5));
   if (kind == 7) return tiles(base, at - vec2(detail, lying ? ${TILE_ROW}.0 : 0.0), pixel, lying ? base * 0.7 : vec3(0.72, 0.71, 0.68));
   if (kind == 8) return lying ? base : herringbone(base, at, pixel);
-  if (kind == 10) return cladding(base, spot.x, max(pixels.x, 1e-4));
+  if (kind == 10) return cladding(base, spot.x + spot.y - 997.2, max(pixels.x, 1e-4));
   if (kind == 12) return lying ? bitumen(base, at, pixel) : base;
   if (kind == 14) return lying ? base : cut(base, at, pixel);
   if (kind == 15) return ridge(base, spot.x, max(pixels.x, 1e-4));
@@ -221,9 +221,11 @@ vec3 dressed(vec3 base) {
 const RIPPLE_VERTEX = `
 attribute float bias; attribute float foot; attribute float weave;
 uniform float crop;
-varying vec3 spot; varying vec2 part; varying float hammered;
+varying vec3 spot; varying vec2 part; varying float hammered; varying float frosted; varying float light;
 void main() {
   hammered = step(0.5, weave);
+  frosted = step(16.5, weave);
+  light = 0.93 + 0.07 * normal.x - 0.04 * normal.y;
   spot = position;
   part = color.xy;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, min(position.z, crop), 1.0);
@@ -232,7 +234,7 @@ void main() {
 }`;
 const RIPPLE_FRAGMENT = `
 uniform sampler2D behind; uniform vec2 size; uniform float scale; uniform float dressing;
-varying vec3 spot; varying vec2 part; varying float hammered;
+varying vec3 spot; varying vec2 part; varying float hammered; varying float frosted; varying float light;
 ${NOISE}vec2 strokes(vec2 at) {
   vec2 one = mat2(0.83, 0.56, -0.56, 0.83) * at;
   vec2 two = mat2(0.42, -0.91, 0.91, 0.42) * at;
@@ -246,8 +248,25 @@ float relief(vec2 at, vec2 kept) {
   float waves = kept.x * sin(phase.x) * (0.35 + 0.65 * grain(at * 0.16 + 3.0)) + kept.y * 0.2 * sin(phase.y) * grain(at * 0.25 + 17.0);
   return hammered > 0.5 ? dents : waves;
 }
+vec4 milky(vec2 here) {
+  vec4 seen = textureLod(behind, here, 0.0);
+#ifdef RIPPLED
+  float turn = 6.2832 * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))));
+  vec4 spread = vec4(0.0);
+  for (int i = 0; i < 24; i++) {
+    float angle = turn + 2.39996 * float(i);
+    spread += textureLod(behind, here + 5.0 * scale * sqrt((float(i) + 0.5) / 24.0) * vec2(cos(angle), sin(angle)) / size, 0.0) / 24.0;
+  }
+  seen = mix(seen, spread, dressing);
+#endif
+  return vec4(mix(seen.rgb, vec3(0.9, 0.91, 0.9), 0.55) * light, 1.0);
+}
 void main() {
   vec2 here = gl_FragCoord.xy / size;
+  if (frosted > 0.5) {
+    gl_FragColor = milky(here);
+    return;
+  }
   vec4 seen = vec4(0.0);
   float shine = 0.0;
 #ifdef RIPPLED
@@ -261,10 +280,10 @@ void main() {
   vec2 rim = (1.0 - abs(part)) / max(fwidth(part), vec2(1e-5));
   shift *= min(1.0, 0.65 * min(rim.x, rim.y) / max(length(shift), 1e-3));
   shift *= dressing;
-  for (int i = 0; i < 5; i++) seen += texture2D(behind, here + shift / size * (0.6 + 0.2 * float(i))) / 5.0;
+  for (int i = 0; i < 5; i++) seen += textureLod(behind, here + shift / size * (0.6 + 0.2 * float(i)), 0.0) / 5.0;
   shine = dressing * clamp(0.1 * (slope.x + slope.y), -0.12, 0.18);
 #else
-  seen = texture2D(behind, here);
+  seen = textureLod(behind, here, 0.0);
 #endif
   vec4 mixed = mix(seen, vec4(${GLASS}, 1.0), 0.3);
   gl_FragColor = vec4(clamp(mixed.rgb + shine * mixed.a, 0.0, 1.0), mixed.a);
@@ -601,7 +620,8 @@ export class View {
     this.opaque.material = flat ?? this.solid;
     this.clear.material = flat ?? this.glass;
     this.wavy.material = flat ?? this.ripples;
-    this.wavy.visible = !solid;
+    this.wavy.visible = !solid || this.furnished.frosted > 0;
+    this.wavy.geometry.setDrawRange(0, solid ? this.furnished.frosted : Infinity);
     this.lines.visible = lineArt;
     if (lineArt) for (const [mesh, sketch] of this.unwritten.splice(0)) mesh.geometry = sketch.edgeGeometry();
     this.handles.material = flat ?? this.front;

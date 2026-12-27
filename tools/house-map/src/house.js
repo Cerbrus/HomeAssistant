@@ -154,7 +154,7 @@ function modelParts(model, scale, narrowing = 1) {
     const place = (level) => ([u, v]) => (upright ? [u, level, v] : [u, v, level]);
     const alpha = part.hidden ? 0 : part.alpha ?? (part.material === "glass" ? 0.3 : 1);
     const around = part.box && alpha === 1 && taper === 1 && !part.lean ? boxAround(at, part.box) : undefined;
-    parts.push({ texture: part.texture, grain: part.grain, mirror: part.mirror, bottom: flat.map(place(from)), top: far.map(place(to)), alpha, around, color: part.color, concave: part.concave, hidden: part.hidden, plain: part.plain, back: Boolean(upright) && !part.plain });
+    parts.push({ texture: part.texture, grain: part.grain, lining: part.lining, mirror: part.mirror, bottom: flat.map(place(from)), top: far.map(place(to)), alpha, around, color: part.color, concave: part.concave, hidden: part.hidden, plain: part.plain, back: Boolean(upright) && !part.plain });
   };
   model.parts.forEach((part) => add(part, [0, 0, 0]));
   return parts;
@@ -167,12 +167,16 @@ const slab = (a, b, half) => {
 };
 
 function buildLeaf(sketch, { leaf, length }, at, z0, z1) {
-  const { outside, inside, frame, out, glass, panels, handle } = leaf;
+  const { outside, inside, frame, out, glass, panels, handle, knob } = leaf;
   const half = length / 2;
   const bar = (from, to, low, high, near, far, colour, shade = 1) => sketch.prism([at(from, out * near), at(to, out * near), at(to, out * far), at(from, out * far)], low, high, rgb(colour).map((v) => v * shade));
   bar(-half, 5 - half, z0, z1, -4, 4, frame);
   bar(half - 5, half, z0, z1, -4, 4, frame);
   bar(5 - half, half - 5, z1 - 5, z1, -4, 4, frame);
+  const round = (middle, level, r, near, far, colour) => {
+    const ring = (depth) => circle(r).map(([u, v]) => [...at(middle + u - r, out * depth), level + v - r]);
+    sketch.solid(ring(near), ring(far), rgb(colour));
+  };
   const [left, right, top] = [5.4 - half, half - 5.4, z1 - 5.4];
   const { low, high, panes } = glass;
   const stiles = [left, ...panes.flat(), right];
@@ -190,6 +194,14 @@ function buildLeaf(sketch, { leaf, length }, at, z0, z1) {
     if (glass.between) raised(...glass.between, low, high);
     const grip = handle > 0 ? right - 5 : left + 5;
     sketch.over(() => {
+      if (knob && near === 0) {
+        bar(grip - 1.8, grip + 1.8, 93, 117.6, 2.5, 3.6, "#dcd8ce");
+        for (const level of [93, 117.6]) round(grip, level, 1.8, 2.5, 3.6, "#dcd8ce");
+        round(grip, 97.5, 1.4, 3.6, 4.4, "#b3afa5");
+        round(grip - handle * 1.6, 107, 1.6, 3.6, 6.5, "#b3afa5");
+        round(grip - handle * 1.6, 107, 3.3, 6.5, 9, "#e6e2d9");
+        return;
+      }
       bar(grip - 1.5, grip + 1.5, 98, 116, ...(near < 0 ? [-4, -2.5] : [2.5, 4]), "#c3c8cd");
       bar(Math.min(grip, grip - handle * 12), Math.max(grip, grip - handle * 12), 108, 110, ...(near < 0 ? [-7, -5.5] : [5.5, 7]), "#c3c8cd");
     });
@@ -725,7 +737,8 @@ function pieceOf(piece, states, symbols) {
       }
       const bottom = part.bottom.map(place);
       const top = part.top.map(place).map(([x, y, z]) => [x + leanX, y + leanY, z]);
-      own.solid(bottom, top, textured(base, texture, GRAINED.has(texture) ? grainOf(bottom, top, part.grain, piece.angle) : 0), { alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.sides ?? (part.plain && part.bottom.map(() => null)), open: part.open, concave: part.concave, back: part.back, lining: piece.lining && rgb(piece.lining) });
+      const dressed = textured(base, texture, GRAINED.has(texture) ? grainOf(bottom, top, part.grain, piece.angle) : 0);
+      own.solid(bottom, top, dressed, { alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.sides ?? (part.plain && part.bottom.map(() => null)), open: part.open, concave: part.concave, back: part.back, lining: part.lining ? dressed : piece.lining && rgb(piece.lining) });
       if (part.mirror) own.mirror(top, [-s, c, 0]);
     }
   };
@@ -815,7 +828,7 @@ export function buildHouse(config, floor, states) {
     if (entry.active) sketch.own = floor.whole ? { vertices: 0, faces: 0 } : { vertices: sketch.opaque.count, faces: sketch.clear.centres.length };
     furnish(sketch, entry.storey, states, symbols, { active: entry.active, outside: !entry.active || floor.whole, veilFor });
   }
-  sketch.furnished = { vertices: sketch.opaque.count, faces: sketch.clear.centres.length };
+  sketch.furnished = { vertices: sketch.opaque.count, faces: sketch.clear.centres.length, frosted: sketch.rippled.count };
   const walls = [];
   for (const entry of storeys) {
     const { storey, at, active } = entry;
