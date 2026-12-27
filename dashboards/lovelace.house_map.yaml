@@ -1678,7 +1678,7 @@ config:
           category: other
           size:
             w: 99
-            h: 100
+            h: 197
           parts:
           - rect:
             - 0
@@ -1690,12 +1690,12 @@ config:
             units: cm
             size:
               width: 99
-              depth: 100
+              depth: 197
               height: 120
             parts:
             - box:
               - 99
-              - 100
+              - 197
               - 120
         loft-ladder:
           name: loft-ladder
@@ -3088,7 +3088,7 @@ config:
           motion: fixed
           swing:
             hinge: 1
-            side: 1
+            side: -1
           offset: -6
           leaf:
             outside: '#1f3a2e'
@@ -3189,6 +3189,7 @@ config:
             side: 1
             depth: 3.5
           lever: '#1b1c1e'
+          closet: true
           reveal:
             facing:
             - 1
@@ -5721,9 +5722,9 @@ config:
         - id: outside-ground-f106
           type: cellar
           x: 590.5
-          y: 715
+          y: 763.5
           w: 99
-          h: 100
+          h: 197
           height3d: 120
           color: '#f2f1ec'
           elevation:
@@ -5732,9 +5733,9 @@ config:
         - id: outside-ground-f107
           type: block
           x: 622
-          y: 713
+          y: 734
           w: 34
-          h: 92
+          h: 134
           height3d: 2.5
           color: '#f4f3ee'
           elevation:
@@ -5743,9 +5744,9 @@ config:
         - id: outside-ground-f108
           type: block
           x: 622
-          y: 713
+          y: 715
           w: 34
-          h: 92
+          h: 96
           height3d: 2.5
           color: '#f4f3ee'
           elevation:
@@ -6324,7 +6325,7 @@ config:
         - - 541
           - 665
           - 640
-          - 765
+          - 862
       - id: first-floor
         name: First floor
         short: First
@@ -6609,6 +6610,7 @@ config:
             hinge: 1
             side: -1
           lever: '#1b1c1e'
+          closet: true
         - id: first-o2
           type: door
           x: 407.9
@@ -6642,8 +6644,8 @@ config:
           motion: fixed
           inactiveColor: '#3a3f45'
           swing:
-            hinge: -1
-            side: 1
+            hinge: 1
+            side: -1
           lever: '#1b1c1e'
         - id: first-o5
           type: window
