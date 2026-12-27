@@ -4366,10 +4366,10 @@ config:
             from: 0
         - id: outside-ground-f0
           type: block
-          x: 499.5
-          y: 162
-          w: 353
-          h: 316
+          x: 496.5
+          y: 159.5
+          w: 347
+          h: 311
           height3d: 26
           color: '#414d56'
           elevation:
@@ -4377,10 +4377,10 @@ config:
           outside: above
         - id: outside-ground-f1
           type: block
-          x: 499.5
-          y: 162
-          w: 345
-          h: 308
+          x: 498.5
+          y: 161.5
+          w: 343
+          h: 307
           height3d: 1.5
           color: '#3d3f42'
           elevation:
@@ -4389,20 +4389,21 @@ config:
           outside: above
         - id: outside-ground-f2
           type: block
-          x: 499.5
-          y: 6
-          w: 355
-          h: 6
-          height3d: 6
-          color: '#cfd3d6'
+          x: 670.2
+          y: 159.5
+          w: 0.4
+          h: 311
+          height3d: 28.5
+          color: '#b9bab8'
           elevation:
-            from: 273
+            from: 248
+          texture: cut
           outside: above
         - id: outside-ground-f3
           type: block
-          x: 499.5
-          y: 317
-          w: 355
+          x: 496
+          y: 6
+          w: 348
           h: 6
           height3d: 6
           color: '#cfd3d6'
@@ -4412,26 +4413,15 @@ config:
         - id: outside-ground-f4
           type: block
           x: 325
-          y: 161.5
+          y: 162.5
           w: 6
-          h: 305
+          h: 307
           height3d: 6
           color: '#cfd3d6'
           elevation:
             from: 273
           outside: above
         - id: outside-ground-f5
-          type: block
-          x: 674
-          y: 161.5
-          w: 6
-          h: 305
-          height3d: 6
-          color: '#cfd3d6'
-          elevation:
-            from: 273
-          outside: above
-        - id: outside-ground-f6
           type: block
           x: 182.5
           y: 1001
@@ -4442,7 +4432,7 @@ config:
           elevation:
             from: 230
           outside: true
-        - id: outside-ground-f7
+        - id: outside-ground-f6
           type: block
           x: 167
           y: 309
@@ -4453,7 +4443,7 @@ config:
           elevation:
             from: 230
           outside: true
-        - id: outside-ground-f8
+        - id: outside-ground-f7
           type: block
           x: 438.5
           y: 6
@@ -4678,7 +4668,7 @@ config:
             from: 172
           angle: 90
           outside: true
-        - id: outside-ground-f28
+        - id: outside-ground-f27
           type: block
           x: 44.5
           y: 997.5
@@ -4689,7 +4679,7 @@ config:
           elevation:
             from: 48
           outside: true
-        - id: outside-ground-f29
+        - id: outside-ground-f28
           type: block
           x: 320.5
           y: 997.5
@@ -4700,7 +4690,7 @@ config:
           elevation:
             from: 48
           outside: true
-        - id: outside-ground-f30
+        - id: outside-ground-f29
           type: block
           x: 47.5
           y: 312.5
@@ -4711,7 +4701,7 @@ config:
           elevation:
             from: 48
           outside: true
-        - id: outside-ground-f31
+        - id: outside-ground-f30
           type: block
           x: 286.5
           y: 312.5
@@ -4722,7 +4712,7 @@ config:
           elevation:
             from: 48
           outside: true
-        - id: outside-ground-f32
+        - id: outside-ground-f31
           type: block
           x: 386.5
           y: 9.5
@@ -4733,7 +4723,7 @@ config:
           elevation:
             from: 0
           outside: true
-        - id: outside-ground-f33
+        - id: outside-ground-f32
           type: block
           x: 490.5
           y: 9.5
@@ -4744,7 +4734,7 @@ config:
           elevation:
             from: 0
           outside: true
-        - id: outside-ground-f34
+        - id: outside-ground-f33
           type: block
           x: 322.5
           y: 178
@@ -4755,7 +4745,7 @@ config:
           elevation:
             from: 216
           outside: true
-        - id: outside-ground-f35
+        - id: outside-ground-f34
           type: block
           x: 324.5
           y: 178
@@ -4766,7 +4756,7 @@ config:
           elevation:
             from: 194
           outside: true
-        - id: outside-ground-f36
+        - id: outside-ground-f35
           type: block
           x: 326.5
           y: 104.5
@@ -4777,7 +4767,7 @@ config:
           elevation:
             from: 64
           outside: true
-        - id: outside-ground-f37
+        - id: outside-ground-f36
           type: block
           x: 326.5
           y: 251.5
@@ -5108,7 +5098,7 @@ config:
             - 1
             - 0
             opacity: 0.16
-        - id: outside-ground-f63
+        - id: outside-ground-f62
           type: round
           x: 657
           y: 1007
@@ -5119,7 +5109,7 @@ config:
           elevation:
             from: 0
           outside: true
-        - id: outside-ground-f64
+        - id: outside-ground-f63
           type: round
           x: 318
           y: 309
@@ -5130,7 +5120,7 @@ config:
           elevation:
             from: 0
           outside: true
-        - id: outside-ground-f65
+        - id: outside-ground-f64
           type: round
           x: 324.5
           y: 296
