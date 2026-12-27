@@ -24,9 +24,9 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 
 - The floor buttons sit in the top right corner of the map and the zoom buttons in the bottom right corner, in 2D and 3D. On a phone (a touch screen up to 600 px wide, or 500 px high) the markers are drawn twice as large. Both are set in `STYLE` in `orbit.js`.
 - Drag to turn and tilt, scroll or pinch to zoom, drag with the middle button, Shift or two fingers to move. A tap on a room zooms to it, a second tap goes back. The rotate buttons turn a quarter; Reset view returns to the start.
-- The styles, in the order of their buttons: **Solid walls**, the one the map opens with and returns to with Reset view (`START_STYLE` in `orbit.js`), draws closed walls and cuts the outer walls between the viewer and the rooms to half their height; an inner wall that ends at a lowered outer wall slopes down to it over 125 cm (`RAMP` in `house.js`). **Normal** draws see-through walls, **Line art** draws lines only, **Wireframe** draws every edge of every triangle of the floor that is shown, without anything hidden.
-- In **Normal** the walls of a floor are merged into one shape (`buildShell` in `house.js`), so nothing shows where walls meet. This needs walls that run along `x` or `y`; a slanted wall is not supported there.
-- Faces that can never be seen are left out: undersides, and faces of furniture that lie inside or against another part of the same model (`bury` in `house.js`). Small round parts get fewer sides, and the lines of **Line art** are only prepared once that style is opened.
+- The styles, in the order of their buttons: **Solid**, the one the map opens with and returns to with Reset view (`START_STYLE` in `orbit.js`), draws closed walls and cuts the outer walls between the viewer and the rooms to half their height; an inner wall that ends at a lowered outer wall slopes down to it over 125 cm (`RAMP` in `house.js`). **Transparent** draws see-through walls, **Outline** draws lines only, **Wireframe** draws every edge of every triangle of the floor that is shown, without anything hidden. **Transparent** and **Outline** are the card's own Normal and Line art buttons, renamed in `offer()` in `orbit.js`; in 2D the first one is still called Normal.
+- In **Transparent** the walls of a floor are merged into one shape (`buildShell` in `house.js`), so nothing shows where walls meet. This needs walls that run along `x` or `y`; a slanted wall is not supported there.
+- Faces that can never be seen are left out: undersides, and faces of furniture that lie inside or against another part of the same model (`bury` in `house.js`). Small round parts get fewer sides, and the lines of **Outline** are only prepared once that style is opened.
 - The stairs, the cupboard under them and the doors of the meter cupboard and the boiler cabinet are solid, and turn see-through while the view is within 45 degrees of looking straight at the cupboard behind them (`reveal`, below).
 - Changing floors keeps the angle and moves the centre of rotation to that floor. The floors below stay visible.
 - The browser remembers the style, and the view of each floor.
@@ -57,7 +57,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Opening | `panes.foot` | Height of the bottom rail of a glass door when it differs from `stile`; `0` lets the glass run to the floor, as in the meter cupboard |
 | Opening | `shutterOffset` | Distance in cm from the middle of the wall to its shutter, towards `+y` |
 | Opening | `slit` | Width in cm that the outer brickwork leaves open; the rest of the window sits behind the bricks |
-| Furniture, wall, opening | `reveal` | Fades to `opacity` while the viewer is within 45 degrees of the direction `facing` `[x, y]`; only on the floor that is shown, never in Line art |
+| Furniture, wall, opening | `reveal` | Fades to `opacity` while the viewer is within 45 degrees of the direction `facing` `[x, y]`; only on the floor that is shown, never in Outline |
 | Wall | `cove` | Lowered part of the ceiling on the right side of the wall: `from`, `to`, `low` (height of its underside), `depth` and `lights`. It is drawn and hidden with its wall |
 | Wall | `columns` | Brick columns on its outside: `side` (`left` or `right`, as for `finishes`), `from` and `to` (plan coordinate along the wall). They are as high as the wall, and are only lowered when both their wall and the side wall at that corner are |
 | Wall | `brick` | Colour of its bricks when they differ from the house, as on the extension |
@@ -76,7 +76,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Furniture, area, model part, finish | `texture` | `brick`, `roof`, `planks`, `wood`, `birch` (wood with a soft grain), `concrete`, `tiles`, `herringbone`, `fabric`, `cladding` (upright boards), `bitumen`, `cut` (slanted lines), `ribbed` (the striped mesh of the office chair), `frosted` (milky plastic that blurs what is behind it; only the sides of a part, so give the part `lining` and no lid) or `wallpaper`; see below |
 | Wall | `slopeWith` | `{"w2": "w1"}`: where this wall meets outer wall `w2`, it slopes down when `w1` is lowered instead |
 | Opening | `type: passage` | A gap without a door |
-| Opening | `arch` | A row of upright bricks above the gap: `color` and `mortar`, as in the attic. Only in Solid walls |
+| Opening | `arch` | A row of upright bricks above the gap: `color` and `mortar`, as in the attic. Only in Solid |
 | Wall | `finishes` | List of paint, tiles or wallpaper: `side` (`left` or `right` when going from the first point to the second, `start`, `end`), `color`, and optionally `from` and `to` (plan coordinate along the wall), `top` (height), `texture` and `course` (height of a brick with its joint, 6.5 when left out). Drawn stronger than the wall itself in the Normal style |
 
 A furniture `type` is a model name. A model has a `size` (`width`, `depth`, `height`) and `parts`: `box`, `cylinder`, `extrude` (a floor shape pulled up), `disc` and `profile` (upright shapes with a `y` range), or `repeat` with a `step`. Options per part: `position`, `color`, `alpha`, `taper` (size of the top relative to the bottom), `lean` (shift of the top), `concave` (needed for shapes with a dent), `plain` (front only, no lines), `hidden` (invisible but clickable). A part without a `color` takes the colour of the piece. A new model is a function in the module of its theme plus a line in `MODELS` in `models/__init__.py`. It gets a rectangle as its 2D symbol, unless `OUTLINES` in `models/symbols.py` has a better shape. The models of the card's own types (`chair`, `sofa`) keep the card's symbol.
@@ -92,7 +92,7 @@ The Lego sets are in `models/lego.py`, one function per kind, with names that st
 
 ## Textures
 
-The textures are formulas in the shader (`DRESSING` in `view.js`), not pictures, so they stay sharp up close. They fade out when the pattern gets smaller than the pixels, and Line art and 2D do not have them.
+The textures are formulas in the shader (`DRESSING` in `view.js`), not pictures, so they stay sharp up close. They fade out when the pattern gets smaller than the pixels, and Outline and 2D do not have them.
 
 Compiling the shaders with textures takes seconds, so the map opens in plain colours with smooth glass. `prepare()` in `view.js` compiles the textured ones in the background, and then the textures and the ripples of the glass fade in over half a second (`DRESS_MS`). Firefox may lack `KHR_parallel_shader_compile`; every shader then blocks the page while it compiles, so they are compiled one at a time in idle moments. Keep their number low for that reason: there are three, because opaque and see-through surfaces share one program (colours always have four channels) and an uncropped surface uses the cropped program with a crop far away (`UNCUT`). The noise comes from a small texture made once (`NOISE_MAP`), which compiles faster than calculating it in the shader. A material that needs another program has to be added to `prepare()`, otherwise the map stops for its shader on first use.
 
@@ -104,7 +104,7 @@ Compiling the shaders with textures takes seconds, so the map opens in plain col
 
 ## Mirror
 
-`reflect()` in `view.js` draws the scene a second time, flipped in the plane of the mirror, into a picture the size of the mirror. It only happens for the floor that is shown, when the mirror faces the viewer and is larger than a few pixels. Patterned glass is left out of the reflection, and Line art has no mirror.
+`reflect()` in `view.js` draws the scene a second time, flipped in the plane of the mirror, into a picture the size of the mirror. It only happens for the floor that is shown, when the mirror faces the viewer and is larger than a few pixels. Patterned glass is left out of the reflection, and Outline has no mirror.
 
 ## Measurements
 
@@ -164,7 +164,7 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 2. Change `house.py`, `models/`, `ground-floor.json` or `src/`.
 3. `npm run build` writes `www/house-map.js` and `build/config.json`.
 4. `npm run check` clicks through all floors and compares the result with `check.txt`. After an intended change: `npm run check -- --update`.
-5. Look at it: `npm run render -- shots.json "Solid walls"` writes `build/shots/<name>.png` for each entry of a list like `[{"name": "desk", "floor": "first-floor", "turn": 180, "tilt": 30, "zoom": 7, "target": [230, 940, 90]}]`. `target` is the point in the middle of the picture; the style can be left out.
+5. Look at it: `npm run render -- shots.json "Solid"` writes `build/shots/<name>.png` for each entry of a list like `[{"name": "desk", "floor": "first-floor", "turn": 180, "tilt": 30, "zoom": 7, "target": [230, 940, 90]}]`. `target` is the point in the middle of the picture; the style can be left out.
 
 ## Publishing
 

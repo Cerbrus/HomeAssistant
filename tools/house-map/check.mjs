@@ -53,7 +53,7 @@ const visibility = (id) => page.locator(`.item[data-id="${id}"]`).evaluate((item
 const styles = () => page.locator('.view-segment[aria-label="Appearance"] button').evaluateAll((all) => all.filter((one) => one.offsetWidth).map((one) => one.textContent.trim() + (one.ariaPressed === "true" ? " (on)" : "")).join(", "));
 
 note("styles:", await styles());
-await button("Normal");
+await button("Transparent");
 note("styles after a choice:", await styles());
 for (const name of ["Ground", "First", "Attic", "House"]) {
   await button(name);
@@ -65,11 +65,11 @@ await aim(0, 35);
 await tap("radiator at the back", 167, 358, 30);
 await aim(180, 60);
 await tap("window in front of the radiator, from the other side", 260, 358, 45);
-await button("Solid walls");
+await button("Solid");
 await aim(180, 35);
 await page.waitForTimeout(500);
 await tap("back window behind its brick sill", 167, 330, 75);
-await button("Normal");
+await button("Transparent");
 await aim(180, 60);
 await button("First");
 note("turn and tilt stay, centre moves up:", await camera());
@@ -82,7 +82,7 @@ await button("Attic");
 await aim(0, 35);
 for (const id of ["switch-attic", "access-point-attic"]) await marker(id);
 
-await button("Solid walls");
+await button("Solid");
 await button("House");
 await aim(0, 35);
 for (const id of ["house-shutter-front", "house-i12"]) await marker(id);
@@ -93,7 +93,7 @@ note("back shutter seen from the front:", await visibility("house-shutter-back")
 await aim(180, 35);
 await tap("back window", 100, 330, 120);
 note("front entrance light seen from the back:", await visibility("house-i12"));
-await button("Normal");
+await button("Transparent");
 
 await button("Ground");
 await page.locator('button[aria-label="Reset view"]').click();

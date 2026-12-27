@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { config, open } from "./stage.mjs";
 
-const [, , list, style = "Solid walls"] = process.argv;
+const [, , list, style = "Solid"] = process.argv;
 const { browser, page, errors, button } = await open(1100, 800);
 await button(style);
 mkdirSync(new URL("./build/shots", import.meta.url), { recursive: true });

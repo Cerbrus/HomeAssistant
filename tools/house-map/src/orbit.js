@@ -47,7 +47,10 @@ const STYLE = `
 .orbit-keys button:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); }`;
 
 const START_STYLE = "solid";
-const EXTRA_STYLES = { solid: ["Solid", " walls"], wireframe: ["Wire", "frame"] };
+const EXTRA_STYLES = { solid: ["Solid", ""], wireframe: ["Wire", "frame"] };
+const rename = (button, name) => {
+  if (button.textContent !== name) button.textContent = name;
+};
 
 const shaped = (config) => !!config?.action && config.action !== "none";
 
@@ -126,6 +129,7 @@ class Orbit {
     this.stopped = true;
     console.warn(`House map: 3D renderer switched off, the card's own view is used. ${reason}`);
     if (this.canvas) {
+      this.ownButtons.forEach((button, i) => rename(button, ["Normal", "Line art"][i]));
       this.halt();
       cancelAnimationFrame(this.frame);
       this.resize?.disconnect();
@@ -158,9 +162,15 @@ class Orbit {
     this.card.requestUpdate();
   }
 
+  get ownButtons() {
+    return this.card.shadowRoot.querySelectorAll('.view-segment[aria-label="Appearance"] button:not(.orbit-style)');
+  }
+
   offer() {
-    const [plain, lineArt] = this.card.shadowRoot.querySelectorAll('.view-segment[aria-label="Appearance"] button:not(.orbit-style)');
+    const [plain, lineArt] = this.ownButtons;
     if (!plain) return;
+    rename(plain, this.on ? "Transparent" : "Normal");
+    rename(lineArt, "Outline");
     const [solid, wireframe] = this.buttons.map(({ button }) => button);
     if (lineArt.nextSibling !== wireframe) {
       plain.addEventListener("click", () => this.choose("normal"));
