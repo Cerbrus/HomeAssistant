@@ -122,6 +122,7 @@ class Stream {
 
 const ATTRIBUTES = ["position", "normal", "color", "bias", "foot", "weave", "drift", "limb"];
 export const HANGING = -1;
+export const SHADOWLESS = 0.25;
 
 class Faces {
   constructor(channels) {

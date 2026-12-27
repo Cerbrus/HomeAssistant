@@ -1,5 +1,5 @@
 import MODELS from "../build/models.json";
-import { HANGING, BRICK_COURSE, DETAILS, SLAT, Sketch, TILE_SIZE, rgb, textured } from "./sketch.js";
+import { HANGING, SHADOWLESS, BRICK_COURSE, DETAILS, SLAT, Sketch, TILE_SIZE, rgb, textured } from "./sketch.js";
 import { pierTop, sectionOf } from "./section.js";
 
 const RAD = Math.PI / 180;
@@ -974,7 +974,7 @@ function pieceOf(piece, states, { symbols, lamps, doors }) {
       const bottom = part.bottom.map(place);
       const top = part.top.map(place).map(([x, y, z]) => [x + leanX, y + leanY, z]);
       const dressed = lamp >= 0 && (whole || part.glow) ? shine(base) : textured(base, signals ? "bright" : texture, GRAINED.has(texture) ? grainOf(bottom, top, part.grain, piece.angle) : part.row);
-      own.limb = piece.hanging ? HANGING : part.moves || !model.parts.some(({ moves }) => moves) ? grip : 0;
+      own.limb = piece.hanging ? HANGING : piece.shadow === false ? SHADOWLESS : part.moves || !model.parts.some(({ moves }) => moves) ? grip : 0;
       own.solid(bottom, top, dressed, { foot: piece.hanging ? 0 : undefined, alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.sides ?? (part.plain && part.bottom.map(() => null)), open: part.open, concave: part.concave, back: part.back, lining: part.lining ? dressed : lamp >= 0 && lining ? shine(lining) : lining });
       if (part.mirror) own.mirror(top, [-s, c, 0]);
     }

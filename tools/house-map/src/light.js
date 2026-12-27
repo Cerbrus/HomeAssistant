@@ -2,7 +2,7 @@ import {
   BufferGeometry, Camera, DepthTexture, DoubleSide, FloatType, LessEqualCompare, LinearFilter, Matrix4, Mesh, RedFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget,
 } from "three";
 import { LAMP_LIMIT } from "./house.js";
-import { BRIGHT, DETAILS, GLOW } from "./sketch.js";
+import { BRIGHT, DETAILS, GLOW, SHADOWLESS } from "./sketch.js";
 import { LIMB } from "./swing.js";
 import { towardsSun } from "./sun.js";
 
@@ -136,7 +136,7 @@ export class Lighting {
     };
     this.cast = new ShaderMaterial({
       side: DoubleSide, colorWrite: false, uniforms: { onto: { value: new Matrix4() }, ...swing },
-      vertexShader: `uniform mat4 onto; ${LIMB} void main() { gl_Position = onto * vec4(moved(position), 1.0); }`,
+      vertexShader: `uniform mat4 onto; ${LIMB} void main() { gl_Position = limb == ${SHADOWLESS} ? vec4(2.0, 2.0, 2.0, 1.0) : onto * vec4(moved(position), 1.0); }`,
       fragmentShader: "void main() { gl_FragColor = vec4(1.0); }",
     });
     this.scene = new Scene();

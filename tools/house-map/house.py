@@ -482,6 +482,7 @@ ground['lamps'] = g.lamps
 for piece in ground['furniture']:
     lamp = {"dining-lamp": "dining", "f38": "sofa", "f41": "television", "light-kitchen": "kitchen", "light-utility-room": "utility-room"}.get(piece['id'])
     if lamp: piece['lamp'] = lamp
+    if piece['id'] in ('f37', 'f40'): piece['shadow'] = False
 card['lighting'] = {"front": 110, "clouds": "weather.forecast_home"}
 layer = lambda floor: {k: getattr(floor, k, []) for k in KEYS}
 first = layer(f); first['furniture'] = first['furniture'] + u.furniture

@@ -88,6 +88,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Floor | `lamps` | The light sources: `id`, `at` (`[x, y, height]`), `color`, `power`, `reach` in cm, `entity`, `row` (`[x, y]`, half the length of a row of spots), `low` (how far below its floor it still shines, for the pit under the stairs), and `outside` for a lamp on an outer wall. Made with `lamp()` in `house.py` |
 | Furniture | `lamp` | `id` of the light source it belongs to: its parts with `glow` shine while that is on, otherwise its `lining`, otherwise the whole piece |
 | Model part | `glow` | `true`: this part of a lamp gives the light |
+| Furniture | `shadow` | `false`: casts no shadow, as the poles of the two standing lamps, which would throw a wide one from so close to their light |
 | Floor | `pits` | Holes in the ground floor, as `[x, y, x, y]` of two corners. Everything below the floor is only visible through them |
 | Furniture | `hanging` | `true`: the slider does not flatten it, it stays at its height as long as its floor is shown, as the lamps in the attic |
 | Floor | `base`, `storey`, `height`, `pitch` | Height above the ground floor, distance to the next floor, wall height, slope of the walls under the roof |
