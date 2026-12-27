@@ -391,10 +391,6 @@ function buildWall(sketch, wall, openings, height, { outward, pitch, closed = fa
       sketch.prism([at(a, out * SLIT_DEPTH), at(b, out * SLIT_DEPTH), at(b, out * half), at(a, out * half)], z0, z1, masonry, 1, false);
     }
   };
-  for (const { ring } of columnsOf(wall)) {
-    const skin = outward ? masonry : colour;
-    sketch.solid(ring.map((p) => [...p, 0]), topped(ring), colour, { lines: !!roof, sides: [null, skin, skin, skin], cover });
-  }
   if (wall.cove && !closed) {
     buildLights(sketch, wall);
     sketch.solid(coveOf(wall).map((p) => [...p, wall.cove.low]), coveOf(wall).map((p) => [...p, tall]), colour, { sides: [null] });
@@ -407,6 +403,13 @@ function buildWall(sketch, wall, openings, height, { outward, pitch, closed = fa
     rise(hole.from - HOLE_OVERLAP, hole.to + HOLE_OVERLAP, hole.z1);
     if (hole.opening.slit && outward) cheeks(hole);
   }
+}
+
+function buildColumn(sketch, wall, ring, height, { pitch, closed }) {
+  const roof = pitch && crown(pitch);
+  const brick = wall.brick ? textured(rgb(wall.brick), "brick") : BRICK;
+  const top = ring.map((p) => [...p, roof ? roof.at(p[1]) + (closed ? ROOF_GRIP : 0) : height]);
+  sketch.solid(ring.map((p) => [...p, 0]), top, brick, { lines: !!roof, cover: closed ? brick : rgb(WALL) });
 }
 
 const shells = new WeakMap();
@@ -614,7 +617,15 @@ function solidWalls(floor, { base = 0, height, inner = height, states, fixed = f
       return sides.length > 1 && Math.abs(reach[0] - reach[1]) < 1 && reach[0] < RAMP ? [{ outer, plane, cuts: [] }] : [];
     });
   };
-  const built = walls.map((wall) => {
+  const besideOf = (wall, { x1, y1, x2, y2 }) => walls.filter((other) => {
+    if (other === wall || !outwards.get(other)) return false;
+    const { long, u, half } = trace(other);
+    const [dx, dy] = [(x1 + x2) / 2 - other.x1, (y1 + y2) / 2 - other.y1];
+    const along = dx * u[0] + dy * u[1];
+    const corner = trace(wall).half + COLUMN;
+    return Math.abs(outwards.get(other)[0] * outwards.get(wall)[0] + outwards.get(other)[1] * outwards.get(wall)[1]) < 0.5 && along > -corner && along < long + corner && Math.abs(dx * u[1] - dy * u[0]) <= half + COLUMN;
+  }).map((other) => outwards.get(other));
+  const built = walls.flatMap((wall) => {
     const outward = outwards.get(wall);
     const ramps = fixed || outward ? [] : wall.lowersWith ? wall.lowersWith.map((id) => ({ outer: walls.find((other) => other.id === id), plane: [0, 0, 0], cuts: [] })) : [...sloping.get(wall), ...between(wall)];
     const reach = wall.height ?? (outward ? height : inner);
@@ -624,9 +635,14 @@ function solidWalls(floor, { base = 0, height, inner = height, states, fixed = f
     sketch.base = base;
     buildWall(sketch, wall, openings, reach, { outward, pitch: floor.pitch, closed: fixed, scale: floor.wallHeight, cuts: ramps.flatMap(({ cuts }) => cuts).sort((p, q) => p - q) });
     for (const opening of owned) buildOpening(sketch, opening, floor.wallHeight, states, true);
-    return { sketch, tall, owned, outward, fixed, always, ramps, reveal: fixed ? undefined : wall.reveal };
+    const columns = columnsOf(wall).map((column) => {
+      const own = fixed ? sketch : Object.assign(new Sketch(), { base });
+      buildColumn(own, wall, column.ring, reach, { pitch: floor.pitch, closed: fixed });
+      return { sketch: own, tall, owned: [], outward, beside: besideOf(wall, column), fixed, always, ramps: [] };
+    });
+    return [{ wall, sketch, tall, owned, outward, fixed, always, ramps, reveal: fixed ? undefined : wall.reveal }, ...(fixed ? [] : columns)];
   });
-  const sketches = new Map(walls.map((wall, i) => [wall, built[i].sketch]));
+  const sketches = new Map(built.map(({ wall, sketch }) => [wall, sketch]));
   return built.map((wall) => ({ ...wall, ramps: wall.ramps.map(({ outer, plane }) => ({ outer: sketches.get(outer), plane })) }));
 }
 

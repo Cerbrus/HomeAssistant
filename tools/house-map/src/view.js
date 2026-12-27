@@ -466,10 +466,11 @@ export class View {
     side.position.copy(x);
   }
 
-  cropped({ outward, tall }) {
-    if (!outward) return false;
-    const facing = outward[0] * this.ray[0] + outward[1] * this.ray[1];
-    return facing > 0 && tall * facing > HIDDEN_DEPTH * this.ray[2];
+  cropped({ outward, beside = [], tall }) {
+    return Boolean(outward) && [outward, ...beside].every(([x, y]) => {
+      const facing = x * this.ray[0] + y * this.ray[1];
+      return facing > 0 && tall * facing > HIDDEN_DEPTH * this.ray[2];
+    });
   }
 
   faces({ facing: [x, y] }) {

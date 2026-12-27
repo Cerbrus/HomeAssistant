@@ -59,7 +59,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Opening | `slit` | Width in cm that the outer brickwork leaves open; the rest of the window sits behind the bricks |
 | Furniture, wall, opening | `reveal` | Fades to `opacity` while the viewer is within 45 degrees of the direction `facing` `[x, y]`; only on the floor that is shown, never in Line art |
 | Wall | `cove` | Lowered part of the ceiling on the right side of the wall: `from`, `to`, `low` (height of its underside), `depth` and `lights`. It is drawn and hidden with its wall |
-| Wall | `columns` | Brick columns on its outside: `side` (`left` or `right`, as for `finishes`), `from` and `to` (plan coordinate along the wall). They are as high as the wall, and are lowered with it |
+| Wall | `columns` | Brick columns on its outside: `side` (`left` or `right`, as for `finishes`), `from` and `to` (plan coordinate along the wall). They are as high as the wall, and are only lowered when both their wall and the side wall at that corner are |
 | Wall | `brick` | Colour of its bricks when they differ from the house, as on the extension |
 | Wall | `shared` | `true`: its outside borders the neighbours, so it is drawn as a cut surface (gray with slanted lines) instead of brick. `house.py` sets it on the side walls of every floor and of the extension |
 | Wall | `lowersWith` | List of outer walls: this wall is lowered to the same height as soon as one of them is, like the pipe cove in the toilet |
