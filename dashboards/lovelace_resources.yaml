@@ -39,5 +39,5 @@ items:
   url: /local/community/easy-floorplan/easy-floorplan-card.js?v=1245294334-v3.5.0
   type: module
 - id: efa6dc96d4a540ff8c073ef8e4142a59
-  url: /local/house-map.js?v=29
+  url: /local/house-map.js?v=30
   type: module
