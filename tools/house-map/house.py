@@ -238,7 +238,7 @@ f.lego(("pirate-bay", 0, 0, 163, 45), x=X(327.5), y=Y(55.5))
 f.lego(("stormtrooper", -9, -11, 0, 5), ("red-five", -9, 9, 0, 20), ("scout-trooper", 5, -8, 0, 0), ("captain-rex", 9, 10, 0, 350), x=X(327.5), y=Y(55.5), low=119.8)
 f.lego(("darth-vader", -9, -11, 0, 10), ("tie-pilot", 6, -12, 0, 0), ("dark-trooper", 0, 3, 0, 5), ("boba-fett", 10, 9, 0, 350), ("sith-trooper", -9, 13, 0, 15), x=X(327.5), y=Y(55.5), low=81.8)
 f.lego(("blacksmith", 2, -3, 43.8, 0), ("minifigures", 0, -12, 5, 90), ("corvette", 0, 7, 5, 172), x=X(327.5), y=Y(55.5))
-f.lego(("tree-house", 0, 612, 0, 270), ("crafting-table", -3, 586, 0, 270), ("yoda", -2, 561, 0, 270), ("tank", -7, 524, 0, 270), ("brickheadz", 5, 524, 0, 270), ("sauron", 5, 494, 0, 270), ("tow-truck", -4, 472, 0, 270), ("volvo-hauler", 8, 430, 0, 125), ("mini-hauler", 10, 452, 0, 90), x=X(43), low=197, y=Y(0))
+f.lego(("tree-house", 0, 612, 0, 270), ("crafting-table", -3, 586, 0, 270), ("yoda", -2, 561, 0, 270), ("tank", -5.4, 524, 0, 90), ("brickheadz", 7.4, 524, 0, 270), ("sauron", 5, 494, 0, 270), ("tow-truck", -4, 472, 0, 270), ("volvo-hauler", 8, 430, 0, 125), ("mini-hauler", 10, 452, 0, 90), x=X(43), low=197, y=Y(0))
 f.lego(("bulldozer", 108, 0, 0, 0), ("crocodile", 158, 0, 0, 0), ("crane", 184, 0, 0, 0), ("excavator", 234, 0, 0, 0), x=X(0), y=Y(411), low=197)
 f.lego(("mandalorian", 75, 0, 148, 0), ("jango-fett", 89, 0, 148, 0), ("commander-cody", 103, 0, 148, 0), ("ford-t", 145, 0, 111, 12), ("hogwarts", 274, 10, 147, 0), x=X(0), y=Y(407.5))
 
