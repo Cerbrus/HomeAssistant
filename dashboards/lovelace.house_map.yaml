@@ -1950,6 +1950,30 @@ config:
               - 240
               - 10
               - 40
+        shower-drain:
+          name: shower-drain
+          category: other
+          size:
+            w: 60
+            h: 7
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 60
+              depth: 7
+              height: 0.3
+            parts:
+            - box:
+              - 60
+              - 7
+              - 0.3
         rain-shower:
           name: rain-shower
           category: other
@@ -2022,30 +2046,6 @@ config:
               - 52
               - 20
               - 31
-        shower-niche:
-          name: shower-niche
-          category: other
-          size:
-            w: 92
-            h: 5
-          parts:
-          - rect:
-            - 0
-            - 0
-            - 100
-            - 100
-          model3d:
-            version: 1
-            units: cm
-            size:
-              width: 92
-              depth: 5
-              height: 32
-            parts:
-            - box:
-              - 92
-              - 5
-              - 32
         side-desk:
           name: side-desk
           category: other
@@ -6014,6 +6014,7 @@ config:
             color: '#928f82'
             texture: wallpaper
           frame: studs
+          bricks: 78.2
         - id: first-w13
           x1: 74.2
           y1: 669.4
@@ -6063,6 +6064,16 @@ config:
             texture: tiles
             seam: 965
           frame: pipes
+          niche:
+            side: left
+            from: 875
+            to: 965
+            low: 118
+            tall: 32
+            depth: 9.9
+            hole: 12
+            proud: 0.2
+            color: '#121315'
         - id: first-w17
           x1: 441.5
           y1: 910.2
@@ -7288,24 +7299,24 @@ config:
             from: 0
           angle: 180
         - id: first-f89
-          type: shower-niche
-          x: 349.5
-          y: 917.5
-          w: 92
-          h: 5
+          type: block
+          x: 342.2
+          y: 920
+          w: 10
+          h: 91
           height3d: 32
-          color: '#9e9e9e'
+          color: '#121315'
           elevation:
             from: 118
-          angle: 270
+          flat: true
         - id: first-f90
-          type: block
+          type: shower-drain
           x: 392.1
           y: 949.7
           w: 60
           h: 7
-          height3d: 0.6
-          color: '#b9bec4'
+          height3d: 0.3
+          color: '#9e9e9e'
           elevation:
             from: 0
         - id: first-f91
