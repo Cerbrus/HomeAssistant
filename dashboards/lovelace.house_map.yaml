@@ -4372,7 +4372,7 @@ config:
           outside: always
         - id: outside-ground-lego-fiat-500
           type: lego-fiat-500
-          x: 312.5
+          x: 311.5
           y: 373.5
           w: 24
           h: 11
@@ -4380,7 +4380,7 @@ config:
           color: '#9e9e9e'
           elevation:
             from: 94.8
-          angle: 82
+          angle: 115
           outside: always
         - id: outside-ground-lego-camper
           type: lego-camper
@@ -4440,7 +4440,7 @@ config:
           color: '#9e9e9e'
           elevation:
             from: 43.8
-          angle: 150
+          angle: 0
           outside: always
         - id: outside-ground-lego-mini-mini
           type: lego-mini-mini
@@ -6531,11 +6531,35 @@ config:
           color: '#9e9e9e'
           elevation:
             from: 119.8
-          angle: 5
+          angle: 315
           outside: always
         - id: first-lego-red-five
           type: lego-red-five
           x: 330
+          y: 376.2
+          w: 12
+          h: 12
+          height3d: 19
+          color: '#9e9e9e'
+          elevation:
+            from: 119.8
+          angle: 310
+          outside: always
+        - id: first-lego-scout-trooper
+          type: lego-scout-trooper
+          x: 346
+          y: 361.2
+          w: 12
+          h: 12
+          height3d: 19
+          color: '#9e9e9e'
+          elevation:
+            from: 119.8
+          angle: 50
+          outside: always
+        - id: first-lego-captain-rex
+          type: lego-captain-rex
+          x: 347
           y: 379.2
           w: 12
           h: 12
@@ -6543,31 +6567,7 @@ config:
           color: '#9e9e9e'
           elevation:
             from: 119.8
-          angle: 20
-          outside: always
-        - id: first-lego-scout-trooper
-          type: lego-scout-trooper
-          x: 344
-          y: 362.2
-          w: 12
-          h: 12
-          height3d: 19
-          color: '#9e9e9e'
-          elevation:
-            from: 119.8
-          angle: 0
-          outside: always
-        - id: first-lego-captain-rex
-          type: lego-captain-rex
-          x: 348
-          y: 380.2
-          w: 12
-          h: 12
-          height3d: 19
-          color: '#9e9e9e'
-          elevation:
-            from: 119.8
-          angle: 350
+          angle: 55
           outside: always
         - id: first-lego-darth-vader
           type: lego-darth-vader
@@ -6727,7 +6727,7 @@ config:
           outside: always
         - id: first-lego-sauron
           type: lego-sauron
-          x: 58.1
+          x: 60.1
           y: 809.3
           w: 14
           h: 10
@@ -6739,43 +6739,43 @@ config:
           outside: always
         - id: first-lego-tow-truck
           type: lego-tow-truck
-          x: 49.1
-          y: 787.3
+          x: 53.1
+          y: 789.3
           w: 56
           h: 13
           height3d: 22
           color: '#9e9e9e'
           elevation:
             from: 197
-          angle: 270
+          angle: 283
           outside: always
         - id: first-lego-volvo-hauler
           type: lego-volvo-hauler
-          x: 61.1
-          y: 745.3
+          x: 61.7
+          y: 732.4
           w: 48
           h: 16
           height3d: 20
           color: '#9e9e9e'
           elevation:
             from: 197
-          angle: 125
+          angle: 130
           outside: always
         - id: first-lego-mini-hauler
           type: lego-mini-hauler
           x: 63.1
-          y: 767.3
+          y: 752.5
           w: 11.2
           h: 4.4
           height3d: 4.4
           color: '#9e9e9e'
           elevation:
             from: 197
-          angle: 90
+          angle: 290
           outside: always
         - id: first-lego-bulldozer
           type: lego-bulldozer
-          x: 117.8
+          x: 105.8
           y: 721.7
           w: 44
           h: 20
@@ -6787,7 +6787,7 @@ config:
           outside: always
         - id: first-lego-crocodile
           type: lego-crocodile
-          x: 167.8
+          x: 154.8
           y: 721.7
           w: 50
           h: 10
@@ -6799,7 +6799,7 @@ config:
           outside: always
         - id: first-lego-crane
           type: lego-crane
-          x: 193.8
+          x: 188.5
           y: 721.7
           w: 67
           h: 15
@@ -6859,7 +6859,7 @@ config:
           outside: always
         - id: first-lego-ford-t
           type: lego-ford-t
-          x: 154.8
+          x: 139
           y: 718.3
           w: 25
           h: 13
@@ -6867,7 +6867,7 @@ config:
           color: '#9e9e9e'
           elevation:
             from: 111
-          angle: 12
+          angle: 8
           outside: always
         - id: first-lego-hogwarts
           type: lego-hogwarts
