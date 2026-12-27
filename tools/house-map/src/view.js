@@ -586,13 +586,47 @@ export class View {
 
   rippled(sketch, material) {
     const mesh = drawn(sketch.rippled.geometry(), material, 1);
+    const gl = this.renderer.getContext();
     mesh.onBeforeRender = () => {
-      if (this.copied || mesh.material.uniforms?.behind !== this.behind) return;
-      this.copied = true;
-      const frame = this.glazed();
-      if (frame) this.snapshot(frame);
+      if (mesh.material.uniforms?.behind !== this.behind) return;
+      if (this.sighted && !this.copied) {
+        this.copied = true;
+        const frame = this.glazed();
+        if (frame) this.snapshot(frame);
+      }
+      if (!this.asking) return;
+      mesh.userData.query ??= gl.createQuery();
+      gl.beginQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE, mesh.userData.query);
+      this.asking.push(mesh.userData.query);
+      this.counting = mesh;
+    };
+    mesh.onAfterRender = () => {
+      if (this.counting !== mesh) return;
+      gl.endQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE);
+      this.counting = undefined;
     };
     return mesh;
+  }
+
+  watch() {
+    if (this.watching) return;
+    this.watching = true;
+    requestAnimationFrame(() => {
+      this.watching = false;
+      const gl = this.renderer.getContext();
+      if (gl.isContextLost()) this.asked = undefined;
+      if (!this.asked) return;
+      const { queries, fence, outdated } = this.asked;
+      if (fence && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) return this.watch();
+      gl.deleteSync(fence);
+      this.asked.fence = null;
+      if (!queries.every((query) => gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE))) return this.watch();
+      const sighted = !queries.length || queries.some((query) => gl.getQueryParameter(query, gl.QUERY_RESULT));
+      this.asked = undefined;
+      if (sighted === this.sighted && !outdated) return;
+      this.sighted = sighted;
+      this.redraw();
+    });
   }
 
   glazed() {
@@ -649,6 +683,10 @@ export class View {
 
   load({ sketch, walls, veils, radius, tall }) {
     this.unwritten = [];
+    for (const { userData } of this.wavies ?? []) this.renderer.getContext().deleteQuery(userData.query ?? null);
+    this.renderer.getContext().deleteSync(this.asked?.fence ?? null);
+    this.asked = undefined;
+    this.sighted = true;
     for (const { geometry } of [this.opaque, this.clear, this.wavy, this.handles, this.lines, ...this.shell.children, ...(this.veils ?? []).flatMap(({ meshes }) => meshes), ...this.picks.children].filter(Boolean)) geometry.dispose();
     const { properties } = this.renderer;
     for (const material of [...this.walls.flatMap(({ materials }) => Object.values(materials)), ...(this.veils ?? []).flatMap(({ faded }) => faded), ...this.mirrors.map(({ material }) => material)]) {
@@ -819,8 +857,17 @@ export class View {
       if (flat) mirror.mesh.visible = false;
       else this.reflect(mirror, paper);
     }
+    for (const material of [this.ripples, ...this.walls.map(({ materials }) => materials.rippled)]) material.colorWrite = material.depthWrite = this.sighted;
     this.copied = false;
+    this.asking = this.asked || !this.look.textured ? undefined : [];
+    if (this.asked) this.asked.outdated = true;
     renderer.render(this.scene, this.camera);
+    if (this.asking) {
+      const gl = renderer.getContext();
+      this.asked = { queries: this.asking, fence: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) };
+      this.asking = undefined;
+      this.watch();
+    }
     this.preparing ??= this.prepare();
     return fading || cutting || dressing;
   }
