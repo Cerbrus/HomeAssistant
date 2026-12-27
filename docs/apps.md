@@ -35,6 +35,7 @@ Four files in the `nginx/custom` folder of the proxy's configuration are not man
 
 - It answers errors that the proxy itself produces with the matching page of `error.cerbrus.nl`, in place ([ADR-0030](adr/0030-proxy-error-pages-in-place.md)).
 - It writes a second access log, `probes_access.log`, and serves that file to the LAN only.
+- It compresses JavaScript that an app sends uncompressed (`gzip_types`). Home Assistant does that with the files in `www/`, so the house map travels as about 260 kB in place of 850 kB.
 
 `http_top.conf` defines that log: one JSON line per request that came from an outside address and got a 4xx answer or a redirect for an unmatched host name, with time, address, host name, method, path, status and user agent. The path is the one that was requested, without the query string, also when the proxy answered with its own error page. The app's own log rotation covers the file because its name ends in `_access.log`; it is lost when the app is reinstalled.
 
