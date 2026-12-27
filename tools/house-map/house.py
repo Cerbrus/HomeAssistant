@@ -173,7 +173,7 @@ f.put("sword", 307.6, 536, 313.6, 566, 72, 134.2, angle=90)
 for y, color, lining in ((534, "#d9dbdc", "#c3c6c8"), (562, "#1d1e20", "#121315")):
     f.put("round", 289, y - 9.5, 308, y + 9.5, 0, .5, lining)
     f.put("round", 289, y - 9.5, 308, y + 9.5, .5, 30, color, taper=1.3, lining=lining)
-f.put("pc-tower", 286, 592, 307, 637, 0, 46, "#17181b", angle=180)
+f.put("pc-tower", 279, 592, 300, 637, 0, 46, "#17181b", angle=180)
 f.put("office-chair", 201.6, 525, 261.6, 585, 0, 123, angle=8)
 f.put("printer-cabinet", 30, 588, 73, 638, 0, 70, angle=180)
 f.put("printer", 31.5, 591, 71.5, 635, 70, 13.9, angle=180, entity="sensor.canon_ts5100_series")

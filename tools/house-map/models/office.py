@@ -14,9 +14,9 @@ def office_desk():
         },
         box(seam + 0.3, 0, 71, w - seam - 0.3, d, 3, BEECH, grain=0),
     ]
-    for x in (8, w - 14):
-        parts += [box(x, 34, 5, 6, 8, 66, metal), box(x - 1, 6, 2, 8, d - 18, 3.5, metal)]
-    parts += [box(14, 36, 62, w - 30, 4, 5, metal)]
+    for x in (5, w - 10):
+        parts += [box(x, 34, 5.5, 5, 8, 65.5, metal), box(x, 6, 2, 5, d - 18, 3.5, metal)]
+    parts += [box(10, 36, 62, w - 20, 4, 5, metal)]
     return model(w, d, 74, parts)
 
 
