@@ -4372,10 +4372,10 @@ config:
           y: 159.5
           w: 347
           h: 311
-          height3d: 26
+          height3d: 22
           color: '#414d56'
           elevation:
-            from: 248
+            from: 252
           outside: always
         - id: outside-ground-f1
           type: block
@@ -4395,10 +4395,10 @@ config:
           y: 159.5
           w: 0.4
           h: 311
-          height3d: 28.5
+          height3d: 24.5
           color: '#b9bab8'
           elevation:
-            from: 248
+            from: 252
           texture: cut
           outside: always
         - id: outside-ground-f3
@@ -5091,7 +5091,7 @@ config:
           y: 764.3
           w: 9
           h: 9
-          height3d: 249
+          height3d: 252
           color: '#3a3f45'
           elevation:
             from: 0
@@ -6845,30 +6845,30 @@ config:
           y: 821.4
           w: 9
           h: 106.5
-          height3d: 116
+          height3d: 113
           color: '#eceef0'
           elevation:
-            from: -26
+            from: -23
         - id: first-f47
           type: block
           x: 535
           y: 764.3
           w: 1
           h: 9
-          height3d: 116
+          height3d: 113
           color: '#eceef0'
           elevation:
-            from: -26
+            from: -23
         - id: stair-pole-top
           type: block
           x: 539.5
           y: 764.3
           w: 8
           h: 9
-          height3d: 116
+          height3d: 113
           color: '#3a3f45'
           elevation:
-            from: -26
+            from: -23
         - id: first-f49
           type: stair-trim
           x: 539
@@ -6918,20 +6918,20 @@ config:
           y: 660.4
           w: 96
           h: 10
-          height3d: 25.4
+          height3d: 22.4
           color: '#eceef0'
           elevation:
-            from: -26
+            from: -23
         - id: first-f54
           type: block
           x: 591.8
           y: 870.1
           w: 96
           h: 8
-          height3d: 20
+          height3d: 17
           color: '#eceef0'
           elevation:
-            from: -26
+            from: -23
         - id: first-f55
           type: block
           x: 591.8
