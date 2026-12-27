@@ -1649,6 +1649,54 @@ config:
               - 60
               - 4
               - 4
+        wall-disc:
+          name: wall-disc
+          category: other
+          size:
+            w: 28
+            h: 5
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 28
+              depth: 5
+              height: 28
+            parts:
+            - box:
+              - 28
+              - 5
+              - 28
+        cellar:
+          name: cellar
+          category: other
+          size:
+            w: 99
+            h: 100
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 99
+              depth: 100
+              height: 120
+            parts:
+            - box:
+              - 99
+              - 100
+              - 120
         loft-ladder:
           name: loft-ladder
           category: other
@@ -4083,6 +4131,7 @@ config:
           elevation:
             from: 206
           angle: 180
+          door: o6
         - id: f58
           type: utility-drawers
           x: 368
@@ -5447,6 +5496,7 @@ config:
             - -1
             - 0
             opacity: 0
+          door: boiler-cabinet-door
           swing:
             at:
             - 572.2
@@ -5562,10 +5612,10 @@ config:
           lamp: kitchen-spots
         - id: outside-ground-f97
           type: block
-          x: 627.5
-          y: 533
-          w: 4
-          h: 14
+          x: 631
+          y: 527
+          w: 16
+          h: 6
           height3d: 1
           color: '#f1efe6'
           elevation:
@@ -5574,10 +5624,10 @@ config:
           lamp: rack
         - id: outside-ground-f98
           type: block
-          x: 627.5
-          y: 581.5
-          w: 4
-          h: 14
+          x: 631
+          y: 571
+          w: 16
+          h: 6
           height3d: 1
           color: '#f1efe6'
           elevation:
@@ -5586,10 +5636,10 @@ config:
           lamp: rack
         - id: outside-ground-f99
           type: block
-          x: 627.5
-          y: 630
-          w: 4
-          h: 14
+          x: 631
+          y: 626.6
+          w: 16
+          h: 6
           height3d: 1
           color: '#f1efe6'
           elevation:
@@ -5657,27 +5707,27 @@ config:
           outside: always
           lamp: toilet
         - id: stairs-cupboard-lamp
-          type: round
+          type: wall-disc
           x: 575
-          y: 666.5
+          y: 667.5
           w: 28
           h: 5
           height3d: 28
           color: '#f4f3ee'
           elevation:
-            from: 157
+            from: 144
           outside: always
           lamp: stairs-cupboard
         - id: outside-ground-f106
-          type: block
+          type: cellar
           x: 590.5
           y: 715
           w: 99
           h: 100
-          height3d: 0.4
-          color: '#6f7275'
+          height3d: 120
+          color: '#f2f1ec'
           elevation:
-            from: 0
+            from: -72
           outside: always
         - id: outside-ground-f107
           type: block
@@ -5688,18 +5738,18 @@ config:
           height3d: 2.5
           color: '#f4f3ee'
           elevation:
-            from: 82
+            from: 50
           outside: always
         - id: outside-ground-f108
           type: block
           x: 622
-          y: 701
+          y: 713
           w: 34
-          h: 68
+          h: 92
           height3d: 2.5
           color: '#f4f3ee'
           elevation:
-            from: 118
+            from: 85
           outside: always
         items:
         - id: i0
@@ -6211,15 +6261,15 @@ config:
           - 54
         - id: rack
           at:
-          - 627.5
-          - 581.5
+          - 631
+          - 576.8
           - 140
           color: '#ffdfb0'
           power: 0.6
           reach: 260
           row:
           - 0
-          - 48.5
+          - 49.8
         - id: hall
           at:
           - 478
@@ -6245,11 +6295,12 @@ config:
         - id: stairs-cupboard
           at:
           - 575
-          - 676
-          - 171
+          - 681
+          - 158
           color: '#ffdfb0'
-          power: 1.1
-          reach: 300
+          power: 1.5
+          reach: 500
+          low: -77
         - id: front-door
           at:
           - 542
@@ -6269,6 +6320,11 @@ config:
           power: 2.6
           reach: 420
           outside: true
+        pits:
+        - - 541
+          - 665
+          - 640
+          - 765
       - id: first-floor
         name: First floor
         short: First
@@ -7719,11 +7775,16 @@ config:
           color: '#9fb4c0'
           elevation:
             from: 2.5
+          door: shower-door
           swing:
             at:
             - 441.5
             - 838.4
             turn: 90
+            handle:
+            - 441.5
+            - 899.2
+            - 106
         - id: shower-ridge
           type: block
           x: 441.5
@@ -7746,11 +7807,7 @@ config:
           elevation:
             from: 104
           angle: 90
-          swing:
-            at:
-            - 441.5
-            - 838.4
-            turn: 90
+          door: shower-door
         - id: first-f88
           type: rain-shower
           x: 392.1
@@ -8971,6 +9028,7 @@ config:
           elevation:
             from: 226
           lamp: attic-210
+          hanging: true
         - id: attic-f7
           type: light-tube
           x: 523.4
@@ -8982,6 +9040,7 @@ config:
           elevation:
             from: 226
           lamp: attic-511
+          hanging: true
         items:
         - id: access-point-attic
           kind: binary_sensor
