@@ -36,7 +36,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 ## Labels
 
 - Every marker label sits on the right of its marker, in the same size and colour. `LABELS` in `house.py` says what it shows: a value (shutter position, temperature, power, state of the alarm and the 3D printer) or, for network devices that look alike, the name.
-- In 3D a label is hidden while it would cover another marker, label or room name (`declutter()` in `orbit.js`). Values go before names. Zooming in or turning brings it back.
+- In 3D a label is hidden while it would cover another marker or label (`declutter()` in `orbit.js`). Values go before names, and a name also gives way to a room name. Zooming in or turning brings it back.
 - All room names have one size, `ROOM_NAME` in `house.py`.
 
 ## Coordinates

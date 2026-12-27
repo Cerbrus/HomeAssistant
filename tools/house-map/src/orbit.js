@@ -436,9 +436,9 @@ class Orbit {
       const [wide, tall] = [el.offsetWidth / 2, el.offsetHeight / 2];
       return [x - wide, y - tall, x + wide, y + tall];
     });
-    const taken = [...rooms, ...markers.map(({ badge }) => badge)];
-    for (const { label, badge, box } of markers.filter((marker) => marker.label).sort((a, b) => a.named - b.named)) {
-      const free = !taken.some((other) => other !== badge && box[0] < other[2] && other[0] < box[2] && box[1] < other[3] && other[1] < box[3]);
+    const taken = markers.map(({ badge }) => badge);
+    for (const { named, label, badge, box } of markers.filter((marker) => marker.label).sort((a, b) => a.named - b.named)) {
+      const free = ![...taken, ...(named ? rooms : [])].some((other) => other !== badge && box[0] < other[2] && other[0] < box[2] && box[1] < other[3] && other[1] < box[3]);
       label.toggleAttribute("crowded", !free);
       if (free) taken.push(box);
     }
