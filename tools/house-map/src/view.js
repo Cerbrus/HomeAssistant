@@ -26,14 +26,14 @@ const CORNER = new Vector3();
 const GLASS = "vec3(0.663, 0.804, 0.941)";
 
 const INK_VERTEX = `
-attribute vec2 corner; attribute vec3 from; attribute vec3 to; attribute vec3 left; attribute vec3 right; attribute float hard; attribute vec4 tone; attribute float foot;
+attribute vec2 corner; attribute vec3 from; attribute vec3 to; attribute vec3 left; attribute vec3 right; attribute float hard; attribute vec4 tone; attribute vec4 drift; attribute float foot;
 uniform vec3 ink; uniform vec2 pixel; uniform float crop;
 varying vec3 colour;
 void main() {
   colour = mix(ink, tone.rgb, tone.a);
   vec4 near = vec4(0.0, 0.0, 1.2, 0.0);
-  vec4 a = projectionMatrix * (modelViewMatrix * vec4(from.xy, min(from.z, crop), 1.0) + near);
-  vec4 b = projectionMatrix * (modelViewMatrix * vec4(to.xy, min(to.z, crop), 1.0) + near);
+  vec4 a = projectionMatrix * (modelViewMatrix * vec4(from.xy - drift.xy * max(from.z - crop, 0.0), min(from.z, crop), 1.0) + near);
+  vec4 b = projectionMatrix * (modelViewMatrix * vec4(to.xy - drift.zw * max(to.z - crop, 0.0), min(to.z, crop), 1.0) + near);
   float l = (modelViewMatrix * vec4(left, 0.0)).z;
   float r = (modelViewMatrix * vec4(right, 0.0)).z;
   bool shown = foot < crop && (hard < 1.5 || min(from.z, to.z) >= crop) && max(l, r) > 0.001 && (hard > 0.5 || min(l, r) <= 0.001);
@@ -48,12 +48,12 @@ varying vec3 colour;
 void main() { gl_FragColor = vec4(colour, 1.0); }`;
 
 const WIRE_VERTEX = `
-attribute vec3 color; attribute float foot;
+attribute vec3 color; attribute float foot; attribute vec2 drift;
 uniform float crop;
 varying vec3 tint;
 void main() {
   tint = color;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, min(position.z, crop), 1.0);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy - drift * max(position.z - crop, 0.0), min(position.z, crop), 1.0);
   if (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 const WIRE_FRAGMENT = `
@@ -310,7 +310,7 @@ vec3 dressed(vec3 base) {
 }`;
 
 const RIPPLE_VERTEX = `
-attribute float bias; attribute float foot; attribute float weave;
+attribute float bias; attribute float foot; attribute float weave; attribute vec2 drift;
 uniform float crop;
 varying vec3 spot; varying vec2 part; varying float hammered; varying float frosted; varying float light;
 void main() {
@@ -319,7 +319,7 @@ void main() {
   light = 0.93 + 0.07 * normal.x - 0.04 * normal.y;
   spot = position;
   part = color.xy;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, min(position.z, crop), 1.0);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy - drift * max(position.z - crop, 0.0), min(position.z, crop), 1.0);
   gl_Position.z -= bias;
   if (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
@@ -408,8 +408,8 @@ const layered = (material, look, crop = UNCUT, ramps) => Object.assign(material,
     }
     shader.uniforms.crop = crop;
     shader.vertexShader = shader.vertexShader
-      .replace("void main() {", "attribute float foot; uniform float crop;\nvoid main() {")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.z = min(transformed.z, crop);")
+      .replace("void main() {", "attribute float foot; attribute vec2 drift; uniform float crop;\nvoid main() {")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.xy -= drift * max(transformed.z - crop, 0.0);\ntransformed.z = min(transformed.z, crop);")
       .replace("gl_Position.z -= bias;", "gl_Position.z -= bias;\nif (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);");
     if (!ramps) return;
     Object.assign(shader.uniforms, ramps);

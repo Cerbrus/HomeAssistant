@@ -2,6 +2,7 @@ import { BufferAttribute, BufferGeometry, Float32BufferAttribute, InstancedBuffe
 
 const UP = [0, 0, 1];
 const PLAIN = [0, 0, 0, 0];
+const STILL = [0, 0];
 const QUAD = [[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]];
 
 const paint = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
@@ -38,6 +39,38 @@ const minus = (a, b) => a.map((v, k) => v - b[k]);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = (v) => v.map((n) => n / (Math.hypot(...v) || 1));
+
+const slanted = (bottom, top) => {
+  const low = bottom[0][2];
+  if (bottom.some(([, , z]) => Math.abs(z - low) > 0.01) || top.some(([, , z]) => z - low < 0.01)) return undefined;
+  const drifts = top.map(([x, y, z], i) => [(x - bottom[i][0]) / (z - low), (y - bottom[i][1]) / (z - low)]);
+  return drifts.some(([x, y]) => Math.hypot(x, y) > 0.001) ? new Map(top.map((p, i) => [p, drifts[i]])) : undefined;
+};
+
+const STEEP = { across: 2, up: 8 };
+const between = (a, b, z) => a.map((v, k) => v + ((b[k] - v) * (z - a[2])) / (b[2] - a[2]));
+
+const sideways = (bottom, top) => bottom.every(([, , z], i) => Math.abs(z - top[i][2]) < 0.01) && bottom.some((p, i) => {
+  const [x, y, z] = minus(bottom[(i + 1) % bottom.length], p);
+  return Math.hypot(x, y) > STEEP.across && Math.abs(z) > STEEP.up;
+});
+
+const layersOf = (bottom, top) => {
+  const levels = [...new Set(bottom.map(([, , z]) => Number(z.toFixed(2))))].sort((a, b) => a - b);
+  const [ax, ay] = unit([bottom[0][1] - top[0][1], top[0][0] - bottom[0][0], 0]);
+  return levels.slice(1).flatMap((high, i) => {
+    const low = levels[i];
+    const crossing = bottom.flatMap((p, k) => {
+      const next = (k + 1) % bottom.length;
+      if (Math.min(p[2], bottom[next][2]) > low + 0.02 || Math.max(p[2], bottom[next][2]) < high - 0.02 || Math.abs(p[2] - bottom[next][2]) < 0.02) return [];
+      const [lower, upper] = [low, high].map((z) => [bottom, top].map((ring) => [...between(ring[k], ring[next], z).slice(0, 2), z]));
+      const middle = lower[0].map((v, axis) => v + upper[0][axis]);
+      return [{ lower, upper, place: middle[0] * ax + middle[1] * ay }];
+    }).sort((a, b) => a.place - b.place);
+    const quad = (a, b) => [a[0], b[0], b[1], a[1]];
+    return crossing.flatMap((left, k) => (k % 2 || !crossing[k + 1] ? [] : [[quad(left.lower, crossing[k + 1].lower), quad(left.upper, crossing[k + 1].upper)]]));
+  });
+};
 
 export const triangles = (points) => ShapeUtils.triangulateShape(points.map(([x, y]) => new Vector2(x, y)), []);
 
@@ -83,12 +116,12 @@ class Stream {
   }
 }
 
-const ATTRIBUTES = ["position", "normal", "color", "bias", "foot", "weave"];
+const ATTRIBUTES = ["position", "normal", "color", "bias", "foot", "weave", "drift"];
 
 class Faces {
   constructor(channels) {
     Object.assign(this, {
-      position: new Stream(3, [2]), normal: new Stream(3), color: new Stream(channels), bias: new Stream(1, [0]), foot: new Stream(1, [0]), weave: new Stream(1), centres: [],
+      position: new Stream(3, [2]), normal: new Stream(3), color: new Stream(channels), bias: new Stream(1, [0]), foot: new Stream(1, [0]), weave: new Stream(1), drift: new Stream(2), centres: [],
     });
   }
 
@@ -110,7 +143,7 @@ class Faces {
   }
 }
 
-const INK_LAYOUT = [["from", 3], ["to", 3], ["left", 3], ["right", 3], ["hard", 1], ["tone", 4], ["foot", 1]];
+const INK_LAYOUT = [["from", 3], ["to", 3], ["left", 3], ["right", 3], ["hard", 1], ["tone", 4], ["drift", 4], ["foot", 1]];
 const INK_STRIDE = INK_LAYOUT.reduce((sum, [, size]) => sum + size, 0);
 
 export class Sketch {
@@ -158,6 +191,10 @@ export class Sketch {
     this.caught = undefined;
   }
 
+  driftOf(point) {
+    return this.drifts?.get(point) ?? STILL;
+  }
+
   raised([x, y, z]) {
     return [x, y, z + this.base];
   }
@@ -165,6 +202,7 @@ export class Sketch {
   face(flat, normal, colour, alpha = 1, shading = normal, faces = colour.weave === FROSTED ? this.rippled : alpha < 1 ? this.clear : this.main) {
     if (normal[2] < UNDERSIDE) return;
     const points = flat.map((p) => this.raised(p));
+    const drifts = flat.map((p) => this.driftOf(p));
     const first = faces.count;
     const foot = this.foot === undefined ? Math.min(...points.map((p) => p[2])) : this.foot + this.base;
     for (let i = 1; i + 1 < points.length; i++) {
@@ -179,6 +217,7 @@ export class Sketch {
         faces.bias.push(this.order * LAYER);
         faces.foot.push(foot);
         faces.weave.push(colour.weave ?? 0);
+        faces.drift.push(...drifts[k]);
       }
     }
     if (alpha > 0 && faces === this.clear) {
@@ -205,7 +244,7 @@ export class Sketch {
   }
 
   stroke(from, to, left, right, hard, foot) {
-    this.edges.push(...this.raised(from), ...this.raised(to), ...left, ...right, hard, ...this.tone, foot + this.base);
+    this.edges.push(...this.raised(from), ...this.raised(to), ...left, ...right, hard, ...this.tone, ...this.driftOf(from), ...this.driftOf(to), foot + this.base);
   }
 
   cutline(from, to, foot) {
@@ -230,9 +269,14 @@ export class Sketch {
       this.solid([...bottom].reverse(), [...top].reverse(), colour, { alpha, lines, concave, lining, cover, open, back, foot, sides: sides && bottom.map((_, i) => sides[(2 * length - 2 - i) % length]) });
       return;
     }
+    if (alpha === 1 && !lining && !open && !sides?.includes(null) && sideways(bottom, top)) {
+      this.layered(bottom, top, colour, { lines, cover, cap });
+      return;
+    }
     this.order++;
     this.foot = foot;
-    const normals = bottom.map((p, i) => unit(cross(minus(bottom[next(i)], p), minus(top[i], p))));
+    this.drifts = slanted(bottom, top);
+    const normals = bottom.map((p, i) => unit(cross(minus(top[next(i)], p), minus(top[i], bottom[next(i)]))));
     if (lines) {
       bottom.forEach((p, i) => {
         this.edge(top[i], top[next(i)], cap, normals[i]);
@@ -261,10 +305,37 @@ export class Sketch {
       if (lining) this.face(side, normals[i].map((n) => -n), lining, alpha);
     });
     this.foot = undefined;
+    this.drifts = undefined;
   }
 
-  mesh(points, quads, colour, buried) {
+  layered(bottom, top, colour, { lines, cover, cap }) {
+    const { order } = this;
+    for (const [lower, upper] of layersOf(bottom, top)) {
+      this.order = order;
+      this.solid(lower, upper, colour, { lines: false, sides: [cover, colour, cover, colour] });
+      if (!lines) continue;
+      this.drifts = slanted(lower, upper);
+      upper.forEach((p, i) => this.cutline(p, upper[(i + 1) % 4], lower[0][2]));
+    }
+    this.order = order + 1;
+    if (!lines) return;
+    const normals = bottom.map((p, i) => unit(cross(minus(bottom[(i + 1) % bottom.length], p), minus(top[i], p))));
+    bottom.forEach((p, i) => {
+      const next = (i + 1) % bottom.length;
+      this.drifts = undefined;
+      this.edge(p, top[i], normals[(i + bottom.length - 1) % bottom.length], normals[i]);
+      for (const [ring, out] of [[top, cap], [bottom, cap.map((n) => -n)]]) {
+        const [low, high] = ring[i][2] < ring[next][2] ? [ring[i], ring[next]] : [ring[next], ring[i]];
+        this.drifts = slanted([low], [high]);
+        this.edge(ring[i], ring[next], out, normals[i]);
+      }
+    });
+    this.drifts = undefined;
+  }
+
+  mesh(points, quads, colour, buried, drift) {
     this.order++;
+    if (drift) this.drifts = { get: () => drift };
     const raised = points.map((p) => this.raised(p));
     const foot = Math.min(...raised.map((p) => p[2]));
     const normals = quads.map(([a, b, c, d]) => unit(cross(minus(points[c], points[a]), minus(points[d], points[b]))));
@@ -281,6 +352,7 @@ export class Sketch {
         this.main.bias.push(this.order * LAYER);
         this.main.foot.push(foot);
         this.main.weave.push(colour.weave ?? 0);
+        this.main.drift.push(...(drift ?? STILL));
       }
       quad.forEach((from, k) => {
         const to = quad[(k + 1) % 4];
@@ -289,6 +361,7 @@ export class Sketch {
         else if (seen[i] || seen[other]) this.edge(points[from], points[to], normals[other], normals[i]);
       });
     });
+    this.drifts = undefined;
   }
 
   mirror(corners, normal) {

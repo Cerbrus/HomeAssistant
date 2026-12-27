@@ -79,7 +79,7 @@ function cushion({ soft, round, bulge = 0, folds = 0, lean = [0, 0] }, at) {
       return side > 0 ? quad : quad.reverse();
     }));
   }));
-  return { points, quads };
+  return { points, quads, drift: lean.map((v) => v / soft[2]) };
 }
 
 const TOUCHING = 0.02;
@@ -883,7 +883,8 @@ function pieceOf(piece, states, symbols) {
       const texture = part.texture ?? (part.color || on ? undefined : piece.texture);
       const base = part.color ? rgb(part.color) : colour;
       if (part.quads) {
-        own.mesh(part.points.map(place), part.quads, textured(base, texture), part.buried);
+        const [from, to] = [[0, 0, 0], [...part.drift, 1]].map(place);
+        own.mesh(part.points.map(place), part.quads, textured(base, texture), part.buried, part.drift.some(Boolean) ? [0, 1].map((k) => (to[k] - from[k]) / (to[2] - from[2])) : undefined);
         continue;
       }
       const bottom = part.bottom.map(place);
