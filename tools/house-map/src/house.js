@@ -371,6 +371,7 @@ function holesIn(wall, openings, height) {
 
 const SLICE_STEP = 12;
 const COURSE_SLICES = 4;
+const LIP = 3;
 const steps = (long) => Array.from({ length: Math.floor(long / SLICE_STEP) }, (_, i) => (i + 1) * SLICE_STEP);
 
 const crown = ({ eave, ridge, from, to }) => {
@@ -948,13 +949,28 @@ function buildRoof(sketch, { pitch, sides: [left, right], overhang, thickness, c
     return [x0, x1].map((x) => ring.map(([y, z]) => [x, y, z]));
   };
   for (const side of [-1, 1]) {
+    const flat = Math.hypot(1, slope);
+    const [out, lower] = [[0, (side * slope) / flat, 1 / flat], [0, side / flat, -slope / flat]];
+    const under = out.map((v) => -v);
     for (let i = 0; i < courses; i++) {
       for (let part = 0; part < COURSE_SLICES; part++) {
         const [near, far] = [part, part + 1].map((step) => (run * (i + step / COURSE_SLICES)) / courses);
-        const lip = [part, part + 1].map((step) => thickness + (3 * step) / COURSE_SLICES);
+        const lip = [part, part + 1].map((step) => thickness + (LIP * step) / COURSE_SLICES);
         const last = part === COURSE_SLICES - 1;
         const [start, end] = slice(left, right, side, near, far, [0, 0], lip);
-        sketch.solid(start, end, textured(rgb(i % 2 ? TILE.odd : TILE.even), "roof", i + (side > 0 ? DETAILS / 2 : 0)), { alpha, lines: i === courses - 1 && last, back: true, cover: CUT, sides: [undefined, last ? undefined : null, undefined, part ? null : undefined] });
+        sketch.solid(start, end, textured(rgb(i % 2 ? TILE.odd : TILE.even), "roof", i + (side > 0 ? DETAILS / 2 : 0)), { alpha, lines: false, back: true, cover: CUT, sides: [undefined, last ? undefined : null, undefined, part ? null : undefined] });
+        for (const [ring, gable] of [[start, [-1, 0, 0]], [end, [1, 0, 0]]]) {
+          sketch.edge(ring[3], ring[2], out, gable);
+          sketch.edge(ring[0], ring[1], gable, under);
+          if (last) sketch.edge(ring[2], i === courses - 1 ? ring[1] : ring[2].map((v, k) => v - (k === 2 ? LIP : 0)), lower, gable);
+        }
+        sketch.cutline(start[3], end[3], start[2][2]);
+        sketch.cutline(start[0], end[0], start[1][2]);
+        if (last) {
+          sketch.cutline(start[2], end[2], start[2][2] - LIP);
+          sketch.edge(start[2], end[2], out, lower);
+        }
+        if (last && i === courses - 1) sketch.edge(start[1], end[1], lower, under);
       }
     }
   }
@@ -969,7 +985,7 @@ function buildRoof(sketch, { pitch, sides: [left, right], overhang, thickness, c
       const down = panels.top + row * (panels.height + panels.gap);
       const plate = (rim, low, high, colour) => {
         const [start, end] = slice(x + rim, x + panels.width - rim, 1, (down + rim) * flat, (down + panels.height - rim) * flat, [thickness + low, thickness + low], [thickness + high, thickness + high]);
-        sketch.solid(start, end, rgb(colour), { lines: rim === 0, entire: true });
+        sketch.solid(start, end, rgb(colour), { lines: rim === 0, foot: at(middle + down * flat) + thickness + 11 });
       };
       plate(0, 7, 11, "#0f1114");
       plate(2.5, 11, 11.3, "#1c2430");

@@ -260,7 +260,7 @@ white, green, zinc = "#f0f1f2", "#1f3a2e", "#8f959b"
 OUT, LOOSE, BITUMEN = {"outside": True}, {"outside": "always"}, "#3d3f42"
 g = Floor("outside-ground")
 g.raw("block", 496.5, 159.5, 347, 311, 248, 26, "#414d56", **LOOSE)
-g.raw("block", 498.5, 161.5, 343, 307, 275, 1.5, BITUMEN, texture="bitumen", **LOOSE)
+g.raw("block", 497.5, 160.5, 345, 309, 275, 1.5, BITUMEN, texture="bitumen", **LOOSE)
 g.raw("block", 670.2, 159.5, .4, 311, 248, 28.5, "#b9bab8", texture="cut", **LOOSE)
 for x, y, w, d in ((496, 6, 348, 6), (325, 162.5, 6, 307)): g.raw("block", x, y, w, d, 273, 6, "#cfd3d6", **LOOSE)
 g.raw("block", 182.5, 1001, 281, 12, 230, 26, white, **OUT)

@@ -111,7 +111,13 @@ for (const name of ["Attic", "First", "Ground", "Roof"]) {
     await marker("light-office");
     await tap("window of the ground floor below", 100, 980, 120);
     await page.locator(".orbit-walls").click();
-    await page.waitForTimeout(600);
+    await page.waitForFunction(() => {
+      const { walls } = window.orbit.view;
+      const levels = walls.map(({ level }) => level).join();
+      const still = levels === window.levels;
+      window.levels = levels;
+      return still;
+    }, undefined, { polling: 250 });
     note("  walls lowered after switching it off:", await lowered());
     await page.locator(".orbit-walls").click();
   }

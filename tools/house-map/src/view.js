@@ -36,7 +36,7 @@ void main() {
   vec4 b = projectionMatrix * (modelViewMatrix * vec4(to.xy, min(to.z, crop), 1.0) + near);
   float l = (modelViewMatrix * vec4(left, 0.0)).z;
   float r = (modelViewMatrix * vec4(right, 0.0)).z;
-  bool shown = foot < crop && max(l, r) > 0.001 && (hard > 0.5 || min(l, r) <= 0.001);
+  bool shown = foot < crop && (hard < 1.5 || min(from.z, to.z) >= crop) && max(l, r) > 0.001 && (hard > 0.5 || min(l, r) <= 0.001);
   vec2 along = (b.xy - a.xy) / pixel;
   float size = length(along);
   vec2 unit = size > 0.001 ? along / size : vec2(1.0, 0.0);

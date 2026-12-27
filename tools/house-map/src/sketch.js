@@ -24,6 +24,16 @@ export const BRICK_COURSE = 6.5;
 export const TILE_ROW = 965 % TILE_SIZE;
 export const textured = (colour, name, detail = 0) => Object.assign([...colour], { weave: TEXTURES.indexOf(name || "plain") + detail / DETAILS });
 
+const [SOFT, HARD, CUT_ONLY] = [0, 1, 2];
+const upright = ([, , z]) => Math.abs(z) < 0.3;
+const SEAMS = Object.fromEntries(Object.entries({
+  roof: { size: 20, on: ([, , z]) => z > 0.3 },
+  ridge: { size: 40, on: () => true },
+  shingles: { size: 17.857, on: ([, , z]) => z > 0.3, from: (row) => 387 - (17.857 / 2) * (row % 2) },
+  cladding: { size: 14.6, on: upright, from: () => 1043.2, along: ([x, y]) => x + y },
+  bitumen: { size: 100, on: ([, , z]) => z > 0.3 },
+}).map(([name, seam]) => [TEXTURES.indexOf(name), { from: () => 0, along: ([x]) => x, ...seam }]));
+
 const minus = (a, b) => a.map((v, k) => v - b[k]);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -177,6 +187,31 @@ export class Sketch {
     }
   }
 
+  seams(points, normal, { weave = 0 }) {
+    const seam = SEAMS[Math.floor(weave)];
+    if (!seam?.on(normal)) return;
+    const { size, along } = seam;
+    const from = seam.from(Math.round((weave % 1) * DETAILS));
+    const places = points.map((p) => (along(p) - from) / size);
+    for (let line = Math.floor(Math.min(...places)) + 1; line < Math.max(...places) - 0.01; line++) {
+      if (line - Math.min(...places) < 0.01) continue;
+      const ends = points.flatMap((p, i) => {
+        const next = (i + 1) % points.length;
+        const [a, b] = [places[i] - line, places[next] - line];
+        return a < 0 !== b < 0 ? [p.map((v, k) => v + ((points[next][k] - v) * a) / (a - b))] : [];
+      });
+      if (ends.length === 2) this.stroke(...ends, normal, normal, HARD, Math.min(ends[0][2], ends[1][2]));
+    }
+  }
+
+  stroke(from, to, left, right, hard, foot) {
+    this.edges.push(...this.raised(from), ...this.raised(to), ...left, ...right, hard, ...this.tone, foot + this.base);
+  }
+
+  cutline(from, to, foot) {
+    this.stroke(from, to, UP, UP, CUT_ONLY, foot);
+  }
+
   edge(from, to, left, right, foot = this.foot ?? Math.min(from[2], to[2])) {
     const parts = this.stride && from[2] !== to[2] ? Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / this.stride) : 1;
     if (parts > 1) {
@@ -184,19 +219,19 @@ export class Sketch {
       for (let i = 0; i < parts; i++) this.edge(at(i), at(i + 1), left, right, foot);
       return;
     }
-    this.edges.push(...this.raised(from), ...this.raised(to), ...left, ...right, dot(left, right) < 0.8 ? 1 : 0, ...this.tone, foot + this.base);
+    this.stroke(from, to, left, right, dot(left, right) < 0.8 ? HARD : SOFT, foot);
   }
 
-  solid(bottom, top, colour, { alpha = 1, lines = true, concave = false, lining, sides, open = false, back = false, cover = colour, entire = false } = {}) {
+  solid(bottom, top, colour, { alpha = 1, lines = true, concave = false, lining, sides, open = false, back = false, cover = colour, foot = Math.min(...bottom.map((p) => p[2])) } = {}) {
     const next = (i) => (i + 1) % bottom.length;
     const cap = unit(top.reduce((sum, p, i) => sum.map((v, k) => v + cross(p, top[next(i)])[k]), [0, 0, 0]));
     if (top.reduce((sum, p, i) => sum + dot(minus(p, bottom[i]), cap), 0) < 0) {
       const { length } = bottom;
-      this.solid([...bottom].reverse(), [...top].reverse(), colour, { alpha, lines, concave, lining, cover, open, back, entire, sides: sides && bottom.map((_, i) => sides[(2 * length - 2 - i) % length]) });
+      this.solid([...bottom].reverse(), [...top].reverse(), colour, { alpha, lines, concave, lining, cover, open, back, foot, sides: sides && bottom.map((_, i) => sides[(2 * length - 2 - i) % length]) });
       return;
     }
     this.order++;
-    this.foot = entire ? Math.max(...[...bottom, ...top].map((p) => p[2])) : Math.min(...bottom.map((p) => p[2]));
+    this.foot = foot;
     const normals = bottom.map((p, i) => unit(cross(minus(bottom[next(i)], p), minus(top[i], p))));
     if (lines) {
       bottom.forEach((p, i) => {
@@ -212,11 +247,17 @@ export class Sketch {
       if (concave) for (const corner of triangles(top.map((p) => plane.map((k) => p[k])))) this.face(corner.map((i) => points[i]), normal, cover, alpha);
       else this.face(points, normal, cover, alpha);
     };
-    if (!open && (concave || !lining)) end(top, cap);
+    if (!open && (concave || !lining)) {
+      end(top, cap);
+      this.seams(top, cap, cover);
+    }
     if (back) end(bottom, cap.map((n) => -n));
     bottom.forEach((p, i) => {
       const side = [p, bottom[next(i)], top[next(i)], top[i]];
-      if (sides?.[i] !== null) this.face(side, normals[i], sides?.[i] ?? colour, alpha);
+      if (sides?.[i] !== null) {
+        this.face(side, normals[i], sides?.[i] ?? colour, alpha);
+        this.seams(side, normals[i], sides?.[i] ?? colour);
+      }
       if (lining) this.face(side, normals[i].map((n) => -n), lining, alpha);
     });
     this.foot = undefined;
