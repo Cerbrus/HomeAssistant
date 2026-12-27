@@ -4037,7 +4037,7 @@ config:
           y: 374
           w: 60
           h: 58
-          height3d: 220
+          height3d: 237
           color: '#2b2f35'
           elevation:
             from: 0
@@ -4047,7 +4047,7 @@ config:
           y: 374
           w: 39
           h: 58
-          height3d: 220
+          height3d: 237
           color: '#2b2f35'
           elevation:
             from: 0
@@ -4055,12 +4055,12 @@ config:
           type: block
           x: 379
           y: 404
-          w: 48
+          w: 59.5
           h: 2
-          height3d: 58
+          height3d: 45.5
           color: '#0b0d10'
           elevation:
-            from: 95
+            from: 134.3
         - id: f51
           type: kitchen-units
           x: 604
