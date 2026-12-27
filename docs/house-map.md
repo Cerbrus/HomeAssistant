@@ -20,7 +20,8 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | `tools/house-map/src/view.js` | three.js scene, shaders, wall cropping, hit testing |
 | `tools/house-map/check.mjs`, `check.txt` | Automatic check in a headless browser and its expected result |
 | `tools/house-map/perf.mjs` | Measures loading and drawing speed in Firefox or Chromium |
-| `tools/house-map/render.mjs`, `stage.mjs` | Pictures from any angle, and the test page all three scripts share |
+| `tools/house-map/render.mjs`, `stage.mjs` | Pictures from any angle, and the test page all scripts share |
+| `tools/house-map/demo/` | Records the [demo video](#demo-video) |
 | `tools/house-map/build/` | Build output, ignored by git: `config.json` (the dashboard), `models.json`, the unminified renderer |
 
 ## Using the map
@@ -196,6 +197,23 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 2. Raise the number in the dashboard resource `/local/house-map.js?v=N`, or browsers keep the old file.
 3. When `build/config.json` changed, paste it over the House dashboard in its raw configuration editor (JSON is valid there). Changes made in the card's visual editor are lost by that, so make them in the source instead.
 4. Run the dashboard export ([dashboards.md](dashboards.md#clone)) and commit it.
+
+## Demo video
+
+`tools/house-map/demo/` films the real map, with made-up sensor values, and joins seven scenes into one video of a minute and a half. It needs ffmpeg and the build of [Changing the map](#changing-the-map).
+
+1. `build/names.json` says which room names the video replaces: `{"Real name": "Shown name"}`, or `{}` for none. Git ignores it, so a name that should stay private is not in the repository either.
+2. Change `scenes.mjs`: per scene its length, camera moves, clicks and captions, all in seconds. A click aims at a marker, a button, a side of the view cube or a point in the house, not at pixels, so it still hits after a change to the map.
+3. `npm run demo` takes a picture per second and puts them on one sheet per scene, `build/demo/sheet-<scene>.jpg`, in about a minute. Check the captions and whether each click hits.
+4. `npm run demo -- full` renders `build/demo/demo.mp4` in 4K at 60 frames per second, in about 20 minutes. With numbers behind it (`full 4 6`) it renders only those scenes and joins them with the earlier ones.
+5. The log must say `errors: none` for every scene. Look at a part of a frame at full size as well: a soft picture does not show on a small one.
+
+How it works, and what goes wrong otherwise:
+
+- `page.js` replaces the clock of the page. Every frame moves it by 1/60 second, so the video is smooth however long a frame takes.
+- The scale is set on the browser itself (`native` in `stage.mjs`). With the scale of Playwright the page falls back to normal size while it is captured: the text stays sharp, but the 3D picture is drawn small and enlarged. The recorder reports an error when the 3D picture is not drawn at full size.
+- ffmpeg converts the colours to bt709, or the video turns slightly green.
+- `icons.json` holds the drawings of the icons, which come from Home Assistant on the real dashboard. The recorder names any icon that is missing.
 
 ## After an update of Easy Floorplan
 

@@ -6,6 +6,7 @@
     "build": "python house.py && npm run bundle -- --outfile=build/house-map.js && npm run bundle -- --minify --legal-comments=eof --outfile=../../www/house-map.js",
     "bundle": "esbuild src/orbit.js --bundle --format=esm --target=es2022 --log-level=warning",
     "check": "node check.mjs",
+    "demo": "node demo/run.mjs",
     "perf": "node perf.mjs",
     "render": "node render.mjs"
   },

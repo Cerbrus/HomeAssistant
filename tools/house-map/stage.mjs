@@ -17,13 +17,13 @@ state("sensor.solis_inverter_1002020226290079_solis_ac_output_total_power", "124
 for (const side of ["front", "back"]) state(`cover.shutter_${side}`, "open", { current_position: 80 });
 
 const FIREFOX_PREFS = { "widget.windows.window_occlusion_tracking.enabled": false, "privacy.reduceTimerPrecision": false };
-const launch = (engine, shown) => (engine === "firefox"
+const launch = (engine, shown, extra = []) => (engine === "firefox"
   ? firefox.launch({ headless: !shown, firefoxUserPrefs: FIREFOX_PREFS })
-  : chromium.launch({ headless: !shown, args: shown ? [] : ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"] }));
+  : chromium.launch({ headless: !shown, args: [...extra, ...(shown ? [] : ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"])] }));
 
-export async function open(width, height, card = (source) => source, { engine = "chromium", shown = false, scale = 1, watch = () => {} } = {}) {
-  const browser = await launch(engine, shown);
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
+export async function open(width, height, card = (source) => source, { engine = "chromium", shown = false, scale = 1, native = false, watch = () => {} } = {}) {
+  const browser = await launch(engine, shown, native ? [`--force-device-scale-factor=${scale}`, `--window-size=${width},${height}`] : []);
+  const page = await browser.newPage(native ? { viewport: null } : { viewport: { width, height }, deviceScaleFactor: scale });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => /error|warn/.test(message.type()) && errors.push(message.text().slice(0, 300)));

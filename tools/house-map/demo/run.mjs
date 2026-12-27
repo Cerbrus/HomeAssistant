@@ -1,0 +1,27 @@
+import { spawnSync } from "node:child_process";
+import { mkdirSync, readdirSync, rmSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { shoot } from "./film.mjs";
+import { scenes } from "./scenes.mjs";
+
+const AT_ONCE = 5;
+const COLUMNS = 4;
+const folder = fileURLToPath(new URL("../build/demo/", import.meta.url));
+const full = process.argv.includes("full");
+const picked = process.argv.slice(2).filter((name) => /^\d/.test(name));
+const chosen = scenes.filter(({ name }) => !picked.length || picked.some((start) => name.startsWith(start)));
+
+mkdirSync(folder, { recursive: true });
+const kind = full ? ".mp4" : ".jpg";
+for (const file of readdirSync(folder)) if (file.endsWith(kind) && chosen.some(({ name }) => file.startsWith(name))) rmSync(folder + file);
+
+const queue = chosen.toSorted((a, b) => b.length - a.length);
+await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+  while (queue.length) {
+    const scene = queue.shift();
+    const base = folder + scene.name;
+    await shoot(scene, full ? { scale: 3, video: `${base}.mp4` } : { scale: 1, every: 60, pictures: base });
+    if (!full) spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", `${base}-%03d.jpg`, "-vf", `scale=640:-1,tile=${COLUMNS}x${Math.ceil(scene.length / COLUMNS)}`, "-frames:v", "1", `${folder}sheet-${scene.name}.jpg`], { stdio: "inherit" });
+  }
+}));
+if (full && !process.exitCode) process.exitCode = spawnSync("python", [fileURLToPath(new URL("./join.py", import.meta.url)), folder], { stdio: "inherit" }).status;
