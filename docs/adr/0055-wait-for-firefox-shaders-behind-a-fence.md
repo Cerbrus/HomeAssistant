@@ -24,6 +24,7 @@ In Firefox, start all three shaders at once, put a fence (`fenceSync`) behind th
 ## Consequences
 
 - Measured with `npm run perf -- firefox`: the page is blocked for 0.1 to 0.3 seconds after the first picture, down from 2.5 to 4.5 seconds in the same runs. The textures appear as late as before, about 3 seconds after opening.
+- The map itself still stands still while the shaders compile, 2 to 3 seconds in one stretch: Firefox draws the map in the same queue as the compiling. A second graphics context is blocked just as long and its result cannot be shared, so this cannot be moved out of the way. A spinner over the map shows that it is busy.
 - After 20 seconds without a signal (`COMPILE_LIMIT_MS`) the shaders are asked anyway, which blocks as before.
 - This leans on Firefox handling the commands in order. When Firefox gets the extension, the map takes that path by itself and this one is no longer used.
 - A material that needs another shader still has to be added to `prepare()`.

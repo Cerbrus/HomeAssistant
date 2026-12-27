@@ -512,12 +512,14 @@ export class View {
     const { renderer, camera, scene } = this;
     if (renderer.extensions.has("KHR_parallel_shader_compile")) await Promise.all(this.prepared.map((mesh) => renderer.compileAsync(mesh, camera, scene)));
     else {
+      this.stalling = true;
       await new Promise((resolve) => (window.requestIdleCallback ? requestIdleCallback(resolve, { timeout: IDLE_MS }) : setTimeout(resolve)));
       for (const mesh of this.prepared) renderer.compile(mesh, camera, scene);
       await compiled(renderer.getContext());
       for (const mesh of this.prepared) renderer.properties.get(mesh.material).currentProgram.getUniforms();
     }
     this.look.textured = true;
+    this.stalling = false;
     const materials = [this.solid, this.glass, this.front, this.mask, this.ripples, ...this.walls.flatMap((wall) => Object.values(wall.materials)), ...this.veils.flatMap(({ faded }) => faded)];
     for (const material of materials) material.needsUpdate = true;
     this.redraw();

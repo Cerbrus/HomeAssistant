@@ -50,6 +50,11 @@ const STYLE = `
 .orbit-keys button:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); }
 .orbit-tools { position: absolute; z-index: 1; right: 8px; bottom: 8px; display: none; pointer-events: none; }
 :host([orbit]) .orbit-tools { display: block; }
+.orbit-busy { position: absolute; z-index: 1; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; box-sizing: border-box; display: none; pointer-events: none; border-radius: 50%; border: 4px solid color-mix(in srgb, var(--orbit-ink, #28343e) 25%, transparent); border-top-color: var(--primary-color, #03a9f4); filter: drop-shadow(0 0 3px var(--orbit-paper, #fff)); animation: orbit-busy 0.9s linear infinite; transition: opacity 0.2s, visibility 0s; }
+:host([orbit]) .orbit-busy { display: block; }
+.orbit-busy[done] { opacity: 0; visibility: hidden; animation-play-state: paused; transition: opacity 0.2s, visibility 0s 0.2s; }
+@keyframes orbit-busy { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { .orbit-busy { animation: none; } }
 :host([fill-page]) .orbit-tools { right: calc(8px - var(--stage-side, 0px)); bottom: calc(8px - var(--stage-bottom, 0px)); }
 .orbit-slice { position: absolute; right: 0; bottom: 78px; width: 34px; height: 196px; display: none; pointer-events: auto; cursor: ns-resize; touch-action: none; }
 :host([whole]) .orbit-slice { display: block; }
@@ -137,6 +142,8 @@ class Orbit {
       this.slideTo(this.hidden + step, 0);
     });
     this.hide(0);
+    this.busy = Object.assign(document.createElement("div"), { className: "orbit-busy", role: "status", ariaLabel: "Loading the textures" });
+    this.busy.toggleAttribute("done", true);
     this.keys = Object.assign(document.createElement("div"), { className: "orbit-keys" });
     for (const type of ["mousedown", "pointerdown", "pointermove", "pointerup", "pointercancel", "click", "keydown"]) {
       root.addEventListener(type, (ev) => this[type](ev), true);
@@ -195,7 +202,7 @@ class Orbit {
       cancelAnimationFrame(this.frame);
       this.resize?.disconnect();
       for (const { el } of this.anchors ?? []) Object.assign(el.style, { translate: "", visibility: "" });
-      for (const el of [this.canvas, this.keys, ...(this.buttons ?? []).map(({ button }) => button)]) el?.remove();
+      for (const el of [this.canvas, this.keys, this.busy, ...(this.buttons ?? []).map(({ button }) => button)]) el?.remove();
     }
     for (const name of ["orbit", "fill-page", "orbit-target", "orbit-drag"]) card.removeAttribute(name);
     card.requestUpdate();
@@ -315,7 +322,7 @@ class Orbit {
       zoom.prepend(this.canvas, this.keys);
     }
     const stage = zoom.closest(".plan");
-    if (this.tools.parentNode !== stage) stage.append(this.tools);
+    if (this.tools.parentNode !== stage) stage.append(this.tools, this.busy);
     const floor = card._activeFloor(card._config);
     card.toggleAttribute("whole", floor.whole === true);
     const states = card.hass?.states ?? {};
@@ -581,6 +588,7 @@ class Orbit {
     view.slice(this.cut);
     this.cube.draw(this.axes());
     if (view.draw({ style, paper, ink })) this.schedule();
+    this.busy.toggleAttribute("done", !view.stalling);
     this.declutter();
     for (const anchor of [...this.anchors, ...this.stops]) {
       const { el, at, facing, level, x, y } = anchor;
