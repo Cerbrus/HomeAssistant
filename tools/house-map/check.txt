@@ -7,7 +7,7 @@ Roof 0 labels, 4 markers
 tap radiator at the back: info climate.heating_zone
 tap window in front of the radiator, from the other side: info cover.shutter_back
 tap back window behind its brick sill: info cover.shutter_back
-turn and tilt stay, centre moves up: 180 60 1 340 655 397.5
+turn and tilt stay, centre moves up: 180 60 1 340 655 400.5
 marker light-bedroom: call homeassistant.toggle {"entity_id":"light.lamp"}
 marker light-office: call homeassistant.toggle {"entity_id":"switch.lights_office"}
 marker fan-toilet: call script.turn_on {"entity_id":"script.toggle_bathroom_fan"}
@@ -28,20 +28,20 @@ front entrance light seen from the back: hidden
 cut at Attic: 23% hidden, Attic - access-point-attic switch-attic inverter
   camera: 0 35 1 340 655 582
   floors of the lowered walls: 2
-cut at First: 35% hidden, First floor - light-bedroom light-office ics-2000-marker printer pi-hole-2 fan-shower fan-toilet
-  camera: 0 35 1 340 655 397.5
+cut at First: 34% hidden, First floor - light-bedroom light-office ics-2000-marker printer pi-hole-2 fan-shower fan-toilet
+  camera: 0 35 1 340 655 400.5
   floors of the lowered walls: 1 1 1
 marker light-office: call homeassistant.toggle {"entity_id":"switch.lights_office"}
 tap window of the ground floor below: info cover.shutter_front
   walls lowered after switching it off: none
 cut at Ground: 69% hidden, Ground floor - i0 i1 i2 i3 i4 i5 i6 i7 i8 i9 i10 i11 i12 i13 shutter-back shutter-front smart-meter boiler chromecast
-  camera: 0 35 1 340 503.5 122.5
+  camera: 0 35 1 340 503.5 125.5
   floors of the lowered walls: 0 0 0 0
 tap window of the first floor, cut away: nothing
 cut at Roof: 0% hidden, Whole house - house-i8 house-i12 house-shutter-front
   camera: 0 35 1 340 655 400
   floors of the lowered walls: none
-slider halfway: 50% hidden, First floor - camera 0 35 1 340 655 397.5
+slider halfway: 50% hidden, First floor - camera 0 35 1 340 655 400.5
 slider further down, after moving the view: 80% hidden, Ground floor - camera 0 35 0.8 100 900 300
 slider with the keyboard: 99% hidden, Ground floor
 cube corner: 90 35
@@ -50,15 +50,15 @@ cube upright edge: 90 0
 cube face: 135 0
 cube top edge of that face: 135 45
 cube top: 135 90
-reset: 0 35 1 340 503.5 122.5
+reset: 0 35 1 340 503.5 125.5
 styles after a reset: Solid (on), Transparent, Outline, Wireframe
 slider after a reset: 69% hidden, Ground floor
-drag: -29.4 44.7 1 340 503.5 122.5
+drag: -29.4 44.7 1 340 503.5 125.5
 view after moving the mouse 1 px sideways: 1 px
 3D in the 2D view: off
 styles in 2D: Normal (on), Outline
 floors in 2D: Ground (on), First, Attic
-back in 3D after First in 2D: 35% hidden, First floor
+back in 3D after First in 2D: 34% hidden, First floor
 floors in 2D from the roof: Ground, First, Attic (on)
 back in 3D: 0% hidden, Whole house
 stored: house-map-style:/ house-map-style:/cerbrus-home/pis house-map-view:/cerbrus-home/pis:ground-floor house-map-view:/cerbrus-home/pis:house house-map-walls:/ house-map-walls:/cerbrus-home/pis

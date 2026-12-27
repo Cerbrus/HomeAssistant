@@ -155,15 +155,15 @@ f.put("block", 601, 299, 627, 344, 0, .5, SOOT, id="chimney-den")
 
 f.put("block", 412, 310, 480, 450, 0, 1, "#1d1e20")
 for y, h in ((321, 14), (344, 11), (364, 12), (385, 11), (405, 11), (425, 14)): f.put("block", 412, y, 480, y + h, .2, 1.3, "#b7a468")
-f.put("block", 522, 458.5, 531, 565, -26, 116, W)
-f.put("block", 522, 449.5, 523, 458.5, -26, 116, W)
-f.put("block", 523, 449.5, 531, 458.5, -26, 116, ANTHRACITE, id="stair-pole-top")
+f.put("block", 522, 458.5, 531, 565, -23, 113, W)
+f.put("block", 522, 449.5, 523, 458.5, -23, 113, W)
+f.put("block", 523, 449.5, 531, 458.5, -23, 113, ANTHRACITE, id="stair-pole-top")
 f.put("stair-trim", 520, 446.5, 533, 565, 90, 4, OAK)
 f.put("block", 520, 446.5, 533, 449.5, 0, 90, OAK)
 f.put("block", 529, 354, 531, 449.5, -30, 29.5, STAIR_WOOD)
 f.put("block", 527, 354, 531.3, 446.5, -.5, 1, ALUMINIUM)
-f.put("block", 531, 344, 627, 354, -26, 25.4, W)
-f.put("block", 531, 557, 627, 565, -26, 20, W)
+f.put("block", 531, 344, 627, 354, -23, 22.4, W)
+f.put("block", 531, 557, 627, 565, -23, 17, W)
 f.put("block", 531, 555, 627, 565, -6, 6, OAK)
 
 f.put("side-desk", 30, 398, 170, 473, 0, 148)
@@ -259,9 +259,9 @@ f.lego(("mandalorian", 75, 0, 148, 0), ("jango-fett", 89, 0, 148, 0), ("commande
 white, green, zinc = "#f0f1f2", "#1f3a2e", "#8f959b"
 OUT, LOOSE, BITUMEN = {"outside": True}, {"outside": "always"}, "#3d3f42"
 g = Floor("outside-ground")
-g.raw("block", 496.5, 159.5, 347, 311, 248, 26, "#414d56", **LOOSE)
+g.raw("block", 496.5, 159.5, 347, 311, 252, 22, "#414d56", **LOOSE)
 g.raw("block", 497.5, 160.5, 345, 309, 275, 1.5, BITUMEN, texture="bitumen", **LOOSE)
-g.raw("block", 670.2, 159.5, .4, 311, 248, 28.5, "#b9bab8", texture="cut", **LOOSE)
+g.raw("block", 670.2, 159.5, .4, 311, 252, 24.5, "#b9bab8", texture="cut", **LOOSE)
 for x, y, w, d in ((496, 6, 348, 6), (325, 162.5, 6, 307)): g.raw("block", x, y, w, d, 273, 6, "#cfd3d6", **LOOSE)
 g.raw("block", 182.5, 1001, 281, 12, 230, 26, white, **OUT)
 g.raw("block", 167, 309, 250, 12, 230, 26, white, **OUT)
@@ -297,7 +297,7 @@ g.lego(("defender-classic", 375, 638, 147, 95))
 for name, x, y, w, angle in (("street", 590, 861.7, 100, 0), ("side", 638.7, 764, 198, 90), ("garden", 590, 666.3, 100, 0)):
     kind = f"stringer-{name}"
     g.raw(kind, x, y, w, 3, 0, MODELS[kind]["size"]["height"], ANTHRACITE, id=kind, angle=angle)
-g.raw("block", X(526.5), Y(454), 9, 9, 0, 249, ANTHRACITE, id="stair-pole")
+g.raw("block", X(526.5), Y(454), 9, 9, 0, 252, ANTHRACITE, id="stair-pole")
 
 u = Floor("outside-first")
 u.raw("block", 182.5, 996, 273, 2.4, -19, 89, green, texture="cladding", id="office-panel", **OUT)

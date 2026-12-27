@@ -108,7 +108,7 @@ const TOOLS = `
 <div class="orbit-steps">${ICON("in", "plus", "Zoom in")}${ICON("out", "minus", "Zoom out")}${ICON("home", "home-outline", "Reset view")}</div>
 ${ICON("bare left", "restore", "Rotate left")}${ICON("bare right", "reload", "Rotate right")}`;
 const ATTIC_CUT = 64;
-const STOREY_CUT = 30;
+const STOREY_CUT = 24;
 
 const START_STYLE = "solid";
 const ROOM_NAME_HEIGHT = 200;
