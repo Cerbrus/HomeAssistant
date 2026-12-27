@@ -6226,7 +6226,7 @@ config:
           lining: '#121315'
         - id: first-f66
           type: pc-tower
-          x: 307.8
+          x: 300.8
           y: 923
           w: 21
           h: 45
