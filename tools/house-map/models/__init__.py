@@ -90,7 +90,6 @@ MODELS = {
     "rain-shower": bathroom.rain_shower(),
     "raspberry-pi": devices.raspberry_pi(),
     "sewing-machine": office.sewing_machine(),
-    "shower-niche": bathroom.shower_niche(),
     "side-desk": office.side_desk(),
     "sill-back": storage.window_sill(250, 25, 9, 245, 12),
     "sill-front": storage.window_sill(298, 22, 4, 296, 12),

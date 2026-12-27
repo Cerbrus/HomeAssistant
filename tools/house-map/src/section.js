@@ -13,7 +13,7 @@ const NARROW = 0.375;
 const THINNEST = 7;
 const BOARD = 1.25;
 const STUD = { web: 0.9, flange: 5, thick: 0.5, lip: 1.2 };
-const LONG_WALL = { first: 13, every: 37 };
+const LONG_WALL = { from: 4, second: 24, every: 33.3 };
 const SHOWER_WALL = [0, 21, 49, 78, 108];
 const BLOCKS = { depth: 12, every: 62.5, joint: 0.6 };
 export const PIPE_BAY = 4.5;
@@ -42,11 +42,12 @@ const every = (start, end, step) => Array.from({ length: Math.ceil((end - start)
 const wool = textured(WOOL, "concrete");
 
 const frames = {
-  studs: ({ thick, start, end }) => [
-    strip(wool, BOARD, thick - BOARD),
-    strip(GYPSUM, 0, BOARD),
-    strip(GYPSUM, thick - BOARD, thick),
-    ...studs(BOARD, thick - BOARD, [...every(start + LONG_WALL.first, end, LONG_WALL.every), end]),
+  studs: ({ turned, low, thick, start, end, bricks }) => [
+    strip(placed("inner-top", INNER_BRICK, turned, low), 0, thick, start, bricks),
+    strip(wool, BOARD, thick - BOARD, bricks, end),
+    strip(GYPSUM, 0, BOARD, bricks, end),
+    strip(GYPSUM, thick - BOARD, thick, bricks, end),
+    ...studs(BOARD, thick - BOARD, [bricks + LONG_WALL.from, ...every(bricks + LONG_WALL.second, end, LONG_WALL.every)]),
   ],
   pipes: ({ turned, low, thick, start, end }) => {
     const face = thick - BLOCKS.depth;
@@ -71,7 +72,7 @@ export function sectionOf(wall, { u, half, long }, outward, masonry) {
   const thick = 2 * half;
   const low = (turned ? wall.x1 : wall.y1) - half;
   const origin = turned ? wall.y1 : wall.x1;
-  if (wall.frame) return frames[wall.frame]({ turned, low, thick, start: origin - half, end: origin + long + half });
+  if (wall.frame) return frames[wall.frame]({ turned, low, thick, start: origin - half, end: origin + long + half, bricks: wall.bricks });
   if (outward) {
     const far = outward[turned ? 0 : 1] > 0;
     const leaf = Math.min(LEAF, thick * NARROW);

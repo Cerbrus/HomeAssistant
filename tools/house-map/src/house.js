@@ -18,6 +18,8 @@ const ROOF_GRIP = 6;
 const SLIT_DEPTH = 4;
 const GROOVE = 0.6;
 const HOLE_OVERLAP = 0.1;
+const NICHE_PANEL = 0.1;
+const DOOR_STEPS = 4;
 const BORDER_GRIP = 1;
 const ARCH = { bricks: 13, tall: 21, bearing: 8, splay: 5, joint: 0.08, mortar: 0.2, relief: 0.4, tint: 0.12 };
 const ROUND_ERROR = 0.05;
@@ -210,7 +212,7 @@ function buildLeaf(sketch, { leaf, length }, at, z0, z1) {
   for (const [from, to] of panes) sketch.pane(at(from), at(to), low, high, rgb("#a9cdf0"), 0.35, glass.patterned ? sketch.rippled : sketch.clear);
 }
 
-function buildOpening(sketch, opening, height, states, solid = false) {
+function buildOpening(sketch, opening, height, states, solid = false, cuts = []) {
   if (opening.type === "passage") return;
   const c = Math.cos((opening.angle ?? 0) * RAD);
   const s = Math.sin((opening.angle ?? 0) * RAD);
@@ -256,7 +258,8 @@ function buildOpening(sketch, opening, height, states, solid = false) {
     sketch.toned(tone, () => sketch.prism(slab(at(-half + bar), at(half - bar), 3), z1 - bar, z1, frame));
     sketch.pane(at(-half + bar), at(half - bar), z0 + bar, z1 - bar, textured(rgb("#a9cdf0"), opening.hammered && "hammered"), 0.22, opening.hammered ? sketch.rippled : sketch.clear);
   } else {
-    sketch.prism(slab(at(-half), at(half), 2), z0, z1, rgb(opening.inactiveColor ?? "#cfd4da"), solid ? 1 : 0.55);
+    const stops = [-half, ...cuts.filter((cut) => cut > -half && cut < half), half];
+    for (const [i, stop] of stops.slice(1).entries()) sketch.prism(slab(at(stops[i]), at(stop), 2), z0, z1, rgb(opening.inactiveColor ?? "#cfd4da"), solid ? 1 : 0.55, stops.length === 2);
   }
   if (cover && position < 100) {
     sketch.toned(tone, () => sketch.prism(slab(at(-half, shutterOffset), at(half, shutterOffset), 1.5), z1 - ((z1 - z0) * (100 - position)) / 100, z1, rgb("#8793a1"), solid ? 1 : 0.92));
@@ -290,6 +293,30 @@ function buildShelves(sketch, wall) {
   for (const { x, y, low, tall, color } of wall.shelves ?? []) {
     const middle = (y[0] + y[1]) / 2;
     sketch.prism(slab([x[0], middle], [x[1], middle], (y[1] - y[0]) / 2), low, low + tall, rgb(color));
+  }
+}
+
+function nicheOf(wall) {
+  if (!wall.niche) return [];
+  const { reach } = trace(wall);
+  const { side, from, to, low, tall, depth, hole, proud, color } = wall.niche;
+  return [{ from: reach(from), to: reach(to), z0: low, z1: low + tall, side: side === "left" ? -1 : 1, depth, hole, proud, color }];
+}
+
+function buildNiche(sketch, wall, cuts = []) {
+  const { half, at } = trace(wall);
+  for (const { from, to, z0, z1, side, depth, proud, color } of nicheOf(wall)) {
+    const front = half + proud;
+    const back = front - depth - NICHE_PANEL;
+    const panel = (a, b, outer, low, high) => sketch.prism([[a, outer], [b, outer], [b, back], [a, back]].map(([d, out]) => at(d, side * out)), low, high, rgb(color), 1, !cuts.length);
+    const stops = [from, ...cuts.filter((cut) => cut > from && cut < to), to];
+    for (const [i, stop] of stops.slice(1).entries()) {
+      panel(stops[i], stop, front, z0, z0 + NICHE_PANEL);
+      panel(stops[i], stop, front, z1 - NICHE_PANEL, z1);
+      panel(stops[i], stop, back + NICHE_PANEL, z0, z1);
+    }
+    panel(from, from + NICHE_PANEL, front, z0, z1);
+    panel(to - NICHE_PANEL, to, front, z0, z1);
   }
 }
 
@@ -412,7 +439,7 @@ function buildWall(sketch, wall, openings, height, { outward, borders = [], pitc
     const stops = [from, ...cuts.filter((cut) => cut > from + 0.01 && cut < to - 0.01), to];
     stops.slice(1).forEach((stop, i, { length }) => block(stops[i], stop, z0, z1, [open, i > 0 && 3, i < length - 1 && 1]));
   };
-  const layer = (from, to, z0, z1) => {
+  const layer = (from, to, z0, z1, rest = [-Infinity, Infinity]) => {
     const [origin, high] = [u[0] ? wall.x1 : wall.y1, z1 === tall];
     const first = sketch.order;
     const place = ([d, across]) => {
@@ -420,9 +447,11 @@ function buildWall(sketch, wall, openings, height, { outward, borders = [], pitc
       return [...p, high ? crest(p) : z1];
     };
     const inside = ({ side, start, slope }) => ([d, across]) => side * (start + (slope * (outside[u[0] ? 1 : 0] > 0 ? 2 * half - across : across)) / (2 * half) - d);
+    const inset = !high && wall.niche ? HOLE_OVERLAP : 0;
     const strips = section.map(({ tone, start, end, ...strip }) => {
       const [a, b] = [Math.max(from, start - origin), Math.min(to, end - origin)];
-      return { tone, ring: a < b ? [[a, strip.from], [b, strip.from], [b, strip.to], [a, strip.to]] : [] };
+      const [near, away] = [Math.max(rest[0], strip.from, inset), Math.min(rest[1], strip.to, 2 * half - inset)];
+      return { tone, ring: a < b && near < away ? [[a, near], [b, near], [b, away], [a, away]] : [] };
     });
     const draw = (rings) => {
       for (const { tone, ring } of rings) {
@@ -437,7 +466,7 @@ function buildWall(sketch, wall, openings, height, { outward, borders = [], pitc
     draw(strips);
     sketch.order = first + MITRE_LAYER;
     if (mitres.length) draw(strips.map(({ tone, ring }) => ({ tone, ring: mitres.reduce((rest, mitre) => clip(rest, inside(mitre)), ring) })));
-    if (!high) {
+    if (!high && !wall.niche) {
       sketch.order++;
       sketch.foot = z1 - SILL_COVER;
       sketch.face(slab(at(from), at(to), half).map((p) => [...p, z1]), [0, 0, 1], outward ? masonry : colour);
@@ -454,10 +483,20 @@ function buildWall(sketch, wall, openings, height, { outward, borders = [], pitc
     const special = [0, 2].filter((i) => !brick(i) && finishes.some(({ side }) => side === i));
     const sides = [0, 1, 2, 3].map((i) => (open.includes(i) || special.includes(i) ? null : brick(i) ? (bordering(borders, base[i], base[(i + 1) % 4]) ? CUT : masonry) : (i % 2 && finishes.find(({ side }) => side === i)?.colour) || colour));
     const high = z1 === tall;
-    const layered = high || closed;
+    const layered = high || closed || wall.niche;
     sketch.solid(base.map((p) => [...p, z0]), high ? topped(base) : base.map((p) => [...p, z1]), colour, { lines: !!roof, sides, open: layered });
     if (layered) layer(from, to, z0, z1);
     for (const index of special) finished(index, from, to, z0, z1);
+  };
+  const recess = ({ from, to, z0, z1, side, hole }) => {
+    const across = (out) => out * (u[0] - u[1]) + half;
+    const [outer, inner] = [-side * half, side * (half - hole)];
+    const stops = [from, ...cuts.filter((cut) => cut > from && cut < to), to];
+    for (const [i, stop] of stops.slice(1).entries()) {
+      const base = [[stops[i], outer], [stop, outer], [stop, inner], [stops[i], inner]].map(([d, out]) => at(d, out));
+      sketch.solid(base.map((p) => [...p, z0 - HOLE_OVERLAP]), base.map((p) => [...p, z1 + HOLE_OVERLAP]), colour, { lines: false, open: true });
+      layer(stops[i], stop, z0, z1, [across(outer), across(inner)].sort((p, q) => p - q));
+    }
   };
   const rise = (from, to, z0) => {
     const ridge = roof && u[1] ? (roof.middle - wall.y1) / u[1] : from;
@@ -491,8 +530,15 @@ function buildWall(sketch, wall, openings, height, { outward, borders = [], pitc
     }
   };
   const tuck = (d) => (outward && !bordering(borders, at(d, -half), at(d, half)) ? CORNER_TUCK : 0);
-  const stops = [tuck(-half) - half, ...holes.flatMap((hole) => [hole.from, hole.to]), long + half - tuck(long + half)];
+  const niches = nicheOf(wall);
+  const stops = [tuck(-half) - half, ...[...holes, ...niches].sort((p, q) => p.from - q.from).flatMap((hole) => [hole.from, hole.to]), long + half - tuck(long + half)];
   for (let i = 0; i < stops.length; i += 2) rise(stops[i], stops[i + 1], 0);
+  for (const niche of niches) {
+    box(niche.from, niche.to, 0, niche.z0);
+    rise(niche.from, niche.to, niche.z1);
+    recess(niche);
+  }
+  buildNiche(sketch, wall, cuts);
   for (const hole of holes) {
     box(hole.from - HOLE_OVERLAP, hole.to + HOLE_OVERLAP, 0, hole.z0);
     rise(hole.from - HOLE_OVERLAP, hole.to + HOLE_OVERLAP, hole.z1);
@@ -754,8 +800,11 @@ function solidWalls(floor, { base = 0, height, inner = height, states, fixed = f
     const owned = holesIn(wall, openings, floor.wallHeight).map(({ opening }) => opening);
     const sketch = new Sketch();
     sketch.base = base;
-    buildWall(sketch, wall, openings, reach, { outward, borders, pitch: floor.pitch, closed: fixed, mitres: mitresOf(wall), scale: floor.wallHeight, cuts: fixed && floor.pitch ? steps(trace(wall).long) : ramps.flatMap(({ cuts }) => cuts).sort((p, q) => p - q) });
-    for (const opening of owned) buildOpening(sketch, opening, floor.wallHeight, states, true);
+    const slopes = ramps.flatMap(({ cuts }) => cuts).sort((p, q) => p - q);
+    buildWall(sketch, wall, openings, reach, { outward, borders, pitch: floor.pitch, closed: fixed, mitres: mitresOf(wall), scale: floor.wallHeight, cuts: fixed && floor.pitch ? steps(trace(wall).long) : slopes });
+    const finer = slopes.flatMap((cut) => Array.from({ length: DOOR_STEPS }, (_, i) => cut + (i * RAMP) / RAMP_STEPS / DOOR_STEPS));
+    const { reach: along } = trace(wall);
+    for (const opening of owned) buildOpening(sketch, opening, floor.wallHeight, states, true, finer.map((cut) => cut - along(opening[wall.x1 === wall.x2 ? "y" : "x"])).sort((p, q) => p - q));
     buildShelves(sketch, wall);
     const columns = columnsOf(wall).map((column) => {
       const own = fixed ? sketch : Object.assign(new Sketch(), { base });
@@ -934,7 +983,10 @@ export function buildHouse(config, floor, states) {
     for (const { own: detail } of details) sketch.append(detail, true);
     if (clear) {
       for (const opening of openings) buildOpening(active && opening.reveal ? veilFor(opening.reveal, true) : sketch, opening, wallHeight, states);
-      for (const wall of own) buildShelves(sketch, wall);
+      for (const wall of own) {
+        buildShelves(sketch, wall);
+        buildNiche(sketch, wall);
+      }
       if (own.length) sketch.append(shellOf(own, openings, active ? wallHeight : storey.storey, { scale: wallHeight, alpha: config.wallOpacity ?? 1, pitch, capped: active || Boolean(pitch), sliced: !active }));
     }
     if (!pitch) outlineWalls(sketch, [...own, ...own.flatMap(columnsOf)], reach);

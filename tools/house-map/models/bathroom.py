@@ -53,18 +53,6 @@ def glass_knob():
     return model(3, 9.1, 3, [disc(1.5, 1.5, 1.5, 0, 9.1, "#c3c8cd")])
 
 
-def shower_niche():
-    black = "#121315"
-    parts = [
-        box(0, 0, 0, 92, 0.6, 32, black),
-        box(0, 0.6, 0, 92, 1, 1, "#24262a"),
-        box(0, 0.6, 31, 92, 1, 1, "#24262a"),
-        box(0, 0.6, 0, 1, 1, 32, "#24262a"),
-        box(91, 0.6, 0, 1, 1, 32, "#24262a"),
-    ]
-    return model(92, 5, 32, parts)
-
-
 def wall_tap():
     parts = [
         box(0, 3, 0, 16, 4, 4),
