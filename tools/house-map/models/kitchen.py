@@ -75,5 +75,5 @@ def sliding_rail():
     w, d, h = 183, 7, 22
     parts = [box(0, 2, 5, w, 1, 5)]
     for x in (14, 70):
-        parts += [box(x, 5.4, 0, 6, 0.8, 16), disc(x + 3, 15, 4.5, 2, 5, "#101113")]
+        parts += [{**part, "moves": True} for part in (box(x, 5.4, 0, 6, 0.8, 16), disc(x + 3, 15, 4.5, 2, 5, "#101113"))]
     return model(w, d, h, parts)

@@ -76,6 +76,8 @@ MODELS = {
     "kitchen-units": kitchen.kitchen_units(),
     "laptop": office.laptop(),
     "light-tube": devices.light_tube(),
+    "wall-disc": devices.wall_disc(),
+    "cellar": stairs.cellar(),
     "loft-ladder": devices.loft_ladder(),
     "mailbox": outside.mailbox(),
     "modem-gateway": devices.modem_gateway(),

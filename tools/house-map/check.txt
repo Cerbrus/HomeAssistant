@@ -64,8 +64,11 @@ light at midwinter, 03:00: ●
 lighting switched off: lamps off, sun down - time control hidden
 time after a reset: ●
 Now
-doors open: true - model changed
-doors after a reset: false - model back
+doors open: true - boiler-cabinet-door first-o0 first-o1 first-o2 first-o3 first-o4 o4 o5 o6 o7 o8 o9 shower-door
+doors after a reset: false - none
+handles in sight: o4 o5 o8 o9 - out of sight: o7 first-o0 first-o1 first-o2 first-o3 first-o4 shower-door
+pointer on a handle: a hand, highlight 1
+clicked the handle: true - o4 - stored ["o4"]
 lighting switch in Outline: hidden
 3D in the 2D view: off
 styles in 2D: Normal (on), Outline

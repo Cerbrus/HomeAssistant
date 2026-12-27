@@ -3,6 +3,7 @@ import {
 } from "three";
 import { LAMP_LIMIT } from "./house.js";
 import { BRIGHT, DETAILS, GLOW } from "./sketch.js";
+import { LIMB } from "./swing.js";
 import { towardsSun } from "./sun.js";
 
 const FADE_MS = 350;
@@ -41,11 +42,12 @@ const along = (stops, value) => {
 };
 
 export const LIGHT_VERTEX = {
-  declare: "varying vec3 facing; varying float lid;",
-  write: "facing = normal;\nlid = crop;",
+  declare: "varying vec3 facing; varying float lid; varying vec3 place;",
+  write: "facing = spun(normal);\nlid = crop;",
 };
 
-const TINT = "uniform vec3 sky; varying vec3 facing; varying float lid;";
+const TINT = "uniform vec3 sky; varying vec3 facing; varying float lid; varying vec3 place;";
+const DOOR_WIDTH = 90;
 const SHADOWS = `
 uniform highp sampler2DShadow sunMap; uniform highp sampler2D lampMap;
 uniform mat4 sunView; uniform vec3 sunWay; uniform vec3 sunTone;
@@ -108,9 +110,9 @@ export const lightFragment = (textured) => ({
   write: textured ? `
 int light = int(cloth.w + 0.002);
 if (light != ${BRIGHT}) outgoingLight *= sky;
-if (cloth.z < lid - 0.05) {
+if (place.z < lid - 0.05) {
   vec3 face = normalize(facing);
-  vec3 added = dressing * diffuseColor.rgb * (sunTone * sunny(cloth.xyz, face) + lamplight(cloth.xyz, face));
+  vec3 added = dressing * diffuseColor.rgb * (sunTone * sunny(place, face) + lamplight(place, face));
   outgoingLight += added * (1.0 - 0.75 * min(outgoingLight, 1.0));
 }
 if (light == ${GLOW}) outgoingLight = mix(outgoingLight, ${SHINE}, dressing * glow[int(fract(cloth.w + 0.002) * ${DETAILS}.0)]);
@@ -121,7 +123,7 @@ const SOFT = { compareFunction: LessEqualCompare, minFilter: LinearFilter, magFi
 const target = (width, height, options) => new WebGLRenderTarget(width, height, { format: RedFormat, depthTexture: Object.assign(new DepthTexture(width, height, FloatType), options) });
 
 export class Lighting {
-  constructor() {
+  constructor(swing) {
     this.uniforms = {
       sky: { value: new Vector3(...EVENLY) },
       sunMap: { value: null }, sunView: { value: new Matrix4() }, sunWay: { value: new Vector3(0, 0, 1) }, sunTone: { value: new Vector3() },
@@ -133,8 +135,8 @@ export class Lighting {
       glow: { value: new Array(LAMP_LIMIT).fill(0) },
     };
     this.cast = new ShaderMaterial({
-      side: DoubleSide, colorWrite: false, uniforms: { onto: { value: new Matrix4() } },
-      vertexShader: "uniform mat4 onto; void main() { gl_Position = onto * vec4(position, 1.0); }",
+      side: DoubleSide, colorWrite: false, uniforms: { onto: { value: new Matrix4() }, ...swing },
+      vertexShader: `uniform mat4 onto; ${LIMB} void main() { gl_Position = onto * vec4(moved(position), 1.0); }`,
       fragmentShader: "void main() { gl_FragColor = vec4(1.0); }",
     });
     this.scene = new Scene();
@@ -148,7 +150,7 @@ export class Lighting {
   load({ casters, lamps, box, tall, shape }) {
     for (const { geometry } of this.scene.children) geometry.dispose();
     this.scene.clear().add(...casters.map(({ geometry, storey, from = 0, to = Infinity }) => {
-      const shape = new BufferGeometry().setAttribute("position", geometry.attributes.position);
+      const shape = new BufferGeometry().setAttribute("position", geometry.attributes.position).setAttribute("limb", geometry.attributes.limb);
       shape.setDrawRange(from, to - from);
       return Object.assign(new Mesh(shape, this.cast), { frustumCulled: false, userData: { storey } });
     }));
@@ -158,6 +160,14 @@ export class Lighting {
     this.shape = shape;
     this.sunDrawn = undefined;
     this.stale = new Set(this.traced);
+  }
+
+  disturb(doors) {
+    this.sunDrawn = undefined;
+    for (const { at: [x, y], storey } of doors) this.lamps.forEach((lamp, i) => {
+      const close = Math.hypot(lamp.at[0] - x, lamp.at[1] - y) < lamp.reach + DOOR_WIDTH;
+      if (close && this.traced.has(i) && (lamp.outside || lamp.storey === storey || lamp.storey + 1 === storey)) this.stale.add(i);
+    });
   }
 
   approach({ sky, sun, lit }, step) {
@@ -180,7 +190,7 @@ export class Lighting {
     if (!whole) Object.assign(goal, { sun: [0, 0, 0], lit: new Set() });
     else {
       if (goal.sun.some(Boolean)) this.shine(renderer, way);
-      const fresh = [...goal.lit].filter((i) => !this.traced.has(i) || this.stale.has(i));
+      const fresh = [...[...goal.lit].filter((i) => !this.traced.has(i)), ...[...this.stale].filter((i) => goal.lit.has(i))];
       for (const i of fresh.slice(0, LAMPS_PER_FRAME)) this.trace(renderer, i);
       waiting = fresh.length > LAMPS_PER_FRAME;
     }

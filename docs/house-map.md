@@ -18,6 +18,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | `tools/house-map/src/section.js` | What the walls are made of, seen on their tops |
 | `tools/house-map/src/sketch.js` | Collects faces and edges into geometry |
 | `tools/house-map/src/view.js` | three.js scene, shaders, wall cropping, hit testing |
+| `tools/house-map/src/swing.js` | Opening and closing of the doors |
 | `tools/house-map/src/light.js`, `sun.js` | The [lighting](#lighting) and where the sun stands |
 | `tools/house-map/check.mjs`, `check.txt` | Automatic check in a headless browser and its expected result |
 | `tools/house-map/perf.mjs` | Measures loading and drawing speed in Firefox or Chromium |
@@ -42,8 +43,10 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 - The stairs, the cupboard under them and the doors of the meter cupboard and the boiler cabinet are solid, and turn see-through while the view is within 45 degrees of looking straight at the cupboard behind them (`reveal`, below).
 - Changing floors keeps the angle and moves the centre of rotation to that floor. The floors below stay visible.
 - **Lighting** turns the [lighting](#lighting) on or off. The button above the styles shows the time it is drawn for and opens two sliders, for the time and the day; "Back to now" and Reset view return to the present. Both controls only show in Solid and Transparent.
-- **Open doors** opens the inner doors, the front and back door, the door of the cupboard under the stairs, the boiler cabinet and the shower, in all 3D styles. The sun and the lamps shine through an open door. The meter cupboard stays closed. Reset view closes them.
-- The browser remembers the style, Lower walls, Lighting, Open doors, and the view of each floor.
+- **Doors** open and close one by one with a click or tap on their handle, which turns green under the pointer. The sliding door and the door of the boiler cabinet have no handle, so the whole door reacts. A handle that is hidden behind something does not: `sighting` in `view.js` draws a tiny picture of it with and without the green and compares the two.
+- **Open doors** opens all of them, or closes them when at least one is open: the inner doors, the front and back door, the door of the cupboard under the stairs, the boiler cabinet and the shower, in all 3D styles. The meter cupboard stays closed. Reset view closes them.
+- A moving door only changes numbers for the graphics card (`swing.js`): every corner of the model stores which door it belongs to (`limb` in `sketch.js`), so nothing is built again. The light through the opening moves along. With "reduce motion" on in the system, doors jump to their new place. There can be 16 (`DOOR_LIMIT`).
+- The browser remembers the style, Lower walls, Lighting, the open doors, and the view of each floor.
 - The whole house is one scene (`buildHouse` in `house.js`). The first picture only has the floors up to the one the map opens with; `prepare` makes the rest in small steps while nothing else happens, or `complete()` in `orbit.js` at once when another floor or style is picked before that. After that the slider and a floor change only change numbers for the graphics card. The scene is built again when a shutter moves or an entity of a piece of furniture turns on or off, and pieces that did not change are kept (`pieceOf`).
 - Without WebGL, and in 2D, the card's own drawing is used.
 
@@ -56,7 +59,7 @@ The map is lit by the sun as it stands at that moment, and by the lamps that are
 - **Clouds:** the cloud cover of the entity in `lighting.clouds` weakens the sun and makes the sky grayer. A chosen time always has a clear sky.
 - **Night:** a dim blue light keeps the map readable. The colours of the sky and the sun per height are the tables at the top of `light.js`.
 - **Lamps:** a lamp with an `entity` follows it. A lamp without one is on from sunset to midnight. To connect it to a new switch, give its line in `house.py` an `entity`. In daylight the lamps are drawn weaker. There can be 26 (`LAMP_LIMIT` in `house.js`, an even number). A row of ceiling spots is one light source, stretched over the row (`row`, made with `spots()` in `house.py`); its shadows are drawn from the middle.
-- **Shadows** are pictures of the distance to the sun or a lamp, and are only drawn again when something changed: for the sun when it moved a quarter of a degree, for both when a shutter moves. Two lamps are drawn per frame at most. A lamp's shadows are 320 pixels wide, 192 on a touch screen (`TILE`).
+- **Shadows** are pictures of the distance to the sun or a lamp, and are only drawn again when something changed: for the sun when it moved a quarter of a degree, for both when a shutter or a door moves. Two lamps are drawn per frame at most. A lamp's shadows are 320 pixels wide, 192 on a touch screen (`TILE`).
 - The lighting is part of the shaders with textures, so it fades in together with them.
 - The thin bright line on the wall of the toilet is real: the lamp next to the front door shines through the 12 cm opening of its window.
 
@@ -82,9 +85,11 @@ These keys are ours; Easy Floorplan does not know them.
 | --- | --- | --- |
 | Card | `freeRotation: true` | Turns our renderer on for this card. Other Easy Floorplan cards are left alone |
 | Card | `lighting` | `front`: compass direction of the front of the house, `clouds`: weather entity with a `cloud_coverage`. Without it there is no lighting |
-| Floor | `lamps` | The light sources: `id`, `at` (`[x, y, height]`), `color`, `power`, `reach` in cm, `entity`, `row` (`[x, y]`, half the length of a row of spots), and `outside` for a lamp on an outer wall. Made with `lamp()` in `house.py` |
+| Floor | `lamps` | The light sources: `id`, `at` (`[x, y, height]`), `color`, `power`, `reach` in cm, `entity`, `row` (`[x, y]`, half the length of a row of spots), `low` (how far below its floor it still shines, for the pit under the stairs), and `outside` for a lamp on an outer wall. Made with `lamp()` in `house.py` |
 | Furniture | `lamp` | `id` of the light source it belongs to: its parts with `glow` shine while that is on, otherwise its `lining`, otherwise the whole piece |
 | Model part | `glow` | `true`: this part of a lamp gives the light |
+| Floor | `pits` | Holes in the ground floor, as `[x, y, x, y]` of two corners. Everything below the floor is only visible through them |
+| Furniture | `hanging` | `true`: the slider does not flatten it, it stays at its height as long as its floor is shown, as the lamps in the attic |
 | Floor | `base`, `storey`, `height`, `pitch` | Height above the ground floor, distance to the next floor, wall height, slope of the walls under the roof |
 | Floor | `whole`, `roof` | The view of the whole house, and its roof with tiles and solar panels |
 | Furniture | `outside` | `true`: a detail on an outer wall. It hangs on the nearest wall (`holderOf` in `house.js`) and is lowered or hidden with it; without an entity a tap goes through it to what is behind. `"always"`: a normal piece, such as the flat roof. Never in 2D, whatever the value |
@@ -93,7 +98,8 @@ These keys are ours; Easy Floorplan does not know them.
 | Opening | `leaf`, `offset`, `panes` | A panelled door with glass (`panes`) and optionally a panel `between` them, `patterned` for glass that bends what is behind it, `knob: true` for a round knob instead of a lever on the outside, its place in the wall, the number of panes of a glass door |
 | Opening | `swing` | How a door opens: `hinge` (`1` or `-1`, the end of the opening with the hinges), `side` (`1` or `-1`, the side it opens to), and optionally `turn` in degrees (90) and `depth` of the frame. Without it a door stays closed |
 | Opening | `slide`, `lever` | How far a sliding door moves along the wall, and the color of the handles on both sides |
-| Furniture | `swing` | For a door that is a piece of furniture: `at` (`[x, y]` of the hinges) and `turn` in degrees |
+| Furniture | `door`, `swing` | `door`: `id` of the door it moves with. `swing` makes the piece the door itself: `at` (`[x, y]` of the hinges), `turn` in degrees and optionally `handle` (`[x, y, height]`) |
+| Model part | `moves` | `true`: only these parts of a piece with a `door` move, as the rollers on the rail of the sliding door |
 | Opening | `panes.foot` | Height of the bottom rail of a glass door when it differs from `stile`; `0` lets the glass run to the floor, as in the meter cupboard |
 | Opening | `shutterOffset` | Distance in cm from the middle of the wall to its shutter, towards `+y` |
 | Opening | `slit` | Width in cm that the outer brickwork leaves open; the rest of the window sits behind the bricks |
@@ -175,7 +181,7 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - The front windows: the one of the office is 273 cm wide (measured). The one of the living room is drawn just as wide because they look equal on a photo of the front, and both start 6 cm from the inside of the neighbours' wall
 - Heights of the bathroom window (75 by 65 cm, measured), of the ridge under the glass shower door (2.5 cm) and of its knob
 - From photos: the side of the hinges and the direction of every door, the height of the handles (105 cm), and the places of the ceiling spots, of the lamp in the cupboard under the stairs, of the strips under the kitchen rack and of the light at the washbasin. The toilet door opens 60 degrees on the map, so it stays clear of the front door
-- The two shelves in the cupboard under the stairs
+- The cupboard under the stairs, from photos and a video: its floor 55 cm below the hall, the step behind the door, the two shelves, the size of the tiles (40 × 25 cm) and the gray plates under the stairs. The owner gave the finish: white tiles below the level of the hall, white walls above it, and the floor of the shower and the toilet
 - The width of the landing at the bathroom door: 41 cm of wall, the door (75 cm) and 13 cm of wall were measured, and 93 cm from there to the neighbours' wall. The map has 98 cm for that last one
 - Thickness of the gray pole at the stairs (9 cm) and height of the gray boards along the steps
 

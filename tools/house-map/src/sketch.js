@@ -118,12 +118,13 @@ class Stream {
   }
 }
 
-const ATTRIBUTES = ["position", "normal", "color", "bias", "foot", "weave", "drift"];
+const ATTRIBUTES = ["position", "normal", "color", "bias", "foot", "weave", "drift", "limb"];
+export const HANGING = -1;
 
 class Faces {
   constructor(channels) {
     Object.assign(this, {
-      position: new Stream(3, [2]), normal: new Stream(3), color: new Stream(channels), bias: new Stream(1, [0]), foot: new Stream(1, [0]), weave: new Stream(1), drift: new Stream(2), centres: [],
+      position: new Stream(3, [2]), normal: new Stream(3), color: new Stream(channels), bias: new Stream(1, [0]), foot: new Stream(1, [0]), weave: new Stream(1), drift: new Stream(2), limb: new Stream(1), centres: [],
     });
   }
 
@@ -145,7 +146,7 @@ class Faces {
   }
 }
 
-const INK_LAYOUT = [["from", 3], ["to", 3], ["left", 3], ["right", 3], ["hard", 1], ["tone", 4], ["drift", 4], ["foot", 1]];
+const INK_LAYOUT = [["from", 3], ["to", 3], ["left", 3], ["right", 3], ["hard", 1], ["tone", 4], ["drift", 4], ["limb", 1], ["foot", 1]];
 const INK_STRIDE = INK_LAYOUT.reduce((sum, [, size]) => sum + size, 0);
 
 export class Sketch {
@@ -161,6 +162,7 @@ export class Sketch {
     this.tone = PLAIN;
     this.order = 0;
     this.base = 0;
+    this.limb = 0;
   }
 
   append(other) {
@@ -175,6 +177,13 @@ export class Sketch {
     this.main = this.front;
     build();
     this.main = this.opaque;
+  }
+
+  swinging(limb, build) {
+    const was = this.limb;
+    this.limb = limb;
+    build();
+    this.limb = was;
   }
 
   toned(tone, build) {
@@ -220,11 +229,12 @@ export class Sketch {
         faces.foot.push(foot);
         faces.weave.push(colour.weave ?? 0);
         faces.drift.push(...drifts[k]);
+        faces.limb.push(this.limb);
       }
     }
     if (alpha > 0 && faces === this.clear) {
       const centre = [0, 1, 2].map((k) => points.reduce((sum, p) => sum + p[k], 0) / points.length);
-      faces.centres.push({ centre, first, count: faces.count - first });
+      faces.centres.push({ centre, limb: this.limb, first, count: faces.count - first });
     }
   }
 
@@ -246,7 +256,7 @@ export class Sketch {
   }
 
   stroke(from, to, left, right, hard, foot) {
-    this.edges.push(...this.raised(from), ...this.raised(to), ...left, ...right, hard, ...this.tone, ...this.driftOf(from), ...this.driftOf(to), foot + this.base);
+    this.edges.push(...this.raised(from), ...this.raised(to), ...left, ...right, hard, ...this.tone, ...this.driftOf(from), ...this.driftOf(to), this.limb, foot + this.base);
   }
 
   cutline(from, to, foot) {
@@ -355,6 +365,7 @@ export class Sketch {
         this.main.foot.push(foot);
         this.main.weave.push(colour.weave ?? 0);
         this.main.drift.push(...(drift ?? STILL));
+        this.main.limb.push(this.limb);
       }
       quad.forEach((from, k) => {
         const to = quad[(k + 1) % 4];

@@ -308,6 +308,10 @@ def light_tube():
     return model(60, 4, 4, [box(0, 0, 2.6, 60, 4, 1.4, "#d9dcdf"), box(1, 0.8, 0, 58, 2.4, 2.6, "#fbfdff", glow=True)])
 
 
+def wall_disc():
+    return model(28, 5, 28, [disc(14, 14, 14, 0, 4, "#f4f3ee"), disc(14, 14, 12, 4, 5, "#fbfaf6")])
+
+
 def loft_ladder():
     w, d, h, pine = 64, 117, 20, "#d3ab74"
     parts = [box(0, 0, 0, w, d, 3, "#ece6d6")]

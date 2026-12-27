@@ -199,10 +199,10 @@ f.put("block", 30, 637, 317, 665, 66, 3, W)
 f.put("round", 160, 485, 200, 525, 243, 7, "#2b2d31", entity="switch.lights_office", activeColor="#ffd54f", lamp="office")
 f.put("round", 163, 488, 197, 522, 242, 2, "#f1efe6", entity="switch.lights_office", activeColor="#ffe9a8", lamp="office")
 
-SHOWER_DOOR = {"swing": {"at": [round(X(429.5), 1), round(Y(529), 1)], "turn": 90}}
-f.put("glassbox", 429, 529, 430, 597, 2.5, 200.5, "#9fb4c0", **SHOWER_DOOR)
+SHOWER_DOOR = {"at": [round(X(429.5), 1), round(Y(529), 1)], "turn": 90, "handle": [round(X(429.5), 1), round(Y(590.5), 1), 106]}
+f.put("glassbox", 429, 529, 430, 597, 2.5, 200.5, "#9fb4c0", door="shower-door", swing=SHOWER_DOOR)
 f.put("block", 425, 529, 434, 597, 0, 2.5, "#1b1c1e", texture="concrete", id="shower-ridge")
-f.put("glass-knob", 424.95, 589, 434.05, 592, 104, 3, "#c3c8cd", angle=90, **SHOWER_DOOR)
+f.put("glass-knob", 424.95, 589, 434.05, 592, 104, 3, "#c3c8cd", angle=90, door="shower-door")
 f.put("rain-shower", 361.3, 615, 399.3, 657, 0, 212, angle=180)
 f.put("block", 325.7, 566, 335.7, 657, 118, 32, "#121315", flat=True)
 f.put("shower-drain", 350.3, 638, 410.3, 645, 0, .3)
@@ -246,7 +246,7 @@ a.put("loft-ladder", 428, 350, 492, 467, 1.5, 20, OAK)
 a.put("access-point", 463.5, 599.5, 480.5, 616.5, 0, 3.4, "#f3f4f5")
 a.put("desk-switch", 438, 617, 454, 627, 0, 2.6, "#1c1e21", angle=180)
 a.put("inverter", 401, 437, 419.5, 470, 62, 57, "#f3f4f5", angle=270, entity=SOLAR)
-for x in (210, 511): a.put("light-tube", x - 30, 341.5, x + 30, 345.5, 226, 4, "#fbfdff", lamp=f"attic-{x}")
+for x in (210, 511): a.put("light-tube", x - 30, 341.5, x + 30, 345.5, 226, 4, "#fbfdff", lamp=f"attic-{x}", hanging=True)
 a.item("access-point-attic", "binary_sensor.access_point_attic", "binary_sensor", "mdi:access-point", "Access point attic", 472, 608, 36, 20, states=PING, **INFO)
 a.item("switch-attic", "binary_sensor.switch_attic", "binary_sensor", "mdi:switch", "Switch attic", 446, 622, 4, 20, states=PING, **INFO)
 
@@ -412,13 +412,14 @@ live.item("chromecast", "media_player.chromecast", "media_player", "mdi:cast", "
 ground['items'] += live.items
 METER, BOILER = {"facing": [1, 0]}, {"facing": [-1, 0]}
 for piece in ground['furniture']:
+    if piece['id'] == 'sliding-rail': piece['door'] = 'o6'
     if piece['id'] == 'f81': piece['reveal'] = {**METER, "opacity": .16}
 for piece in g.furniture:
     if piece['id'].startswith('stringer-') or piece['id'] == 'stair-pole': piece['reveal'] = {**METER, "opacity": .16}
 for part in ground['walls'] + ground['openings']:
     if part['id'] in ('w12', 'o9'): part['reveal'] = {**METER, "opacity": .16}
 g.raw("block", 448, 705.5, 4, 54, 0, 203, "#3a3f45", id="meter-cupboard-door", reveal={**METER, "opacity": 0})
-g.raw("boiler-cabinet-doors", 572.2, 283.5, 62.2, 0.8, 9, 216, "#e4e6e8", id="boiler-cabinet-door", angle=90, reveal={**BOILER, "opacity": 0}, swing={"at": [572.2, 314.6], "turn": -90})
+g.raw("boiler-cabinet-doors", 572.2, 283.5, 62.2, 0.8, 9, 216, "#e4e6e8", id="boiler-cabinet-door", angle=90, reveal={**BOILER, "opacity": 0}, door="boiler-cabinet-door", swing={"at": [572.2, 314.6], "turn": -90})
 NAMED = {"showName": True}
 STATED = {"showState": True}
 POSITION = {"readings": [{"attribute": "current_position"}]}
@@ -455,14 +456,15 @@ def spots(floor, name, places, z=243, **more):
 spots(g, "street-spots", [(102, 873), (206, 873), (310, 873)], power=.8, reach=460)
 spots(g, "garden-spots", [(92, 412), (192, 412), (292, 412)], power=.8, reach=460)
 spots(g, "kitchen-spots", [(385, 441), (385, 495), (385, 549)], power=.7, reach=460)
-for y in (533, 581.5, 630): g.raw("block", 627.5, y, 4, 14, 141, 1, "#f1efe6", outside="always", lamp="rack")
-g.lamp("rack", 627.5, 581.5, 140, .6, 260, row=[0, 48.5])
+for y in (527, 571, 626.6): g.raw("block", 631, y, 16, 6, 141, 1, "#f1efe6", outside="always", lamp="rack")
+g.lamp("rack", 631, 576.8, 140, .6, 260, row=[0, 49.8])
 spots(g, "hall", [(478, 705), (478, 810), (478, 915)], power=1.1, reach=460)
 spots(g, "toilet", [(548, 920), (602, 920)], power=1, reach=400)
-g.raw("round", 575, 666.5, 28, 5, 157, 28, "#f4f3ee", id="stairs-cupboard-lamp", outside="always", lamp="stairs-cupboard")
-g.raw("block", 590.5, 715, 99, 100, 0, .4, "#6f7275", outside="always")
-for low, length in ((82, 92), (118, 68)): g.raw("block", 622, 667 + length / 2, 34, length, low, 2.5, "#f4f3ee", outside="always")
-g.lamp("stairs-cupboard", 575, 676, 171, 1.1, 300)
+g.raw("wall-disc", 575, 667.5, 28, 5, 144, 28, "#f4f3ee", id="stairs-cupboard-lamp", outside="always", lamp="stairs-cupboard")
+g.raw("cellar", 590.5, 715, 99, 100, -55, 55, "#f2f1ec", outside="always")
+ground["pits"] = [[541, 665, 640, 765]]
+for low, length in ((50, 92), (85, 92)): g.raw("block", 622, 667 + length / 2, 34, length, low, 2.5, "#f4f3ee", outside="always")
+g.lamp("stairs-cupboard", 575, 681, 158, 1.3, 500, low=-60)
 spots(f, "landing", [(470, 790)], power=1.1, reach=460)
 spots(f, "bathroom", [(500, 905), (600, 915)], power=.8, reach=420)
 spots(f, "shower", [(390, 890)], power=1, reach=400)

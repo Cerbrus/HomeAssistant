@@ -1,5 +1,5 @@
 import MODELS from "../build/models.json";
-import { BRICK_COURSE, DETAILS, Sketch, TILE_SIZE, rgb, textured } from "./sketch.js";
+import { HANGING, BRICK_COURSE, DETAILS, Sketch, TILE_SIZE, rgb, textured } from "./sketch.js";
 import { pierTop, sectionOf } from "./section.js";
 
 const RAD = Math.PI / 180;
@@ -163,7 +163,7 @@ function modelParts(model, scale, narrowing = 1) {
     const place = (level) => ([u, v]) => (upright ? [u, level, v] : [u, v, level]);
     const alpha = part.hidden ? 0 : part.alpha ?? (part.material === "glass" ? 0.3 : 1);
     const around = part.box && alpha === 1 && taper === 1 && !part.lean ? boxAround(at, part.box) : undefined;
-    parts.push({ texture: part.texture, row: part.row, grain: part.grain, lining: part.lining, mirror: part.mirror, bottom: flat.map(place(from)), top: far.map(place(to)), alpha, around, color: part.color, concave: part.concave, hidden: part.hidden, plain: part.plain, glow: part.glow, back: Boolean(upright) && !part.plain });
+    parts.push({ texture: part.texture, row: part.row, grain: part.grain, lining: part.lining, mirror: part.mirror, bottom: flat.map(place(from)), top: far.map(place(to)), alpha, around, color: part.color, concave: part.concave, hidden: part.hidden, plain: part.plain, glow: part.glow, moves: part.moves, back: Boolean(upright) && !part.plain });
   };
   model.parts.forEach((part) => add(part, [0, 0, 0]));
   return parts;
@@ -175,16 +175,33 @@ const slab = (a, b, half) => {
   return [[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]];
 };
 
-const turned = ([x, y], [px, py], angle) => {
+const placeIn = ({ x, y, angle = 0, offset = 0 }) => {
   const [c, s] = [Math.cos(angle * RAD), Math.sin(angle * RAD)];
-  return [px + (x - px) * c - (y - py) * s, py + (x - px) * s + (y - py) * c];
+  return (d, shift = 0) => [x + d * c - (offset + shift) * s, y + d * s + (offset + shift) * c];
 };
 
-function opened({ swing, slide = 0, length }, at) {
-  if (!swing) return (d, shift) => at(d + slide, shift);
+function doorOf(opening, wallHeight) {
+  const { id, swing, slide, leaf, lever, length } = opening;
+  const at = placeIn(opening);
+  const { z0, z1 } = span(opening, wallHeight);
+  const half = length / 2;
+  const area = [-half, half].flatMap((d, i) => (i ? [z1, z0] : [z0, z1]).map((z) => [...at(d), z]));
+  if (!swing) return { id, area, at: at(0), slide: at(slide).map((v, k) => v - at(0)[k]) };
   const { hinge, side, turn = 90 } = swing;
-  return (d, shift = 0) => at(...turned([d, shift], [hinge * (length / 2 - CASING), side * 2], -hinge * side * turn));
+  const handle = leaf ? [...at(leaf.handle * (half - 15)), 108] : lever && [...at(-hinge * (half - CASING - LEVER.inset - LEVER.reach / 2)), LEVER.level];
+  return { id, area, handle, at: at(hinge * (half - CASING), side * 2), turn: -hinge * side * turn };
 }
+
+function doorFrom({ door: id, x, y, w, angle = 0, elevation: { from }, height3d, swing: { at, turn, handle } }) {
+  const along = placeIn({ x, y, angle });
+  const area = [-w / 2, w / 2].flatMap((d, i) => (i ? [from + height3d, from] : [from, from + height3d]).map((z) => [...along(d), z]));
+  return { id, area, handle, at, turn };
+}
+
+const doorsOf = (config) => storeysOf(config).flatMap(({ openings = [], furniture = [], base }, storey) => [
+  ...openings.filter(({ swing, slide }) => swing || slide).map((opening) => doorOf(opening, config.wallHeight)),
+  ...furniture.filter(({ swing }) => swing).map(doorFrom),
+].map(({ handle, area, ...door }) => ({ ...door, storey, handle: handle && [handle[0], handle[1], base + handle[2]], area: area.map(([x, y, z]) => [x, y, base + z]) })));
 
 function knob(sketch, at, middle, level, r, near, far, colour) {
   const ring = (depth) => circle(r).map(([u, v]) => [...at(middle + u - r, depth), level + v - r]);
@@ -205,13 +222,15 @@ function buildLevers(sketch, { lever, length, swing: { hinge } }, at) {
   });
 }
 
-function buildLeaf(sketch, { leaf, length }, fixed, at, z0, z1) {
+function buildLeaf(sketch, { leaf, length }, limb, at, z0, z1) {
   const { outside, inside, frame, out, glass, panels, handle, knob: rounded } = leaf;
   const half = length / 2;
-  const bar = (from, to, low, high, near, far, colour, shade = 1, place = at) => sketch.prism([place(from, out * near), place(to, out * near), place(to, out * far), place(from, out * far)], low, high, rgb(colour).map((v) => v * shade));
-  bar(-half, CASING - half, z0, z1, -4, 4, frame, 1, fixed);
-  bar(half - CASING, half, z0, z1, -4, 4, frame, 1, fixed);
-  bar(CASING - half, half - CASING, z1 - CASING, z1, -4, 4, frame, 1, fixed);
+  const bar = (from, to, low, high, near, far, colour, shade = 1) => sketch.prism([at(from, out * near), at(to, out * near), at(to, out * far), at(from, out * far)], low, high, rgb(colour).map((v) => v * shade));
+  sketch.swinging(0, () => {
+    bar(-half, CASING - half, z0, z1, -4, 4, frame);
+    bar(half - CASING, half, z0, z1, -4, 4, frame);
+    bar(CASING - half, half - CASING, z1 - CASING, z1, -4, 4, frame);
+  });
   const round = (middle, level, r, near, far, colour) => knob(sketch, at, middle, level, r, out * near, out * far, rgb(colour));
   const [left, right, top] = [5.4 - half, half - 5.4, z1 - 5.4];
   const { low, high, panes } = glass;
@@ -229,7 +248,7 @@ function buildLeaf(sketch, { leaf, length }, fixed, at, z0, z1) {
     for (let i = 0; i < panels; i++) raised(left + 9, right - 9, z0 + 11 + i * tall, z0 + 9.5 + (i + 1) * tall);
     if (glass.between) raised(...glass.between, low, high);
     const grip = handle > 0 ? right - 5 : left + 5;
-    sketch.over(() => {
+    sketch.swinging(limb && limb + 0.5, () => sketch.over(() => {
       if (rounded && near === 0) {
         bar(grip - 1.8, grip + 1.8, 93, 117.6, 2.5, 3.6, "#dcd8ce");
         for (const level of [93, 117.6]) round(grip, level, 1.8, 2.5, 3.6, "#dcd8ce");
@@ -240,18 +259,15 @@ function buildLeaf(sketch, { leaf, length }, fixed, at, z0, z1) {
       }
       bar(grip - 1.5, grip + 1.5, 98, 116, ...(near < 0 ? [-4, -2.5] : [2.5, 4]), "#c3c8cd");
       bar(Math.min(grip, grip - handle * 12), Math.max(grip, grip - handle * 12), 108, 110, ...(near < 0 ? [-7, -5.5] : [5.5, 7]), "#c3c8cd");
-    });
+    }));
   }
   for (const [from, to] of panes) sketch.pane(at(from), at(to), low, high, rgb("#a9cdf0"), 0.35, glass.patterned ? sketch.rippled : sketch.clear);
 }
 
-function buildOpening(sketch, opening, height, states, { open, solid = false, cuts = [] }) {
+function buildOpening(sketch, opening, height, states, { limb = 0, solid = false, cuts = [] }) {
   if (opening.type === "passage") return;
-  const c = Math.cos((opening.angle ?? 0) * RAD);
-  const s = Math.sin((opening.angle ?? 0) * RAD);
-  const { offset = 0, shutterOffset = 0 } = opening;
-  const fixed = (d, shift = 0) => [opening.x + d * c - (offset + shift) * s, opening.y + d * s + (offset + shift) * c];
-  const at = open ? opened(opening, fixed) : fixed;
+  const { shutterOffset = 0 } = opening;
+  const at = placeIn(opening);
   const cased = opening.swing && !opening.leaf;
   const half = opening.length / 2 - (cased ? CASING : 0);
   const { z0, z1: top } = span(opening, height);
@@ -264,8 +280,8 @@ function buildOpening(sketch, opening, height, states, { open, solid = false, cu
   if (cased) {
     const { depth = CASING_DEPTH } = opening.swing;
     const frame = rgb(opening.inactiveColor);
-    for (const side of [-1, 1]) sketch.prism(slab(fixed(side * half), fixed(side * (half + CASING)), depth), z0, top, frame);
-    strips(-half, half, (from, to, lines) => sketch.prism(slab(fixed(from), fixed(to), depth), z1, top, frame, 1, lines));
+    for (const side of [-1, 1]) sketch.prism(slab(at(side * half), at(side * (half + CASING)), depth), z0, top, frame);
+    strips(-half, half, (from, to, lines) => sketch.prism(slab(at(from), at(to), depth), z1, top, frame, 1, lines));
   }
   const first = sketch.order;
   sketch.order += SILL_LAYER;
@@ -277,40 +293,42 @@ function buildOpening(sketch, opening, height, states, { open, solid = false, cu
   const cover = states[opening.shutterEntity];
   const position = cover ? cover.attributes.current_position ?? (cover.state === "closed" ? 0 : 100) : 0;
   const tone = position > 0 ? [...rgb(opening.shutterActiveColor ?? opening.activeColor ?? "#4fc3f7"), 1] : undefined;
-  if (opening.leaf) buildLeaf(sketch, opening, fixed, at, z0, z1);
-  else if (opening.panes) {
-    const { rows = 1, columns = 1, bar = 9 } = opening.panes;
-    const { stile = 12, foot = stile } = opening.panes;
-    const colour = rgb(opening.inactiveColor ?? "#cfd4da");
-    const wide = (2 * half - 2 * stile - (columns - 1) * bar) / columns;
-    const tall = (z1 - z0 - stile - foot - (rows - 1) * bar) / rows;
-    sketch.prism(slab(at(-half), at(-half + stile), 2), z0, z1, colour);
-    sketch.prism(slab(at(half - stile), at(half), 2), z0, z1, colour);
-    for (let row = foot ? 0 : 1; row <= rows; row++) {
-      const low = row ? z0 + foot + row * tall + (row - 1) * bar : z0;
-      sketch.prism(slab(at(-half + stile), at(half - stile), 2), low, low + (row ? (row < rows ? bar : stile) : foot), colour);
-    }
-    for (let column = 0; column < columns; column++) {
-      const left = -half + stile + column * (wide + bar);
-      for (let row = 0; row < rows; row++) {
-        const low = z0 + foot + row * (tall + bar);
-        sketch.pane(at(left), at(left + wide), low, low + tall, rgb("#a9cdf0"), 0.22);
-        if (column) sketch.prism(slab(at(left - bar), at(left), 2), low, low + tall, colour);
+  sketch.swinging(opening.swing ? limb : limb && limb + 0.5, () => {
+    if (opening.leaf) buildLeaf(sketch, opening, limb, at, z0, z1);
+    else if (opening.panes) {
+      const { rows = 1, columns = 1, bar = 9 } = opening.panes;
+      const { stile = 12, foot = stile } = opening.panes;
+      const colour = rgb(opening.inactiveColor ?? "#cfd4da");
+      const wide = (2 * half - 2 * stile - (columns - 1) * bar) / columns;
+      const tall = (z1 - z0 - stile - foot - (rows - 1) * bar) / rows;
+      sketch.prism(slab(at(-half), at(-half + stile), 2), z0, z1, colour);
+      sketch.prism(slab(at(half - stile), at(half), 2), z0, z1, colour);
+      for (let row = foot ? 0 : 1; row <= rows; row++) {
+        const low = row ? z0 + foot + row * tall + (row - 1) * bar : z0;
+        sketch.prism(slab(at(-half + stile), at(half - stile), 2), low, low + (row ? (row < rows ? bar : stile) : foot), colour);
       }
+      for (let column = 0; column < columns; column++) {
+        const left = -half + stile + column * (wide + bar);
+        for (let row = 0; row < rows; row++) {
+          const low = z0 + foot + row * (tall + bar);
+          sketch.pane(at(left), at(left + wide), low, low + tall, rgb("#a9cdf0"), 0.22);
+          if (column) sketch.prism(slab(at(left - bar), at(left), 2), low, low + tall, colour);
+        }
+      }
+    } else if (opening.type === "window" || opening.motion === "slide") {
+      const frame = rgb(opening.inactiveColor ?? "#dfe9f3");
+      const bar = opening.frame ?? 4;
+      sketch.prism(slab(at(-half), at(-half + bar), 3), z0, z1, frame);
+      sketch.prism(slab(at(half - bar), at(half), 3), z0, z1, frame);
+      if (opening.motion === "slide") sketch.prism(slab(at(-bar / 2), at(bar / 2), 3), z0, z1, frame);
+      sketch.prism(slab(at(-half + bar), at(half - bar), 3), z0, z0 + bar, frame);
+      sketch.toned(tone, () => sketch.prism(slab(at(-half + bar), at(half - bar), 3), z1 - bar, z1, frame));
+      sketch.pane(at(-half + bar), at(half - bar), z0 + bar, z1 - bar, textured(rgb("#a9cdf0"), opening.hammered && "hammered"), 0.22, opening.hammered ? sketch.rippled : sketch.clear);
+    } else {
+      strips(-half, half, (from, to, lines) => sketch.prism(slab(at(from), at(to), 2), z0, z1, rgb(opening.inactiveColor ?? "#cfd4da"), solid ? 1 : 0.55, lines));
     }
-  } else if (opening.type === "window" || opening.motion === "slide") {
-    const frame = rgb(opening.inactiveColor ?? "#dfe9f3");
-    const bar = opening.frame ?? 4;
-    sketch.prism(slab(at(-half), at(-half + bar), 3), z0, z1, frame);
-    sketch.prism(slab(at(half - bar), at(half), 3), z0, z1, frame);
-    if (opening.motion === "slide") sketch.prism(slab(at(-bar / 2), at(bar / 2), 3), z0, z1, frame);
-    sketch.prism(slab(at(-half + bar), at(half - bar), 3), z0, z0 + bar, frame);
-    sketch.toned(tone, () => sketch.prism(slab(at(-half + bar), at(half - bar), 3), z1 - bar, z1, frame));
-    sketch.pane(at(-half + bar), at(half - bar), z0 + bar, z1 - bar, textured(rgb("#a9cdf0"), opening.hammered && "hammered"), 0.22, opening.hammered ? sketch.rippled : sketch.clear);
-  } else {
-    strips(-half, half, (from, to, lines) => sketch.prism(slab(at(from), at(to), 2), z0, z1, rgb(opening.inactiveColor ?? "#cfd4da"), solid ? 1 : 0.55, lines));
-  }
-  if (opening.lever) buildLevers(sketch, opening, at);
+  });
+  if (opening.lever) sketch.swinging(limb + 0.5, () => buildLevers(sketch, opening, at));
   if (cover && position < 100) {
     sketch.toned(tone, () => sketch.prism(slab(at(-half, shutterOffset), at(half, shutterOffset), 1.5), z1 - ((z1 - z0) * (100 - position)) / 100, z1, rgb("#8793a1"), solid ? 1 : 0.92));
   }
@@ -798,7 +816,7 @@ function outwardOf(walls) {
   };
 }
 
-function solidWalls(floor, { storey, base, height, inner, states, open }) {
+function solidWalls(floor, { storey, base, height, inner, states, doors }) {
   const openings = floor.openings ?? [];
   const walls = (floor.walls ?? []).filter((wall) => trace(wall).long);
   const outwards = new Map(walls.map((wall) => [wall, outwardOf(walls)(wall)]));
@@ -881,7 +899,7 @@ function solidWalls(floor, { storey, base, height, inner, states, open }) {
     buildWall(sketch, wall, openings, reach, { outward, borders, pitch: floor.pitch, roofed: true, mitres: mitresOf(wall), scale: floor.wallHeight, cuts: floor.pitch ? [...steps(trace(wall).long), ...slopes].sort((p, q) => p - q) : slopes });
     const finer = slopes.flatMap((cut) => Array.from({ length: DOOR_STEPS }, (_, i) => cut + (i * RAMP) / RAMP_STEPS / DOOR_STEPS));
     const { reach: along } = trace(wall);
-    for (const opening of owned) buildOpening(sketch, opening, floor.wallHeight, states, { open, solid: true, cuts: finer.map((cut) => cut - along(opening[wall.x1 === wall.x2 ? "y" : "x"])).sort((p, q) => p - q) });
+    for (const opening of owned) buildOpening(sketch, opening, floor.wallHeight, states, { limb: limbOf(doors, opening.id), solid: true, cuts: finer.map((cut) => cut - along(opening[wall.x1 === wall.x2 ? "y" : "x"])).sort((p, q) => p - q) });
     buildShelves(sketch, wall);
     const columns = columnsOf(wall).map((column) => {
       const own = Object.assign(new Sketch(), { base });
@@ -905,15 +923,16 @@ function grainOf(bottom, top, grain, angle = 0) {
   return Math.abs(z) > Math.hypot(x, y) ? UPRIGHT : Math.round((((Math.atan2(y, x) + Math.PI) % Math.PI) / Math.PI) * UPRIGHT) % UPRIGHT;
 }
 
-function pieceOf(piece, states, { symbols, lamps, open }) {
+const limbOf = (doors, id) => doors.findIndex((door) => door.id === id) + 1;
+
+function pieceOf(piece, states, { symbols, lamps, doors }) {
   const model = symbols[piece.type];
   if (!model || piece.flat) return undefined;
   const on = running(states[piece.entity]);
-  const swing = open ? piece.swing : undefined;
   const known = drawn.get(piece);
-  if (known?.on === on && known.swing === swing) return known.own;
+  if (known?.on === on) return known.own;
   const own = new Sketch();
-  drawn.set(piece, { on, swing, own });
+  drawn.set(piece, { on, own });
   const colour = rgb((on && piece.activeColor) || piece.color || "#9e9e9e");
   const c = Math.cos((piece.angle ?? 0) * RAD);
   const s = Math.sin((piece.angle ?? 0) * RAD);
@@ -922,8 +941,7 @@ function pieceOf(piece, states, { symbols, lamps, open }) {
   const place = ([x, y, z]) => {
     const dx = (x / model.size.width - 0.5) * piece.w;
     const dy = (y / model.size.depth - 0.5) * piece.h;
-    const spot = [piece.x + dx * c - dy * s, piece.y + dx * s + dy * c];
-    return [...(swing ? turned(spot, swing.at, swing.turn) : spot), lift + z * tall];
+    return [piece.x + dx * c - dy * s, piece.y + dx * s + dy * c, lift + z * tall];
   };
   const [leanX = 0, leanY = 0] = piece.lean ?? [];
   const scale = Math.min(1, Math.max(piece.w / model.size.width, piece.h / model.size.depth));
@@ -931,6 +949,8 @@ function pieceOf(piece, states, { symbols, lamps, open }) {
   const shine = (base) => textured(base, "glow", lamp);
   const lining = piece.lining && rgb(piece.lining);
   const whole = lamp >= 0 && !lining && !model.parts.some(({ glow }) => glow);
+  const door = limbOf(doors, piece.door);
+  const grip = door && !(piece.swing?.handle) ? door + 0.5 : door;
   const build = () => {
     for (const part of partsOf(model, scale, piece.taper)) {
       const texture = part.texture ?? (part.color || on ? undefined : piece.texture);
@@ -944,7 +964,8 @@ function pieceOf(piece, states, { symbols, lamps, open }) {
       const bottom = part.bottom.map(place);
       const top = part.top.map(place).map(([x, y, z]) => [x + leanX, y + leanY, z]);
       const dressed = lamp >= 0 && (whole || part.glow) ? shine(base) : textured(base, signals ? "bright" : texture, GRAINED.has(texture) ? grainOf(bottom, top, part.grain, piece.angle) : part.row);
-      own.solid(bottom, top, dressed, { alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.sides ?? (part.plain && part.bottom.map(() => null)), open: part.open, concave: part.concave, back: part.back, lining: part.lining ? dressed : lamp >= 0 && lining ? shine(lining) : lining });
+      own.limb = piece.hanging ? HANGING : part.moves || !model.parts.some(({ moves }) => moves) ? grip : 0;
+      own.solid(bottom, top, dressed, { foot: piece.hanging ? 0 : undefined, alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.sides ?? (part.plain && part.bottom.map(() => null)), open: part.open, concave: part.concave, back: part.back, lining: part.lining ? dressed : lamp >= 0 && lining ? shine(lining) : lining });
       if (part.mirror) own.mirror(top, [-s, c, 0]);
     }
   };
@@ -969,15 +990,15 @@ function furnish(sketch, floor, states, kit, veilFor) {
   }
   for (const piece of floor.furniture ?? []) {
     const own = piece.outside !== true && pieceOf(piece, states, kit);
-    if (own) (piece.reveal && !(kit.open && piece.swing) ? veilFor(piece.reveal) : sketch).append(own);
+    if (own) (piece.reveal ? veilFor(piece.reveal, false, piece.door) : sketch).append(own);
   }
 }
 
-const lampsOf = (config) => storeysOf(config).flatMap(({ lamps = [], base, storey: high }, storey) => lamps.map(({ at: [x, y, z], outside, ...lamp }) => ({
-  ...lamp, storey, outside, at: [x, y, base + z], tone: rgb(lamp.color).map((v) => v * lamp.power), low: outside ? 0 : base - 2, high: outside ? 1e6 : base + high,
+const lampsOf = (config) => storeysOf(config).flatMap(({ lamps = [], base, storey: high }, storey) => lamps.map(({ at: [x, y, z], outside, low = -2, ...lamp }) => ({
+  ...lamp, storey, outside, at: [x, y, base + z], tone: rgb(lamp.color).map((v) => v * lamp.power), low: outside ? 0 : base + low, high: outside ? 1e6 : base + high,
 })));
 
-const kitOf = (config, open) => ({ lamps: lampsOf(config), symbols: symbolsOf(config), open });
+const kitOf = (config) => ({ lamps: lampsOf(config), symbols: symbolsOf(config), doors: doorsOf(config) });
 
 const symbolsOf = (config) => ({ ...Object.fromEntries(Object.entries(config.symbols ?? {}).map(([k, v]) => [k, v.model3d]).filter(([, v]) => v)), ...MODELS });
 
@@ -1068,16 +1089,16 @@ export function middleOf(config, floor) {
   return [(x0 + x1) / 2, (y0 + y1) / 2];
 }
 
-export function buildHouse(config, states, { highest = Infinity, enclosed = true, open = false } = {}) {
-  const kit = kitOf(config, open);
+export function buildHouse(config, states, { highest = Infinity, enclosed = true } = {}) {
+  const kit = kitOf(config);
   const { wallHeight } = config;
   const whole = wholeOf(config);
   const storeys = storeysOf(config).map((storey) => ({ ...storey, wallHeight }));
   const sketch = new Sketch();
   const veils = new Map();
-  const veilsOf = (storey, base) => (reveal, seeThrough = false) => {
-    const key = JSON.stringify([storey, reveal, seeThrough]);
-    if (!veils.has(key)) veils.set(key, { storey, reveal, seeThrough, sketch: Object.assign(new Sketch(), { base }) });
+  const veilsOf = (storey, base) => (reveal, seeThrough = false, door) => {
+    const key = JSON.stringify([storey, reveal, seeThrough, door]);
+    if (!veils.has(key)) veils.set(key, { storey, reveal, seeThrough, door, sketch: Object.assign(new Sketch(), { base }) });
     return veils.get(key).sketch;
   };
   const claim = (storey, frame, build) => {
@@ -1111,7 +1132,7 @@ export function buildHouse(config, states, { highest = Infinity, enclosed = true
     const frame = Object.assign(new Sketch(), { base });
     const details = (storey.furniture ?? []).filter(({ outside }) => outside === true).map((piece) => ({ piece, own: pieceOf(piece, states, kit) }));
     for (const { own: detail } of details) frame.append(detail);
-    for (const opening of openings) buildOpening(opening.reveal && !(open && opening.swing) ? veilFor(opening.reveal, true) : frame, opening, wallHeight, states, { open });
+    for (const opening of openings) buildOpening(opening.reveal ? veilFor(opening.reveal, true, opening.id) : frame, opening, wallHeight, states, { limb: limbOf(kit.doors, opening.id) });
     for (const wall of own) {
       buildShelves(frame, wall);
       buildNiche(frame, wall);
@@ -1121,7 +1142,7 @@ export function buildHouse(config, states, { highest = Infinity, enclosed = true
       outlineWalls(frame, [...own, ...own.flatMap(columnsOf)], reach);
       for (const wall of own) outlineHoles(frame, wall, holesIn(wall, openings, wallHeight));
     }
-    const solid = solidWalls(storey, { storey: index, base, height: reach, inner: storey.storey - 1, states, open });
+    const solid = solidWalls(storey, { storey: index, base, height: reach, inner: storey.storey - 1, states, doors: kit.doors });
     for (const { piece, own: detail } of details) {
       const holder = holderOf(solid, piece);
       holder.sketch.append(detail);
@@ -1140,6 +1161,6 @@ export function buildHouse(config, states, { highest = Infinity, enclosed = true
   for (const { storey, sketch: { picks } } of veils.values()) sketch.picks.push(...picks.map((pick) => ({ ...pick, storey })));
   return {
     sketch, starts, frames, walls: [...walls, { sketch: roof, storey: storeys.length, base: whole.roof.base, tall: whole.height - whole.roof.base, owned: [], ramps: [] }], veils: [...veils.values()],
-    lamps: kit.lamps, box, tall: whole.height, radius: Math.hypot(box[1] - box[0], box[3] - box[2]) / 2 + 3,
+    lamps: kit.lamps, doors: kit.doors, pits: storeys.flatMap(({ pits = [] }) => pits), box, tall: whole.height, radius: Math.hypot(box[1] - box[0], box[3] - box[2]) / 2 + 3,
   };
 }

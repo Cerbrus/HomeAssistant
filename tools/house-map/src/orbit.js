@@ -190,7 +190,7 @@ class Orbit {
     press(".right", () => card._rotation.turn(90));
     press(".orbit-walls", () => this.lowerWalls(!this.lower));
     press(".orbit-light", () => this.lightUp(!this.bright));
-    press(".orbit-doors", () => this.openDoors(!this.doors));
+    press(".orbit-doors", () => this.openDoors(this.doors.size ? [] : this.scene.doors.map(({ id }) => id)));
     press(".now", () => this.travel());
     press(".chip", () => {
       this.time.panel.hidden = !this.time.panel.hidden;
@@ -221,7 +221,7 @@ class Orbit {
     for (const input of [this.time.minutes, this.time.day]) input.addEventListener("input", () => this.travel(new Date(new Date().getFullYear(), 0, input === this.time.day ? input.value : dayOf(this.moment), 0, this.time.minutes.value)));
     this.lowerWalls(localStorage.getItem(this.wallsKey) !== "off");
     this.lightUp(localStorage.getItem(this.lightKey) !== "off");
-    this.openDoors(localStorage.getItem(this.doorsKey) === "on");
+    this.openDoors(this.savedDoors);
     this.busy = Object.assign(document.createElement("div"), { className: "orbit-busy", role: "status", ariaLabel: "Loading the textures" });
     this.busy.toggleAttribute("done", true);
     this.keys = Object.assign(document.createElement("div"), { className: "orbit-keys" });
@@ -229,6 +229,7 @@ class Orbit {
       root.addEventListener(type, (ev) => this[type](ev), true);
     }
     root.addEventListener("wheel", (ev) => this.wheel(ev), { capture: true, passive: false });
+    this.card.addEventListener("pointerleave", () => this.view?.swinging.hover() && this.schedule());
     this.canvas.addEventListener("webglcontextrestored", () => this.schedule());
     this.buttons = Object.entries(EXTRA_STYLES).map(([style, [short, rest]]) => {
       const button = Object.assign(document.createElement("button"), { type: "button", className: "orbit-style", ariaLabel: short + rest, innerHTML: `<span>${short}<small>${rest}</small></span>` });
@@ -260,7 +261,7 @@ class Orbit {
       original.call(card);
       this.choose(START_STYLE);
       this.lowerWalls(true);
-      if (this.doors) this.openDoors(false);
+      this.openDoors([]);
       this.travel();
       this.slideTo(this.stopOf(this.floor));
       this.room = undefined;
@@ -328,13 +329,25 @@ class Orbit {
     return `house-map-doors:${location.pathname}`;
   }
 
+  get savedDoors() {
+    try {
+      return JSON.parse(localStorage.getItem(this.doorsKey)) ?? [];
+    } catch {
+      return [];
+    }
+  }
+
   openDoors(doors) {
-    this.doors = doors;
-    this.tools.querySelector(".orbit-doors").setAttribute("aria-checked", doors);
-    localStorage.setItem(this.doorsKey, doors ? "on" : "off");
+    this.doors = new Set(doors);
+    this.tools.querySelector(".orbit-doors").setAttribute("aria-checked", this.doors.size !== 0);
+    localStorage.setItem(this.doorsKey, JSON.stringify([...this.doors]));
     if (!this.scene) return;
-    this.build();
+    this.view.swinging.wanted = this.doors;
     this.schedule();
+  }
+
+  toggleDoor(id) {
+    this.openDoors(this.doors.has(id) ? [...this.doors].filter((open) => open !== id) : [...this.doors, id]);
   }
 
   get moment() {
@@ -520,7 +533,8 @@ class Orbit {
   build() {
     const states = this.card.hass?.states ?? {};
     const shutters = this.config.floors.flatMap(({ openings = [] }) => openings).map(({ shutterEntity }) => [states[shutterEntity]?.state, states[shutterEntity]?.attributes.current_position]);
-    this.scene = { ...buildHouse(this.config, states, { ...this.unfinished, open: this.doors }), partial: this.unfinished !== undefined, shape: JSON.stringify([this.revision, this.doors, shutters, this.unfinished === undefined]) };
+    this.scene = { ...buildHouse(this.config, states, this.unfinished), partial: this.unfinished !== undefined, shape: JSON.stringify([this.revision, shutters, this.unfinished === undefined]) };
+    this.view.swinging.wanted = this.doors;
     this.view.load(this.scene);
   }
 
@@ -805,6 +819,7 @@ class Orbit {
     this.cube.draw(this.axes());
     const { light } = this;
     if (light) this.showTime(light.sun);
+    view.sightings.clear();
     if (view.draw({ style, paper, ink, light })) this.schedule();
     clearTimeout(this.ticking);
     if (light && !this.preview) this.ticking = setTimeout(() => this.card.isConnected && this.schedule(), TICK_MS);
@@ -882,6 +897,8 @@ class Orbit {
 
   find(ev) {
     this.aim();
+    const door = this.view.doorAt(this.local(ev), ev.pointerType === "touch");
+    if (door) return { control: { run: () => this.toggleDoor(door) }, exact: true, door };
     let blocker;
     for (const pick of this.view.under(this.local(ev))) {
       const control = this.control(pick);
@@ -989,7 +1006,9 @@ class Orbit {
 
   hover(ev) {
     const marker = ev.composedPath().some((el) => el.classList?.contains("item"));
-    this.card.toggleAttribute("orbit-target", !marker && this.aims(ev) && !!this.find(ev)?.exact);
+    const found = !marker && this.aims(ev) ? this.find(ev) : undefined;
+    this.card.toggleAttribute("orbit-target", found?.exact === true);
+    if (this.view.swinging.hover(found?.door)) this.schedule();
   }
 
   pointerup(ev) {

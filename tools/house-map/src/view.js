@@ -2,9 +2,10 @@ import {
   Box3, BufferGeometry, Color, ColorManagement, DataTexture, DirectionalLight, DoubleSide, Float32BufferAttribute, FloatType, FramebufferTexture, Group, HemisphereLight, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NoBlending,
   OrthographicCamera, Plane, Raycaster, RedFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from "three";
-import { RAMP } from "./house.js";
-import { BRICK_COURSE, DETAILS, GLOW, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
+import { RAMP, inside } from "./house.js";
+import { BRICK_COURSE, BRIGHT, DETAILS, GLOW, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
 import { LIGHT_VERTEX, Lighting, lightFragment } from "./light.js";
+import { LIMB, Swinging } from "./swing.js";
 import { PIPE_BAY } from "./section.js";
 
 ColorManagement.enabled = false;
@@ -21,6 +22,15 @@ const IDLE_MS = 500;
 const COMPILE_POLL_MS = 50;
 const COMPILE_LIMIT_MS = 20000;
 const HIDDEN_DEPTH = 45;
+const DOOR_REACH = 100;
+const HANDLE_REACH = 9;
+const HANDLE_PIXELS = { mouse: 11, touch: 22 };
+const HANDLE_SIZE = 9;
+const PROBE = 64;
+const CHANGED = 10;
+const ENOUGH = 12;
+const PIT_LID = -0.5;
+const FAR_AWAY = 5000;
 const GLASS_REACH = 5;
 const MOST_RAMPS = 4;
 const REVEAL = Math.cos(Math.PI / 4);
@@ -31,13 +41,15 @@ const INK_VERTEX = `
 attribute vec2 corner; attribute vec3 from; attribute vec3 to; attribute vec3 left; attribute vec3 right; attribute float hard; attribute vec4 tone; attribute vec4 drift; attribute float foot;
 uniform vec3 ink; uniform vec2 pixel; uniform float crop;
 varying vec3 colour;
+${LIMB}
 void main() {
-  colour = mix(ink, tone.rgb, tone.a);
+  float crop = capOf(crop, foot);
+  colour = mix(mix(ink, tone.rgb, tone.a), HOVERED, hoverOf());
   vec4 near = vec4(0.0, 0.0, 1.2, 0.0);
-  vec4 a = projectionMatrix * (modelViewMatrix * vec4(from.xy - drift.xy * max(from.z - crop, 0.0), min(from.z, crop), 1.0) + near);
-  vec4 b = projectionMatrix * (modelViewMatrix * vec4(to.xy - drift.zw * max(to.z - crop, 0.0), min(to.z, crop), 1.0) + near);
-  float l = (modelViewMatrix * vec4(left, 0.0)).z;
-  float r = (modelViewMatrix * vec4(right, 0.0)).z;
+  vec4 a = projectionMatrix * (modelViewMatrix * vec4(moved(vec3(from.xy - drift.xy * max(from.z - crop, 0.0), min(from.z, crop))), 1.0) + near);
+  vec4 b = projectionMatrix * (modelViewMatrix * vec4(moved(vec3(to.xy - drift.zw * max(to.z - crop, 0.0), min(to.z, crop))), 1.0) + near);
+  float l = (modelViewMatrix * vec4(spun(left), 0.0)).z;
+  float r = (modelViewMatrix * vec4(spun(right), 0.0)).z;
   bool shown = foot < crop && (hard < 1.5 || min(from.z, to.z) >= crop) && max(l, r) > 0.001 && (hard > 0.5 || min(l, r) <= 0.001);
   vec2 along = (b.xy - a.xy) / pixel;
   float size = length(along);
@@ -53,9 +65,11 @@ const WIRE_VERTEX = `
 attribute vec3 color; attribute float foot; attribute vec2 drift;
 uniform float crop;
 varying vec3 tint;
+${LIMB}
 void main() {
-  tint = color;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy - drift * max(position.z - crop, 0.0), min(position.z, crop), 1.0);
+  float crop = capOf(crop, foot);
+  tint = mix(color, HOVERED, hoverOf());
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(moved(vec3(position.xy - drift * max(position.z - crop, 0.0), min(position.z, crop))), 1.0);
   if (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 const WIRE_FRAGMENT = `
@@ -315,13 +329,14 @@ const RIPPLE_VERTEX = `
 attribute float bias; attribute float foot; attribute float weave; attribute vec2 drift;
 uniform float crop;
 varying vec3 spot; varying vec2 part; varying float hammered; varying float frosted; varying float light;
+${LIMB}
 void main() {
   hammered = step(0.5, weave);
   frosted = step(16.5, weave);
   light = 0.93 + 0.07 * normal.x - 0.04 * normal.y;
   spot = position;
   part = color.xy;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy - drift * max(position.z - crop, 0.0), min(position.z, crop), 1.0);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(moved(vec3(position.xy - drift * max(position.z - crop, 0.0), min(position.z, crop))), 1.0);
   gl_Position.z -= bias;
   if (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
@@ -401,7 +416,7 @@ const layered = (material, look, crop = UNCUT, ramps) => Object.assign(material,
   onBeforeCompile(shader) {
     shader.vertexShader = shader.vertexShader
       .replace("void main() {", "attribute float bias; attribute float weave; varying vec4 cloth;\nvoid main() {")
-      .replace("#include <project_vertex>", "#include <project_vertex>\ngl_Position.z -= bias;\ncloth = vec4(transformed, weave);");
+      .replace("#include <project_vertex>", "#include <project_vertex>\ngl_Position.z -= bias;");
     if (look.textured) {
       Object.assign(shader.uniforms, { dressing: look.dressing, gaze: look.gaze, noise: NOISE_MAP });
       shader.fragmentShader = shader.fragmentShader
@@ -409,14 +424,19 @@ const layered = (material, look, crop = UNCUT, ramps) => Object.assign(material,
         .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, dressed(diffuseColor.rgb), dressing);");
     }
     const light = lightFragment(look.textured);
-    Object.assign(shader.uniforms, look.light);
+    Object.assign(shader.uniforms, look.light, look.swing);
     shader.fragmentShader = shader.fragmentShader
       .replace("void main() {", `${light.declare}\nvoid main() {`)
       .replace("#include <opaque_fragment>", `${light.write}#include <opaque_fragment>`);
     shader.uniforms.crop = crop;
     shader.vertexShader = shader.vertexShader
-      .replace("void main() {", `attribute float foot; attribute vec2 drift; uniform float crop; ${LIGHT_VERTEX.declare}\nvoid main() {`)
-      .replace("#include <begin_vertex>", `#include <begin_vertex>\n${LIGHT_VERTEX.write}\ntransformed.xy -= drift * max(transformed.z - crop, 0.0);\ntransformed.z = min(transformed.z, crop);`)
+      .replace("void main() {", `attribute float foot; attribute vec2 drift; uniform float crop; ${LIGHT_VERTEX.declare}\n${LIMB}\nvoid main() {\nfloat crop = capOf(crop, foot);`)
+      .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nobjectNormal = spun(objectNormal);")
+      .replace("#include <color_vertex>", material.vertexColors ? "#include <color_vertex>\nvColor.rgb = mix(vColor.rgb, HOVERED, hoverOf());" : "")
+      .replace("#include <begin_vertex>", `#include <begin_vertex>\n${LIGHT_VERTEX.write}\ntransformed.xy -= drift * max(transformed.z - crop, 0.0);\ntransformed.z = min(transformed.z, crop);
+cloth = vec4(transformed, hoverOf() > 0.9 ? ${BRIGHT}.0 : weave);
+transformed = moved(transformed);
+place = transformed;`)
       .replace("gl_Position.z -= bias;", "gl_Position.z -= bias;\nif (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);");
     if (!ramps) return;
     Object.assign(shader.uniforms, ramps);
@@ -441,6 +461,17 @@ const drawn = (geometry, material, renderOrder) => Object.assign(new Mesh(geomet
 
 const world = ([x, y, z]) => new Vector3(x, z, y);
 
+const lidOver = (pits) => {
+  const [across, down] = [0, 1].map((k) => [-FAR_AWAY, ...pits.flatMap((pit) => [pit[k], pit[k + 2]]), FAR_AWAY].sort((a, b) => a - b));
+  const corners = across.slice(1).flatMap((right, i) => down.slice(1).flatMap((bottom, j) => {
+    const [left, top] = [across[i], down[j]];
+    const [x, y] = [(left + right) / 2, (top + bottom) / 2];
+    if (pits.some(([x0, y0, x1, y1]) => x > x0 && x < x1 && y > y0 && y < y1)) return [];
+    return [[left, top], [right, top], [right, bottom], [left, top], [right, bottom], [left, bottom]].flatMap((corner) => [...corner, PIT_LID]);
+  }));
+  return new BufferGeometry().setAttribute("position", new Float32BufferAttribute(corners, 3));
+};
+
 const reaches = new WeakMap();
 const reachOf = ({ geometry }) => {
   const { count } = geometry.drawRange;
@@ -464,8 +495,11 @@ const compiled = async (gl) => {
 export class View {
   constructor(canvas, redraw) {
     this.redraw = redraw;
-    this.lighting = new Lighting();
-    this.look = { textured: false, dressing: { value: 0 }, gaze: { value: new Vector3() }, light: this.lighting.uniforms };
+    this.swinging = new Swinging();
+    this.sightings = new Map();
+    this.lid = drawn(new BufferGeometry(), new MeshBasicMaterial({ colorWrite: false, side: DoubleSide }), -1);
+    this.lighting = new Lighting(this.swinging.uniforms);
+    this.look = { textured: false, dressing: { value: 0 }, gaze: { value: new Vector3() }, light: this.lighting.uniforms, swing: this.swinging.uniforms };
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.outputColorSpace = LinearSRGBColorSpace;
     this.camera = new OrthographicCamera();
@@ -477,9 +511,9 @@ export class View {
     this.glass = glassy(this.look);
     this.front = overlay(this.look);
     this.mask = masked(this.look);
-    this.paper = layered(new MeshBasicMaterial(), PLAIN);
-    this.ink = new ShaderMaterial({ vertexShader: INK_VERTEX, fragmentShader: INK_FRAGMENT, side: DoubleSide, uniforms: { crop: UNCUT, ink: { value: [0, 0, 0] }, pixel: { value: new Vector2() } } });
-    this.wire = new ShaderMaterial({ vertexShader: WIRE_VERTEX, fragmentShader: WIRE_FRAGMENT, wireframe: true, transparent: true, depthTest: false, depthWrite: false, uniforms: { crop: UNCUT, ink: this.ink.uniforms.ink } });
+    this.paper = layered(new MeshBasicMaterial(), { ...PLAIN, swing: this.swinging.uniforms });
+    this.ink = new ShaderMaterial({ vertexShader: INK_VERTEX, fragmentShader: INK_FRAGMENT, side: DoubleSide, uniforms: { crop: UNCUT, ink: { value: [0, 0, 0] }, pixel: { value: new Vector2() }, ...this.swinging.uniforms } });
+    this.wire = new ShaderMaterial({ vertexShader: WIRE_VERTEX, fragmentShader: WIRE_FRAGMENT, wireframe: true, transparent: true, depthTest: false, depthWrite: false, uniforms: { crop: UNCUT, ink: this.ink.uniforms.ink, ...this.swinging.uniforms } });
     this.behind = { value: null };
     this.canvasSize = { value: new Vector2() };
     this.pixels = { value: 1 };
@@ -502,7 +536,7 @@ export class View {
   }
 
   ripple(crop, look = this.look) {
-    const material = new ShaderMaterial({ vertexShader: RIPPLE_VERTEX, fragmentShader: RIPPLE_FRAGMENT, vertexColors: true, transparent: true, blending: NoBlending, uniforms: { crop, behind: this.behind, size: this.canvasSize, scale: this.pixels, dressing: look.dressing, sky: look.light.sky, noise: NOISE_MAP } });
+    const material = new ShaderMaterial({ vertexShader: RIPPLE_VERTEX, fragmentShader: RIPPLE_FRAGMENT, vertexColors: true, transparent: true, blending: NoBlending, uniforms: { crop, behind: this.behind, size: this.canvasSize, scale: this.pixels, dressing: look.dressing, sky: look.light.sky, noise: NOISE_MAP, ...look.swing } });
     return Object.assign(material, {
       onBeforeCompile(shader) {
         if (look.textured) shader.fragmentShader = `#define RIPPLED\n${shader.fragmentShader}`;
@@ -650,8 +684,9 @@ export class View {
       const { min, max } = reachOf(mesh);
       if (min.x > max.x) continue;
       const low = Math.min(min.z, mesh.material.uniforms.crop.value);
+      const spread = this.swinging.doors.some(({ id }) => this.swinging.ajar(id)) ? DOOR_REACH : 0;
       for (let corner = 0; corner < 8; corner++) {
-        const { x, y } = CORNER.set(corner & 1 ? max.x : min.x, corner & 2 ? max.y : min.y, corner & 4 ? max.z : low).applyMatrix4(mesh.matrixWorld).project(this.camera);
+        const { x, y } = CORNER.set(corner & 1 ? max.x + spread : min.x - spread, corner & 2 ? max.y + spread : min.y - spread, corner & 4 ? max.z : low).applyMatrix4(mesh.matrixWorld).project(this.camera);
         frame[0] = Math.min(frame[0], x);
         frame[1] = Math.min(frame[1], y);
         frame[2] = Math.max(frame[2], x);
@@ -680,11 +715,11 @@ export class View {
     renderer.state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
   }
 
-  veil({ sketch, storey, reveal, seeThrough }) {
+  veil({ sketch, storey, reveal, seeThrough, door }) {
     const faded = [glassy(this.look), glassy(this.look)];
     const [body, clear, lines] = [drawn(sketch.opaque.geometry(), this.solid, 4), drawn(sketch.clear.geometry(), faded[1], 4), this.strokes(sketch)];
     const mask = drawn(body.geometry, this.mask, 3);
-    return { storey, reveal, seeThrough, shown: 1, faded, body, clear, mask, whole: this.solid, meshes: [body, clear, lines, mask] };
+    return { storey, reveal, seeThrough, door, shown: 1, faded, body, clear, mask, whole: this.solid, meshes: [body, clear, lines, mask] };
   }
 
   strokes(sketch) {
@@ -693,7 +728,9 @@ export class View {
     return mesh;
   }
 
-  load({ sketch, starts, frames, walls, veils, radius, tall, box, lamps, shape, partial }) {
+  load({ sketch, starts, frames, walls, veils, radius, tall, box, lamps, doors, pits, shape, partial }) {
+    this.swinging.load(doors);
+    this.sightings.clear();
     this.unwritten = [];
     for (const { userData } of this.wavies ?? []) this.renderer.getContext().deleteQuery(userData.query ?? null);
     this.renderer.getContext().deleteSync(this.asked?.fence ?? null);
@@ -746,7 +783,9 @@ export class View {
     this.settled = false;
     this.begun = false;
     this.shell.clear().add(...this.walls.flatMap(({ meshes }) => meshes));
-    this.house.clear().add(this.opaque, this.clear, this.wavy, this.lines, ...this.frames.flat(), this.shell, ...this.mirrors.map(({ mesh }) => mesh), ...this.veils.flatMap(({ meshes }) => meshes));
+    this.lid.geometry.dispose();
+    this.lid.geometry = lidOver(pits);
+    this.house.clear().add(this.lid, this.opaque, this.clear, this.wavy, this.lines, ...this.frames.flat(), this.shell, ...this.mirrors.map(({ mesh }) => mesh), ...this.veils.flatMap(({ meshes }) => meshes));
     this.picks.clear().add(...sketch.picks.map(({ geometry, lift = 0, ...pick }) => {
       const mesh = Object.assign(new Mesh(geometry), { userData: pick });
       mesh.position.z = lift;
@@ -785,7 +824,7 @@ export class View {
   unveil(flat, share) {
     let moving = false;
     for (const veil of [...this.veils, ...this.walls.filter(({ reveal }) => reveal)]) {
-      const goal = !flat && veil.storey === this.storey && this.faces(veil.reveal) ? veil.reveal.opacity : 1;
+      const goal = !flat && veil.storey === this.storey && !this.swinging.ajar(veil.door) && this.faces(veil.reveal) ? veil.reveal.opacity : 1;
       veil.shown += Math.max(-share, Math.min(share, goal - veil.shown));
       moving ||= veil.shown !== goal;
       const see = !flat && veil.shown < 1;
@@ -819,7 +858,7 @@ export class View {
   }
 
   sort(shown, still) {
-    const depth = ({ centre }) => (still ? 0 : centre.reduce((sum, v, i) => sum + v * this.ray[i], 0));
+    const depth = ({ centre, limb }) => (still ? 0 : this.swinging.moved(limb, centre).reduce((sum, v, i) => sum + v * this.ray[i], 0));
     const order = this.centres.filter(shown).map((face) => [depth(face), face]).sort(([a], [b]) => a - b).map(([, face]) => face);
     if (order.length === this.order?.length && order.every((face, i) => face === this.order[i])) return;
     this.order = order;
@@ -844,6 +883,7 @@ export class View {
     this.clear.material = flat ?? this.glass;
     this.wavy.material = flat ?? this.ripples;
     this.lines.visible = lineArt;
+    this.lid.visible = !wire;
     if (lineArt) for (const [mesh, sketch] of this.unwritten.splice(0)) mesh.geometry = sketch.edgeGeometry();
     const lowest = Math.max(0, this.storey);
     const highest = this.storey < 0 ? Infinity : this.storey;
@@ -866,6 +906,8 @@ export class View {
     this.stepped = now;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dressing = this.dress(flat || still ? 1 : passed / DRESS_MS);
+    const swinging = this.swinging.step(still || !this.begun ? Infinity : passed);
+    if (swinging.length) this.lighting.disturb(swinging);
     const lighting = this.lighting.update(renderer, flat ? undefined : light, { whole: this.look.textured && !this.partial, step: flat || still || !this.begun ? 1 : passed / LIGHT_MS, cut: UNCUT.value });
     const fading = this.unveil(Boolean(flat), this.begun && !still ? share : 1);
     const cutting = this.cutaway(solid && this.settled && !still ? share : undefined);
@@ -899,7 +941,7 @@ export class View {
       this.watch();
     }
     this.preparing ??= this.prepare();
-    return fading || cutting || dressing || lighting;
+    return fading || cutting || dressing || lighting || swinging.length;
   }
 
   project(at) {
@@ -914,6 +956,63 @@ export class View {
     const open = (pick, height) => this.walls.filter((wall) => wall.owned.includes(pick.ref)).every((wall) => (own(pick) ? !this.solidWalls || height <= wall.crop.value : faces(wall)));
     const near = this.picks.children.filter(({ userData }) => own(userData) || userData.kind === "opening");
     return this.raycaster.intersectObjects(near, false).filter(({ object, point }) => point.y < UNCUT.value && open(object.userData, point.y)).map(({ object }) => object.userData);
+  }
+
+  doorAt([x, y], touch) {
+    const { swinging, camera, size: [width, height], storey } = this;
+    const spotOf = (at) => {
+      const seen = world(at).project(camera);
+      return [(seen.x * width + this.inset) / 2, (-seen.y * height) / 2];
+    };
+    const reach = Math.max(HANDLE_PIXELS[touch ? "touch" : "mouse"], (HANDLE_REACH * this.pixels.value) / devicePixelRatio);
+    const near = swinging.doors.flatMap((door, i) => {
+      if (storey >= 0 && door.storey > storey) return [];
+      const moved = (at) => swinging.moved(i + 1, at);
+      const middle = moved(door.handle ?? [0, 1, 2].map((k) => (door.area[0][k] + door.area[2][k]) / 2));
+      const spot = spotOf(middle);
+      const within = !door.handle && inside(door.area.map((at) => spotOf(moved(at))).map(([x, y]) => ({ x, y })), x, y);
+      const away = door.handle ? Math.hypot(spot[0] - x, spot[1] - y) : within ? 0 : Infinity;
+      if (away >= reach || middle[2] >= UNCUT.value) return [];
+      const spots = door.handle ? [-HANDLE_SIZE, HANDLE_SIZE].flatMap((x) => [-HANDLE_SIZE, HANDLE_SIZE].flatMap((y) => [-HANDLE_SIZE, HANDLE_SIZE].map((z) => [middle[0] + x, middle[1] + y, middle[2] + z]))) : door.area.map(moved);
+      return [{ door, i, spots, away }];
+    });
+    return near.sort((a, b) => a.away - b.away).find(({ door, i, spots }) => {
+      const { left, top, wide, high, shows } = this.sighting(i, spots);
+      if (door.handle) return shows.filter(Boolean).length > ENOUGH;
+      const [column, row] = [((x + (width - this.inset) / 2 - left) / wide) * PROBE, ((top + high - (y + height / 2)) / high) * PROBE].map(Math.floor);
+      return shows[row * PROBE + column];
+    })?.door.id;
+  }
+
+  sighting(index, spots) {
+    const { renderer, camera, scene, wavies, size: [width, height], swinging: { uniforms: { hovered } }, ink: { uniforms: { pixel } } } = this;
+    const { id } = this.swinging.doors[index];
+    if (this.sightings.has(id)) return this.sightings.get(id);
+    this.probe ??= new WebGLRenderTarget(PROBE, PROBE);
+    const seen = spots.map((at) => world(at).project(camera));
+    const [left, right] = [Math.min, Math.max].map((most) => ((most(...seen.map(({ x }) => x)) + 1) / 2) * width);
+    const [top, bottom] = [Math.max, Math.min].map((most) => ((1 - most(...seen.map(({ y }) => y))) / 2) * height);
+    const [was, lines, shown] = [hovered.value, pixel.value.clone(), wavies.filter(({ visible }) => visible)];
+    camera.setViewOffset(width, height, left, top, right - left, bottom - top);
+    pixel.value.setScalar((2 * LINE_WIDTH) / PROBE);
+    for (const mesh of shown) mesh.visible = false;
+    renderer.setRenderTarget(this.probe);
+    const [without, green] = [[-1, 0], [index + 1, 1]].map((value) => {
+      hovered.value = value;
+      renderer.render(scene, camera);
+      const pixels = new Uint8Array(PROBE * PROBE * 4);
+      renderer.readRenderTargetPixels(this.probe, 0, 0, PROBE, PROBE, pixels);
+      return pixels;
+    });
+    renderer.setRenderTarget(null);
+    for (const mesh of shown) mesh.visible = true;
+    camera.clearViewOffset();
+    pixel.value.copy(lines);
+    hovered.value = was;
+    const shows = Array.from({ length: PROBE * PROBE }, (_, i) => [0, 1, 2].some((k) => Math.abs(without[4 * i + k] - green[4 * i + k]) > CHANGED));
+    const sighting = { left, top, wide: right - left, high: bottom - top, shows };
+    this.sightings.set(id, sighting);
+    return sighting;
   }
 
   ground(level) {

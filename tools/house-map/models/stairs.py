@@ -3,6 +3,7 @@ import math
 from .parts import box, model
 
 RISE = 245 / 12
+PLATE, SHADED, TILE, GROUT = "#a3a6a9", "#4a4e53", "#f2f1ec", "#a9aaa8"
 ABOVE, BELOW, THICK = 6, 22, 3
 
 
@@ -49,7 +50,7 @@ def winding():
         [0, 0],
     ]
     corners = {3: [[100, 198]], 8: [[100, 0]]}
-    parts = [box(0, 97.5, 0, 100, 1.5, 108, "#4b4f55")]
+    parts = [box(0, 97.5, 0, 100, 1.5, 108, SHADED)]
     for step, front in enumerate(rim[:-1]):
         polygon = [pole, front, *corners.get(step, []), rim[step + 1]]
         foot = 18 * step - 4 if step > 5 else 0
@@ -60,5 +61,32 @@ def winding():
                 "grain": round(math.degrees(math.atan2(front[1] - pole[1], front[0] - pole[0])), 1),
             }
         )
-        if foot: parts.append({"extrude": {"polygon": polygon, "height": 1.5}, "position": [0, 0, foot - 1.5], "color": "#4b4f55"})
+        if not foot: continue
+        x, y = rim[step + 1]
+        long = math.hypot(x - pole[0], y - pole[1])
+        behind = [x + 0.5 * (y - pole[1]) / long, y - 0.5 * (x - pole[0]) / long]
+        parts += [
+            {"extrude": {"polygon": polygon, "height": 1.5}, "position": [0, 0, foot - 1.5], "color": PLATE, "back": True},
+            {"extrude": {"polygon": [pole, rim[step + 1], behind], "height": 18}, "position": [0, 0, foot - 1.5], "color": SHADED},
+        ]
     return model(100, 198, 216, parts)
+
+
+def cellar():
+    w, d, h = 99, 100, 55
+    wide, tall, joint = 40, 25, 0.6
+    parts = [box(0, 0, 0, w, d, 0.6, "#7d7c79", texture="tiles", row=70)]
+    walls = [
+        (w, lambda u, z, long, high, out: box(u, out, z, long, 0.4, high)),
+        (w, lambda u, z, long, high, out: box(u, d - 0.4 - out, z, long, 0.4, high)),
+        (d, lambda u, z, long, high, out: box(out, u, z, 0.4, long, high)),
+        (d, lambda u, z, long, high, out: box(w - 0.4 - out, u, z, 0.4, long, high)),
+    ]
+    for length, place in walls:
+        parts.append({**place(0, 0.6, length, h - 1, 0), "color": GROUT, "plain": True})
+        for column in range(math.ceil(length / wide)):
+            for row in range(math.ceil(h / tall)):
+                low, high = max(0.6, h - 0.4 - (row + 1) * tall), h - 0.4 - row * tall
+                left, right = max(0.8, column * wide), min(length - 0.8, (column + 1) * wide - joint)
+                parts.append({**place(left, low, right - left, high - joint - low, 0.4), "color": TILE})
+    return model(w, d, h, [*parts, box(0.8, 12, 0.6, 22, 76, 28, "#6d7175")])
