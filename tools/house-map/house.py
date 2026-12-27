@@ -9,7 +9,7 @@ COLUMNS = {"front": [{"side": "right", "from": a, "to": b} for a, b in ((10, 40)
 X = lambda x: round(40 + (x - 30) * 600 / 597, 1)
 Y = lambda y: round(345 + (y - 30) * 620 / 627, 1)
 
-PLANKS, WALL = "#a98f70", "#dcdddb"
+PLANKS, OSB, WALL = "#a98f70", "#c0a67f", "#dcdddb"
 
 class Floor:
     def __init__(self, prefix):
@@ -47,6 +47,11 @@ class Floor:
 
     def area(self, name, points, color=PLANKS, size=18, texture="planks", **more):
         self.areas.append({"id": self.name("a"), "name": name, "points": [{"x": X(x), "y": Y(y)} for x, y in points], "color": color, "opacity": 1, "labelSize": size, **({"texture": texture} if texture else {}), **more})
+
+    def shelve(self, x0, y0, x1, y1, low, tall, color):
+        self.put("block", x0, y0, x1, y1, low, tall, color, flat=True)
+        shelf = {"x": [round(X(x0), 1), round(X(x1), 1)], "y": [round(Y(y0), 1), round(Y(y1), 1)], "low": low, "tall": tall, "color": color}
+        next(wall for wall in self.walls if wall["x1"] == wall["x2"] == 655).setdefault("shelves", []).append(shelf)
 
     def put(self, kind, x0, y0, x1, y1, low, tall, color="#9e9e9e", **more):
         turned = more.get("angle", 0) % 180 == 90
@@ -98,8 +103,8 @@ f.between(425, 597, 434, 657, finishes=[{"side": "right", "color": TILES, "textu
 f.between(313.6, 519, 401, 529, finishes=[{"side": "right", "color": TILES, "texture": "tiles", "seam": SHOWER[0]}])
 for rect in ((430, 289, 505, 299), (515, 289, 593, 299), (391, 304, 401, 386), (391, 404, 401, 492), (441.9, 519, 516.5, 529)):
     f.door(*rect)
-f.window(31, 258, 330, 3, .28, 150)
-f.window(398, 625, 330, 3, .28, 150)
+f.window(30, 258, 330, 3, .28, 150)
+f.window(398, 627, 330, 3, .28, 150)
 OFFICE_WINDOW = (46, 137, 228, 319)
 for left, right in zip(OFFICE_WINDOW, OFFICE_WINDOW[1:]):
     f.openings.append({"id": f.name("o"), "type": "window", "x": round((left + right) / 2, 2), "y": 980, "length": round(right - left, 2), "angle": 0, "motion": "fixed", "sill": .28, "openingHeight": 150})
@@ -135,13 +140,14 @@ f.put("round", 148, 192, 182, 226, 242, 2, "#f1efe6", entity="light.lamp", activ
 f.put("bookcase", 359, 58, 394, 278, 0, 202, W, angle=270)
 f.put("block", 569, 80, 627, 180, 0, 201, W)
 for y in (80, 130): f.put("block", 567, y + .4, 569, y + 49.6, 4, 196, "#23262b")
+for y in (80, 130): f.put("wardrobe-knobs", 565, y, 567, y + 50, 14, 122, W, angle=90)
 f.put("radiator-wide", 396, 34, 618, 44, 12, 45, WHITE, **HEAT)
 f.put("block", 398, 22, 625, 50, 66, 3, W)
 f.put("round", 473, 205, 513, 245, 243, 7, "#2b2d31")
 f.put("round", 476, 208, 510, 242, 242, 2, "#f1efe6")
-f.put("block", 515, 299, 593, 344, 217, 3, W, id="den-cupboard-ceiling")
-f.put("block", 515, 302, 593, 344, 166, 3, W)
-f.put("block", 515, 320, 593, 322, 156, 2, "#8b8f94")
+f.shelve(515, 299, 593, 344, 217, 3, W)
+f.shelve(515, 302, 593, 344, 166, 3, W)
+f.shelve(515, 320, 593, 322, 156, 2, "#8b8f94")
 f.put("block", 30, 354, 60, 388, 0, .5, SOOT, id="chimney-bedroom")
 f.put("block", 601, 299, 627, 344, 0, .5, SOOT, id="chimney-den")
 
@@ -164,6 +170,10 @@ f.put("cube-cabinet", 254, 398, 294, 438, 0, 147)
 f.put("block", 30, 398, 254, 424, 192, 5, W)
 f.put("block", 30, 424, 56, 625, 192, 5, W)
 f.put("sword", 307.6, 536, 313.6, 566, 72, 134.2, angle=90)
+for y, color, lining in ((534, "#d9dbdc", "#c3c6c8"), (562, "#1d1e20", "#121315")):
+    f.put("round", 289, y - 9.5, 308, y + 9.5, 0, .5, lining)
+    f.put("round", 289, y - 9.5, 308, y + 9.5, .5, 30, color, taper=1.3, lining=lining)
+f.put("pc-tower", 286, 592, 307, 637, 0, 46, "#17181b", angle=180)
 f.put("office-chair", 201.6, 525, 261.6, 585, 0, 123, angle=8)
 f.put("printer-cabinet", 30, 588, 73, 638, 0, 70, angle=180)
 f.put("printer", 31.5, 591, 71.5, 635, 70, 13.9, angle=180, entity="sensor.canon_ts5100_series")
@@ -218,10 +228,13 @@ PITCH = {"eave": 10, "ridge": 235, "from": 315, "to": 995}
 SOLAR, POWER = "sensor.solis_inverter_1002020226290079_solis_ac_output_total_power", "sensor.dsmr_reading_electricity_currently_delivered"
 a = Floor("attic")
 a.shell()
-for rect in ((349, 30, 359, 299), (349, 289, 401, 299), (391, 289, 401, 657)): a.between(*rect)
-a.openings.append({"id": "attic-passage", "type": "passage", "x": X(396), "y": round((Y(334) + Y(417)) / 2, 1), "length": 82, "angle": 90, "openingHeight": 130})
-a.area("Storage", [(30, 30), (354, 30), (354, 294), (396, 294), (396, 657), (30, 657)], texture=None)
-a.area("Storage", [(354, 30), (627, 30), (627, 657), (396, 657), (396, 294), (354, 294)], texture=None)
+blocks = lambda *sides: [{"side": side, "color": "#d3d0c7", "texture": "brick", "course": 8.2} for side in sides]
+for wall in a.walls:
+    if wall["x1"] == wall["x2"]: wall["finishes"] = blocks("left" if wall["x1"] == 25 else "right")
+for rect in ((349, 30, 359, 299), (349, 289, 401, 299), (391, 289, 401, 657)): a.between(*rect, finishes=blocks("left", "right", "start", "end"))
+a.openings.append({"id": "attic-passage", "type": "passage", "x": X(396), "y": round((Y(334) + Y(417)) / 2, 1), "length": 82, "angle": 90, "openingHeight": 130, "arch": {"color": "#d3d0c7", "mortar": "#9d988d"}})
+a.area("Storage", [(29, 29), (354, 29), (354, 294), (396, 294), (396, 658), (29, 658)], OSB, texture="bitumen")
+a.area("Storage", [(354, 29), (628, 29), (628, 658), (396, 658), (396, 294), (354, 294)], OSB, texture="bitumen")
 a.put("block", 424, 346, 496, 471, 0, 1, W)
 a.put("block", 428, 350, 492, 467, .5, 1.5, OAK)
 a.put("loft-ladder", 428, 350, 492, 467, 1.5, 20, OAK)

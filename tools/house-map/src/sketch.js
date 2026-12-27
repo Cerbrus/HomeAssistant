@@ -19,6 +19,7 @@ export function rgb(css) {
 const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered", "cut", "ridge"];
 export const DETAILS = 128;
 export const TILE_SIZE = 90;
+export const BRICK_COURSE = 6.5;
 export const TILE_ROW = 965 % TILE_SIZE;
 export const textured = (colour, name, detail = 0) => Object.assign([...colour], { weave: TEXTURES.indexOf(name || "plain") + detail / DETAILS });
 

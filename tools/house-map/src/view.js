@@ -3,7 +3,7 @@ import {
   OrthographicCamera, Plane, Raycaster, RedFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from "three";
 import { RAMP } from "./house.js";
-import { DETAILS, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
+import { BRICK_COURSE, DETAILS, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
 
 ColorManagement.enabled = false;
 
@@ -97,15 +97,16 @@ float wallpaper(vec2 at, float near) {
   float threads = grain(at * vec2(1.1, 0.16)) + grain(at * vec2(0.3, 0.9)) - 1.0;
   return 1.0 + 0.1 * stains + 0.13 * near * threads;
 }
-vec3 brick(vec3 base, vec2 at, vec2 pixel) {
-  float row = floor(at.y / 6.5);
+vec3 brick(vec3 base, vec2 at, vec2 pixel, float course) {
+  float row = floor(at.y / course);
   float along = at.x / 22.0 + 0.5 * mod(row, 2.0);
   vec2 cell = vec2(floor(along), row);
-  float lines = max(joint(fract(along) * 22.0, 22.0, 1.1, pixel.x), joint(fract(at.y / 6.5) * 6.5, 6.5, 1.1, pixel.y));
-  float near = 1.0 - smoothstep(0.35, 0.9, pixel.y / 6.5);
+  float lines = max(joint(fract(along) * 22.0, 22.0, 1.1, pixel.x), joint(fract(at.y / course) * course, course, 1.1, pixel.y));
+  float near = 1.0 - smoothstep(0.35, 0.9, pixel.y / course);
   float tint = speck(cell) - 0.5;
-  vec3 clay = base * (1.0 + near * (0.3 * tint + 0.12 * (grain(at * 0.7) - 0.5)));
-  clay.r *= 1.0 + 0.1 * near * (speck(cell + 47.0) - 0.5);
+  float fired = course > ${BRICK_COURSE + 1} ? 0.3 : 1.0;
+  vec3 clay = base * (1.0 + near * (0.3 * fired * tint + 0.12 * (grain(at * 0.7) - 0.5)));
+  clay.r *= 1.0 + 0.1 * fired * near * (speck(cell + 47.0) - 0.5);
   return mix(clay, vec3(0.6, 0.55, 0.5), 0.6 * lines);
 }
 vec3 pantiles(vec3 base, float x, float course, float pixel) {
@@ -197,7 +198,7 @@ vec3 dressed(vec3 base) {
   vec2 pixel = max(lying ? pixels.xy : pixels.wz, vec2(1e-4));
   float near = clamp(1.3 - 1.4 * max(pixel.x, pixel.y), 0.0, 1.0);
   if (kind == 1) return base * wallpaper(at, near);
-  if (kind == 2) return lying ? base : brick(base, at, pixel);
+  if (kind == 2) return lying ? base : brick(base, at, pixel, ${BRICK_COURSE} + 0.1 * detail);
   if (kind == 3) return pantiles(base, spot.x, detail, max(pixels.x, 1e-4));
   if (kind == 4) return planks(base, at, pixel);
   if (kind == 5 || kind == 11) return wood(base, spot, detail, near, kind == 5 ? 0.65 : 0.22);

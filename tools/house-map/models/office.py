@@ -133,6 +133,11 @@ def laptop():
     return model(w, 22, 42.5, parts)
 
 
+def pc_tower():
+    clips = [box(x, 44.9, 27 + 4 * i, 1.6, 0.4, 3, "#4aa3c7") for x in (0.8, 18.6) for i in range(4)]
+    return model(21, 45.3, 46, [box(0, 0, 0, 21, 44.9, 46), *clips])
+
+
 def keyboard():
     dark, key = "#33373c", "#1f2226"
     parts = [box(0, 0, 0, 31, 21, 0.6, dark), box(1, 1, 0.6, 29, 0.9, 0.2, key)]

@@ -44,6 +44,10 @@ def storage_rack():
     return model(w, d, h, parts)
 
 
+def wardrobe_knobs():
+    return model(50, 2, 122, [box(x, 0, z, 2, 2, 2, "#f1f2f3") for z in range(0, 121, 20) for x in (7, 24, 41)])
+
+
 def cube_cabinet():
     w, d, h, t, black = 40, 40, 147, 3, "#23262b"
     parts = [box(0, 0, 0, t, d, h, black), box(w - t, 0, 0, t, d, h, black), box(t, 0, 0, w - 2 * t, 1.5, h, "#1a1c1f")]

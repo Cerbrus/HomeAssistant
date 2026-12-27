@@ -49,6 +49,8 @@ MODELS = {
     "ics-2000": devices.ics_2000(),
     "inverter": devices.inverter(),
     "keyboard": office.keyboard(),
+    "pc-tower": office.pc_tower(),
+    "wardrobe-knobs": storage.wardrobe_knobs(),
     "kitchen-radiator": heating.kitchen_radiator(),
     "kitchen-units": kitchen.kitchen_units(),
     "laptop": office.laptop(),

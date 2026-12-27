@@ -63,6 +63,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Wall | `brick` | Colour of its bricks when they differ from the house, as on the extension |
 | Wall | `shared` | `true`: its outside borders the neighbours, so it is drawn as a cut surface (gray with slanted lines) instead of brick. Every other outer face in the same plane (a brick column, the end of the front or back wall) follows. `house.py` sets it on the side walls of every floor and of the extension |
 | Wall | `lowersWith` | List of outer walls: this wall is lowered to the same height as soon as one of them is, like the pipe cove in the toilet |
+| Wall | `shelves` | Shelves between inner walls that end at this outer wall: `x` and `y` (from and to, plan coordinates), `low`, `tall` and `color`. They disappear while the wall is lowered, like the shelf, ceiling and rod of the built-in cupboard in the den (`f.shelve` in `house.py`). The same shelf as furniture gets `flat` for the 2D drawing |
 | Wall | `indoors` | `true`: an outer wall with a room on both sides, so without bricks, as between the kitchen and the utility room |
 | Opening | `hammered` | `true`: a window with bumpy glass, as in the bathroom and the toilet |
 | Opening | `frame` | Width in cm of the border of a window, 4 when left out |
@@ -74,7 +75,8 @@ These keys are ours; Easy Floorplan does not know them.
 | Furniture, area, model part, finish | `texture` | `brick`, `roof`, `planks`, `wood`, `birch` (wood with a soft grain), `concrete`, `tiles`, `herringbone`, `fabric`, `cladding` (upright boards), `bitumen`, `cut` (slanted lines) or `wallpaper`; see below |
 | Wall | `slopeWith` | `{"w2": "w1"}`: where this wall meets outer wall `w2`, it slopes down when `w1` is lowered instead |
 | Opening | `type: passage` | A gap without a door |
-| Wall | `finishes` | List of paint, tiles or wallpaper: `side` (`left` or `right` when going from the first point to the second, `start`, `end`), `color`, and optionally `from` and `to` (plan coordinate along the wall), `top` (height) and `texture`. Drawn stronger than the wall itself in the Normal style |
+| Opening | `arch` | A row of upright bricks above the gap: `color` and `mortar`, as in the attic. Only in Solid walls |
+| Wall | `finishes` | List of paint, tiles or wallpaper: `side` (`left` or `right` when going from the first point to the second, `start`, `end`), `color`, and optionally `from` and `to` (plan coordinate along the wall), `top` (height), `texture` and `course` (height of a brick with its joint, 6.5 when left out). Drawn stronger than the wall itself in the Normal style |
 
 A furniture `type` is a model name. A model has a `size` (`width`, `depth`, `height`) and `parts`: `box`, `cylinder`, `extrude` (a floor shape pulled up), `disc` and `profile` (upright shapes with a `y` range), or `repeat` with a `step`. Options per part: `position`, `color`, `alpha`, `taper` (size of the top relative to the bottom), `lean` (shift of the top), `concave` (needed for shapes with a dent), `plain` (front only, no lines), `hidden` (invisible but clickable). A part without a `color` takes the colour of the piece. A new model is a function in the module of its theme plus a line in `MODELS` in `models/__init__.py`. It gets a rectangle as its 2D symbol, unless `OUTLINES` in `models/symbols.py` has a better shape. The models of the card's own types (`chair`, `sofa`) keep the card's symbol.
 
@@ -94,7 +96,8 @@ The textures are formulas in the shader (`DRESSING` in `view.js`), not pictures,
 Compiling the shaders with textures takes seconds, so the map opens in plain colours with smooth glass. `prepare()` in `view.js` compiles the textured ones in the background, and then the textures and the ripples of the glass fade in over half a second (`DRESS_MS`). Firefox may lack `KHR_parallel_shader_compile`; every shader then blocks the page while it compiles, so they are compiled one at a time in idle moments. Keep their number low for that reason: there are three, because opaque and see-through surfaces share one program (colours always have four channels) and an uncropped surface uses the cropped program with a crop far away (`UNCUT`). The noise comes from a small texture made once (`NOISE_MAP`), which compiles faster than calculating it in the shader. A material that needs another program has to be added to `prepare()`, otherwise the map stops for its shader on first use.
 
 - Outer walls get `brick` and the roof gets `roof` and `ridge` by themselves. The sides shared with the neighbours (walls, roof and chimneys) get the striped `cut`. Everything in a colour of `WOODS` (`models/parts.py`) gets the wood texture named there, with the grain along its longest edge unless the part has a `grain`. The rest is set with the `texture` key.
-- Sizes: bricks 22 × 6.5 cm with their joint, roof tiles 20 cm wide, ridge tiles 40 cm long, planks 20 × 130 cm running from the front to the back of the house, tiles 90 cm, herringbone 7 × 28 cm, boards of the green panel 14.6 cm.
+- Sizes: bricks 22 × 6.5 cm with their joint (22 × 8.2 cm in the attic, where the colours also vary less), roof tiles 20 cm wide, ridge tiles 40 cm long, planks 20 × 130 cm running from the front to the back of the house, tiles 90 cm, herringbone 7 × 28 cm, boards of the green panel 14.6 cm.
+- The OSB floor of the attic is `bitumen` in the colour of wood: its grains look like the chips.
 - A new texture is a name at the end of `TEXTURES` in `sketch.js` and a function with its line in `dressed()`. The position in the list is the number the shader gets.
 
 ## Mirror
@@ -116,6 +119,7 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - Heights in the built-in cupboard in the den: ceiling 217 cm, shelf 166 cm, rod 156 cm
 - The candle in the living room (50 cm high, plate 40 cm wide), calculated from photos with its 55 cm table as the ruler
 - Sizes of the bricks, planks and tiles
+- Sizes and places of the waste bins and the computer in the office, and of the knobs on the wardrobe in the den
 - Places of the Lego sets, from photos and videos. The long vehicles on the shelf in the office are drawn a little shorter than they are, so that they fit
 - The wall between the office and the shower (22 cm): 12 cm of blocks plus metal studs with the pipes. The studs are what is left of the width of the house after the measured sizes: 45 cm next to the desk, desk 240 cm, shower 90 cm, wall of the washbasin 9 cm, bathroom 194 cm
 - The front windows: the one of the office is 273 cm wide (measured). The one of the living room is drawn just as wide because they look equal on a photo of the front, and both start 6 cm from the inside of the neighbours' wall
@@ -125,6 +129,8 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 
 Things that look like mistakes but are right:
 
+- The dining table has four chairs; the fifth one on the photos was temporary.
+- The painting in the living room and the hats in the bedroom stay visible when their wall is lowered.
 - The floor heating's pipes run from the shower to the bathroom only through the shower's door opening, never under the wall with the washbasin.
 - The stairwell has a ledge with an oak shelf on the bathroom side only.
 - The door between the hall and the kitchen fills the whole gap between the meter cupboard and the cupboard under the stairs.
