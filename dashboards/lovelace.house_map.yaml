@@ -4373,7 +4373,7 @@ config:
           color: '#414d56'
           elevation:
             from: 248
-          outside: true
+          outside: above
         - id: outside-ground-f1
           type: block
           x: 499.5
@@ -4385,7 +4385,7 @@ config:
           elevation:
             from: 275
           texture: bitumen
-          outside: true
+          outside: above
         - id: outside-ground-f2
           type: block
           x: 499.5
@@ -4396,7 +4396,7 @@ config:
           color: '#cfd3d6'
           elevation:
             from: 273
-          outside: true
+          outside: above
         - id: outside-ground-f3
           type: block
           x: 499.5
@@ -4407,7 +4407,7 @@ config:
           color: '#cfd3d6'
           elevation:
             from: 273
-          outside: true
+          outside: above
         - id: outside-ground-f4
           type: block
           x: 325
@@ -4418,7 +4418,7 @@ config:
           color: '#cfd3d6'
           elevation:
             from: 273
-          outside: true
+          outside: above
         - id: outside-ground-f5
           type: block
           x: 674
@@ -4429,7 +4429,7 @@ config:
           color: '#cfd3d6'
           elevation:
             from: 273
-          outside: true
+          outside: above
         - id: outside-ground-f6
           type: block
           x: 182.5
@@ -4650,7 +4650,7 @@ config:
           color: '#2f3541'
           elevation:
             from: 76
-          outside: always
+          outside: true
         - id: doorbell
           type: doorbell
           x: 408
@@ -4662,7 +4662,7 @@ config:
           elevation:
             from: 136
           entity: image.doorbell_last_event
-          outside: always
+          outside: true
           tap_action:
             action: more-info
         - id: door-canopy
@@ -5109,6 +5109,28 @@ config:
             opacity: 0.16
         - id: outside-ground-f63
           type: round
+          x: 657
+          y: 1007
+          w: 8
+          h: 8
+          height3d: 275
+          color: '#dfe2e4'
+          elevation:
+            from: 0
+          outside: true
+        - id: outside-ground-f64
+          type: round
+          x: 318
+          y: 309
+          w: 8
+          h: 8
+          height3d: 275
+          color: '#dfe2e4'
+          elevation:
+            from: 0
+          outside: true
+        - id: outside-ground-f65
+          type: round
           x: 324.5
           y: 296
           w: 8
@@ -5129,7 +5151,7 @@ config:
           elevation:
             from: 42
           angle: 90
-          outside: always
+          outside: true
         - id: sill-dining
           type: sill-dining
           x: 167
@@ -5141,7 +5163,7 @@ config:
           elevation:
             from: 46
           angle: 270
-          outside: always
+          outside: true
         - id: sill-extension
           type: sill-extension
           x: 328.5
@@ -5153,7 +5175,7 @@ config:
           elevation:
             from: 60
           angle: 180
-          outside: always
+          outside: true
         - id: door-bricks
           type: door-bricks
           x: 461
@@ -5333,7 +5355,7 @@ config:
           elevation:
             from: 65
           texture: cladding
-          outside: always
+          outside: true
         - id: panel-sill
           type: panel-sill
           x: 331.8
@@ -5345,7 +5367,7 @@ config:
           elevation:
             from: 104
           angle: 180
-          outside: always
+          outside: true
         - id: brick-ledge
           type: block
           x: 476.5
@@ -7745,7 +7767,7 @@ config:
           elevation:
             from: -19
           texture: cladding
-          outside: always
+          outside: true
         - id: outside-first-f1
           type: block
           x: 182.5
@@ -7789,7 +7811,7 @@ config:
           color: '#8f959b'
           elevation:
             from: 262
-          outside: true
+          outside: above
         - id: outside-first-f5
           type: block
           x: 340
@@ -7800,17 +7822,17 @@ config:
           color: '#8f959b'
           elevation:
             from: 262
-          outside: true
+          outside: above
         - id: outside-first-f6
           type: round
           x: 657
           y: 1007
           w: 8
           h: 8
-          height3d: 537
+          height3d: 262
           color: '#dfe2e4'
           elevation:
-            from: -275
+            from: 0
           outside: true
         - id: outside-first-f7
           type: round
@@ -7818,10 +7840,10 @@ config:
           y: 309
           w: 8
           h: 8
-          height3d: 537
+          height3d: 262
           color: '#dfe2e4'
           elevation:
-            from: -275
+            from: 0
           outside: true
         - id: sill-bathroom
           type: sill-bathroom
@@ -7846,7 +7868,7 @@ config:
           elevation:
             from: 64
           angle: 270
-          outside: always
+          outside: true
         - id: sill-den
           type: sill-bedroom
           x: 525
@@ -7858,7 +7880,7 @@ config:
           elevation:
             from: 64
           angle: 270
-          outside: always
+          outside: true
         items:
         - id: light-bedroom
           kind: light
