@@ -685,9 +685,9 @@ function solidWalls(floor, { base = 0, height, inner = height, states, fixed = f
     const columns = columnsOf(wall).map((column) => {
       const own = fixed ? sketch : Object.assign(new Sketch(), { base });
       buildColumn(own, wall, column.ring, reach, { borders, pitch: floor.pitch, closed: fixed });
-      return { sketch: own, tall, owned: [], outward, beside: besideOf(wall, column), fixed, always, ramps: [] };
+      return { place: column, sketch: own, tall, owned: [], outward, beside: besideOf(wall, column), fixed, always, ramps: [] };
     });
-    return [{ wall, sketch, tall, owned, outward, fixed, always, ramps, reveal: fixed ? undefined : wall.reveal }, ...(fixed ? [] : columns)];
+    return [{ wall, place: wall, sketch, tall, owned, outward, fixed, always, ramps, reveal: fixed ? undefined : wall.reveal }, ...(fixed ? [] : columns)];
   });
   const sketches = new Map(built.map(({ wall, sketch }) => [wall, sketch]));
   return built.map((wall) => ({ ...wall, ramps: wall.ramps.map(({ outer, plane }) => ({ outer: sketches.get(outer), plane })) }));
@@ -746,12 +746,25 @@ function pieceOf(piece, states, symbols) {
   return own;
 }
 
+const OUTDOORS = new Set([true, "above"]);
+
+function holderOf(walls, { x, y }) {
+  const near = ({ outward, place }) => {
+    if (!outward) return Infinity;
+    const { long, u, half, at } = trace(place);
+    const spot = at(Math.max(0, Math.min(long, (x - place.x1) * u[0] + (y - place.y1) * u[1])));
+    const [dx, dy] = [x - spot[0], y - spot[1]];
+    return dx * outward[0] + dy * outward[1] > 0 ? Math.hypot(dx, dy) - half : Infinity;
+  };
+  return walls.reduce((best, wall) => (near(wall) < near(best) ? wall : best));
+}
+
 function furnish(sketch, floor, states, symbols, { active, outside, veilFor }) {
   for (const area of floor.areas ?? []) {
     sketch.floor(area.points.map((p) => [p.x, p.y]), textured(rgb(area.color ?? "#777"), area.texture, Math.round(area.seam ?? 0) % TILE_SIZE));
   }
   for (const piece of floor.furniture ?? []) {
-    const own = (piece.outside !== true || outside) && pieceOf(piece, states, symbols);
+    const own = (!OUTDOORS.has(piece.outside) || outside) && pieceOf(piece, states, symbols);
     if (own) (active && piece.reveal ? veilFor(piece.reveal) : sketch).append(own, active);
   }
 }
@@ -838,6 +851,8 @@ export function buildHouse(config, floor, states) {
     const clear = active || floor.whole;
     const reach = active ? wallHeight : storey.storey + STOREY_OVERLAP;
     enter(entry);
+    const details = active && !floor.whole ? (storey.furniture ?? []).filter(({ outside }) => outside === true).map((piece) => ({ piece, own: pieceOf(piece, states, symbols) })) : [];
+    for (const { own: detail } of details) sketch.append(detail, true);
     if (clear) {
       for (const opening of openings) buildOpening(active && opening.reveal ? veilFor(opening.reveal, true) : sketch, opening, wallHeight, states);
       for (const wall of own) buildShelves(sketch, wall);
@@ -847,6 +862,11 @@ export function buildHouse(config, floor, states) {
     if (clear && !pitch) for (const wall of own) outlineHoles(sketch, wall, holesIn(wall, openings, wallHeight));
     const solid = solidWalls(storey, { base: at, height: reach, inner: active ? reach : storey.storey - 1, states, fixed: !active, always: !clear });
     if (!clear) for (const wall of solid) sketch.edges.append(wall.sketch.edges);
+    for (const { piece, own: detail } of details) {
+      const holder = holderOf(solid, piece);
+      holder.sketch.append(detail);
+      holder.owned.push(piece);
+    }
     walls.push(...solid);
   }
   if (floor.roof) {

@@ -50,7 +50,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Card | `freeRotation: true` | Turns our renderer on for this card. Other Easy Floorplan cards are left alone |
 | Floor | `base`, `storey`, `height`, `pitch` | Height above the ground floor, distance to the next floor, wall height, slope of the walls under the roof |
 | Floor | `whole`, `roof` | The view of the whole house, and its roof with tiles and solar panels |
-| Furniture | `outside` | `true`: only drawn when looking at a higher floor or the whole house. `"always"`: also on its own floor. Never in 2D |
+| Furniture | `outside` | `true`: a detail on an outer wall. On its own floor it hangs on the nearest wall (`holderOf` in `house.js`) and is lowered or hidden with it; without an entity a tap goes through it to what is behind. `"above"`: only drawn when looking at a higher floor or the whole house, such as the flat roof. `"always"`: a normal piece. Never in 2D, whatever the value |
 | Furniture | `flat` | Only in 2D |
 | Marker | `facing` | Direction `[x, y]` of its wall; the marker hides when the wall faces away |
 | Opening | `leaf`, `offset`, `panes` | A panelled door with glass (`panes`) and optionally a panel `between` them, `patterned` for glass that bends what is behind it, `knob: true` for a round knob instead of a lever on the outside, its place in the wall, the number of panes of a glass door |
@@ -151,7 +151,6 @@ Things that look like mistakes but are right:
 - The side window of the utility room used to be lower. Its sill and shutter rails are still at the old height; green boards and an aluminium sill fill the part between.
 - The canopy covers the upright bricks above the front door almost completely, as it does in reality.
 - The front wall gets no darker bottom rows: what looks like it on photos is shadow.
-- The mailbox, the doorbell, the green boards and the sills under the windows are drawn on their own floor too; the other outside pieces are not. The sill of the bathroom window is left out as well: it is higher than the lowered wall.
 - The chimneys on the roof are shared with the neighbours: only our half is drawn, with our own pipe close to the neighbours' side and the same cut face as the shared walls.
 - The shutter of the side window of the utility room is worked by hand, so it is always drawn rolled up.
 - The wall between the kitchen and the utility room stays at full height until the back wall is lowered.

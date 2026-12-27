@@ -494,7 +494,7 @@ class Orbit {
     for (const pick of this.view.under(this.local(ev))) {
       const control = this.control(pick);
       if (control) return { control, exact: true };
-      if (pick.kind !== "furniture") continue;
+      if (pick.kind !== "furniture" || pick.ref.outside === true) continue;
       blocker = pick.ref;
       break;
     }
