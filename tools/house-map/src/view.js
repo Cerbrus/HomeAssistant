@@ -16,6 +16,9 @@ const TOP_LIGHT = 0.26;
 const CROP = 0.5;
 const CROP_MS = 350;
 const DRESS_MS = 500;
+const IDLE_MS = 500;
+const COMPILE_POLL_MS = 50;
+const COMPILE_LIMIT_MS = 20000;
 const HIDDEN_DEPTH = 45;
 const MOST_RAMPS = 4;
 const REVEAL = Math.cos(Math.PI / 4);
@@ -430,6 +433,14 @@ const drawn = (geometry, material, renderOrder) => Object.assign(new Mesh(geomet
 
 const world = ([x, y, z]) => new Vector3(x, z, y);
 
+const compiled = async (gl) => {
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  const limit = performance.now() + COMPILE_LIMIT_MS;
+  gl.flush();
+  while (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() < limit) await new Promise((resolve) => setTimeout(resolve, COMPILE_POLL_MS));
+  gl.deleteSync(fence);
+};
+
 export class View {
   constructor(canvas, redraw) {
     this.redraw = redraw;
@@ -488,11 +499,10 @@ export class View {
     const { renderer, camera, scene } = this;
     if (renderer.extensions.has("KHR_parallel_shader_compile")) await Promise.all(this.prepared.map((mesh) => renderer.compileAsync(mesh, camera, scene)));
     else {
-      for (const mesh of this.prepared) {
-        await new Promise((resolve) => (window.requestIdleCallback ?? setTimeout)(resolve));
-        renderer.compile(mesh, camera, scene);
-        renderer.properties.get(mesh.material).currentProgram.getUniforms();
-      }
+      await new Promise((resolve) => (window.requestIdleCallback ? requestIdleCallback(resolve, { timeout: IDLE_MS }) : setTimeout(resolve)));
+      for (const mesh of this.prepared) renderer.compile(mesh, camera, scene);
+      await compiled(renderer.getContext());
+      for (const mesh of this.prepared) renderer.properties.get(mesh.material).currentProgram.getUniforms();
     }
     this.look.textured = true;
     const materials = [this.solid, this.glass, this.front, this.mask, this.ripples, ...this.walls.flatMap((wall) => Object.values(wall.materials)), ...this.veils.flatMap(({ faded }) => faded)];
