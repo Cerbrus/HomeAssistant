@@ -51,7 +51,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 
 The map is lit by the sun as it stands at that moment, and by the lamps that are on ([ADR-0057](adr/0057-light-the-house-map-with-the-sun-and-the-lamps.md)). Only Solid and Transparent have it.
 
-- **Sun:** `sunAt` in `sun.js` calculates its height and direction from the date and the location in Home Assistant's own settings, so no coordinates are in the repository. The result is within 0.02 degrees of `sun.sun`. `lighting.front` on the card is the compass direction the front of the house faces.
+- **Sun:** `sunAt` in `sun.js` calculates its height and direction from the date and the location in Home Assistant's own settings, so no coordinates are in the repository. The result is within 0.02 degrees of `sun.sun`. `lighting.front` on the card is the compass direction the front of the house faces, measured with the compass of a phone. The outline of the building on a map gives 123 instead of 110; the owner chose the phone.
 - **Opened house:** a floor is lit as if the roof and the floors above it are still there, so the sun only comes in through the windows. A closed shutter keeps it out.
 - **Clouds:** the cloud cover of the entity in `lighting.clouds` weakens the sun and makes the sky grayer. A chosen time always has a clear sky.
 - **Night:** a dim blue light keeps the map readable. The colours of the sky and the sun per height are the tables at the top of `light.js`.
