@@ -93,6 +93,39 @@ note("back shutter seen from the front:", await visibility("house-shutter-back")
 await aim(180, 35);
 await tap("back window", 100, 330, 120);
 note("front entrance light seen from the back:", await visibility("house-i12"));
+await aim(0, 35);
+const seen = () => page.locator(".item[data-id]").evaluateAll((all) => all.filter((item) => item.style.visibility !== "hidden").map((item) => item.dataset.id.replace("house-", "")).join(" "));
+for (const name of ["Attic", "First", "Ground", "Roof"]) {
+  await page.locator(".orbit-slice .mark", { hasText: name }).click();
+  await page.waitForTimeout(600);
+  note(`cut at ${name}:`, await page.locator(".orbit-slice .knob").getAttribute("aria-valuetext"), "-", await seen());
+  if (name === "First") await marker("house-light-office");
+  if (name === "Ground") await tap("window of the first floor, cut away", 100, 980, 400);
+}
+const rail = await page.locator(".orbit-slice").boundingBox();
+await page.mouse.move(rail.x + 17, rail.y + 10);
+await page.mouse.down();
+await page.mouse.move(rail.x + 17, rail.y + 98, { steps: 4 });
+await page.mouse.up();
+note("slider halfway:", await page.locator(".orbit-slice .knob").getAttribute("aria-valuetext"));
+const look = async (name, view) => {
+  const at = await page.locator(`.view-cube .spot[data-view="${view}"]`).evaluate((spot) => {
+    const { a, d, e, f } = spot.getScreenCTM();
+    const corners = spot.getAttribute("d").split("Z")[0].slice(1).split("L").map((corner) => corner.split(" ").map(Number));
+    const [x, y] = [0, 1].map((k) => corners.reduce((sum, corner) => sum + corner[k] / corners.length, 0));
+    return [a * x + e, d * y + f];
+  });
+  await page.mouse.click(...at);
+  await settled();
+  await page.waitForTimeout(100);
+  note("cube", `${name}:`, await page.evaluate(() => [window.orbit.camera.turn, window.orbit.camera.tilt].map(Math.round).join(" ")));
+};
+await look("corner", "1 1 1");
+await look("top edge", "0 1 1");
+await look("upright edge", "1 1 0");
+await look("face", "1 0 0");
+await look("top edge of that face", "1 0 1");
+await look("top", "0 0 1");
 await button("Transparent");
 
 await button("Ground");
@@ -100,6 +133,7 @@ await page.locator('button[aria-label="Reset view"]').click();
 await settled();
 note("reset:", await camera());
 note("styles after a reset:", await styles());
+note("slider after a reset:", await page.locator(".orbit-slice .knob").getAttribute("aria-valuetext"));
 const { left, top, width, height } = await page.evaluate(() => {
   const { left, top, width, height } = window.orbit.canvas.getBoundingClientRect();
   return { left, top, width, height };

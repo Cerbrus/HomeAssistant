@@ -338,6 +338,10 @@ function holesIn(wall, openings, height) {
     .sort((p, q) => p.from - q.from);
 }
 
+const SLICE_STEP = 12;
+const COURSE_SLICES = 4;
+const steps = (long) => Array.from({ length: Math.floor(long / SLICE_STEP) }, (_, i) => (i + 1) * SLICE_STEP);
+
 const crown = ({ eave, ridge, from, to }) => {
   const middle = (from + to) / 2;
   const slope = (ridge - eave) / (middle - from);
@@ -464,7 +468,7 @@ function shellOf(walls, openings, height, options) {
   return known.get(key);
 }
 
-function buildShell(walls, openings, height, { scale, alpha, pitch, capped }) {
+function buildShell(walls, openings, height, { scale, alpha, pitch, capped, sliced }) {
   const sketch = new Sketch();
   const roof = pitch && crown(pitch);
   const round = (v) => Math.round(v * 100) / 100;
@@ -499,6 +503,7 @@ function buildShell(walls, openings, height, { scale, alpha, pitch, capped }) {
     lines[1 - axis].push(...along);
     if (top < height) lines[2].push(top);
   }
+  if (roof && sliced) lines[1].push(...steps(pitch.to - pitch.from).map((step) => round(pitch.from + step)));
   if (roof) lines[1].push(roof.middle, ...lines[2].flatMap((z) => [-1, 1].map((side) => round(roof.middle + (side * (pitch.ridge - z)) / roof.slope))));
   const stops = lines.map((line) => [...new Set(line)].sort((p, q) => p - q));
   const size = stops.map(({ length }) => length - 1);
@@ -587,7 +592,7 @@ function outlineWalls(sketch, walls, height) {
         if (hidden) return;
         const [a, b] = [at(stops[i]), at(to)];
         const normal = [...side.n, 0];
-        sketch.edge([...a, block.tall], [...b, block.tall], [0, 0, 1], normal);
+        sketch.edge([...a, block.tall], [...b, block.tall], [0, 0, 1], normal, 0);
         sketch.edge([...a, 0], [...b, 0], [0, 0, -1], normal);
         for (const point of [a, b]) {
           const key = `${point.map((v) => Math.round(v * 5))}:${block.tall}`;
@@ -679,7 +684,7 @@ function solidWalls(floor, { base = 0, height, inner = height, states, fixed = f
     const owned = holesIn(wall, openings, floor.wallHeight).map(({ opening }) => opening);
     const sketch = new Sketch();
     sketch.base = base;
-    buildWall(sketch, wall, openings, reach, { outward, borders, pitch: floor.pitch, closed: fixed, scale: floor.wallHeight, cuts: ramps.flatMap(({ cuts }) => cuts).sort((p, q) => p - q) });
+    buildWall(sketch, wall, openings, reach, { outward, borders, pitch: floor.pitch, closed: fixed, scale: floor.wallHeight, cuts: fixed && floor.pitch ? steps(trace(wall).long) : ramps.flatMap(({ cuts }) => cuts).sort((p, q) => p - q) });
     for (const opening of owned) buildOpening(sketch, opening, floor.wallHeight, states, true);
     buildShelves(sketch, wall);
     const columns = columnsOf(wall).map((column) => {
@@ -791,9 +796,13 @@ function buildRoof(sketch, { pitch, sides: [left, right], overhang, thickness, c
   };
   for (const side of [-1, 1]) {
     for (let i = 0; i < courses; i++) {
-      const [near, far] = [i, i + 1].map((step) => (run * step) / courses);
-      const [start, end] = slice(left, right, side, near, far, [0, 0], [thickness, thickness + 3]);
-      sketch.solid(start, end, textured(rgb(i % 2 ? TILE.odd : TILE.even), "roof", i + (side > 0 ? DETAILS / 2 : 0)), { alpha, lines: i === courses - 1, back: true, cover: CUT });
+      for (let part = 0; part < COURSE_SLICES; part++) {
+        const [near, far] = [part, part + 1].map((step) => (run * (i + step / COURSE_SLICES)) / courses);
+        const lip = [part, part + 1].map((step) => thickness + (3 * step) / COURSE_SLICES);
+        const last = part === COURSE_SLICES - 1;
+        const [start, end] = slice(left, right, side, near, far, [0, 0], lip);
+        sketch.solid(start, end, textured(rgb(i % 2 ? TILE.odd : TILE.even), "roof", i + (side > 0 ? DETAILS / 2 : 0)), { alpha, lines: i === courses - 1 && last, back: true, cover: CUT, sides: [undefined, last ? undefined : null, undefined, part ? null : undefined] });
+      }
     }
   }
   const { ridge } = pitch;
@@ -807,7 +816,7 @@ function buildRoof(sketch, { pitch, sides: [left, right], overhang, thickness, c
       const down = panels.top + row * (panels.height + panels.gap);
       const plate = (rim, low, high, colour) => {
         const [start, end] = slice(x + rim, x + panels.width - rim, 1, (down + rim) * flat, (down + panels.height - rim) * flat, [thickness + low, thickness + low], [thickness + high, thickness + high]);
-        sketch.solid(start, end, rgb(colour), { lines: rim === 0 });
+        sketch.solid(start, end, rgb(colour), { lines: rim === 0, entire: true });
       };
       plate(0, 7, 11, "#0f1114");
       plate(2.5, 11, 11.3, "#1c2430");
@@ -856,7 +865,7 @@ export function buildHouse(config, floor, states) {
     if (clear) {
       for (const opening of openings) buildOpening(active && opening.reveal ? veilFor(opening.reveal, true) : sketch, opening, wallHeight, states);
       for (const wall of own) buildShelves(sketch, wall);
-      if (own.length) sketch.append(shellOf(own, openings, active ? wallHeight : storey.storey, { scale: wallHeight, alpha: config.wallOpacity ?? 1, pitch, capped: active || Boolean(pitch) }));
+      if (own.length) sketch.append(shellOf(own, openings, active ? wallHeight : storey.storey, { scale: wallHeight, alpha: config.wallOpacity ?? 1, pitch, capped: active || Boolean(pitch), sliced: !active }));
     }
     if (!pitch) outlineWalls(sketch, [...own, ...own.flatMap(columnsOf)], reach);
     if (clear && !pitch) for (const wall of own) outlineHoles(sketch, wall, holesIn(wall, openings, wallHeight));

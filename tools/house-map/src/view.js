@@ -22,17 +22,17 @@ const CORNER = new Vector2();
 const GLASS = "vec3(0.663, 0.804, 0.941)";
 
 const INK_VERTEX = `
-attribute vec2 corner; attribute vec3 from; attribute vec3 to; attribute vec3 left; attribute vec3 right; attribute float hard; attribute vec4 tone;
-uniform vec3 ink; uniform vec2 pixel;
+attribute vec2 corner; attribute vec3 from; attribute vec3 to; attribute vec3 left; attribute vec3 right; attribute float hard; attribute vec4 tone; attribute float foot;
+uniform vec3 ink; uniform vec2 pixel; uniform float crop;
 varying vec3 colour;
 void main() {
   colour = mix(ink, tone.rgb, tone.a);
   vec4 near = vec4(0.0, 0.0, 1.2, 0.0);
-  vec4 a = projectionMatrix * (modelViewMatrix * vec4(from, 1.0) + near);
-  vec4 b = projectionMatrix * (modelViewMatrix * vec4(to, 1.0) + near);
+  vec4 a = projectionMatrix * (modelViewMatrix * vec4(from.xy, min(from.z, crop), 1.0) + near);
+  vec4 b = projectionMatrix * (modelViewMatrix * vec4(to.xy, min(to.z, crop), 1.0) + near);
   float l = (modelViewMatrix * vec4(left, 0.0)).z;
   float r = (modelViewMatrix * vec4(right, 0.0)).z;
-  bool shown = max(l, r) > 0.001 && (hard > 0.5 || min(l, r) <= 0.001);
+  bool shown = foot < crop && max(l, r) > 0.001 && (hard > 0.5 || min(l, r) <= 0.001);
   vec2 along = (b.xy - a.xy) / pixel;
   float size = length(along);
   vec2 unit = size > 0.001 ? along / size : vec2(1.0, 0.0);
@@ -44,11 +44,13 @@ varying vec3 colour;
 void main() { gl_FragColor = vec4(colour, 1.0); }`;
 
 const WIRE_VERTEX = `
-attribute vec3 color;
+attribute vec3 color; attribute float foot;
+uniform float crop;
 varying vec3 tint;
 void main() {
   tint = color;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, min(position.z, crop), 1.0);
+  if (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 const WIRE_FRAGMENT = `
 uniform vec3 ink; varying vec3 tint;
@@ -364,12 +366,12 @@ export class View {
     this.front = overlay(this.look);
     this.mask = masked(this.look);
     this.paper = layered(new MeshBasicMaterial(), PLAIN);
-    this.ink = new ShaderMaterial({ vertexShader: INK_VERTEX, fragmentShader: INK_FRAGMENT, side: DoubleSide, uniforms: { ink: { value: [0, 0, 0] }, pixel: { value: new Vector2() } } });
-    this.wire = new ShaderMaterial({ vertexShader: WIRE_VERTEX, fragmentShader: WIRE_FRAGMENT, wireframe: true, transparent: true, depthTest: false, depthWrite: false, uniforms: { ink: this.ink.uniforms.ink } });
+    this.ink = new ShaderMaterial({ vertexShader: INK_VERTEX, fragmentShader: INK_FRAGMENT, side: DoubleSide, uniforms: { crop: UNCUT, ink: { value: [0, 0, 0] }, pixel: { value: new Vector2() } } });
+    this.wire = new ShaderMaterial({ vertexShader: WIRE_VERTEX, fragmentShader: WIRE_FRAGMENT, wireframe: true, transparent: true, depthTest: false, depthWrite: false, uniforms: { crop: UNCUT, ink: this.ink.uniforms.ink } });
     this.behind = { value: null };
     this.canvasSize = { value: new Vector2() };
     this.pixels = { value: 1 };
-    this.ripples = this.ripple({ value: Infinity });
+    this.ripples = this.ripple(UNCUT);
     this.house = this.group();
     this.picks = this.group();
     this.shell = new Group();
@@ -601,6 +603,11 @@ export class View {
     return moving;
   }
 
+  slice(height) {
+    UNCUT.value = height;
+    for (const wall of this.walls.filter(({ fixed }) => fixed)) wall.crop.value = Math.min(wall.tall + wall.sketch.base, height);
+  }
+
   sort(from, to, still) {
     const depth = ({ centre }) => (still ? 0 : centre.reduce((sum, v, i) => sum + v * this.ray[i], 0));
     const order = this.centres.slice(from, to).map((face) => [depth(face), face]).sort(([a], [b]) => a - b).map(([, face]) => face);
@@ -681,7 +688,7 @@ export class View {
     this.raycaster.setFromCamera(new Vector2((2 * x) / this.size[0], (-2 * y) / this.size[1]), this.camera);
     const hidden = ({ fixed, outward, crop }, height) => (fixed ? !outward || outward[0] * this.ray[0] + outward[1] * this.ray[1] <= 0 : this.solidWalls && height > crop.value);
     const cropped = (opening, height) => this.walls.some((wall) => wall.owned.includes(opening) && hidden(wall, height));
-    return this.raycaster.intersectObjects(this.picks.children, false).filter(({ object, point }) => !cropped(object.userData.ref, point.y)).map(({ object }) => object.userData);
+    return this.raycaster.intersectObjects(this.picks.children, false).filter(({ object, point }) => point.y < UNCUT.value && !cropped(object.userData.ref, point.y)).map(({ object }) => object.userData);
   }
 
   ground() {

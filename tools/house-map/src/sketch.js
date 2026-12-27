@@ -100,7 +100,7 @@ class Faces {
   }
 }
 
-const INK_LAYOUT = [["from", 3], ["to", 3], ["left", 3], ["right", 3], ["hard", 1], ["tone", 4]];
+const INK_LAYOUT = [["from", 3], ["to", 3], ["left", 3], ["right", 3], ["hard", 1], ["tone", 4], ["foot", 1]];
 const INK_STRIDE = INK_LAYOUT.reduce((sum, [, size]) => sum + size, 0);
 
 export class Sketch {
@@ -110,7 +110,7 @@ export class Sketch {
     this.rippled = new Faces(3);
     this.front = new Faces(4);
     this.main = this.opaque;
-    this.edges = new Stream(INK_STRIDE, [2, 5]);
+    this.edges = new Stream(INK_STRIDE, [2, 5, INK_STRIDE - 1]);
     this.picks = [];
     this.mirrors = [];
     this.tone = PLAIN;
@@ -177,20 +177,20 @@ export class Sketch {
     }
   }
 
-  edge(from, to, left, right) {
-    this.edges.push(...this.raised(from), ...this.raised(to), ...left, ...right, dot(left, right) < 0.8 ? 1 : 0, ...this.tone);
+  edge(from, to, left, right, foot = this.foot ?? Math.min(from[2], to[2])) {
+    this.edges.push(...this.raised(from), ...this.raised(to), ...left, ...right, dot(left, right) < 0.8 ? 1 : 0, ...this.tone, foot + this.base);
   }
 
-  solid(bottom, top, colour, { alpha = 1, lines = true, concave = false, lining, sides, open = false, back = false, cover = colour } = {}) {
+  solid(bottom, top, colour, { alpha = 1, lines = true, concave = false, lining, sides, open = false, back = false, cover = colour, entire = false } = {}) {
     const next = (i) => (i + 1) % bottom.length;
     const cap = unit(top.reduce((sum, p, i) => sum.map((v, k) => v + cross(p, top[next(i)])[k]), [0, 0, 0]));
     if (top.reduce((sum, p, i) => sum + dot(minus(p, bottom[i]), cap), 0) < 0) {
       const { length } = bottom;
-      this.solid([...bottom].reverse(), [...top].reverse(), colour, { alpha, lines, concave, lining, cover, open, back, sides: sides && bottom.map((_, i) => sides[(2 * length - 2 - i) % length]) });
+      this.solid([...bottom].reverse(), [...top].reverse(), colour, { alpha, lines, concave, lining, cover, open, back, entire, sides: sides && bottom.map((_, i) => sides[(2 * length - 2 - i) % length]) });
       return;
     }
     this.order++;
-    this.foot = Math.min(...bottom.map((p) => p[2]));
+    this.foot = entire ? Math.max(...[...bottom, ...top].map((p) => p[2])) : Math.min(...bottom.map((p) => p[2]));
     const normals = bottom.map((p, i) => unit(cross(minus(bottom[next(i)], p), minus(top[i], p))));
     if (lines) {
       bottom.forEach((p, i) => {

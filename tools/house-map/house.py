@@ -424,10 +424,21 @@ LABELS = {
 }
 for item in ground['items'] + f.items + a.items:
     item.update(LABELS.get(item['id'], {}), labelPosition="right", labelSize=14, disableLabelColor=True)
-house_items = []
-for item in ground['items']:
-    if item['id'] in ('shutter-back', 'shutter-front', 'i8', 'i12'):
-        house_items.append({**item, 'id': 'house-' + item['id'], 'facing': [0, -1 if item['id'] == 'shutter-back' else 1]})
+FACING = {'shutter-back': [0, -1], 'shutter-front': [0, 1], 'i8': [0, 1], 'i12': [0, 1]}
+ROOF_COVER, EXTENSION_ROOF = 14, 248
+
+
+def ceiling(level, item):
+    if level == 550:
+        half = (PITCH['to'] - PITCH['from']) / 2
+        return level + PITCH['ridge'] - (PITCH['ridge'] - PITCH['eave']) * abs(item['y'] - PITCH['from'] - half) / half + ROOF_COVER
+    return EXTENSION_ROOF if level == 0 and item['x'] > 329 and item['y'] < 315 else level + 275
+
+
+house_items = [
+    {**item, 'id': 'house-' + item['id'], 'elevation': {'from': item['elevation']['from'] + level}, 'level': level, 'ceiling': round(ceiling(level, item), 1), **({'facing': FACING[item['id']]} if item['id'] in FACING else {})}
+    for level, items in ((0, ground['items']), (275, f.items), (550, a.items)) for item in items
+]
 layer = lambda floor: {k: getattr(floor, k, []) for k in KEYS}
 first = layer(f); first['furniture'] = first['furniture'] + u.furniture
 card['floors'] = [

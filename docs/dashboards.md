@@ -38,7 +38,7 @@ The Security view shows the probing traffic that the proxy refused or redirected
 
 ### House
 
-The House dashboard is one full-width view with a 3D map of the house: ground floor, first floor, attic and the whole house from outside, picked with the buttons at the top right ([ADR-0054](adr/0054-house-map-in-3d-with-our-own-renderer.md)). How it is made, changed and published is in [house-map.md](house-map.md).
+The House dashboard is one full-width view with a 3D map of the house: ground floor, first floor, attic and the whole house from outside, picked with the buttons at the top right ([ADR-0054](adr/0054-house-map-in-3d-with-our-own-renderer.md)). A cube next to the zoom buttons picks the side to look from, and in the whole house a slider cuts off the top to look inside. How it is made, changed and published is in [house-map.md](house-map.md).
 
 | On the map | Shows | Tap |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ The House dashboard is one full-width view with a 3D map of the house: ground fl
 | HomeBase | Its state, green when available, red while its alarm goes off | The alarm panel |
 | Bathroom fan, one marker for each vent (shower and toilet) | Blue when the fan's switch is on | Runs `script.toggle_bathroom_fan`; holding it opens the details |
 
-Everything else is decoration. The KlikAanKlikUit hub has a marker without an entity. The view of the whole house has the front door's doorbell and light and the shutters; a marker hides while its wall faces away.
+Everything else is decoration. The KlikAanKlikUit hub has a marker without an entity. The view of the whole house has the front door's doorbell and light and the shutters; a marker hides while its wall faces away. The other markers appear there once the slider has cut away the roof or ceiling above them, and go again when their floor is cut away.
 
 ### Iframe dashboards
 

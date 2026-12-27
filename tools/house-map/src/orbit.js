@@ -1,5 +1,6 @@
 import { activity, buildHouse, inside, prepare, span, storeysOf } from "./house.js";
 import { View } from "./view.js";
+import { CUBE_STYLE, ViewCube, towards } from "./cube.js";
 
 const TAG = "easy-floorplan-card";
 const THRESHOLD = 6;
@@ -46,7 +47,30 @@ const STYLE = `
 .orbit-canvas, .orbit-keys { position: absolute; display: none; pointer-events: none; }
 :host([orbit]) :is(.orbit-canvas, .orbit-keys) { display: block; }
 .orbit-keys button { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; pointer-events: none; }
-.orbit-keys button:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); }`;
+.orbit-keys button:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); }
+.orbit-tools { position: absolute; z-index: 1; right: 8px; bottom: 8px; display: none; pointer-events: none; }
+:host([orbit]) .orbit-tools { display: block; }
+:host([fill-page]) .orbit-tools { right: calc(8px - var(--stage-side, 0px)); bottom: calc(8px - var(--stage-bottom, 0px)); }
+.orbit-slice { position: absolute; right: 0; bottom: 78px; width: 34px; height: 196px; display: none; pointer-events: auto; cursor: ns-resize; touch-action: none; }
+:host([whole]) .orbit-slice { display: block; }
+.orbit-slice .rail { position: absolute; left: 14px; top: 10px; bottom: 10px; width: 6px; border-radius: 3px; background: var(--card-background-color, #fff); border: 1px solid var(--divider-color, #ccc); box-sizing: border-box; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+.orbit-slice .kept { position: absolute; left: 14px; top: var(--cut); bottom: 10px; width: 6px; border-radius: 3px; background: var(--primary-color, #03a9f4); }
+.orbit-slice .knob { position: absolute; top: var(--cut); left: 7px; width: 20px; height: 20px; margin-top: -10px; box-sizing: border-box; border-radius: 50%; background: var(--primary-color, #03a9f4); border: 3px solid var(--card-background-color, #fff); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+.orbit-slice .mark { height: 20px; padding: 0 0 0 8px; border: 0; background: none; cursor: pointer; position: absolute; right: 30px; transform: translateY(-50%); font: 500 11px sans-serif; color: var(--primary-text-color); opacity: 0.65; white-space: nowrap; text-shadow: 0 0 3px var(--card-background-color, #fff), 0 0 3px var(--card-background-color, #fff); }
+.orbit-slice .mark:is(:hover, :focus-visible) { opacity: 1; color: var(--primary-color, #03a9f4); }
+.orbit-slice .mark::after { content: ""; display: inline-block; width: 7px; height: 1px; margin: 0 0 3px 5px; background: currentColor; }
+.orbit-slice .share { position: absolute; top: var(--cut); right: 32px; transform: translateY(-50%); padding: 2px 6px; border-radius: 6px; font: 600 12px sans-serif; background: var(--primary-color, #03a9f4); color: #fff; white-space: nowrap; display: none; }
+.orbit-slice[held] .share { display: block; }
+.orbit-slice[held] .mark { opacity: 0.25; }
+${CUBE_STYLE}`;
+const SLICE_RAIL = 176;
+const SLICE_END = 10;
+const SLICE_MS = 450;
+const SLICE_KEYS = { ArrowUp: -0.02, ArrowDown: 0.02, PageUp: -0.1, PageDown: 0.1, Home: -1, End: 1 };
+const MOST_HIDDEN = 0.99;
+const SLICER = `<div class="orbit-slice"><i class="rail"></i><i class="kept"></i><span class="marks"></span><i class="knob" role="slider" tabindex="0" aria-label="Hide the top of the house" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="99"></i><b class="share"></b></div>`;
+const ATTIC_CUT = 64;
+const STOREY_CUT = 30;
 
 const START_STYLE = "solid";
 const ROOM_NAME_HEIGHT = 200;
@@ -80,6 +104,39 @@ class Orbit {
     const root = card.shadowRoot;
     root.append(Object.assign(document.createElement("style"), { textContent: STYLE }));
     this.canvas = Object.assign(document.createElement("canvas"), { className: "orbit-canvas" });
+    this.cube = new ViewCube({
+      look: (...view) => this.face(...view),
+      spin: (turn, tilt) => {
+        if (this.gliding) this.halt();
+        this.camera.turn += turn;
+        this.camera.tilt = within(this.camera.tilt + tilt, 0, 90);
+        this.schedule();
+      },
+      settle: () => {
+        this.readout();
+        this.remember();
+      },
+    });
+    this.tools = Object.assign(document.createElement("div"), { className: "orbit-tools", innerHTML: SLICER });
+    this.tools.append(this.cube.el);
+    this.slicer = this.tools.querySelector(".orbit-slice");
+    this.knob = this.slicer.querySelector(".knob");
+    this.slicer.addEventListener("click", ({ target }) => target.dataset.share && this.slideTo(Number(target.dataset.share)));
+    this.slicer.addEventListener("pointerdown", (ev) => {
+      if (ev.target.dataset.share) return;
+      this.slicer.setPointerCapture(ev.pointerId);
+      this.slicer.toggleAttribute("held", true);
+      this.sliceAt(ev);
+    });
+    this.slicer.addEventListener("pointermove", (ev) => this.slicer.hasAttribute("held") && this.sliceAt(ev));
+    for (const type of ["pointerup", "pointercancel"]) this.slicer.addEventListener(type, () => this.slicer.removeAttribute("held"));
+    this.knob.addEventListener("keydown", (ev) => {
+      const step = SLICE_KEYS[ev.key];
+      if (!step) return;
+      ev.preventDefault();
+      this.slideTo(this.hidden + step, 0);
+    });
+    this.hide(0);
     this.keys = Object.assign(document.createElement("div"), { className: "orbit-keys" });
     for (const type of ["mousedown", "pointerdown", "pointermove", "pointerup", "pointercancel", "click", "keydown"]) {
       root.addEventListener(type, (ev) => this[type](ev), true);
@@ -102,7 +159,7 @@ class Orbit {
       owner[name] = (...args) => (this.on ? mine(original, args) : original.apply(owner, args));
     };
     const strip = (plan) => ({ ...plan, walls: [], openings: [], furniture: [] });
-    const indoors = (plan) => ({ ...plan, furniture: (plan.furniture ?? []).filter((piece) => !piece.outside) });
+    const indoors = (plan) => ({ ...plan, items: (plan.items ?? []).filter(({ ceiling, facing }) => !ceiling || facing), furniture: (plan.furniture ?? []).filter((piece) => !piece.outside) });
     const display = card._displayConfig;
     card._displayConfig = () => {
       const config = display.call(card);
@@ -115,6 +172,7 @@ class Orbit {
     instead(card, "_resetView", (original) => {
       original.call(card);
       this.choose(START_STYLE);
+      this.slideTo(0);
       this.room = undefined;
       this.before = undefined;
       this.glide({ ...this.home(), turn: Math.round(this.camera.turn / 360) * 360, tilt: START_TILT });
@@ -256,7 +314,10 @@ class Orbit {
     if (this.canvas.parentNode !== zoom) {
       zoom.prepend(this.canvas, this.keys);
     }
+    const stage = zoom.closest(".plan");
+    if (this.tools.parentNode !== stage) stage.append(this.tools);
     const floor = card._activeFloor(card._config);
+    card.toggleAttribute("whole", floor.whole === true);
     const states = card.hass?.states ?? {};
     const shown = [floor, ...storeysOf(card._config.floors ?? [], floor).below];
     const watched = shown.flatMap((f) => [...(f.furniture ?? []).map((piece) => piece.entity), ...(f.openings ?? []).map((o) => o.shutterEntity)]).filter(Boolean);
@@ -272,6 +333,7 @@ class Orbit {
       this.floor = floor;
       this.scene = buildHouse(card._config, floor, states);
       this.view.load(this.scene);
+      if (floor.whole) this.markSlice();
       this.label();
       if (moved) {
         const { turn, tilt, zoom, target } = { ...this.goal, ...this.before };
@@ -290,6 +352,56 @@ class Orbit {
     this.follow();
     this.draw();
     if (!this.drag?.active) this.readout();
+  }
+
+  face(x, y, z) {
+    const { heading, tilt } = towards(x, y, z);
+    const offset = (this.card._config.rotation ?? 0) + 45;
+    const now = this.camera.turn;
+    const wanted = heading === undefined ? Math.round((now + offset) / 90) * 90 - offset : heading - offset;
+    this.halt();
+    this.pivot();
+    this.glide({ turn: now + ((((wanted - now + 180) % 360) + 360) % 360) - 180, tilt, target: this.camera.target });
+    this.remember();
+  }
+
+  sliceAt(ev) {
+    this.slideTo((ev.clientY - this.slicer.getBoundingClientRect().top - SLICE_END) / SLICE_RAIL, 0);
+  }
+
+  slideTo(share, time = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : SLICE_MS) {
+    cancelAnimationFrame(this.sliding);
+    const from = this.hidden;
+    const began = performance.now();
+    const step = () => {
+      const t = time ? Math.min(1, (performance.now() - began) / time) : 1;
+      this.hide(from + (share - from) * (1 - (1 - t) ** 3));
+      if (t < 1) this.sliding = requestAnimationFrame(step);
+    };
+    step();
+  }
+
+  hide(share) {
+    this.hidden = within(share, 0, MOST_HIDDEN);
+    const shown = `${Math.round(this.hidden * 100)}% hidden`;
+    this.slicer.style.setProperty("--cut", `${this.hidden * SLICE_RAIL + SLICE_END}px`);
+    this.slicer.querySelector(".share").textContent = shown;
+    this.knob.setAttribute("aria-valuenow", Math.round(this.hidden * 100));
+    this.knob.setAttribute("aria-valuetext", shown);
+    if (this.scene) this.schedule();
+  }
+
+  markSlice() {
+    const { tall } = this.scene;
+    const floors = this.card._config.floors.filter(({ whole }) => !whole);
+    const stops = floors.map(({ short, name, base = 0 }, i) => [short ?? name, floors[i + 1] ? floors[i + 1].base - STOREY_CUT : base + ATTIC_CUT]);
+    this.slicer.querySelector(".marks").replaceChildren(...[...stops, ["Roof", tall]].map(([name, top]) => {
+      const share = 1 - top / tall;
+      const mark = Object.assign(document.createElement("button"), { type: "button", className: "mark", textContent: name });
+      mark.dataset.share = share;
+      mark.style.top = `${share * SLICE_RAIL + SLICE_END}px`;
+      return mark;
+    }));
   }
 
   follow() {
@@ -378,6 +490,7 @@ class Orbit {
     Object.assign(this.canvas.style, box);
     const items = new Map((this.floor.items ?? []).map((i) => [i.id, [i.x, i.y, i.elevation?.from ?? 0]]));
     const facing = new Map((this.floor.items ?? []).map((i) => [i.id, i.facing]));
+    const levels = new Map((this.floor.items ?? []).filter(({ ceiling }) => ceiling).map(({ id, level, ceiling }) => [id, [level, ceiling]]));
     const named = new Set((this.floor.items ?? []).filter((i) => i.showName && !i.readings).map((i) => i.id));
     const texts = new Map((this.floor.texts ?? []).map((t) => [t.id, [t.x, t.y, 0]]));
     const areas = [...(this.floor.areas ?? [])];
@@ -393,7 +506,7 @@ class Orbit {
       ...[...root.querySelectorAll(".items .text[data-id]")].map((el) => [el, texts.get(el.dataset.id)]),
       ...[...root.querySelectorAll(".items .area-label")].map((el) => [el, areaOf(el)]),
     ].filter(([, at]) => at).map(([el, at]) => ({
-      el, at, facing: facing.get(el.dataset.id), named: named.has(el.dataset.id), x: from(el.style.left, plan.width, () => el.offsetLeft), y: from(el.style.top, plan.height, () => el.offsetTop),
+      el, at, facing: facing.get(el.dataset.id), level: levels.get(el.dataset.id), named: named.has(el.dataset.id), x: from(el.style.left, plan.width, () => el.offsetLeft), y: from(el.style.top, plan.height, () => el.offsetTop),
     }));
     this.degrees = [...(root.querySelector(".view-rotation output")?.childNodes ?? [])].find((n) => n.nodeType === 3 && /^\d+$/.test(n.data));
     for (const button of root.querySelectorAll(".view-reset, .zoom-steps button")) button.disabled = false;
@@ -422,12 +535,26 @@ class Orbit {
     this.view.aim(this.axes(), this.camera.target, this.fit * this.camera.zoom, this.size);
   }
 
+  get cut() {
+    return this.floor.whole && this.hidden ? (1 - this.hidden) * this.scene.tall : 1e6;
+  }
+
+  seen({ at, facing, level }) {
+    const { cut, view: { ray } } = this;
+    if (level && cut <= level[1]) return cut > level[0];
+    return facing ? at[2] < cut && facing[0] * ray[0] + facing[1] * ray[1] > 0 : !level;
+  }
+
+  spot([x, y, z]) {
+    return this.view.project([x, y, Math.min(z, this.cut)]);
+  }
+
   declutter() {
     const { view } = this;
     const markers = this.anchors
-      .filter(({ el, facing }) => el.matches(".item") && (!facing || facing[0] * view.ray[0] + facing[1] * view.ray[1] > 0))
+      .filter((anchor) => anchor.el.matches(".item") && this.seen(anchor))
       .map(({ el, at, named }) => {
-        const [x, y] = view.project(at);
+        const [x, y] = this.spot(at);
         const half = el.offsetWidth / 2;
         const label = el.querySelector(":scope > .label");
         const start = x - half + (label?.offsetLeft ?? 0);
@@ -451,11 +578,14 @@ class Orbit {
     const { view, offset, paper, ink, style } = this;
     if (!this.size?.every(Boolean)) return;
     this.aim();
+    view.slice(this.cut);
+    this.cube.draw(this.axes());
     if (view.draw({ style, paper, ink })) this.schedule();
     this.declutter();
-    for (const { el, at, facing, x, y } of [...this.anchors, ...this.stops]) {
-      if (facing) el.style.visibility = facing[0] * view.ray[0] + facing[1] * view.ray[1] > 0 ? "" : "hidden";
-      const [left, top] = view.project(at);
+    for (const anchor of [...this.anchors, ...this.stops]) {
+      const { el, at, facing, level, x, y } = anchor;
+      if (facing || level) el.style.visibility = this.seen(anchor) ? "" : "hidden";
+      const [left, top] = this.spot(at);
       el.style.translate = `${(offset[0] + left - x).toFixed(2)}px ${(offset[1] + top - y).toFixed(2)}px`;
     }
   }
@@ -547,7 +677,7 @@ class Orbit {
 
   aims(ev) {
     const path = ev.composedPath();
-    return path.some((el) => el.classList?.contains("stage")) && !path.some((el) => el.localName === "button");
+    return !path.includes(this.tools) && path.some((el) => el.classList?.contains("stage")) && !path.some((el) => el.localName === "button");
   }
 
   mousedown(ev) {
