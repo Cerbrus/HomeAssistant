@@ -28,14 +28,14 @@ export const inside = (points, x, y) => points.reduce((odd, p, i) => {
   return p.y > y !== q.y > y && x < ((q.x - p.x) * (y - p.y)) / (q.y - p.y) + p.x ? !odd : odd;
 }, false);
 
-const circle = (r) => {
-  const half = Math.max(4, Math.min(14, Math.ceil(Math.PI / 2 / Math.acos(1 - Math.min(ROUND_ERROR / r, 1)))));
+const circle = (r, scale = 1) => {
+  const half = Math.max(4, Math.min(14, Math.ceil(Math.PI / 2 / Math.acos(1 - Math.min(ROUND_ERROR / (r * scale), 1)))));
   return Array.from({ length: 2 * half }, (_, i) => [r + r * Math.cos((i * Math.PI) / half), r + r * Math.sin((i * Math.PI) / half)]);
 };
 
 const ROUNDING = [0, 0.35, 0.7, 1];
 const FOLD_STEP = 7;
-const SMOOTH_STEP = 26;
+const SWELL_STEP = 26;
 
 const wrinkles = (x, y) => 0.5 * Math.sin(x * 0.085 + 1.8 * Math.sin(y * 0.045)) + 0.35 * Math.sin(y * 0.11 + 2.1 * Math.sin(x * 0.05 + 1)) + 0.15 * Math.sin((x - y) * 0.21 + 0.6);
 
@@ -45,7 +45,7 @@ function cushion({ soft, round, bulge = 0, folds = 0, lean = [0, 0] }, at) {
   const inner = half.map((size, k) => size - curve[k]);
   const stops = half.map((size, k) => {
     const corner = ROUNDING.map((part) => size - curve[k] * part);
-    const parts = Math.max(1, Math.ceil((2 * inner[k]) / (folds ? FOLD_STEP : SMOOTH_STEP)));
+    const parts = Math.max(1, Math.ceil((2 * inner[k]) / (folds ? FOLD_STEP : bulge ? SWELL_STEP : Infinity)));
     const middle = Array.from({ length: parts - 1 }, (_, i) => -inner[k] + (2 * inner[k] * (i + 1)) / parts);
     return [...new Set([...corner.map((v) => -v), ...middle, ...corner.reverse()])];
   });
@@ -121,13 +121,15 @@ function bury(parts) {
 const mean = (points) => points[0].map((_, k) => points.reduce((sum, p) => sum + p[k], 0) / points.length);
 
 const known = new WeakMap();
-const partsOf = (model, narrowing) => {
-  if (narrowing) return bury(modelParts(model, narrowing));
-  if (!known.has(model)) known.set(model, bury(modelParts(model)));
-  return known.get(model);
+const partsOf = (model, scale, narrowing) => {
+  if (narrowing) return bury(modelParts(model, scale, narrowing));
+  if (!known.has(model)) known.set(model, new Map());
+  const sizes = known.get(model);
+  if (!sizes.has(scale)) sizes.set(scale, bury(modelParts(model, scale)));
+  return sizes.get(scale);
 };
 
-function modelParts(model, narrowing = 1) {
+function modelParts(model, scale, narrowing = 1) {
   const parts = [];
   const add = (part, offset) => {
     if (part.repeat) {
@@ -140,10 +142,10 @@ function modelParts(model, narrowing = 1) {
       parts.push({ texture: part.texture, color: part.color, around: part.lean ? undefined : cushionAround(at, part), ...cushion(part, at) });
       return;
     }
-    const upright = part.profile ?? (part.disc && circle(part.disc).map((p) => p.map((v) => v - part.disc)));
+    const upright = part.profile ?? (part.disc && circle(part.disc, scale).map((p) => p.map((v) => v - part.disc)));
     const flat = upright ? upright.map(([x, z]) => [x + at[0], z + at[2]])
       : (part.box ? [[0, 0], [part.box[0], 0], [part.box[0], part.box[1]], [0, part.box[1]]]
-        : part.cylinder ? circle(part.cylinder.radius) : part.extrude.polygon).map(([x, y]) => [x + at[0], y + at[1]]);
+        : part.cylinder ? circle(part.cylinder.radius, scale) : part.extrude.polygon).map(([x, y]) => [x + at[0], y + at[1]]);
     const centre = [0, 1].map((k) => flat.reduce((sum, p) => sum + p[k], 0) / flat.length);
     const far = flat.map((p) => p.map((v, k) => centre[k] + (v - centre[k]) * taper + lean[k]));
     const [from, to] = upright ? part.y : [at[2], at[2] + (part.box?.[2] ?? part.cylinder?.height ?? part.extrude.height)];
@@ -679,8 +681,9 @@ function pieceOf(piece, states, symbols) {
     return [piece.x + dx * c - dy * s, piece.y + dx * s + dy * c, lift + z * tall];
   };
   const [leanX = 0, leanY = 0] = piece.lean ?? [];
+  const scale = Math.min(1, Math.max(piece.w / model.size.width, piece.h / model.size.depth));
   const build = () => {
-    for (const part of partsOf(model, piece.taper)) {
+    for (const part of partsOf(model, scale, piece.taper)) {
       const texture = part.texture ?? (part.color || on ? undefined : piece.texture);
       const base = part.color ? rgb(part.color) : colour;
       if (part.quads) {
