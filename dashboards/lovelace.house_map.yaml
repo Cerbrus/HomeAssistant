@@ -1188,6 +1188,174 @@ config:
               - 49
               - 37
               - 31.2
+        louver-vent:
+          name: louver-vent
+          category: other
+          size:
+            w: 16
+            h: 1.2
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 16
+              depth: 1.2
+              height: 16
+            parts:
+            - box:
+              - 16
+              - 1.2
+              - 16
+        round-vent:
+          name: round-vent
+          category: other
+          size:
+            w: 10.6
+            h: 1.15
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 10.6
+              depth: 1.15
+              height: 10.6
+            parts:
+            - box:
+              - 10.6
+              - 1.15
+              - 10.6
+        outside-socket:
+          name: outside-socket
+          category: other
+          size:
+            w: 10
+            h: 6
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 10
+              depth: 6
+              height: 21
+            parts:
+            - box:
+              - 10
+              - 6
+              - 21
+        outside-tap:
+          name: outside-tap
+          category: other
+          size:
+            w: 7
+            h: 12.5
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 7
+              depth: 12.5
+              height: 12
+            parts:
+            - box:
+              - 7
+              - 12.5
+              - 12
+        outside-tap-brass:
+          name: outside-tap-brass
+          category: other
+          size:
+            w: 7
+            h: 12.5
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 7
+              depth: 12.5
+              height: 12
+            parts:
+            - box:
+              - 7
+              - 12.5
+              - 12
+        panel-sill:
+          name: panel-sill
+          category: other
+          size:
+            w: 10.4
+            h: 142
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 10.4
+              depth: 142
+              height: 3.2
+            parts:
+            - box:
+              - 10.4
+              - 142
+              - 3.2
+        chimney-cement:
+          name: chimney-cement
+          category: other
+          size:
+            w: 38.4
+            h: 53
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 38.4
+              depth: 53
+              height: 2.8
+            parts:
+            - box:
+              - 38.4
+              - 53
+              - 2.8
         chimney-cowl:
           name: chimney-cowl
           category: other
@@ -2894,6 +3062,7 @@ config:
             out: 1
             panels: 1
             handle: 1
+            knob: true
             glass:
               low: 92
               high: 192
@@ -4602,10 +4771,10 @@ config:
           y: 104.5
           w: 5
           h: 5
-          height3d: 114
+          height3d: 152
           color: '#f0f1f2'
           elevation:
-            from: 102
+            from: 64
           outside: true
         - id: outside-ground-f37
           type: block
@@ -4613,10 +4782,10 @@ config:
           y: 251.5
           w: 5
           h: 5
-          height3d: 114
+          height3d: 152
           color: '#f0f1f2'
           elevation:
-            from: 102
+            from: 64
           outside: true
         - id: lantern-front
           type: wall-lantern
@@ -4982,7 +5151,7 @@ config:
           height3d: 9
           color: '#96604c'
           elevation:
-            from: 99
+            from: 60
           angle: 180
           outside: true
         - id: door-bricks
@@ -4997,7 +5166,7 @@ config:
             from: 210
           angle: 0
           outside: true
-        - id: air-bricks-front-left
+        - id: air-bricks-left-front
           type: air-bricks
           x: 102
           y: 995.3
@@ -5009,7 +5178,7 @@ config:
             from: 5
           angle: 0
           outside: true
-        - id: air-bricks-front-right
+        - id: air-bricks-right-front
           type: air-bricks
           x: 343
           y: 995.3
@@ -5021,7 +5190,7 @@ config:
             from: 5
           angle: 0
           outside: true
-        - id: air-bricks-back-right
+        - id: air-bricks-right-back
           type: air-bricks
           x: 100
           y: 314.7
@@ -5033,7 +5202,7 @@ config:
             from: 5
           angle: 180
           outside: true
-        - id: air-bricks-back-left
+        - id: air-bricks-left-back
           type: air-bricks
           x: 272
           y: 314.7
@@ -5045,7 +5214,7 @@ config:
             from: 5
           angle: 180
           outside: true
-        - id: air-bricks-extension
+        - id: air-bricks-extension-extension-back
           type: air-bricks-extension
           x: 553.5
           y: 11.7
@@ -5055,6 +5224,126 @@ config:
           color: '#96604c'
           elevation:
             from: 20
+          angle: 180
+          outside: true
+        - id: air-bricks-extension-extension-side
+          type: air-bricks-extension
+          x: 328.7
+          y: 263
+          w: 24
+          h: 0.6
+          height3d: 18.5
+          color: '#96604c'
+          elevation:
+            from: 20
+          angle: 90
+          outside: true
+        - id: round-vent-front
+          type: round-vent
+          x: 153
+          y: 995.575
+          w: 10.6
+          h: 1.15
+          height3d: 10.6
+          color: '#96604c'
+          elevation:
+            from: 3.7
+          angle: 0
+          outside: true
+        - id: round-vent-back
+          type: round-vent
+          x: 126
+          y: 314.425
+          w: 10.6
+          h: 1.15
+          height3d: 10.6
+          color: '#96604c'
+          elevation:
+            from: 10.100000000000001
+          angle: 180
+          outside: true
+        - id: outside-socket-front
+          type: outside-socket
+          x: 183
+          y: 998
+          w: 10
+          h: 6
+          height3d: 21
+          color: '#96604c'
+          elevation:
+            from: 0
+          angle: 0
+          outside: true
+        - id: outside-socket-door-front
+          type: outside-socket
+          x: 595
+          y: 998
+          w: 10
+          h: 6
+          height3d: 21
+          color: '#96604c'
+          elevation:
+            from: 0
+          angle: 0
+          outside: true
+        - id: outside-tap-front
+          type: outside-tap
+          x: 358
+          y: 1001.25
+          w: 7
+          h: 12.5
+          height3d: 12
+          color: '#96604c'
+          elevation:
+            from: 53
+          angle: 0
+          outside: true
+        - id: outside-tap-brass-extension-side
+          type: outside-tap-brass
+          x: 322.75
+          y: 263
+          w: 7
+          h: 12.5
+          height3d: 12
+          color: '#96604c'
+          elevation:
+            from: 51
+          angle: 90
+          outside: true
+        - id: louver-vent-extension-side
+          type: louver-vent
+          x: 328.4
+          y: 270
+          w: 16
+          h: 1.2
+          height3d: 16
+          color: '#96604c'
+          elevation:
+            from: 189
+          angle: 90
+          outside: true
+        - id: extension-panel
+          type: block
+          x: 328.2
+          y: 178
+          w: 1.6
+          h: 142
+          height3d: 39.5
+          color: '#1f3a2e'
+          elevation:
+            from: 65
+          texture: cladding
+          outside: true
+        - id: panel-sill
+          type: panel-sill
+          x: 331.8
+          y: 178
+          w: 10.4
+          h: 142
+          height3d: 3.2
+          color: '#96604c'
+          elevation:
+            from: 104
           angle: 180
           outside: true
         - id: brick-ledge
@@ -6619,10 +6908,9 @@ config:
           w: 25
           h: 25
           height3d: 28
-          color: '#e8e9e6'
+          color: '#dfe1de'
           elevation:
             from: 0
-          lining: '#e8e9e6'
         - id: first-f63
           type: mesh-bin
           x: 309.8
@@ -6633,7 +6921,6 @@ config:
           color: '#66686a'
           elevation:
             from: 0
-          lining: '#66686a'
         - id: first-f64
           type: pc-tower
           x: 300.8
@@ -8047,6 +8334,17 @@ config:
         areas: []
         furniture:
         - id: house-f0
+          type: chimney-cement
+          x: 29.2
+          y: 655
+          w: 38.4
+          h: 53
+          height3d: 2.8
+          color: '#9e9e9e'
+          elevation:
+            from: 864.5
+          angle: 0
+        - id: house-f1
           type: block
           x: 28.2
           y: 655
@@ -8057,7 +8355,7 @@ config:
           elevation:
             from: 768
           texture: brick
-        - id: house-f1
+        - id: house-f2
           type: block
           x: 29.2
           y: 655
@@ -8068,7 +8366,7 @@ config:
           elevation:
             from: 851.5
           texture: brick
-        - id: house-f2
+        - id: house-f3
           type: block
           x: 9.8
           y: 655
@@ -8079,7 +8377,7 @@ config:
           elevation:
             from: 768
           texture: cut
-        - id: house-f3
+        - id: house-f4
           type: block
           x: 9.8
           y: 655
@@ -8090,7 +8388,7 @@ config:
           elevation:
             from: 851.5
           texture: cut
-        - id: house-f4
+        - id: house-f5
           type: chimney-cowl
           x: 25
           y: 655
@@ -8100,7 +8398,7 @@ config:
           color: '#9e9e9e'
           elevation:
             from: 864.5
-        - id: house-f5
+        - id: house-f6
           type: chimney-lead
           x: 28.5
           y: 655
@@ -8111,7 +8409,18 @@ config:
           elevation:
             from: 781
           angle: 90
-        - id: house-f6
+        - id: house-f7
+          type: chimney-cement
+          x: 650.8
+          y: 655
+          w: 38.4
+          h: 53
+          height3d: 2.8
+          color: '#9e9e9e'
+          elevation:
+            from: 864.5
+          angle: 180
+        - id: house-f8
           type: block
           x: 651.8
           y: 655
@@ -8122,7 +8431,7 @@ config:
           elevation:
             from: 768
           texture: brick
-        - id: house-f7
+        - id: house-f9
           type: block
           x: 650.8
           y: 655
@@ -8133,7 +8442,7 @@ config:
           elevation:
             from: 851.5
           texture: brick
-        - id: house-f8
+        - id: house-f10
           type: block
           x: 670.2
           y: 655
@@ -8144,7 +8453,7 @@ config:
           elevation:
             from: 768
           texture: cut
-        - id: house-f9
+        - id: house-f11
           type: block
           x: 670.2
           y: 655
@@ -8155,7 +8464,7 @@ config:
           elevation:
             from: 851.5
           texture: cut
-        - id: house-f10
+        - id: house-f12
           type: chimney-cowl
           x: 655
           y: 655
@@ -8165,7 +8474,7 @@ config:
           color: '#9e9e9e'
           elevation:
             from: 864.5
-        - id: house-f11
+        - id: house-f13
           type: chimney-lead
           x: 651.5
           y: 655
@@ -8176,7 +8485,7 @@ config:
           elevation:
             from: 781
           angle: 270
-        - id: house-f12
+        - id: house-f14
           type: chimney-bricks
           x: 653
           y: 679.3
