@@ -221,10 +221,13 @@ function buildOpening(sketch, opening, height, states, solid = false, cuts = [])
   const half = opening.length / 2;
   const { z0, z1 } = span(opening, height);
   sketch.pick("opening", opening, () => sketch.prism(slab(at(-half), at(half), 6), z0, z1, [0, 0, 0], 0, false));
+  const first = sketch.order;
+  sketch.order += SILL_LAYER;
   for (const { width, depth, shift, low, tall, color, texture } of opening.sills ?? []) {
     const [bottom, top] = [low, low + tall].map((z) => slab(at(-width / 2, shift), at(width / 2, shift), depth / 2).map((p) => [...p, z]));
     sketch.solid(bottom, top, textured(rgb(color), texture, GRAINED.has(texture) ? grainOf(bottom, top) : 0));
   }
+  sketch.order = first;
   const cover = states[opening.shutterEntity];
   const position = cover ? cover.attributes.current_position ?? (cover.state === "closed" ? 0 : 100) : 0;
   const tone = position > 0 ? [...rgb(opening.shutterActiveColor ?? opening.activeColor ?? "#4fc3f7"), 1] : undefined;
@@ -394,6 +397,7 @@ function outlineHoles(sketch, wall, holes) {
 const bordering = (borders, ...points) => borders.some(({ normal: [x, y], reach }) => points.every((p) => Math.abs(p[0] * x + p[1] * y - reach) < BORDER_GRIP));
 
 const MITRE_LAYER = 100;
+const SILL_LAYER = MITRE_LAYER + 2;
 const SILL_COVER = 0.1;
 const clip = (ring, inside) => ring.flatMap((p, i) => {
   const q = ring[(i + 1) % ring.length];
