@@ -15,6 +15,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | `tools/house-map/src/orbit.js` | Hooks into the card: camera, gestures, buttons, markers, floor changes, the slider that cuts the house |
 | `tools/house-map/src/cube.js` | The view cube next to the zoom buttons |
 | `tools/house-map/src/house.js` | Turns the card's configuration into walls, openings, furniture and roof |
+| `tools/house-map/src/section.js` | What the walls are made of, seen on their tops |
 | `tools/house-map/src/sketch.js` | Collects faces and edges into geometry |
 | `tools/house-map/src/view.js` | three.js scene, shaders, wall cropping, hit testing |
 | `tools/house-map/check.mjs`, `check.txt` | Automatic check in a headless browser and its expected result |
@@ -30,6 +31,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 - A cut only changes one number for the graphics card: everything above it is pressed flat onto the cut, which closes the walls, and parts that start above it are left out. The roof and the slanted attic walls are built in narrow strips (`COURSE_SLICES`, `SLICE_STEP` in `house.js`) so they keep their slope up to the cut. A solar panel disappears as a whole as soon as the cut touches it.
 - The styles, in the order of their buttons: **Solid**, the one the map opens with and returns to with Reset view (`START_STYLE` in `orbit.js`), draws closed walls and cuts the outer walls between the viewer and the rooms to half their height; an inner wall that ends at a lowered outer wall slopes down to it over 125 cm (`RAMP` in `house.js`). **Transparent** draws see-through walls, **Outline** draws lines only, **Wireframe** draws every edge of every triangle of the floor that is shown, without anything hidden. **Transparent** and **Outline** are the card's own Normal and Line art buttons, renamed in `offer()` in `orbit.js`; in 2D the first one is still called Normal.
 - In **Transparent** the walls of a floor are merged into one shape (`buildShell` in `house.js`), so nothing shows where walls meet. This needs walls that run along `x` or `y`; a slanted wall is not supported there.
+- In **Solid** the tops of the walls show what they are made of (`sectionOf` in `section.js`). Outer walls have two layers of bricks with a gap: facing bricks outside and white bricks inside, or white on both sides towards the neighbours. Inner walls are one layer of white bricks, panels under 7 cm stay plain. The bricks continue those of the wall below them. The gap is a flat face as well: its shader (`shaft` in `view.js`) follows the line of sight down to the opposite side and draws dark bricks there, and `bay` does the same for the pipes next to the shower.
 - Faces that can never be seen are left out: undersides, and faces of furniture that lie inside or against another part of the same model (`bury` in `house.js`). Small round parts get fewer sides, and the lines of **Outline** are only prepared once that style is opened.
 - The stairs, the cupboard under them and the doors of the meter cupboard and the boiler cabinet are solid, and turn see-through while the view is within 45 degrees of looking straight at the cupboard behind them (`reveal`, below).
 - Changing floors keeps the angle and moves the centre of rotation to that floor. The floors below stay visible.
@@ -75,7 +77,8 @@ These keys are ours; Easy Floorplan does not know them.
 | Wall | `shared` | `true`: its outside borders the neighbours, so it is drawn as a cut surface (gray with slanted lines) instead of brick. Every other outer face in the same plane (a brick column, the end of the front or back wall) follows. `house.py` sets it on the side walls of every floor and of the extension |
 | Wall | `lowersWith` | List of outer walls: this wall is lowered to the same height as soon as one of them is, like the pipe cove in the toilet |
 | Wall | `shelves` | Shelves between inner walls that end at this outer wall: `x` and `y` (from and to, plan coordinates), `low`, `tall` and `color`. They disappear while the wall is lowered, like the shelf, ceiling and rod of the built-in cupboard in the den (`f.shelve` in `house.py`). The same shelf as furniture gets `flat` for the 2D drawing |
-| Wall | `indoors` | `true`: an outer wall with a room on both sides, so without bricks, as between the kitchen and the utility room |
+| Wall | `indoors` | An outer wall with a room on both sides, so without bricks on its faces, as between the kitchen and the utility room. The value is the direction `[x, y]` of its former outside, for the bricks on its top |
+| Wall | `frame` | What is inside a wall that is not made of bricks: `studs` (gypsum boards on metal studs with rockwool) or `pipes` (the wall next to the shower: blocks, studs, rockwool and pipes). Sizes are in `section.js` |
 | Opening | `hammered` | `true`: a window with bumpy glass, as in the bathroom and the toilet |
 | Opening | `frame` | Width in cm of the border of a window, 4 when left out |
 | Finish, area | `seam` | Plan coordinate where a seam of the 90 cm tiles has to be: along the wall for a finish, `x` for a floor. The seams in the other direction start at the front wall |
@@ -135,7 +138,9 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - Places of the air vents, vent covers, taps and outdoor sockets, sizes of the sills, the height of the ledge and the tops of the chimneys. The height of a vent comes from a photo with a tape measure
 - Sizes and places of the waste bins and the computer in the office, and of the knobs on the wardrobe in the den
 - Places of the Lego sets, from photos and videos. The long vehicles on the shelf in the office are drawn a little shorter than they are, so that they fit
-- The wall between the office and the shower (22 cm): 12 cm of blocks plus metal studs with the pipes. The studs are what is left of the width of the house after the measured sizes: 45 cm next to the desk, desk 240 cm, shower 90 cm, wall of the washbasin 9 cm, bathroom 194 cm
+- The wall between the office and the shower (17.7 cm): 12 cm of blocks, 4.5 cm of metal studs with the pipes and a gypsum board. What is left of the width of the house after the measured sizes (45 cm next to the desk, desk 240 cm, shower 90 cm, wall of the washbasin 9 cm, bathroom 194 cm) is 4.2 cm, spread over the gaps next to the printer cabinet and the desk
+- The metal studs, from their print and photos: 7.5 cm deep and about 37 cm apart between the office and the bedroom, 4.5 cm deep and about 30 cm apart next to the shower, all 5 cm wide. The two insulated heating pipes and the yellow electrical pipes run between the first two studs from the street, about 20 cm apart
+- The gap in the outer walls (10 cm of the 30 cm)
 - The front windows: the one of the office is 273 cm wide (measured). The one of the living room is drawn just as wide because they look equal on a photo of the front, and both start 6 cm from the inside of the neighbours' wall
 - Heights of the bathroom window (75 by 65 cm, measured), of the ridge under the glass shower door (2.5 cm) and of its knob
 - The width of the landing at the bathroom door: 41 cm of wall, the door (75 cm) and 13 cm of wall were measured, and 93 cm from there to the neighbours' wall. The map has 98 cm for that last one

@@ -4,6 +4,7 @@ import {
 } from "three";
 import { RAMP } from "./house.js";
 import { BRICK_COURSE, DETAILS, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
+import { PIPE_BAY } from "./section.js";
 
 ColorManagement.enabled = false;
 
@@ -87,7 +88,7 @@ float grain(vec2 at) {
 `;
 
 const DRESSING = `
-varying vec4 cloth; uniform float dressing;
+varying vec4 cloth; uniform float dressing; uniform vec3 gaze;
 ${NOISE}float joint(float at, float size, float gap, float pixel) {
   float wide = max(gap, pixel);
   float edge = min(at, size - at);
@@ -99,17 +100,84 @@ float wallpaper(vec2 at, float near) {
   float threads = grain(at * vec2(1.1, 0.16)) + grain(at * vec2(0.3, 0.9)) - 1.0;
   return 1.0 + 0.1 * stains + 0.13 * near * threads;
 }
+vec3 clay(vec3 base, vec2 cell, vec2 at, float near, float course) {
+  float fired = course > ${BRICK_COURSE + 1} ? 0.3 : 1.0;
+  vec3 tone = base * (1.0 + near * (0.3 * fired * (speck(cell) - 0.5) + 0.12 * (grain(at * 0.7) - 0.5)));
+  tone.r *= 1.0 + 0.1 * fired * near * (speck(cell + 47.0) - 0.5);
+  return tone;
+}
 vec3 brick(vec3 base, vec2 at, vec2 pixel, float course) {
   float row = floor(at.y / course);
   float along = at.x / 22.0 + 0.5 * mod(row, 2.0);
   vec2 cell = vec2(floor(along), row);
   float lines = max(joint(fract(along) * 22.0, 22.0, 1.1, pixel.x), joint(fract(at.y / course) * course, course, 1.1, pixel.y));
-  float near = 1.0 - smoothstep(0.35, 0.9, pixel.y / course);
-  float tint = speck(cell) - 0.5;
-  float fired = course > ${BRICK_COURSE + 1} ? 0.3 : 1.0;
-  vec3 clay = base * (1.0 + near * (0.3 * fired * tint + 0.12 * (grain(at * 0.7) - 0.5)));
-  clay.r *= 1.0 + 0.1 * fired * near * (speck(cell + 47.0) - 0.5);
-  return mix(clay, vec3(0.6, 0.55, 0.5), 0.6 * lines);
+  return mix(clay(base, cell, at, 1.0 - smoothstep(0.35, 0.9, pixel.y / course), course), vec3(0.6, 0.55, 0.5), 0.6 * lines);
+}
+struct Place { bool turned; bool far; float size; float low; vec2 at; vec2 pixel; };
+Place placed(vec3 spot, vec4 pixels) {
+  float code = floor(fract(cloth.w + 1e-4) * 4096.0);
+  float flags = floor(code / 80.0);
+  bool turned = mod(flags, 2.0) > 0.5;
+  float offset = 0.5 * mod(code, 80.0);
+  vec2 at = turned ? spot.yx : spot.xy;
+  return Place(turned, mod(floor(0.5 * flags), 2.0) > 0.5, floor(0.25 * flags), floor((at.y - offset + 0.3) / 40.0) * 40.0 + offset, at, max(turned ? pixels.yx : pixels.xy, vec2(1e-4)));
+}
+vec3 bricktop(vec3 base, vec3 spot, vec4 pixels, float course) {
+  Place place = placed(spot, pixels);
+  float row = floor((spot.z - 0.1) / course);
+  float along = (place.at.x + place.low + (place.far ? place.size : 0.0)) / 22.0 + 0.5 * mod(row + (place.far ? 0.0 : place.size), 2.0);
+  float lines = joint(fract(along) * 22.0, 22.0, 1.1, place.pixel.x);
+  if (!place.far && place.size > 0.5) lines = max(lines, joint(place.at.y - place.low, 40.0, 1.1, place.pixel.y));
+  if (pixels.z > 1e-3) lines = max(lines, joint(fract(spot.z / course) * course, course, 1.1, pixels.z));
+  float near = 1.0 - smoothstep(0.35, 0.9, max(place.pixel.x, place.pixel.y) / course);
+  return mix(clay(base, vec2(floor(along), row), place.at, near, course), vec3(0.6, 0.55, 0.5), 0.6 * lines);
+}
+float gloom(float depth) {
+  return 0.13 + 0.32 * exp(-depth / 22.0);
+}
+float shaft(vec3 spot, vec4 pixels, out vec2 at, out vec2 pixel) {
+  Place place = placed(spot, pixels);
+  vec2 down = place.turned ? -gaze.yx : -gaze.xy;
+  float across = place.at.y - place.low;
+  float reach = max(0.0, down.y > 0.0 ? place.size - across : across) / max(abs(down.y), 1e-3);
+  float depth = min(reach * gaze.z, 400.0);
+  at = vec2(place.at.x + reach * down.x, spot.z - depth);
+  pixel = vec2(max(place.pixel.x, place.pixel.y));
+  return gloom(depth);
+}
+vec3 bay(vec3 spot, vec4 pixels) {
+  Place place = placed(spot, pixels);
+  float code = floor(fract(cloth.w + 1e-4) * 4096.0);
+  float start = 2.0 * floor(0.5 * floor(code / 80.0));
+  vec2 down = place.turned ? -gaze.yx : -gaze.xy;
+  vec2 at = vec2(place.at.x - start - 40.0 * floor((place.at.x - start + 4.0) / 40.0), place.at.y - place.low);
+  float reach = max(0.0, down.y > 0.0 ? ${PIPE_BAY.toFixed(2)} - at.y : at.y) / max(abs(down.y), 1e-3);
+  float speed = max(dot(down, down), 1e-6);
+  vec3 near = vec3(0.0);
+  bool sawn = false;
+  for (int i = 0; i < 8; i++) {
+    float order = float(i);
+    float back = step(4.5, order);
+    float column = order - 2.0 - 3.0 * back;
+    vec3 pipe = i < 2 ? vec3(2.3 + 4.5 * order, 2.25, 2.2) : vec3(10.1 + 2.0 * column, 1.1 + 2.3 * back, 0.95);
+    vec2 off = at - pipe.xy;
+    float slant = dot(off, down);
+    float gap = dot(off, off) - pipe.z * pipe.z;
+    float hit = slant * slant - speed * gap;
+    float travel = gap < 0.0 ? 0.0 : hit > 0.0 && slant < 0.0 ? (-slant - sqrt(hit)) / speed : 1e6;
+    if (travel < reach && !sawn) {
+      reach = travel;
+      near = vec3(off, pipe.z);
+      sawn = gap < 0.0;
+    }
+  }
+  bool blue = near.z > 1.0;
+  vec3 coat = near.z < 0.5 ? vec3(0.8, 0.79, 0.76) : blue ? vec3(0.13, 0.3, 0.72) : vec3(0.88, 0.83, 0.5);
+  if (!sawn) return coat * (near.z < 0.5 ? 1.0 : 0.75 - 0.6 * dot(near.xy + reach * down, down) / (near.z * sqrt(speed))) * gloom(min(reach * gaze.z, 400.0));
+  float wide = length(near.xy) / near.z;
+  vec3 wires = near.x > 0.12 ? vec3(0.2, 0.36, 0.72) : near.y > 0.0 ? vec3(0.45, 0.28, 0.17) : vec3(0.35, 0.62, 0.25);
+  if (blue) return wide > 0.5 ? coat : vec3(wide > 0.34 ? 0.92 : 0.1);
+  return wide > 0.72 ? coat : wide < 0.55 ? wires : vec3(0.12);
 }
 vec3 pantiles(vec3 base, float x, float course, float pixel) {
   float near = 1.0 - smoothstep(0.2, 0.5, pixel / 20.0);
@@ -210,7 +278,17 @@ vec3 dressed(vec3 base) {
   vec2 pixel = max(lying ? pixels.xy : pixels.wz, vec2(1e-4));
   float near = clamp(1.3 - 1.4 * max(pixel.x, pixel.y), 0.0, 1.0);
   if (kind == 1) return base * wallpaper(at, near);
-  if (kind == 2) return lying ? base : brick(base, at, pixel, ${BRICK_COURSE} + 0.1 * detail);
+  if (kind == 2 && lying) return base;
+  if (kind == 2 || kind == 21) {
+    float light = 1.0;
+    float course = ${BRICK_COURSE} + 0.1 * detail;
+    if (kind == 21) {
+      light = shaft(spot, pixels, at, pixel);
+      base = vec3(0.83, 0.82, 0.78);
+      course = 8.2;
+    }
+    return light * brick(base, at, pixel, course);
+  }
   if (kind == 3) return pantiles(base, spot.x, detail, max(pixels.x, 1e-4));
   if (kind == 4) return planks(base, at, pixel);
   if (kind == 5 || kind == 11) return wood(base, spot, detail, near, kind == 5 ? 0.65 : 0.22);
@@ -223,6 +301,8 @@ vec3 dressed(vec3 base) {
   if (kind == 15) return ridge(base, spot.x, max(pixels.x, 1e-4));
   if (kind == 16) return ribbed(base, spot, detail, lying, pixel);
   if (kind == 18) return shingles(base, spot.x - 387.0, detail, max(pixels.x, 1e-4));
+  if (kind == 19 || kind == 20) return bricktop(base, spot, pixels, kind == 19 ? ${BRICK_COURSE.toFixed(1)} : 8.2);
+  if (kind == 22) return bay(spot, pixels);
   return base * fabric(at, near);
 }`;
 
@@ -318,7 +398,7 @@ const layered = (material, look, crop = UNCUT, ramps) => Object.assign(material,
       .replace("void main() {", "attribute float bias; attribute float weave; varying vec4 cloth;\nvoid main() {")
       .replace("#include <project_vertex>", "#include <project_vertex>\ngl_Position.z -= bias;\ncloth = vec4(transformed, weave);");
     if (look.textured) {
-      Object.assign(shader.uniforms, { dressing: look.dressing, noise: NOISE_MAP });
+      Object.assign(shader.uniforms, { dressing: look.dressing, gaze: look.gaze, noise: NOISE_MAP });
       shader.fragmentShader = shader.fragmentShader
         .replace("void main() {", `${DRESSING}\nvoid main() {`)
         .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, dressed(diffuseColor.rgb), dressing);");
@@ -353,7 +433,7 @@ const world = ([x, y, z]) => new Vector3(x, z, y);
 export class View {
   constructor(canvas, redraw) {
     this.redraw = redraw;
-    this.look = { textured: false, dressing: { value: 0 } };
+    this.look = { textured: false, dressing: { value: 0 }, gaze: { value: new Vector3() } };
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.outputColorSpace = LinearSRGBColorSpace;
     this.camera = new OrthographicCamera();
@@ -553,6 +633,7 @@ export class View {
     const { camera, side } = this;
     this.size = [width, height];
     this.ray = ray;
+    this.look.gaze.value.set(...ray);
     const [x, y, z] = [world(right), world(down).negate(), world(ray)];
     camera.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(x, y, z));
     camera.position.copy(world(target)).addScaledVector(z, this.reach);
