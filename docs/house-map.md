@@ -175,6 +175,7 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - Sizes of the bricks, planks and tiles
 - Places of the air vents, vent covers, taps and outdoor sockets, sizes of the sills, the height of the ledge and the tops of the chimneys. The height of a vent comes from a photo with a tape measure
 - Sizes and places of the waste bins and the computer in the office, and of the knobs on the wardrobe in the den
+- The tall kitchen cabinet (237 cm high) and the place of the combi oven in it (134 cm above the floor), calculated from a photo with the oven as the ruler: 59.5 cm wide and 45.5 cm high, the standard size
 - Places of the Lego sets, from photos and videos. The long vehicles on the shelf in the office are drawn a little shorter than they are, so that they fit
 - The wall between the office and the shower (17.7 cm): 12 cm of blocks, 4.5 cm of metal studs with the pipes and a gypsum board. What is left of the width of the house after the measured sizes (45 cm next to the desk, desk 240 cm, shower 90 cm, wall of the washbasin 9 cm, bathroom 194 cm) is 4.2 cm, spread over the gaps next to the printer cabinet and the desk
 - The metal studs, from their print and photos: 7.5 cm deep and about 33 cm apart between the office and the bedroom, 4.5 cm deep and about 30 cm apart next to the shower, all 5 cm wide. The two insulated heating pipes and the yellow electrical pipes run between the first two studs from the street, about 20 cm apart
