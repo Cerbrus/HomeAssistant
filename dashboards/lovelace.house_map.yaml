@@ -1020,6 +1020,318 @@ config:
               - 31
               - 21
               - 0.85
+        mesh-bin:
+          name: mesh-bin
+          category: other
+          size:
+            w: 25
+            h: 25
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 25
+              depth: 25
+              height: 30
+            parts:
+            - box:
+              - 25
+              - 25
+              - 30
+        plastic-bin:
+          name: plastic-bin
+          category: other
+          size:
+            w: 25
+            h: 25
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 25
+              depth: 25
+              height: 28
+            parts:
+            - box:
+              - 25
+              - 25
+              - 28
+        air-bricks:
+          name: air-bricks
+          category: other
+          size:
+            w: 24
+            h: 0.6
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 24
+              depth: 0.6
+              height: 18.5
+            parts:
+            - box:
+              - 24
+              - 0.6
+              - 18.5
+        air-bricks-extension:
+          name: air-bricks-extension
+          category: other
+          size:
+            w: 24
+            h: 0.6
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 24
+              depth: 0.6
+              height: 18.5
+            parts:
+            - box:
+              - 24
+              - 0.6
+              - 18.5
+        door-bricks:
+          name: door-bricks
+          category: other
+          size:
+            w: 97
+            h: 0.6
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 97
+              depth: 0.6
+              height: 21
+            parts:
+            - box:
+              - 97
+              - 0.6
+              - 21
+        chimney-bricks:
+          name: chimney-bricks
+          category: other
+          size:
+            w: 19.4
+            h: 0.6
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 19.4
+              depth: 0.6
+              height: 12.5
+            parts:
+            - box:
+              - 19.4
+              - 0.6
+              - 12.5
+        chimney-lead:
+          name: chimney-lead
+          category: other
+          size:
+            w: 49
+            h: 37
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 49
+              depth: 37
+              height: 31.2
+            parts:
+            - box:
+              - 49
+              - 37
+              - 31.2
+        chimney-cowl:
+          name: chimney-cowl
+          category: other
+          size:
+            w: 29
+            h: 29
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 29
+              depth: 29
+              height: 17
+            parts:
+            - box:
+              - 29
+              - 29
+              - 17
+        sill-living:
+          name: sill-living
+          category: other
+          size:
+            w: 19
+            h: 281
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 19
+              depth: 281
+              height: 9
+            parts:
+            - box:
+              - 19
+              - 281
+              - 9
+        sill-dining:
+          name: sill-dining
+          category: other
+          size:
+            w: 19
+            h: 244
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 19
+              depth: 244
+              height: 9
+            parts:
+            - box:
+              - 19
+              - 244
+              - 9
+        sill-bedroom:
+          name: sill-bedroom
+          category: other
+          size:
+            w: 17
+            h: 236
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 17
+              depth: 236
+              height: 9
+            parts:
+            - box:
+              - 17
+              - 236
+              - 9
+        sill-bathroom:
+          name: sill-bathroom
+          category: other
+          size:
+            w: 17
+            h: 82
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 17
+              depth: 82
+              height: 9
+            parts:
+            - box:
+              - 17
+              - 82
+              - 9
+        sill-extension:
+          name: sill-extension
+          category: other
+          size:
+            w: 15
+            h: 152
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 15
+              depth: 152
+              height: 9
+            parts:
+            - box:
+              - 15
+              - 152
+              - 9
         pc-tower:
           name: pc-tower
           category: other
@@ -3973,17 +4285,6 @@ config:
           outside: true
         - id: outside-ground-f8
           type: block
-          x: 182.5
-          y: 1000
-          w: 281
-          h: 12
-          height3d: 3
-          color: '#5f3b31'
-          elevation:
-            from: 45
-          outside: true
-        - id: outside-ground-f9
-          type: block
           x: 438.5
           y: 6
           w: 112
@@ -4207,7 +4508,7 @@ config:
             from: 172
           angle: 90
           outside: true
-        - id: outside-ground-f29
+        - id: outside-ground-f28
           type: block
           x: 44.5
           y: 997.5
@@ -4218,7 +4519,7 @@ config:
           elevation:
             from: 48
           outside: true
-        - id: outside-ground-f30
+        - id: outside-ground-f29
           type: block
           x: 320.5
           y: 997.5
@@ -4229,7 +4530,7 @@ config:
           elevation:
             from: 48
           outside: true
-        - id: outside-ground-f31
+        - id: outside-ground-f30
           type: block
           x: 47.5
           y: 312.5
@@ -4240,7 +4541,7 @@ config:
           elevation:
             from: 48
           outside: true
-        - id: outside-ground-f32
+        - id: outside-ground-f31
           type: block
           x: 286.5
           y: 312.5
@@ -4251,7 +4552,7 @@ config:
           elevation:
             from: 48
           outside: true
-        - id: outside-ground-f33
+        - id: outside-ground-f32
           type: block
           x: 386.5
           y: 9.5
@@ -4262,7 +4563,7 @@ config:
           elevation:
             from: 0
           outside: true
-        - id: outside-ground-f34
+        - id: outside-ground-f33
           type: block
           x: 490.5
           y: 9.5
@@ -4273,7 +4574,7 @@ config:
           elevation:
             from: 0
           outside: true
-        - id: outside-ground-f35
+        - id: outside-ground-f34
           type: block
           x: 322.5
           y: 178
@@ -4284,7 +4585,7 @@ config:
           elevation:
             from: 216
           outside: true
-        - id: outside-ground-f36
+        - id: outside-ground-f35
           type: block
           x: 324.5
           y: 178
@@ -4295,7 +4596,7 @@ config:
           elevation:
             from: 194
           outside: true
-        - id: outside-ground-f37
+        - id: outside-ground-f36
           type: block
           x: 326.5
           y: 104.5
@@ -4306,7 +4607,7 @@ config:
           elevation:
             from: 102
           outside: true
-        - id: outside-ground-f38
+        - id: outside-ground-f37
           type: block
           x: 326.5
           y: 251.5
@@ -4637,7 +4938,7 @@ config:
             - 1
             - 0
             opacity: 0.16
-        - id: outside-ground-f64
+        - id: outside-ground-f63
           type: round
           x: 324.5
           y: 296
@@ -4647,6 +4948,137 @@ config:
           color: '#dfe2e4'
           elevation:
             from: 0
+          outside: true
+        - id: sill-living
+          type: sill-living
+          x: 182.5
+          y: 993.5
+          w: 19
+          h: 281
+          height3d: 9
+          color: '#96604c'
+          elevation:
+            from: 42
+          angle: 90
+          outside: true
+        - id: sill-dining
+          type: sill-dining
+          x: 167
+          y: 316.5
+          w: 19
+          h: 244
+          height3d: 9
+          color: '#96604c'
+          elevation:
+            from: 46
+          angle: 270
+          outside: true
+        - id: sill-extension
+          type: sill-extension
+          x: 328.5
+          y: 178
+          w: 15
+          h: 152
+          height3d: 9
+          color: '#96604c'
+          elevation:
+            from: 99
+          angle: 180
+          outside: true
+        - id: door-bricks
+          type: door-bricks
+          x: 461
+          y: 995.3
+          w: 97
+          h: 0.6
+          height3d: 21
+          color: '#96604c'
+          elevation:
+            from: 210
+          angle: 0
+          outside: true
+        - id: air-bricks-front-left
+          type: air-bricks
+          x: 102
+          y: 995.3
+          w: 24
+          h: 0.6
+          height3d: 18.5
+          color: '#96604c'
+          elevation:
+            from: 5
+          angle: 0
+          outside: true
+        - id: air-bricks-front-right
+          type: air-bricks
+          x: 343
+          y: 995.3
+          w: 24
+          h: 0.6
+          height3d: 18.5
+          color: '#96604c'
+          elevation:
+            from: 5
+          angle: 0
+          outside: true
+        - id: air-bricks-back-right
+          type: air-bricks
+          x: 100
+          y: 314.7
+          w: 24
+          h: 0.6
+          height3d: 18.5
+          color: '#96604c'
+          elevation:
+            from: 5
+          angle: 180
+          outside: true
+        - id: air-bricks-back-left
+          type: air-bricks
+          x: 272
+          y: 314.7
+          w: 24
+          h: 0.6
+          height3d: 18.5
+          color: '#96604c'
+          elevation:
+            from: 5
+          angle: 180
+          outside: true
+        - id: air-bricks-extension
+          type: air-bricks-extension
+          x: 553.5
+          y: 11.7
+          w: 24
+          h: 0.6
+          height3d: 18.5
+          color: '#96604c'
+          elevation:
+            from: 20
+          angle: 180
+          outside: true
+        - id: brick-ledge
+          type: block
+          x: 476.5
+          y: 995.6
+          w: 307
+          h: 1.2
+          height3d: 6.5
+          color: '#96604c'
+          elevation:
+            from: 244
+          texture: brick
+          outside: true
+        - id: brick-ledge-shadow
+          type: block
+          x: 476.5
+          y: 995.15
+          w: 307
+          h: 0.3
+          height3d: 1
+          color: '#4d342b'
+          elevation:
+            from: 243
           outside: true
         - id: meter-cupboard-door
           type: block
@@ -6181,50 +6613,28 @@ config:
             from: 72
           angle: 90
         - id: first-f62
-          type: round
+          type: plastic-bin
           x: 309.8
           y: 843.4
-          w: 19
-          h: 19
-          height3d: 0.5
-          color: '#c3c6c8'
+          w: 25
+          h: 25
+          height3d: 28
+          color: '#e8e9e6'
           elevation:
             from: 0
+          lining: '#e8e9e6'
         - id: first-f63
-          type: round
-          x: 309.8
-          y: 843.4
-          w: 19
-          h: 19
-          height3d: 30
-          color: '#d9dbdc'
-          elevation:
-            from: 0.5
-          taper: 1.3
-          lining: '#c3c6c8'
-        - id: first-f64
-          type: round
+          type: mesh-bin
           x: 309.8
           y: 871.1
-          w: 19
-          h: 19
-          height3d: 0.5
-          color: '#121315'
+          w: 25
+          h: 25
+          height3d: 30
+          color: '#66686a'
           elevation:
             from: 0
-        - id: first-f65
-          type: round
-          x: 309.8
-          y: 871.1
-          w: 19
-          h: 19
-          height3d: 30
-          color: '#1d1e20'
-          elevation:
-            from: 0.5
-          taper: 1.3
-          lining: '#121315'
-        - id: first-f66
+          lining: '#66686a'
+        - id: first-f64
           type: pc-tower
           x: 300.8
           y: 923
@@ -6235,7 +6645,7 @@ config:
           elevation:
             from: 0
           angle: 180
-        - id: first-f67
+        - id: first-f65
           type: office-chair
           x: 242.6
           y: 864.1
@@ -6246,7 +6656,7 @@ config:
           elevation:
             from: 0
           angle: 8
-        - id: first-f68
+        - id: first-f66
           type: printer-cabinet
           x: 61.6
           y: 921.5
@@ -6257,7 +6667,7 @@ config:
           elevation:
             from: 0
           angle: 180
-        - id: first-f69
+        - id: first-f67
           type: printer
           x: 61.6
           y: 921.5
@@ -6269,7 +6679,7 @@ config:
             from: 70
           angle: 180
           entity: sensor.canon_ts5100_series
-        - id: first-f70
+        - id: first-f68
           type: office-desk
           x: 205
           y: 925.4
@@ -6280,7 +6690,7 @@ config:
           elevation:
             from: 0
           angle: 180
-        - id: first-f71
+        - id: first-f69
           type: monitor
           x: 240.1
           y: 952.6
@@ -6291,7 +6701,7 @@ config:
           elevation:
             from: 74
           angle: 180
-        - id: first-f72
+        - id: first-f70
           type: monitor
           x: 187.8
           y: 945.6
@@ -6302,7 +6712,7 @@ config:
           elevation:
             from: 74
           angle: 196
-        - id: first-f73
+        - id: first-f71
           type: laptop
           x: 282.8
           y: 939.8
@@ -6313,7 +6723,7 @@ config:
           elevation:
             from: 74
           angle: 158
-        - id: first-f74
+        - id: first-f72
           type: desk-lamp
           x: 292.9
           y: 940.3
@@ -6334,7 +6744,7 @@ config:
           color: '#1b1d20'
           elevation:
             from: 74
-        - id: first-f76
+        - id: first-f74
           type: keyboard
           x: 238.1
           y: 917
@@ -6385,7 +6795,7 @@ config:
           color: '#f4f6f7'
           elevation:
             from: 76.7
-        - id: first-f81
+        - id: first-f79
           type: block
           x: 231.6
           y: 949.7
@@ -6395,7 +6805,7 @@ config:
           color: '#b3282d'
           elevation:
             from: 75.2
-        - id: first-f82
+        - id: first-f80
           type: sewing-machine
           x: 124.6
           y: 927.4
@@ -6406,7 +6816,7 @@ config:
           elevation:
             from: 74
           angle: 180
-        - id: first-f83
+        - id: first-f81
           type: radiator-wide
           x: 175.7
           y: 956.1
@@ -6421,7 +6831,7 @@ config:
           activeColor: '#ff8a50'
           tap_action:
             action: more-info
-        - id: first-f84
+        - id: first-f82
           type: block
           x: 182.2
           y: 959.1
@@ -6431,7 +6841,7 @@ config:
           color: '#eceef0'
           elevation:
             from: 66
-        - id: first-f85
+        - id: first-f83
           type: round
           x: 190.8
           y: 814.7
@@ -6443,7 +6853,7 @@ config:
             from: 243
           entity: switch.lights_office
           activeColor: '#ffd54f'
-        - id: first-f86
+        - id: first-f84
           type: round
           x: 190.8
           y: 814.7
@@ -6455,7 +6865,7 @@ config:
             from: 242
           entity: switch.lights_office
           activeColor: '#ffe9a8'
-        - id: first-f87
+        - id: first-f85
           type: glassbox
           x: 441.5
           y: 872
@@ -6476,7 +6886,7 @@ config:
           elevation:
             from: 0
           texture: concrete
-        - id: first-f89
+        - id: first-f87
           type: glass-knob
           x: 441.5
           y: 899.2
@@ -6487,7 +6897,7 @@ config:
           elevation:
             from: 104
           angle: 90
-        - id: first-f90
+        - id: first-f88
           type: rain-shower
           x: 392.1
           y: 944.2
@@ -6498,7 +6908,7 @@ config:
           elevation:
             from: 0
           angle: 180
-        - id: first-f91
+        - id: first-f89
           type: shower-niche
           x: 349.5
           y: 917.5
@@ -6509,7 +6919,7 @@ config:
           elevation:
             from: 118
           angle: 270
-        - id: first-f92
+        - id: first-f90
           type: block
           x: 392.1
           y: 949.7
@@ -6519,7 +6929,7 @@ config:
           color: '#b9bec4'
           elevation:
             from: 0
-        - id: first-f93
+        - id: first-f91
           type: block
           x: 466.1
           y: 935.3
@@ -6530,7 +6940,7 @@ config:
           elevation:
             from: 32
           texture: wood
-        - id: first-f94
+        - id: first-f92
           type: block
           x: 467.1
           y: 935.3
@@ -6540,7 +6950,7 @@ config:
           color: '#f4f5f6'
           elevation:
             from: 82
-        - id: first-f95
+        - id: first-f93
           type: block
           x: 472.2
           y: 935.3
@@ -6550,7 +6960,7 @@ config:
           color: '#d3d7db'
           elevation:
             from: 86
-        - id: first-f96
+        - id: first-f94
           type: tap
           x: 455.1
           y: 935.3
@@ -6561,7 +6971,7 @@ config:
           elevation:
             from: 86
           angle: 270
-        - id: first-f97
+        - id: first-f95
           type: wall-basket
           x: 456.1
           y: 935.3
@@ -6572,7 +6982,7 @@ config:
           elevation:
             from: 128
           angle: 270
-        - id: first-f98
+        - id: first-f96
           type: block
           x: 630.5
           y: 924.5
@@ -6583,7 +6993,7 @@ config:
           elevation:
             from: 0
           texture: herringbone
-        - id: first-f99
+        - id: first-f97
           type: block
           x: 630
           y: 924.5
@@ -6594,7 +7004,7 @@ config:
           elevation:
             from: 115
           texture: wood
-        - id: first-f100
+        - id: first-f98
           type: block
           x: 620.4
           y: 925.4
@@ -6604,7 +7014,7 @@ config:
           color: '#c3c8ce'
           elevation:
             from: 92
-        - id: first-f101
+        - id: first-f99
           type: wall-toilet
           x: 594.3
           y: 925.4
@@ -6615,7 +7025,7 @@ config:
           elevation:
             from: 0
           angle: 90
-        - id: first-f102
+        - id: first-f100
           type: block
           x: 515.5
           y: 970
@@ -6627,7 +7037,7 @@ config:
             from: 137
           flat: true
           texture: wood
-        - id: first-f103
+        - id: first-f101
           type: floor-heating
           x: 484
           y: 901.7
@@ -6641,7 +7051,7 @@ config:
           activeColor: '#ff8a50'
           tap_action:
             action: more-info
-        - id: first-f104
+        - id: first-f102
           type: round
           x: 429.9
           y: 847.3
@@ -6653,7 +7063,7 @@ config:
             from: 246
           entity: switch.bathroom_fan
           activeColor: '#4fc3f7'
-        - id: first-f105
+        - id: first-f103
           type: round
           x: 625.9
           y: 893.8
@@ -7125,6 +7535,42 @@ config:
           color: '#dfe2e4'
           elevation:
             from: -275
+          outside: true
+        - id: sill-bathroom
+          type: sill-bathroom
+          x: 515.5
+          y: 992.5
+          w: 17
+          h: 82
+          height3d: 9
+          color: '#96604c'
+          elevation:
+            from: 134
+          angle: 90
+          outside: true
+        - id: sill-bedroom
+          type: sill-bedroom
+          x: 155
+          y: 317.5
+          w: 17
+          h: 236
+          height3d: 9
+          color: '#96604c'
+          elevation:
+            from: 64
+          angle: 270
+          outside: true
+        - id: sill-den
+          type: sill-bedroom
+          x: 525
+          y: 317.5
+          w: 17
+          h: 236
+          height3d: 9
+          color: '#96604c'
+          elevation:
+            from: 64
+          angle: 270
           outside: true
         items:
         - id: light-bedroom
@@ -7606,7 +8052,7 @@ config:
           y: 655
           w: 36.4
           h: 48
-          height3d: 92
+          height3d: 83.5
           color: '#96604c'
           elevation:
             from: 768
@@ -7616,19 +8062,19 @@ config:
           x: 29.2
           y: 655
           w: 38.4
-          h: 54
-          height3d: 5
-          color: '#8f9296'
+          h: 53
+          height3d: 13
+          color: '#714a3c'
           elevation:
-            from: 860
-          texture: concrete
+            from: 851.5
+          texture: brick
         - id: house-f2
           type: block
           x: 9.8
           y: 655
           w: 0.4
           h: 48
-          height3d: 92
+          height3d: 83.5
           color: '#b9bab8'
           elevation:
             from: 768
@@ -7638,76 +8084,108 @@ config:
           x: 9.8
           y: 655
           w: 0.4
-          h: 54
-          height3d: 5
+          h: 53
+          height3d: 13
           color: '#b9bab8'
           elevation:
-            from: 860
+            from: 851.5
           texture: cut
         - id: house-f4
-          type: round
-          x: 21
+          type: chimney-cowl
+          x: 25
           y: 655
-          w: 18
-          h: 18
-          height3d: 16
-          color: '#6b6f73'
+          w: 29
+          h: 29
+          height3d: 17
+          color: '#9e9e9e'
           elevation:
-            from: 865
+            from: 864.5
         - id: house-f5
+          type: chimney-lead
+          x: 28.5
+          y: 655
+          w: 49
+          h: 37
+          height3d: 31.2
+          color: '#9e9e9e'
+          elevation:
+            from: 781
+          angle: 90
+        - id: house-f6
           type: block
           x: 651.8
           y: 655
           w: 36.4
           h: 48
-          height3d: 92
+          height3d: 83.5
           color: '#96604c'
           elevation:
             from: 768
           texture: brick
-        - id: house-f6
+        - id: house-f7
           type: block
           x: 650.8
           y: 655
           w: 38.4
-          h: 54
-          height3d: 5
-          color: '#8f9296'
+          h: 53
+          height3d: 13
+          color: '#714a3c'
           elevation:
-            from: 860
-          texture: concrete
-        - id: house-f7
-          type: block
-          x: 670.2
-          y: 655
-          w: 0.4
-          h: 48
-          height3d: 92
-          color: '#b9bab8'
-          elevation:
-            from: 768
-          texture: cut
+            from: 851.5
+          texture: brick
         - id: house-f8
           type: block
           x: 670.2
           y: 655
           w: 0.4
-          h: 54
-          height3d: 5
+          h: 48
+          height3d: 83.5
           color: '#b9bab8'
           elevation:
-            from: 860
+            from: 768
           texture: cut
         - id: house-f9
-          type: round
-          x: 659
+          type: block
+          x: 670.2
           y: 655
-          w: 18
-          h: 18
-          height3d: 16
-          color: '#6b6f73'
+          w: 0.4
+          h: 53
+          height3d: 13
+          color: '#b9bab8'
           elevation:
-            from: 865
+            from: 851.5
+          texture: cut
+        - id: house-f10
+          type: chimney-cowl
+          x: 655
+          y: 655
+          w: 29
+          h: 29
+          height3d: 17
+          color: '#9e9e9e'
+          elevation:
+            from: 864.5
+        - id: house-f11
+          type: chimney-lead
+          x: 651.5
+          y: 655
+          w: 49
+          h: 37
+          height3d: 31.2
+          color: '#9e9e9e'
+          elevation:
+            from: 781
+          angle: 270
+        - id: house-f12
+          type: chimney-bricks
+          x: 653
+          y: 679.3
+          w: 19.4
+          h: 0.6
+          height3d: 12.5
+          color: '#96604c'
+          elevation:
+            from: 838.5
         - id: roof-plan
           type: block
           x: 340
