@@ -1,5 +1,5 @@
 import {
-  BufferGeometry, Color, ColorManagement, DataTexture, DirectionalLight, DoubleSide, Float32BufferAttribute, FloatType, FramebufferTexture, Group, HemisphereLight, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NoBlending,
+  Box3, BufferGeometry, Color, ColorManagement, DataTexture, DirectionalLight, DoubleSide, Float32BufferAttribute, FloatType, FramebufferTexture, Group, HemisphereLight, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NoBlending,
   OrthographicCamera, Plane, Raycaster, RedFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from "three";
 import { RAMP } from "./house.js";
@@ -20,9 +20,10 @@ const IDLE_MS = 500;
 const COMPILE_POLL_MS = 50;
 const COMPILE_LIMIT_MS = 20000;
 const HIDDEN_DEPTH = 45;
+const GLASS_REACH = 5;
 const MOST_RAMPS = 4;
 const REVEAL = Math.cos(Math.PI / 4);
-const CORNER = new Vector2();
+const CORNER = new Vector3();
 const GLASS = "vec3(0.663, 0.804, 0.941)";
 
 const INK_VERTEX = `
@@ -346,7 +347,7 @@ vec4 milky(vec2 here) {
   vec4 spread = vec4(0.0);
   for (int i = 0; i < 24; i++) {
     float angle = turn + 2.39996 * float(i);
-    spread += textureLod(behind, here + 5.0 * scale * sqrt((float(i) + 0.5) / 24.0) * vec2(cos(angle), sin(angle)) / size, 0.0) / 24.0;
+    spread += textureLod(behind, here + ${GLASS_REACH.toFixed(1)} * scale * sqrt((float(i) + 0.5) / 24.0) * vec2(cos(angle), sin(angle)) / size, 0.0) / 24.0;
   }
   seen = mix(seen, spread, dressing);
 #endif
@@ -432,6 +433,18 @@ const overlay = (...layers) => layered(new MeshLambertMaterial({ vertexColors: t
 const drawn = (geometry, material, renderOrder) => Object.assign(new Mesh(geometry, material), { renderOrder, frustumCulled: false });
 
 const world = ([x, y, z]) => new Vector3(x, z, y);
+
+const reaches = new WeakMap();
+const reachOf = ({ geometry }) => {
+  const { count } = geometry.drawRange;
+  const known = reaches.get(geometry);
+  if (known?.count === count) return known.box;
+  const { position } = geometry.attributes;
+  const box = new Box3();
+  for (let i = Math.min(count, position.count) - 1; i >= 0; i--) box.expandByPoint(CORNER.fromBufferAttribute(position, i));
+  reaches.set(geometry, { count, box });
+  return box;
+};
 
 const compiled = async (gl) => {
   const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -576,9 +589,49 @@ export class View {
     mesh.onBeforeRender = () => {
       if (this.copied || mesh.material.uniforms?.behind !== this.behind) return;
       this.copied = true;
-      this.renderer.copyFramebufferToTexture(this.behind.value, CORNER);
+      const frame = this.glazed();
+      if (frame) this.snapshot(frame);
     };
     return mesh;
+  }
+
+  glazed() {
+    const { x: width, y: height } = this.canvasSize.value;
+    const margin = Math.ceil(GLASS_REACH * this.pixels.value) + 2;
+    const frame = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const mesh of this.wavies) {
+      if (!mesh.visible || mesh.material.uniforms?.behind !== this.behind) continue;
+      const { min, max } = reachOf(mesh);
+      if (min.x > max.x) continue;
+      const low = Math.min(min.z, mesh.material.uniforms.crop.value);
+      for (let corner = 0; corner < 8; corner++) {
+        const { x, y } = CORNER.set(corner & 1 ? max.x : min.x, corner & 2 ? max.y : min.y, corner & 4 ? max.z : low).applyMatrix4(mesh.matrixWorld).project(this.camera);
+        frame[0] = Math.min(frame[0], x);
+        frame[1] = Math.min(frame[1], y);
+        frame[2] = Math.max(frame[2], x);
+        frame[3] = Math.max(frame[3], y);
+      }
+    }
+    const [left, bottom, right, top] = frame.map((edge, i) => {
+      const most = i % 2 ? height : width;
+      const pixel = ((edge + 1) / 2) * most;
+      return Math.max(0, Math.min(most, i < 2 ? Math.floor(pixel) - margin : Math.ceil(pixel) + margin));
+    });
+    return right > left && top > bottom ? [left, bottom, right, top] : undefined;
+  }
+
+  snapshot(frame) {
+    const { renderer } = this;
+    const gl = renderer.getContext();
+    if (!this.album) {
+      renderer.initTexture(this.behind.value);
+      this.album = gl.createFramebuffer();
+      renderer.state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.album);
+      gl.framebufferTexture2D(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, renderer.properties.get(this.behind.value).__webglTexture, 0);
+    }
+    renderer.state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.album);
+    gl.blitFramebuffer(...frame, ...frame, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    renderer.state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
   }
 
   veil({ sketch, reveal, seeThrough }) {
@@ -757,6 +810,8 @@ export class View {
     if (this.canvasSize.value.x !== pw || this.canvasSize.value.y !== ph) {
       this.behind.value?.dispose();
       this.behind.value = new FramebufferTexture(pw, ph);
+      renderer.getContext().deleteFramebuffer(this.album ?? null);
+      this.album = undefined;
       this.canvasSize.value.set(pw, ph);
     }
     this.pixels.value = pw / (this.camera.right - this.camera.left);
