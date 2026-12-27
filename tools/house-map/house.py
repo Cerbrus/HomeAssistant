@@ -257,12 +257,12 @@ f.lego(("bulldozer", 96.7, 0, 0, 0), ("crocodile", 140, 0, 0, 0), ("crane", 178.
 f.lego(("mandalorian", 75, 0, 148, 0), ("jango-fett", 89, 0, 148, 0), ("commander-cody", 103, 0, 148, 0), ("ford-t", 129.2, 0, 111, 8), ("hogwarts", 274, 10, 147, 0), x=X(0), y=Y(407.5))
 
 white, green, zinc = "#f0f1f2", "#1f3a2e", "#8f959b"
-OUT, ABOVE, BITUMEN = {"outside": True}, {"outside": "above"}, "#3d3f42"
+OUT, LOOSE, BITUMEN = {"outside": True}, {"outside": "always"}, "#3d3f42"
 g = Floor("outside-ground")
-g.raw("block", 496.5, 159.5, 347, 311, 248, 26, "#414d56", **ABOVE)
-g.raw("block", 498.5, 161.5, 343, 307, 275, 1.5, BITUMEN, texture="bitumen", **ABOVE)
-g.raw("block", 670.2, 159.5, .4, 311, 248, 28.5, "#b9bab8", texture="cut", **ABOVE)
-for x, y, w, d in ((496, 6, 348, 6), (325, 162.5, 6, 307)): g.raw("block", x, y, w, d, 273, 6, "#cfd3d6", **ABOVE)
+g.raw("block", 496.5, 159.5, 347, 311, 248, 26, "#414d56", **LOOSE)
+g.raw("block", 498.5, 161.5, 343, 307, 275, 1.5, BITUMEN, texture="bitumen", **LOOSE)
+g.raw("block", 670.2, 159.5, .4, 311, 248, 28.5, "#b9bab8", texture="cut", **LOOSE)
+for x, y, w, d in ((496, 6, 348, 6), (325, 162.5, 6, 307)): g.raw("block", x, y, w, d, 273, 6, "#cfd3d6", **LOOSE)
 g.raw("block", 182.5, 1001, 281, 12, 230, 26, white, **OUT)
 g.raw("block", 167, 309, 250, 12, 230, 26, white, **OUT)
 g.raw("block", 438.5, 6, 112, 12, 214, 22, white, **OUT)
@@ -304,8 +304,8 @@ u.raw("block", 182.5, 996, 273, 2.4, -19, 89, green, texture="cladding", id="off
 u.raw("block", 182.5, 1001, 281, 12, 217, 26, white, **OUT)
 u.raw("block", X(144.5), 309, 242, 12, 217, 26, white, **OUT)
 u.raw("block", X(511.5), 309, 242, 12, 217, 26, white, **OUT)
-u.raw("block", 340, 1020, 664, 14, 262, 11, zinc, **ABOVE)
-u.raw("block", 340, 290, 664, 14, 262, 11, zinc, **ABOVE)
+u.raw("block", 340, 1020, 664, 14, 262, 11, zinc, **LOOSE)
+u.raw("block", 340, 290, 664, 14, 262, 11, zinc, **LOOSE)
 BRICK = "#96604c"
 for x, y in ((657, 1007), (318, 309)):
     g.raw("round", x, y, 8, 8, 0, 275, "#dfe2e4", **OUT)
@@ -425,19 +425,9 @@ LABELS = {
 for item in ground['items'] + f.items + a.items:
     item.update(LABELS.get(item['id'], {}), labelPosition="right", labelSize=14, disableLabelColor=True)
 FACING = {'shutter-back': [0, -1], 'shutter-front': [0, 1], 'i8': [0, 1], 'i12': [0, 1]}
-ROOF_COVER, EXTENSION_ROOF = 14, 248
-
-
-def ceiling(level, item):
-    if level == 550:
-        half = (PITCH['to'] - PITCH['from']) / 2
-        return level + PITCH['ridge'] - (PITCH['ridge'] - PITCH['eave']) * abs(item['y'] - PITCH['from'] - half) / half + ROOF_COVER
-    return EXTENSION_ROOF if level == 0 and item['x'] > 329 and item['y'] < 315 else level + 275
-
-
 house_items = [
-    {**item, 'id': 'house-' + item['id'], 'elevation': {'from': item['elevation']['from'] + level}, 'level': level, 'ceiling': round(ceiling(level, item), 1), **({'facing': FACING[item['id']]} if item['id'] in FACING else {})}
-    for level, items in ((0, ground['items']), (275, f.items), (550, a.items)) for item in items
+    {**item, 'id': 'house-' + item['id'], 'facing': FACING[item['id']]}
+    for item in ground['items'] if item['id'] in FACING
 ]
 layer = lambda floor: {k: getattr(floor, k, []) for k in KEYS}
 first = layer(f); first['furniture'] = first['furniture'] + u.furniture
@@ -445,7 +435,7 @@ card['floors'] = [
     {"id": "ground-floor", "name": "Ground floor", "short": "Ground", "base": 0, "storey": 275, **ground, "furniture": ground['furniture'] + g.furniture},
     {"id": "first-floor", "name": "First floor", "short": "First", "base": 275, "storey": 275, **first},
     {"id": "attic", "name": "Attic", "short": "Attic", "base": 550, "storey": 235, "height": 235, "pitch": PITCH, **layer(a)},
-    {"id": "house", "name": "Whole house", "short": "House", "whole": True, "height": 800, "roof": {"base": 550, "pitch": PITCH, "sides": [10, 670], "overhang": 28, "thickness": 14, "courses": 13, "panels": PANELS}, **layer(h), "items": house_items},
+    {"id": "house", "name": "Whole house", "short": "Roof", "whole": True, "height": 800, "roof": {"base": 550, "pitch": PITCH, "sides": [10, 670], "overhang": 28, "thickness": 14, "courses": 13, "panels": PANELS}, **layer(h), "items": house_items},
 ]
 card['defaultFloor'] = 'ground-floor'
 card['floorSwitcher'] = {"style": "buttons", "layout": "horizontal"}

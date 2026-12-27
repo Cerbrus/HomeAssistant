@@ -1,7 +1,7 @@
 import { open } from "./stage.mjs";
 
 const [, , engine = "firefox", runs = "3"] = process.argv;
-const FLOORS = ["Ground", "First", "Attic", "House"];
+const FLOORS = ["Ground", "First", "Attic", "Roof"];
 const STYLES = ["Solid", "Transparent", "Outline", "Wireframe"];
 
 const watch = () => {

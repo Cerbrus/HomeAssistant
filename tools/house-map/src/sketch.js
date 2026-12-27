@@ -118,11 +118,11 @@ export class Sketch {
     this.base = 0;
   }
 
-  append(other, active) {
+  append(other) {
     for (const name of ["opaque", "clear", "rippled", "front"]) this[name].append(other[name], this.order, this.base);
     this.edges.append(other.edges, this.base);
-    if (active) this.picks.push(...other.picks);
-    if (active) this.mirrors.push(...other.mirrors.map((mirror) => ({ ...mirror, bias: mirror.bias + this.order * LAYER })));
+    this.picks.push(...other.picks.map((pick) => ({ ...pick, lift: (pick.lift ?? 0) + this.base })));
+    this.mirrors.push(...other.mirrors.map((mirror) => ({ ...mirror, corners: mirror.corners.map(([x, y, z]) => [x, y, z + this.base]), bias: mirror.bias + this.order * LAYER })));
     this.order += other.order;
   }
 
@@ -178,6 +178,12 @@ export class Sketch {
   }
 
   edge(from, to, left, right, foot = this.foot ?? Math.min(from[2], to[2])) {
+    const parts = this.stride && from[2] !== to[2] ? Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / this.stride) : 1;
+    if (parts > 1) {
+      const at = (i) => from.map((v, k) => v + ((to[k] - v) * i) / parts);
+      for (let i = 0; i < parts; i++) this.edge(at(i), at(i + 1), left, right, foot);
+      return;
+    }
     this.edges.push(...this.raised(from), ...this.raised(to), ...left, ...right, dot(left, right) < 0.8 ? 1 : 0, ...this.tone, foot + this.base);
   }
 

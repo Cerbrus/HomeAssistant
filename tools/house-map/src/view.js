@@ -8,7 +8,6 @@ import { PIPE_BAY } from "./section.js";
 
 ColorManagement.enabled = false;
 
-const FLOOR = new Plane(new Vector3(0, 1, 0), 0);
 const PLAN = new Matrix4().makeBasis(new Vector3(1, 0, 0), new Vector3(0, 0, 1), new Vector3(0, 1, 0));
 const LINE_WIDTH = 1.3;
 const SIDE_LIGHT = { bright: 0.85, dark: 0.63 };
@@ -382,9 +381,9 @@ void main() {
 }`;
 
 const MIRROR_VERTEX = `
-uniform float bias;
+uniform float bias; uniform float crop;
 void main() {
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, min(position.z, crop), 1.0);
   gl_Position.z -= bias;
 }`;
 const MIRROR_FRAGMENT = `
@@ -480,7 +479,9 @@ export class View {
     this.picks = this.group();
     this.shell = new Group();
     this.walls = [];
+    this.frames = [];
     this.mirrors = [];
+    this.storey = -1;
     this.scene = new Scene().add(this.side, new DirectionalLight(0xffffff, TOP_LIGHT * Math.PI), this.house);
   }
 
@@ -532,11 +533,11 @@ export class View {
     return dressing.value < 1;
   }
 
-  mirror({ corners, normal, bias }) {
+  mirror({ corners, normal, bias, storey }) {
     const geometry = new BufferGeometry().setAttribute("position", new Float32BufferAttribute([0, 1, 2, 0, 2, 3].flatMap((k) => corners[k]), 3));
     const target = new WebGLRenderTarget(MIRROR_STEP, MIRROR_STEP, { samples: 4 });
-    const material = new ShaderMaterial({ vertexShader: MIRROR_VERTEX, fragmentShader: MIRROR_FRAGMENT, side: DoubleSide, uniforms: { bias: { value: bias }, seen: { value: target.texture }, frame: { value: new Vector4() } } });
-    return { corners, normal, target, material, mesh: drawn(geometry, material, 0) };
+    const material = new ShaderMaterial({ vertexShader: MIRROR_VERTEX, fragmentShader: MIRROR_FRAGMENT, side: DoubleSide, uniforms: { bias: { value: bias }, crop: UNCUT, seen: { value: target.texture }, frame: { value: new Vector4() } } });
+    return { corners, normal, storey, low: Math.min(...corners.map(([, , z]) => z)), target, material, mesh: drawn(geometry, material, 0) };
   }
 
   reflect({ corners, normal, target, material, mesh }, paper) {
@@ -670,11 +671,11 @@ export class View {
     renderer.state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
   }
 
-  veil({ sketch, reveal, seeThrough }) {
+  veil({ sketch, storey, reveal, seeThrough }) {
     const faded = [glassy(this.look), glassy(this.look)];
     const [body, clear, lines] = [drawn(sketch.opaque.geometry(), this.solid, 4), drawn(sketch.clear.geometry(), faded[1], 4), this.strokes(sketch)];
     const mask = drawn(body.geometry, this.mask, 3);
-    return { reveal, seeThrough, shown: 1, faded, body, clear, mask, whole: this.solid, meshes: [body, clear, lines, mask] };
+    return { storey, reveal, seeThrough, shown: 1, faded, body, clear, mask, whole: this.solid, meshes: [body, clear, lines, mask] };
   }
 
   strokes(sketch) {
@@ -683,13 +684,13 @@ export class View {
     return mesh;
   }
 
-  load({ sketch, walls, veils, radius, tall }) {
+  load({ sketch, starts, frames, walls, veils, radius, tall }) {
     this.unwritten = [];
     for (const { userData } of this.wavies ?? []) this.renderer.getContext().deleteQuery(userData.query ?? null);
     this.renderer.getContext().deleteSync(this.asked?.fence ?? null);
     this.asked = undefined;
     this.sighted = true;
-    for (const { geometry } of [this.opaque, this.clear, this.wavy, this.handles, this.lines, ...this.shell.children, ...(this.veils ?? []).flatMap(({ meshes }) => meshes), ...this.picks.children].filter(Boolean)) geometry.dispose();
+    for (const { geometry } of [this.opaque, this.clear, this.wavy, this.lines, ...this.shell.children, ...this.frames.flat(), ...(this.veils ?? []).flatMap(({ meshes }) => meshes), ...this.picks.children].filter(Boolean)) geometry.dispose();
     const { properties } = this.renderer;
     for (const material of [...this.walls.flatMap(({ materials }) => Object.values(materials)), ...(this.veils ?? []).flatMap(({ faded }) => faded), ...this.mirrors.map(({ material }) => material)]) {
       if (properties.get(material).currentProgram?.usedTimes !== 1) material.dispose();
@@ -699,17 +700,17 @@ export class View {
     this.reach = (radius + tall) * 3;
     this.centres = sketch.clear.centres;
     this.order = undefined;
-    this.furnished = sketch.furnished;
-    this.own = sketch.own;
+    this.starts = starts;
     this.opaque = drawn(sketch.opaque.geometry(), this.solid, 0);
     this.clear = drawn(sketch.clear.geometry(), this.glass, 2);
     this.clear.geometry.setIndex(Array.from({ length: sketch.clear.count }, (_, i) => i));
     this.lines = this.strokes(sketch);
     this.wavy = this.rippled(sketch, this.ripples);
-    this.handles = drawn(sketch.front.geometry(), this.front, 1.5);
+    this.frames = frames.map((frame) => [drawn(frame.opaque.geometry(), this.solid, 0), this.rippled(frame, this.ripples), drawn(frame.front.geometry(), this.front, 1.5)]);
     this.veils = veils.map((veil) => this.veil(veil));
     this.walls = walls.map((wall) => {
-      const crop = { value: wall.tall + wall.sketch.base };
+      const level = wall.base + wall.tall;
+      const crop = { value: level };
       const slopes = Array.from({ length: MOST_RAMPS }, (_, i) => wall.ramps?.[i] ?? { plane: [0, 0, 1e6] });
       const ramps = wall.ramps?.length ? { plane: { value: slopes.map(({ plane }) => new Vector3(...plane)) }, low: { value: slopes.map(() => crop.value) } } : undefined;
       const materials = { whole: lit(this.look, crop, ramps), rippled: this.ripple(crop), front: overlay(this.look, crop), clear: glassy(this.look, crop, ramps), faded: glassy(this.look, crop, ramps), mask: masked(this.look, crop, ramps) };
@@ -721,36 +722,41 @@ export class View {
       ].filter(([{ geometry }]) => geometry.attributes.position.count);
       const body = parts[0][0];
       const mask = wall.reveal && drawn(body.geometry, materials.mask, 3);
-      return { ...wall, crop, low: ramps?.low, materials, parts, meshes: [...parts.map(([mesh]) => mesh), ...(mask ? [mask] : [])], shown: 1, faded: [materials.faded, materials.clear], body, mask, whole: materials.whole };
+      return { ...wall, level, crop, low: ramps?.low, materials, parts, meshes: [...parts.map(([mesh]) => mesh), ...(mask ? [mask] : [])], shown: 1, faded: [materials.faded, materials.clear], body, mask, whole: materials.whole };
     });
-    this.wavies = [this.wavy, ...this.walls.flatMap(({ parts }) => parts.filter(([, part]) => part === "rippled").map(([mesh]) => mesh))];
+    this.wavies = [this.wavy, ...this.frames.map(([, rippled]) => rippled), ...this.walls.flatMap(({ parts }) => parts.filter(([, part]) => part === "rippled").map(([mesh]) => mesh))];
     this.settled = false;
     this.begun = false;
     this.shell.clear().add(...this.walls.flatMap(({ meshes }) => meshes));
-    this.house.clear().add(this.opaque, this.clear, this.wavy, this.handles, this.lines, this.shell, ...this.mirrors.map(({ mesh }) => mesh), ...this.veils.flatMap(({ meshes }) => meshes));
-    this.picks.clear().add(...sketch.picks.map(({ geometry, ...pick }) => Object.assign(new Mesh(geometry), { userData: pick })));
+    this.house.clear().add(this.opaque, this.clear, this.wavy, this.lines, ...this.frames.flat(), this.shell, ...this.mirrors.map(({ mesh }) => mesh), ...this.veils.flatMap(({ meshes }) => meshes));
+    this.picks.clear().add(...sketch.picks.map(({ geometry, lift = 0, ...pick }) => {
+      const mesh = Object.assign(new Mesh(geometry), { userData: pick });
+      mesh.position.z = lift;
+      return mesh;
+    }));
     this.picks.updateMatrixWorld(true);
   }
 
-  aim({ right, down, ray }, target, scale, [width, height]) {
+  aim({ right, down, ray }, target, scale, [width, height], inset) {
     const { camera, side } = this;
     this.size = [width, height];
+    this.inset = inset;
     this.ray = ray;
     this.look.gaze.value.set(...ray);
     const [x, y, z] = [world(right), world(down).negate(), world(ray)];
     camera.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(x, y, z));
     camera.position.copy(world(target)).addScaledVector(z, this.reach);
-    const [w, h] = [width / 2 / scale, height / 2 / scale];
-    Object.assign(camera, { left: -w, right: w, top: h, bottom: -h, near: 0, far: 2 * this.reach });
+    const [w, h, shift] = [width, height, inset].map((size) => size / 2 / scale);
+    Object.assign(camera, { left: shift - w, right: shift + w, top: h, bottom: -h, near: 0, far: 2 * this.reach });
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     side.position.copy(x);
   }
 
-  cropped({ outward, beside = [], tall }) {
-    return Boolean(outward) && [outward, ...beside].every(([x, y]) => {
+  cropped({ storey, outward, beside = [], room }) {
+    return this.lower && storey === this.storey && outward && [outward, ...beside].every(([x, y]) => {
       const facing = x * this.ray[0] + y * this.ray[1];
-      return facing > 0 && tall * facing > HIDDEN_DEPTH * this.ray[2];
+      return facing > 0 && room * facing > HIDDEN_DEPTH * this.ray[2];
     });
   }
 
@@ -761,10 +767,11 @@ export class View {
   unveil(flat, share) {
     let moving = false;
     for (const veil of [...this.veils, ...this.walls.filter(({ reveal }) => reveal)]) {
-      const goal = !flat && this.faces(veil.reveal) ? veil.reveal.opacity : 1;
+      const goal = !flat && veil.storey === this.storey && this.faces(veil.reveal) ? veil.reveal.opacity : 1;
       veil.shown += Math.max(-share, Math.min(share, goal - veil.shown));
       moving ||= veil.shown !== goal;
       const see = !flat && veil.shown < 1;
+      veil.body.renderOrder = see ? 4 : 0;
       veil.mask.visible = see && veil.shown > 0 && veil.body.visible;
       if (flat) continue;
       for (const material of veil.faded) material.opacity = veil.shown;
@@ -777,24 +784,25 @@ export class View {
 
   cutaway(share) {
     let moving = false;
-    for (const wall of this.walls.filter(({ fixed }) => !fixed)) {
-      const goal = wall.tall * (this.cropped(wall) ? CROP : 1);
+    for (const wall of this.walls) {
+      const goal = wall.base + (this.cropped(wall) ? wall.room * CROP : wall.tall);
       const step = share === undefined ? wall.tall : wall.tall * (1 - CROP) * share;
-      wall.crop.value += Math.max(-step, Math.min(step, goal - wall.crop.value));
-      moving ||= wall.crop.value !== goal;
+      wall.level += Math.max(-step, Math.min(step, goal - wall.level));
+      wall.crop.value = Math.min(wall.level, UNCUT.value);
+      moving ||= wall.level !== goal;
     }
     for (const { low, ramps } of this.walls) if (low) ramps.forEach(({ outer }, i) => { low.value[i] = this.walls.find(({ sketch }) => sketch === outer).crop.value; });
     return moving;
   }
 
-  slice(height) {
-    UNCUT.value = height;
-    for (const wall of this.walls.filter(({ fixed }) => fixed)) wall.crop.value = Math.min(wall.tall + wall.sketch.base, height);
+  stand({ cut, storey, lower }) {
+    UNCUT.value = cut;
+    Object.assign(this, { storey, lower });
   }
 
-  sort(from, to, still) {
+  sort(shown, still) {
     const depth = ({ centre }) => (still ? 0 : centre.reduce((sum, v, i) => sum + v * this.ray[i], 0));
-    const order = this.centres.slice(from, to).map((face) => [depth(face), face]).sort(([a], [b]) => a - b).map(([, face]) => face);
+    const order = this.centres.filter(shown).map((face) => [depth(face), face]).sort(([a], [b]) => a - b).map(([, face]) => face);
     if (order.length === this.order?.length && order.every((face, i) => face === this.order[i])) return;
     this.order = order;
     const { index } = this.clear.geometry;
@@ -817,22 +825,23 @@ export class View {
     this.opaque.material = flat ?? this.solid;
     this.clear.material = flat ?? this.glass;
     this.wavy.material = flat ?? this.ripples;
-    this.wavy.visible = !solid || this.furnished.frosted > 0;
-    this.wavy.geometry.setDrawRange(0, solid ? this.furnished.frosted : Infinity);
     this.lines.visible = lineArt;
     if (lineArt) for (const [mesh, sketch] of this.unwritten.splice(0)) mesh.geometry = sketch.edgeGeometry();
-    this.handles.material = flat ?? this.front;
-    this.handles.visible = !solid;
-    for (const { always, materials, parts } of this.walls) {
-      for (const [mesh, part] of parts) Object.assign(mesh, { visible: solid || (always && !wire), material: flat ?? materials[part] });
+    const lowest = Math.max(0, this.storey);
+    const highest = this.storey < 0 ? Infinity : this.storey;
+    const within = (storey) => storey >= lowest && (storey <= highest || storey === this.frames.length - 1);
+    this.frames.forEach((frame, storey) => frame.forEach((mesh, i) => Object.assign(mesh, { visible: !solid && within(storey), material: flat ?? [this.solid, this.ripples, this.front][i] })));
+    for (const { storey, materials, parts } of this.walls) {
+      const visible = solid ? storey <= highest || within(storey) : storey < lowest && !wire;
+      for (const [mesh, part] of parts) Object.assign(mesh, { visible, material: flat ?? materials[part] });
     }
-    for (const { seeThrough, meshes: [body, clear, lines] } of this.veils) {
-      body.visible = clear.visible = !(seeThrough && solid);
+    for (const { storey, seeThrough, meshes: [body, clear, lines] } of this.veils) {
+      body.visible = clear.visible = seeThrough ? !solid && within(storey) : !wire || storey >= lowest;
       body.material = clear.material = flat;
       lines.visible = lineArt;
     }
     this.solidWalls = solid;
-    this.opaque.geometry.setDrawRange(wire ? this.own.vertices : 0, solid ? this.furnished.vertices : Infinity);
+    this.opaque.geometry.setDrawRange(wire ? this.starts[lowest] : 0, Infinity);
     const now = performance.now();
     const passed = Math.min(now - this.stepped, 32);
     const share = passed / CROP_MS;
@@ -840,13 +849,13 @@ export class View {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dressing = this.dress(flat || still ? 1 : passed / DRESS_MS);
     const fading = this.unveil(Boolean(flat), this.begun && !still ? share : 1);
-    const cutting = solid && this.cutaway(this.settled && !still ? share : undefined);
+    const cutting = this.cutaway(solid && this.settled && !still ? share : undefined);
     this.begun = true;
     this.settled = solid;
     this.paper.color.setRGB(...rgb(paper));
     this.ink.uniforms.ink.value = rgb(ink);
     this.ink.uniforms.pixel.value.set(LINE_WIDTH / width, LINE_WIDTH / height);
-    this.sort(wire ? this.own.faces : 0, solid ? this.furnished.faces : undefined, wire);
+    this.sort(({ storey, frame, cap }) => (frame ? !solid && within(storey) && (!cap || storey === this.storey) : !wire || storey >= lowest), wire);
     if (this.canvasSize.value.x !== pw || this.canvasSize.value.y !== ph) {
       this.behind.value?.dispose();
       this.behind.value = new FramebufferTexture(pw, ph);
@@ -856,7 +865,7 @@ export class View {
     }
     this.pixels.value = pw / (this.camera.right - this.camera.left);
     for (const mirror of this.mirrors) {
-      if (flat) mirror.mesh.visible = false;
+      if (flat || mirror.storey !== this.storey || mirror.low >= UNCUT.value) mirror.mesh.visible = false;
       else this.reflect(mirror, paper);
     }
     for (const material of [this.ripples, ...this.walls.map(({ materials }) => materials.rippled)]) material.colorWrite = material.depthWrite = this.sighted;
@@ -880,14 +889,16 @@ export class View {
   }
 
   under([x, y]) {
-    this.raycaster.setFromCamera(new Vector2((2 * x) / this.size[0], (-2 * y) / this.size[1]), this.camera);
-    const hidden = ({ fixed, outward, crop }, height) => (fixed ? !outward || outward[0] * this.ray[0] + outward[1] * this.ray[1] <= 0 : this.solidWalls && height > crop.value);
-    const cropped = (opening, height) => this.walls.some((wall) => wall.owned.includes(opening) && hidden(wall, height));
-    return this.raycaster.intersectObjects(this.picks.children, false).filter(({ object, point }) => point.y < UNCUT.value && !cropped(object.userData.ref, point.y)).map(({ object }) => object.userData);
+    this.raycaster.setFromCamera(new Vector2((2 * x - this.inset) / this.size[0], (-2 * y) / this.size[1]), this.camera);
+    const own = ({ storey }) => storey === this.storey;
+    const faces = ({ outward }) => outward && outward[0] * this.ray[0] + outward[1] * this.ray[1] > 0;
+    const open = (pick, height) => this.walls.filter((wall) => wall.owned.includes(pick.ref)).every((wall) => (own(pick) ? !this.solidWalls || height <= wall.crop.value : faces(wall)));
+    const near = this.picks.children.filter(({ userData }) => own(userData) || userData.kind === "opening");
+    return this.raycaster.intersectObjects(near, false).filter(({ object, point }) => point.y < UNCUT.value && open(object.userData, point.y)).map(({ object }) => object.userData);
   }
 
-  ground() {
-    const spot = this.raycaster.ray.intersectPlane(FLOOR, new Vector3());
+  ground(level) {
+    const spot = this.raycaster.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -level), new Vector3());
     return spot && [spot.x, spot.z];
   }
 }

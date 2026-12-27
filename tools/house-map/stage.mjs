@@ -54,8 +54,8 @@ export async function open(width, height, card = (source) => source, { engine = 
   await page.waitForTimeout(400);
   const settled = () => page.waitForFunction(() => !window.orbit.gliding);
   const button = async (name) => {
-    await page.locator("easy-floorplan-card button", { hasText: name }).first().click();
-    await page.waitForTimeout(300);
+    await page.locator("easy-floorplan-card button", { hasText: name }).filter({ visible: true }).first().click();
+    await page.waitForTimeout(500);
     await settled();
   };
   return { browser, page, errors, settled, button };

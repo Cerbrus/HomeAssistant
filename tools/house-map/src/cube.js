@@ -19,7 +19,7 @@ const make = (name, attributes = {}) => {
 };
 
 export const CUBE_STYLE = `
-.orbit-tools .view-cube { inset: auto 44px 0 auto; width: 92px; height: 92px; display: block; pointer-events: auto; cursor: grab; touch-action: none; overflow: visible; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35)); }
+.orbit-tools .view-cube { position: absolute; inset: auto calc(var(--step) + 26px) 0 auto; width: 92px; height: 92px; display: block; pointer-events: auto; cursor: grab; touch-action: none; overflow: visible; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35)); }
 .view-cube .side { fill: color-mix(in srgb, var(--card-background-color, #fff) 74%, var(--primary-text-color, #000)); stroke: var(--card-background-color, #fff); stroke-width: 1; stroke-linejoin: round; }
 .view-cube .shade { fill: #000; pointer-events: none; }
 .view-cube text { fill: var(--primary-text-color); font: 600 0.5px sans-serif; letter-spacing: 0.02px; text-anchor: middle; dominant-baseline: central; pointer-events: none; user-select: none; }

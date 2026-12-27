@@ -17,7 +17,11 @@ const broken = async (card, sabotage) => {
 };
 const fallbacks = Promise.all([
   broken((source) => source.replaceAll("_furnitureControl", "_renamed"), () => {}),
-  broken(undefined, () => { window.orbit.view.load = () => { throw new Error("test"); }; }),
+  broken(undefined, () => {
+    const { card, view } = window.orbit;
+    view.load = () => { throw new Error("test"); };
+    card.hass = { ...card.hass, states: { ...card.hass.states, "cover.shutter_front": { ...card.hass.states["cover.shutter_front"], attributes: { current_position: 10 } } } };
+  }),
 ]);
 const { browser, page, errors, settled, button } = await open(1310, 760);
 const lines = [];
@@ -55,7 +59,7 @@ const styles = () => page.locator('.view-segment[aria-label="Appearance"] button
 note("styles:", await styles());
 await button("Transparent");
 note("styles after a choice:", await styles());
-for (const name of ["Ground", "First", "Attic", "House"]) {
+for (const name of ["Ground", "First", "Attic", "Roof"]) {
   await button(name);
   note(name, await page.evaluate(() => `${window.orbit.card.shadowRoot.querySelectorAll(".area-label").length} labels, ${window.orbit.anchors.length} markers`));
 }
@@ -75,15 +79,15 @@ await button("First");
 note("turn and tilt stay, centre moves up:", await camera());
 await aim(0, 35);
 for (const id of ["light-bedroom", "light-office", "fan-toilet", "pi-hole-2", "printer"]) await marker(id);
-await tap("floor heating", 400, 930, 1);
+await tap("floor heating", 400, 930, 276);
 await aim(0, 90);
-await tap("desk without an entity", 100, 750, 74);
+await tap("desk without an entity", 100, 750, 349);
 await button("Attic");
 await aim(0, 35);
 for (const id of ["switch-attic", "access-point-attic"]) await marker(id);
 
 await button("Solid");
-await button("House");
+await button("Roof");
 await aim(0, 35);
 for (const id of ["house-shutter-front", "house-i12"]) await marker(id);
 await tap("front window", 100, 980, 120);
@@ -94,20 +98,42 @@ await aim(180, 35);
 await tap("back window", 100, 330, 120);
 note("front entrance light seen from the back:", await visibility("house-i12"));
 await aim(0, 35);
-const seen = () => page.locator(".item[data-id]").evaluateAll((all) => all.filter((item) => item.style.visibility !== "hidden").map((item) => item.dataset.id.replace("house-", "")).join(" "));
+const seen = () => page.locator(".item[data-id]").evaluateAll((all) => all.filter((item) => item.style.visibility !== "hidden").map((item) => item.dataset.id).join(" "));
+const knob = () => page.locator(".orbit-slice .knob").getAttribute("aria-valuetext");
+const lowered = () => page.evaluate(() => window.orbit.view.walls.filter(({ level, base, tall }) => level < base + tall).map(({ storey }) => storey).join(" ") || "none");
 for (const name of ["Attic", "First", "Ground", "Roof"]) {
-  await page.locator(".orbit-slice .mark", { hasText: name }).click();
-  await page.waitForTimeout(600);
-  note(`cut at ${name}:`, await page.locator(".orbit-slice .knob").getAttribute("aria-valuetext"), "-", await seen());
-  if (name === "First") await marker("house-light-office");
+  await button(name);
+  await page.waitForTimeout(400);
+  note(`cut at ${name}:`, await knob(), "-", await seen());
+  note("  camera:", await camera());
+  note("  floors of the lowered walls:", await lowered());
+  if (name === "First") {
+    await marker("light-office");
+    await tap("window of the ground floor below", 100, 980, 120);
+    await page.locator(".orbit-walls").click();
+    await page.waitForTimeout(600);
+    note("  walls lowered after switching it off:", await lowered());
+    await page.locator(".orbit-walls").click();
+  }
   if (name === "Ground") await tap("window of the first floor, cut away", 100, 980, 400);
 }
-const rail = await page.locator(".orbit-slice").boundingBox();
-await page.mouse.move(rail.x + 17, rail.y + 10);
-await page.mouse.down();
-await page.mouse.move(rail.x + 17, rail.y + 98, { steps: 4 });
-await page.mouse.up();
-note("slider halfway:", await page.locator(".orbit-slice .knob").getAttribute("aria-valuetext"));
+const scale = await page.locator(".orbit-slice .scale").boundingBox();
+const drag = async (from, to) => {
+  await page.mouse.move(scale.x + scale.width / 2, scale.y + scale.height * from);
+  await page.mouse.down();
+  await page.mouse.move(scale.x + scale.width / 2, scale.y + scale.height * to, { steps: 4 });
+  await page.mouse.up();
+  await settled();
+  await page.waitForTimeout(200);
+};
+await drag(0, 0.5);
+note("slider halfway:", await knob(), "- camera", await camera());
+await page.evaluate(() => Object.assign(window.orbit.camera, { target: [100, 900, 300] }));
+await drag(0.5, 0.8);
+note("slider further down, after moving the view:", await knob(), "- camera", await camera());
+await page.locator(".orbit-slice .knob").press("End");
+note("slider with the keyboard:", await knob());
+await button("Roof");
 const look = async (name, view) => {
   const at = await page.locator(`.view-cube .spot[data-view="${view}"]`).evaluate((spot) => {
     const { a, d, e, f } = spot.getScreenCTM();
@@ -129,11 +155,11 @@ await look("top", "0 0 1");
 await button("Transparent");
 
 await button("Ground");
-await page.locator('button[aria-label="Reset view"]').click();
+await page.locator(".orbit-icon.home").click();
 await settled();
 note("reset:", await camera());
 note("styles after a reset:", await styles());
-note("slider after a reset:", await page.locator(".orbit-slice .knob").getAttribute("aria-valuetext"));
+note("slider after a reset:", await knob());
 const { left, top, width, height } = await page.evaluate(() => {
   const { left, top, width, height } = window.orbit.canvas.getBoundingClientRect();
   return { left, top, width, height };
@@ -171,7 +197,16 @@ await settled();
 await button("2D");
 note("3D in the 2D view:", await page.evaluate(() => (window.orbit.card.hasAttribute("orbit") ? "on" : "off")));
 note("styles in 2D:", await styles());
+const floors = () => page.locator(".floor-switcher button").evaluateAll((all) => all.filter((one) => one.offsetWidth).map((one) => one.textContent.trim() + (one.ariaPressed === "true" ? " (on)" : "")).join(", "));
+note("floors in 2D:", await floors());
+await button("First");
 await button("3D");
+note("back in 3D after First in 2D:", await knob());
+await button("Roof");
+await button("2D");
+note("floors in 2D from the roof:", await floors());
+await button("3D");
+note("back in 3D:", await knob());
 note("stored:", await page.evaluate(() => Object.keys(localStorage).sort().join(" ")));
 note("errors:", errors.join(" | ") || "none");
 await browser.close();
