@@ -22,8 +22,9 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 
 ## Using the map
 
+- The floor buttons sit in the top right corner of the map and the zoom buttons in the bottom right corner, in 2D and 3D. On a phone (a touch screen up to 600 px wide, or 500 px high) the markers are drawn twice as large. Both are set in `STYLE` in `orbit.js`.
 - Drag to turn and tilt, scroll or pinch to zoom, drag with the middle button, Shift or two fingers to move. A tap on a room zooms to it, a second tap goes back. The rotate buttons turn a quarter; Reset view returns to the start.
-- **Normal** draws see-through walls, **Solid walls** draws them closed and cuts the outer walls between the viewer and the rooms to half their height; an inner wall that ends at a lowered outer wall slopes down to it over 125 cm (`RAMP` in `house.js`), **Line art** draws lines only.
+- **Normal** draws see-through walls, **Solid walls** draws them closed and cuts the outer walls between the viewer and the rooms to half their height; an inner wall that ends at a lowered outer wall slopes down to it over 125 cm (`RAMP` in `house.js`), **Line art** draws lines only, **Wireframe** draws every edge of every triangle of the floor that is shown, without anything hidden.
 - In **Normal** the walls of a floor are merged into one shape (`buildShell` in `house.js`), so nothing shows where walls meet. This needs walls that run along `x` or `y`; a slanted wall is not supported there.
 - Faces that can never be seen are left out: undersides, and faces of furniture that lie inside or against another part of the same model (`bury` in `house.js`). Small round parts get fewer sides, and the lines of **Line art** are only prepared once that style is opened.
 - The stairs, the cupboard under them and the doors of the meter cupboard and the boiler cabinet are solid, and turn see-through while the view is within 45 degrees of looking straight at the cupboard behind them (`reveal`, below).
@@ -81,8 +82,8 @@ A furniture `type` is a model name. A model has a `size` (`width`, `depth`, `hei
 
 The textures are formulas in the shader (`DRESSING` in `view.js`), not pictures, so they stay sharp up close. They fade out when the pattern gets smaller than the pixels, and Line art and 2D do not have them.
 
-- Outer walls get `brick` and the roof gets `roof` by themselves. Everything in a colour of `WOODS` (`models/parts.py`) gets the wood texture named there, with the grain along its longest edge unless the part has a `grain`. The rest is set with the `texture` key.
-- Sizes: bricks 22 × 6.5 cm with their joint, roof tiles 20 cm wide, planks 20 × 130 cm running from the front to the back of the house, tiles 90 cm, herringbone 7 × 28 cm, boards of the green panel 14.6 cm.
+- Outer walls get `brick` and the roof gets `roof` and `ridge` by themselves. The sides shared with the neighbours (walls, roof and chimneys) get the striped `cut`. Everything in a colour of `WOODS` (`models/parts.py`) gets the wood texture named there, with the grain along its longest edge unless the part has a `grain`. The rest is set with the `texture` key.
+- Sizes: bricks 22 × 6.5 cm with their joint, roof tiles 20 cm wide, ridge tiles 40 cm long, planks 20 × 130 cm running from the front to the back of the house, tiles 90 cm, herringbone 7 × 28 cm, boards of the green panel 14.6 cm.
 - A new texture is a name at the end of `TEXTURES` in `sketch.js` and a function with its line in `dressed()`. The position in the list is the number the shader gets.
 
 ## Mirror
@@ -127,7 +128,7 @@ Things that look like mistakes but are right:
 - The Chromecast hangs behind the TV.
 - The worktop with the 3D printer runs on to the back wall, but the drawers below it stop earlier.
 - The mailbox and the doorbell are drawn on the ground floor too; the other outside pieces are not.
-- The chimneys on the roof are shared with the neighbours: only our half is drawn, with our own pipe close to the neighbours' side.
+- The chimneys on the roof are shared with the neighbours: only our half is drawn, with our own pipe close to the neighbours' side and the same cut face as the shared walls.
 - The shutter of the side window of the utility room is worked by hand, so it is always drawn rolled up.
 - The wall between the kitchen and the utility room stays at full height until the back wall is lowered.
 - The chimneys are hollow and black inside; they do not enter the ground floor.

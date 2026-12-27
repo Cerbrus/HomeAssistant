@@ -42,6 +42,17 @@ const INK_FRAGMENT = `
 varying vec3 colour;
 void main() { gl_FragColor = vec4(colour, 1.0); }`;
 
+const WIRE_VERTEX = `
+attribute vec3 color;
+varying vec3 tint;
+void main() {
+  tint = color;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+const WIRE_FRAGMENT = `
+uniform vec3 ink; varying vec3 tint;
+void main() { gl_FragColor = vec4(mix(tint, ink, 0.4), 0.55); }`;
+
 const NOISE = `
 float speck(vec2 at) {
   vec3 mixed = fract(vec3(at.xyx) * 0.1031);
@@ -147,6 +158,12 @@ vec3 cut(vec3 base, vec2 at, vec2 pixel) {
   float along = (at.x + at.y) * 0.7071;
   return base * (1.0 + 0.04 * clouds(at)) * (1.0 - 0.42 * joint(fract(along / 16.0) * 16.0, 16.0, 1.6, max(pixel.x, pixel.y)));
 }
+vec3 ridge(vec3 base, float x, float pixel) {
+  float near = 1.0 - smoothstep(0.2, 0.5, pixel / 40.0);
+  float along = fract(x / 40.0);
+  float tint = 0.26 * (along - 0.5) + 0.2 * (speck(vec2(floor(x / 40.0), 3.0)) - 0.5);
+  return base * (1.0 + near * tint) * (1.0 - 0.5 * joint(along * 40.0, 40.0, 1.6, pixel));
+}
 vec3 dressed(vec3 base) {
   vec3 spot = cloth.xyz;
   vec4 spread = vec4(spot, spot.x + spot.y);
@@ -174,6 +191,7 @@ vec3 dressed(vec3 base) {
   if (kind == 11) return wood(base, spot, detail, near, 0.22);
   if (kind == 12) return lying ? bitumen(base, at, pixel) : base;
   if (kind == 14) return lying ? base : cut(base, at, pixel);
+  if (kind == 15) return ridge(base, spot.x, max(pixels.x, 1e-4));
   return base * fabric(at, near);
 }`;
 
@@ -288,6 +306,7 @@ export class View {
     this.mask = masked();
     this.paper = layered(new MeshBasicMaterial());
     this.ink = new ShaderMaterial({ vertexShader: INK_VERTEX, fragmentShader: INK_FRAGMENT, side: DoubleSide, uniforms: { ink: { value: [0, 0, 0] }, pixel: { value: new Vector2() } } });
+    this.wire = new ShaderMaterial({ vertexShader: WIRE_VERTEX, fragmentShader: WIRE_FRAGMENT, wireframe: true, transparent: true, depthTest: false, depthWrite: false, uniforms: { ink: this.ink.uniforms.ink } });
     this.behind = { value: null };
     this.canvasSize = { value: new Vector2() };
     this.pixels = { value: 1 };
@@ -401,6 +420,7 @@ export class View {
     this.centres = sketch.clear.centres;
     this.order = undefined;
     this.furnished = sketch.furnished;
+    this.own = sketch.own;
     this.opaque = drawn(sketch.opaque.geometry(), this.solid, 0);
     this.clear = drawn(sketch.clear.geometry(), this.glass, 2);
     this.clear.geometry.setIndex(Array.from({ length: sketch.clear.count }, (_, i) => i));
@@ -456,15 +476,15 @@ export class View {
     return x * this.ray[0] + y * this.ray[1] > REVEAL * Math.hypot(this.ray[0], this.ray[1]);
   }
 
-  unveil(lineArt, share) {
+  unveil(flat, share) {
     let moving = false;
     for (const veil of [...this.veils, ...this.walls.filter(({ reveal }) => reveal)]) {
-      const goal = !lineArt && this.faces(veil.reveal) ? veil.reveal.opacity : 1;
+      const goal = !flat && this.faces(veil.reveal) ? veil.reveal.opacity : 1;
       veil.shown += Math.max(-share, Math.min(share, goal - veil.shown));
       moving ||= veil.shown !== goal;
-      const see = !lineArt && veil.shown < 1;
+      const see = !flat && veil.shown < 1;
       veil.mask.visible = see && veil.shown > 0 && veil.body.visible;
-      if (lineArt) continue;
+      if (flat) continue;
       for (const material of veil.faded) material.opacity = veil.shown;
       if (veil.clear) veil.clear.material = veil.faded[1];
       veil.body.material = see ? veil.faded[0] : veil.whole;
@@ -485,9 +505,9 @@ export class View {
     return moving;
   }
 
-  sort(count) {
-    const depth = ({ centre }) => centre.reduce((sum, v, i) => sum + v * this.ray[i], 0);
-    const order = this.centres.slice(0, count).map((face) => [depth(face), face]).sort(([a], [b]) => a - b).map(([, face]) => face);
+  sort(from, to, still) {
+    const depth = ({ centre }) => (still ? 0 : centre.reduce((sum, v, i) => sum + v * this.ray[i], 0));
+    const order = this.centres.slice(from, to).map((face) => [depth(face), face]).sort(([a], [b]) => a - b).map(([, face]) => face);
     if (order.length === this.order?.length && order.every((face, i) => face === this.order[i])) return;
     this.order = order;
     const { index } = this.clear.geometry;
@@ -502,39 +522,41 @@ export class View {
     if (renderer.getContext().isContextLost()) return false;
     const lineArt = style === "line-art";
     const solid = style === "solid";
+    const wire = style === "wireframe";
+    const flat = lineArt ? this.paper : wire ? this.wire : undefined;
     const [width, height] = this.size;
     const [pw, ph] = [Math.round(width * devicePixelRatio), Math.round(height * devicePixelRatio)];
     if (renderer.domElement.width !== pw || renderer.domElement.height !== ph) renderer.setSize(pw, ph, false);
-    this.opaque.material = lineArt ? this.paper : this.solid;
-    this.clear.material = lineArt ? this.paper : this.glass;
-    this.wavy.material = lineArt ? this.paper : this.ripples;
+    this.opaque.material = flat ?? this.solid;
+    this.clear.material = flat ?? this.glass;
+    this.wavy.material = flat ?? this.ripples;
     this.wavy.visible = !solid;
     this.lines.visible = lineArt;
     if (lineArt) for (const [mesh, sketch] of this.unwritten.splice(0)) mesh.geometry = sketch.edgeGeometry();
-    this.handles.material = lineArt ? this.paper : this.front;
+    this.handles.material = flat ?? this.front;
     this.handles.visible = !solid;
     for (const { always, materials, parts } of this.walls) {
-      for (const [mesh, part] of parts) Object.assign(mesh, { visible: solid || always, material: lineArt ? this.paper : materials[part] });
+      for (const [mesh, part] of parts) Object.assign(mesh, { visible: solid || (always && !wire), material: flat ?? materials[part] });
     }
     for (const { seeThrough, meshes: [body, clear, lines] } of this.veils) {
       body.visible = clear.visible = !(seeThrough && solid);
-      body.material = clear.material = this.paper;
+      body.material = clear.material = flat;
       lines.visible = lineArt;
     }
     this.solidWalls = solid;
-    this.opaque.geometry.setDrawRange(0, solid ? this.furnished.vertices : Infinity);
+    this.opaque.geometry.setDrawRange(wire ? this.own.vertices : 0, solid ? this.furnished.vertices : Infinity);
     const now = performance.now();
     const share = Math.min(now - this.stepped, 32) / CROP_MS;
     this.stepped = now;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fading = this.unveil(lineArt, this.begun && !still ? share : 1);
+    const fading = this.unveil(Boolean(flat), this.begun && !still ? share : 1);
     const cutting = solid && this.cutaway(this.settled && !still ? share : undefined);
     this.begun = true;
     this.settled = solid;
     this.paper.color.setRGB(...rgb(paper));
     this.ink.uniforms.ink.value = rgb(ink);
     this.ink.uniforms.pixel.value.set(LINE_WIDTH / width, LINE_WIDTH / height);
-    this.sort(solid ? this.furnished.faces : undefined);
+    this.sort(wire ? this.own.faces : 0, solid ? this.furnished.faces : undefined, wire);
     if (this.canvasSize.value.x !== pw || this.canvasSize.value.y !== ph) {
       this.behind.value?.dispose();
       this.behind.value = new FramebufferTexture(pw, ph);
@@ -542,7 +564,7 @@ export class View {
     }
     this.pixels.value = pw / (this.camera.right - this.camera.left);
     for (const mirror of this.mirrors) {
-      if (lineArt) mirror.mesh.visible = false;
+      if (flat) mirror.mesh.visible = false;
       else this.reflect(mirror, paper);
     }
     this.copied = false;

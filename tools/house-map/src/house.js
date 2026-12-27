@@ -715,12 +715,12 @@ function buildRoof(sketch, { pitch, sides: [left, right], overhang, thickness, c
     for (let i = 0; i < courses; i++) {
       const [near, far] = [i, i + 1].map((step) => (run * step) / courses);
       const [start, end] = slice(left, right, side, near, far, [0, 0], [thickness, thickness + 3]);
-      sketch.solid(start, end, textured(rgb(i % 2 ? TILE.odd : TILE.even), "roof", i + (side > 0 ? DETAILS / 2 : 0)), { alpha, lines: i === courses - 1 });
+      sketch.solid(start, end, textured(rgb(i % 2 ? TILE.odd : TILE.even), "roof", i + (side > 0 ? DETAILS / 2 : 0)), { alpha, lines: i === courses - 1, back: true, cover: CUT });
     }
   }
   const { ridge } = pitch;
   const cap = [[middle - 11, ridge + thickness - 6], [middle + 11, ridge + thickness - 6], [middle + 6, ridge + thickness + 6], [middle - 6, ridge + thickness + 6]];
-  sketch.solid(cap.map(([y, z]) => [left, y, z]), cap.map(([y, z]) => [right, y, z]), rgb(TILE.ridge), { alpha });
+  sketch.solid(cap.map(([y, z]) => [left, y, z]), cap.map(([y, z]) => [right, y, z]), textured(rgb(TILE.ridge), "ridge"), { alpha, back: true, cover: CUT });
   if (!panels) return;
   const flat = 1 / Math.hypot(1, slope);
   for (let row = 0; row < panels.rows; row++) {
@@ -760,6 +760,7 @@ export function buildHouse(config, floor, states) {
   };
   for (const entry of storeys) {
     enter(entry);
+    if (entry.active) sketch.own = floor.whole ? { vertices: 0, faces: 0 } : { vertices: sketch.opaque.count, faces: sketch.clear.centres.length };
     furnish(sketch, entry.storey, states, symbols, { active: entry.active, outside: !entry.active || floor.whole, veilFor });
   }
   sketch.furnished = { vertices: sketch.opaque.count, faces: sketch.clear.centres.length };

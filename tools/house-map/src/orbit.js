@@ -23,7 +23,16 @@ const STYLE = `
 :host([orbit]) .plan { touch-action: none !important; cursor: inherit !important; background: none !important; }
 :host([orbit]) .plan.line-art { --fp-line-ink: var(--orbit-ink); --fp-skin-bg: var(--orbit-paper); --card-background-color: var(--orbit-paper); --secondary-text-color: var(--orbit-ink); --fp-skin-badge-bg: var(--orbit-paper); }
 :host([orbit]) .line-art .area-label { text-shadow: 0 0 3px var(--orbit-paper), 0 0 3px var(--orbit-paper); }
-:host(:not([orbit])) .orbit-solid { display: none !important; }
+:host(:not([orbit])) .orbit-style { display: none !important; }
+:host([fill-page]) .floor-switcher:not(.placed) { top: calc(8px - var(--stage-top, 0px)); right: calc(8px - var(--stage-side, 0px)); max-width: calc(var(--stage-width, 100%) - 16px); }
+:host([fill-page]) .zoom-steps { right: calc(8px - var(--stage-side, 0px)); bottom: calc(8px - var(--stage-bottom, 0px)); }
+:host([fill-page]) .zoom-out { top: calc(8px - var(--stage-top, 0px)); left: calc(8px - var(--stage-side, 0px)); }
+:host([fill-page]:not([orbit])) .stage { box-sizing: border-box; padding-top: 60px; }
+@container fp-card (max-width: 449px) { .orbit-style small { display: none; } }
+.orbit-style small { font: inherit; }
+@media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
+  :host([fill-page]) .plan.scale-plan .items .item { --fp-u: calc(200cqw / var(--fp-plan-w)); }
+}
 :host([orbit-target]) .stage { cursor: pointer; }
 :host([orbit-drag]) .stage { cursor: grabbing; }
 :host([orbit]) .plan-zoom { transform: none !important; transition: none !important; }
@@ -36,6 +45,8 @@ const STYLE = `
 :host([orbit]) :is(.orbit-canvas, .orbit-keys) { display: block; }
 .orbit-keys button { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; pointer-events: none; }
 .orbit-keys button:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); }`;
+
+const EXTRA_STYLES = { solid: ["Solid", " walls"], wireframe: ["Wire", "frame"] };
 
 const shaped = (config) => !!config?.action && config.action !== "none";
 
@@ -68,10 +79,14 @@ class Orbit {
     }
     root.addEventListener("wheel", (ev) => this.wheel(ev), { capture: true, passive: false });
     this.canvas.addEventListener("webglcontextrestored", () => this.schedule());
-    this.button = Object.assign(document.createElement("button"), { type: "button", className: "orbit-solid", textContent: "Solid walls" });
-    this.button.addEventListener("click", () => this.choose("solid"));
+    this.buttons = Object.entries(EXTRA_STYLES).map(([style, [short, rest]]) => {
+      const button = Object.assign(document.createElement("button"), { type: "button", className: "orbit-style", ariaLabel: short + rest, innerHTML: `<span>${short}<small>${rest}</small></span>` });
+      button.addEventListener("click", () => this.choose(style));
+      return { style, button };
+    });
     this.choose(localStorage.getItem(this.styleKey) ?? this.style);
     this.resize = new ResizeObserver(() => {
+      this.frameStage();
       this.measure();
       this.schedule();
     });
@@ -92,7 +107,7 @@ class Orbit {
     instead(card, "_zoomStep", (_, [step]) => this.zoomTo(this.goal.zoom * ZOOM_STEP ** step));
     instead(card, "_resetView", (original) => {
       original.call(card);
-      this.solid = false;
+      this.extra = undefined;
       this.room = undefined;
       this.before = undefined;
       this.glide({ ...this.home(), turn: Math.round(this.camera.turn / 360) * 360, tilt: START_TILT });
@@ -114,7 +129,7 @@ class Orbit {
       cancelAnimationFrame(this.frame);
       this.resize?.disconnect();
       for (const { el } of this.anchors ?? []) Object.assign(el.style, { translate: "", visibility: "" });
-      for (const el of [this.canvas, this.keys, this.button]) el?.remove();
+      for (const el of [this.canvas, this.keys, ...(this.buttons ?? []).map(({ button }) => button)]) el?.remove();
     }
     for (const name of ["orbit", "fill-page", "orbit-target", "orbit-drag"]) card.removeAttribute(name);
     card.requestUpdate();
@@ -132,26 +147,28 @@ class Orbit {
   get style() {
     const { card } = this;
     if ((card._appearanceOverride ?? card._config.appearance) === "line-art") return "line-art";
-    return this.solid ? "solid" : "normal";
+    return this.extra ?? "normal";
   }
 
   choose(style) {
     const appearance = style === "line-art" ? style : "normal";
-    this.solid = style === "solid";
+    this.extra = style in EXTRA_STYLES ? style : undefined;
     this.card._appearanceOverride = appearance === (this.card._config.appearance ?? "normal") ? undefined : appearance;
     this.card.requestUpdate();
   }
 
   offer() {
-    const [plain, lineArt] = this.card.shadowRoot.querySelectorAll('.view-segment[aria-label="Appearance"] button:not(.orbit-solid)');
+    const [plain, lineArt] = this.card.shadowRoot.querySelectorAll('.view-segment[aria-label="Appearance"] button:not(.orbit-style)');
     if (!plain) return;
-    if (this.button.nextSibling !== lineArt) {
+    const [solid, wireframe] = this.buttons.map(({ button }) => button);
+    if (solid.nextSibling !== lineArt) {
       plain.addEventListener("click", () => this.choose("normal"));
-      lineArt.before(this.button);
+      lineArt.before(solid);
+      lineArt.after(wireframe);
     }
     const { style } = this;
-    this.button.setAttribute("aria-pressed", style === "solid");
-    plain.setAttribute("aria-pressed", style === "normal" || (style === "solid" && !this.on));
+    for (const { button, style: own } of this.buttons) button.setAttribute("aria-pressed", style === own);
+    plain.setAttribute("aria-pressed", style === "normal" || (style in EXTRA_STYLES && !this.on));
     if (style !== (localStorage.getItem(this.styleKey) ?? "normal")) localStorage.setItem(this.styleKey, style);
   }
 
@@ -212,6 +229,7 @@ class Orbit {
     card.toggleAttribute("orbit", on);
     card.toggleAttribute("fill-page", card._config.freeRotation === true);
     this.offer();
+    this.watch(zoom);
     if (!on) {
       if (!this.anchors) return;
       this.camera = this.goal;
@@ -223,9 +241,6 @@ class Orbit {
     }
     if (this.canvas.parentNode !== zoom) {
       zoom.prepend(this.canvas, this.keys);
-      this.resize.disconnect();
-      this.resize.observe(zoom);
-      this.resize.observe(card.shadowRoot.querySelector(".stage"));
     }
     const floor = card._activeFloor(card._config);
     const states = card.hass?.states ?? {};
@@ -312,6 +327,24 @@ class Orbit {
     }
     const { hasHold, hasDoubleClick } = card._areaGestures(ref);
     return { hold: hasHold, twice: hasDoubleClick, run: (action) => card._onAreaAction({ detail: { action } }, ref) };
+  }
+
+  watch(zoom) {
+    if (!zoom || zoom === this.watched) return;
+    this.watched = zoom;
+    this.resize.disconnect();
+    this.resize.observe(zoom);
+    this.resize.observe(zoom.closest(".stage"));
+  }
+
+  frameStage() {
+    const plan = this.watched.closest(".plan");
+    const stage = plan.parentNode;
+    const { style } = this.card;
+    style.setProperty("--stage-side", `${plan.offsetLeft}px`);
+    style.setProperty("--stage-top", `${plan.offsetTop}px`);
+    style.setProperty("--stage-bottom", `${stage.clientHeight - plan.offsetTop - plan.offsetHeight}px`);
+    style.setProperty("--stage-width", `${stage.clientWidth}px`);
   }
 
   measure() {

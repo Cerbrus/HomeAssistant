@@ -276,9 +276,11 @@ for x, y in ((657, 1007), (318, 309)): u.raw("round", x, y, 8, 8, -275, 537, "#d
 g.raw("round", 324.5, 296, 8, 8, 0, 248, "#dfe2e4", **OUT)
 
 h = Floor("house")
-for x, pipe in ((26.4, 21), (653.6, 659)):
-    h.raw("block", x, 655, 40, 48, 768, 92, BRICK, texture="brick")
-    h.raw("block", x, 655, 44, 54, 860, 5, "#8f9296")
+for x, cap, half, pipe in ((28.2, 29.2, 9.8, 21), (651.8, 650.8, 670.2, 659)):
+    h.raw("block", x, 655, 36.4, 48, 768, 92, BRICK, texture="brick")
+    h.raw("block", cap, 655, 38.4, 54, 860, 5, "#8f9296", texture="concrete")
+    h.raw("block", half, 655, .4, 48, 768, 92, "#b9bab8", texture="cut")
+    h.raw("block", half, 655, .4, 54, 860, 5, "#b9bab8", texture="cut")
     h.raw("round", pipe, 655, 18, 18, 865, 16, "#6b6f73")
 h.raw("block", 340, 655, 660, 680, 0, 1, "#b8613f", flat=True, id="roof-plan")
 h.raw("block", 499.5, 162, 341, 306, 0, 1, BITUMEN, flat=True, id="flat-roof-plan")
@@ -343,7 +345,7 @@ card['floors'] = [
     {"id": "ground-floor", "name": "Ground floor", "short": "Ground", "base": 0, "storey": 275, **ground, "furniture": ground['furniture'] + g.furniture},
     {"id": "first-floor", "name": "First floor", "short": "First", "base": 275, "storey": 275, **first},
     {"id": "attic", "name": "Attic", "short": "Attic", "base": 550, "storey": 235, "height": 235, "pitch": PITCH, **layer(a)},
-    {"id": "house", "name": "Whole house", "short": "House", "whole": True, "height": 800, "roof": {"base": 550, "pitch": PITCH, "sides": [8, 672], "overhang": 28, "thickness": 14, "courses": 13, "panels": PANELS}, **layer(h), "items": house_items},
+    {"id": "house", "name": "Whole house", "short": "House", "whole": True, "height": 800, "roof": {"base": 550, "pitch": PITCH, "sides": [10, 670], "overhang": 28, "thickness": 14, "courses": 13, "panels": PANELS}, **layer(h), "items": house_items},
 ]
 card['defaultFloor'] = 'ground-floor'
 card['floorSwitcher'] = {"style": "buttons", "layout": "horizontal"}
