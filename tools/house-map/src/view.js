@@ -1,6 +1,6 @@
 import {
-  BufferGeometry, Color, ColorManagement, DirectionalLight, DoubleSide, Float32BufferAttribute, FramebufferTexture, Group, HemisphereLight, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NoBlending,
-  OrthographicCamera, Plane, Raycaster, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
+  BufferGeometry, Color, ColorManagement, DataTexture, DirectionalLight, DoubleSide, Float32BufferAttribute, FloatType, FramebufferTexture, Group, HemisphereLight, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NoBlending,
+  OrthographicCamera, Plane, Raycaster, RedFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from "three";
 import { RAMP } from "./house.js";
 import { DETAILS, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
@@ -54,7 +54,18 @@ const WIRE_FRAGMENT = `
 uniform vec3 ink; varying vec3 tint;
 void main() { gl_FragColor = vec4(mix(tint, ink, 0.4), 0.55); }`;
 
+const NOISE_SIZE = 256;
+const speck = (x, y) => {
+  const fract = (v) => v - Math.floor(v);
+  const [a, b] = [x, y].map((v) => fract(v * 0.1031));
+  const shift = a * (b + 33.33) + b * (a + 33.33) + a * (a + 33.33);
+  return fract((a + b + 2 * shift) * (a + shift));
+};
+const NOISE_MAP = { value: new DataTexture(Float32Array.from({ length: NOISE_SIZE ** 2 }, (_, i) => speck(i % NOISE_SIZE, Math.floor(i / NOISE_SIZE))), NOISE_SIZE, NOISE_SIZE, RedFormat, FloatType) };
+NOISE_MAP.value.needsUpdate = true;
+
 const NOISE = `
+uniform highp sampler2D noise;
 float speck(vec2 at) {
   vec3 mixed = fract(vec3(at.xyx) * 0.1031);
   mixed += dot(mixed, mixed.yzx + 33.33);
@@ -64,7 +75,12 @@ float grain(vec2 at) {
   vec2 cell = floor(at);
   vec2 f = fract(at);
   vec2 blend = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-  return mix(mix(speck(cell), speck(cell + vec2(1.0, 0.0)), blend.x), mix(speck(cell + vec2(0.0, 1.0)), speck(cell + vec2(1.0, 1.0)), blend.x), blend.y);
+  ivec2 low = ivec2(cell) & ${NOISE_SIZE - 1};
+  ivec2 high = (low + 1) & ${NOISE_SIZE - 1};
+  vec2 near = vec2(texelFetch(noise, low, 0).r, texelFetch(noise, ivec2(high.x, low.y), 0).r);
+  vec2 far = vec2(texelFetch(noise, ivec2(low.x, high.y), 0).r, texelFetch(noise, high, 0).r);
+  vec2 along = mix(near, far, blend.y);
+  return mix(along.x, along.y, blend.x);
 }
 `;
 
@@ -184,12 +200,11 @@ vec3 dressed(vec3 base) {
   if (kind == 2) return lying ? base : brick(base, at, pixel);
   if (kind == 3) return pantiles(base, spot.x, detail, max(pixels.x, 1e-4));
   if (kind == 4) return planks(base, at, pixel);
-  if (kind == 5) return wood(base, spot, detail, near, 0.65);
+  if (kind == 5 || kind == 11) return wood(base, spot, detail, near, kind == 5 ? 0.65 : 0.22);
   if (kind == 6) return base * (1.0 + 0.15 * clouds(at) + 0.06 * near * (grain(at * vec2(1.4, 0.25)) - 0.5));
-  if (kind == 7) return lying ? tiles(base, at - vec2(detail, ${TILE_ROW}.0), pixel, base * 0.7) : tiles(base, at - vec2(detail, 0.0), pixel, vec3(0.72, 0.71, 0.68));
+  if (kind == 7) return tiles(base, at - vec2(detail, lying ? ${TILE_ROW}.0 : 0.0), pixel, lying ? base * 0.7 : vec3(0.72, 0.71, 0.68));
   if (kind == 8) return lying ? base : herringbone(base, at, pixel);
   if (kind == 10) return cladding(base, spot.x, max(pixels.x, 1e-4));
-  if (kind == 11) return wood(base, spot, detail, near, 0.22);
   if (kind == 12) return lying ? bitumen(base, at, pixel) : base;
   if (kind == 14) return lying ? base : cut(base, at, pixel);
   if (kind == 15) return ridge(base, spot.x, max(pixels.x, 1e-4));
@@ -261,19 +276,19 @@ const MIRROR_STEP = 64;
 const SMALLEST_MIRROR = 8;
 
 const PLAIN = { textured: false };
+const UNCUT = { value: 1e6 };
 
-const layered = (material, look, crop, ramps) => Object.assign(material, {
+const layered = (material, look, crop = UNCUT, ramps) => Object.assign(material, {
   onBeforeCompile(shader) {
     shader.vertexShader = shader.vertexShader
       .replace("void main() {", "attribute float bias; attribute float weave; varying vec4 cloth;\nvoid main() {")
       .replace("#include <project_vertex>", "#include <project_vertex>\ngl_Position.z -= bias;\ncloth = vec4(transformed, weave);");
     if (look.textured) {
-      shader.uniforms.dressing = look.dressing;
+      Object.assign(shader.uniforms, { dressing: look.dressing, noise: NOISE_MAP });
       shader.fragmentShader = shader.fragmentShader
         .replace("void main() {", `${DRESSING}\nvoid main() {`)
         .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, dressed(diffuseColor.rgb), dressing);");
     }
-    if (!crop) return;
     shader.uniforms.crop = crop;
     shader.vertexShader = shader.vertexShader
       .replace("void main() {", "attribute float foot; uniform float crop;\nvoid main() {")
@@ -290,10 +305,10 @@ transformed.z = min(transformed.z, limit);
 above = limit - foot;`);
     shader.fragmentShader = shader.fragmentShader.replace("void main() {", "varying float above;\nvoid main() {\nif (above <= 0.0) discard;");
   },
-  customProgramCacheKey: () => `${ramps ? "ramped" : crop ? "cropped" : "whole"} ${look.textured}`,
+  customProgramCacheKey: () => `${ramps ? "ramped" : "cropped"} ${look.textured}`,
 });
 
-const lit = (...layers) => layered(new MeshLambertMaterial({ vertexColors: true }), ...layers);
+const lit = (...layers) => layered(new MeshLambertMaterial({ vertexColors: true, blending: NoBlending }), ...layers);
 const glassy = (...layers) => layered(new MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false }), ...layers);
 const masked = (...layers) => Object.assign(glassy(...layers), { colorWrite: false, depthWrite: true });
 const overlay = (...layers) => layered(new MeshLambertMaterial({ vertexColors: true, transparent: true }), ...layers);
@@ -339,7 +354,7 @@ export class View {
   }
 
   ripple(crop, look = this.look) {
-    const material = new ShaderMaterial({ vertexShader: RIPPLE_VERTEX, fragmentShader: RIPPLE_FRAGMENT, vertexColors: true, transparent: true, blending: NoBlending, uniforms: { crop, behind: this.behind, size: this.canvasSize, scale: this.pixels, dressing: look.dressing } });
+    const material = new ShaderMaterial({ vertexShader: RIPPLE_VERTEX, fragmentShader: RIPPLE_FRAGMENT, vertexColors: true, transparent: true, blending: NoBlending, uniforms: { crop, behind: this.behind, size: this.canvasSize, scale: this.pixels, dressing: look.dressing, noise: NOISE_MAP } });
     return Object.assign(material, {
       onBeforeCompile(shader) {
         if (look.textured) shader.fragmentShader = `#define RIPPLED\n${shader.fragmentShader}`;
@@ -350,15 +365,21 @@ export class View {
 
   async prepare() {
     const look = { ...this.look, textured: true };
-    const { opaque, clear } = new Sketch();
-    const [plain, seeThrough] = [opaque.geometry(), clear.geometry()];
-    const crop = { value: 0 };
-    const kinds = [[], [crop], [crop, { plane: { value: [] }, low: { value: [] } }]];
-    this.prepared = new Group().add(
-      new Mesh(plain, this.ripple(crop, look)),
-      ...kinds.flatMap((layers) => [new Mesh(plain, lit(look, ...layers)), new Mesh(plain, glassy(look, ...layers)), new Mesh(seeThrough, glassy(look, ...layers))]),
-    );
-    await this.renderer.compileAsync(this.prepared, this.camera, this.scene);
+    const { opaque, rippled } = new Sketch();
+    this.prepared = [
+      new Mesh(opaque.geometry(), lit(look)),
+      new Mesh(rippled.geometry(), this.ripple(UNCUT, look)),
+      new Mesh(opaque.geometry(), lit(look, UNCUT, { plane: { value: [] }, low: { value: [] } })),
+    ];
+    const { renderer, camera, scene } = this;
+    if (renderer.extensions.has("KHR_parallel_shader_compile")) await Promise.all(this.prepared.map((mesh) => renderer.compileAsync(mesh, camera, scene)));
+    else {
+      for (const mesh of this.prepared) {
+        await new Promise((resolve) => (window.requestIdleCallback ?? setTimeout)(resolve));
+        renderer.compile(mesh, camera, scene);
+        renderer.properties.get(mesh.material).currentProgram.getUniforms();
+      }
+    }
     this.look.textured = true;
     const materials = [this.solid, this.glass, this.front, this.mask, this.ripples, ...this.walls.flatMap((wall) => Object.values(wall.materials)), ...this.veils.flatMap(({ faded }) => faded)];
     for (const material of materials) material.needsUpdate = true;

@@ -103,10 +103,10 @@ const INK_STRIDE = INK_LAYOUT.reduce((sum, [, size]) => sum + size, 0);
 
 export class Sketch {
   constructor() {
-    this.opaque = new Faces(3);
+    this.opaque = new Faces(4);
     this.clear = new Faces(4);
     this.rippled = new Faces(3);
-    this.front = new Faces(3);
+    this.front = new Faces(4);
     this.main = this.opaque;
     this.edges = new Stream(INK_STRIDE, [2, 5]);
     this.picks = [];
@@ -163,7 +163,7 @@ export class Sketch {
       for (const k of order) {
         faces.position.push(...points[k]);
         faces.normal.push(...shading);
-        faces.color.push(...(faces === this.rippled ? QUAD[k] : colour), ...(faces === this.clear ? [alpha] : []));
+        faces.color.push(...(faces === this.rippled ? QUAD[k] : [...colour, alpha]));
         faces.bias.push(this.order * LAYER);
         faces.foot.push(foot);
         faces.weave.push(colour.weave ?? 0);
@@ -228,7 +228,7 @@ export class Sketch {
         this.caught?.push(...raised[k]);
         this.main.position.push(...raised[k]);
         this.main.normal.push(...unit(smooth[k]));
-        this.main.color.push(...colour);
+        this.main.color.push(...colour, 1);
         this.main.bias.push(this.order * LAYER);
         this.main.foot.push(foot);
         this.main.weave.push(colour.weave ?? 0);
