@@ -898,7 +898,7 @@ class Orbit {
   find(ev) {
     this.aim();
     const door = this.view.doorAt(this.local(ev), ev.pointerType === "touch");
-    if (door) return { control: { run: () => this.toggleDoor(door) }, exact: true, door };
+    if (door) return { control: { run: () => this.toggleDoor(door.id) }, exact: true, door };
     let blocker;
     for (const pick of this.view.under(this.local(ev))) {
       const control = this.control(pick);

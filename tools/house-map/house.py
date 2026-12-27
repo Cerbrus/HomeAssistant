@@ -375,7 +375,7 @@ for piece in ground['furniture']:
     if piece.get('entity') == 'climate.heating_zone': piece['tap_action'] = {'action': 'more-info'}
 LEVER = {"lever": "#1b1c1e"}
 def swing(hinge, side, **more): return {"swing": {"hinge": hinge, "side": side, **more}}
-SWINGS = {"o4": swing(1, 1), "o5": swing(-1, -1), "o6": {"slide": -84}, "o7": {**swing(-1, -1), **LEVER}, "o8": {**swing(1, 1, turn=60), **LEVER}, "o9": {**swing(-1, 1, depth=3.5), **LEVER}}
+SWINGS = {"o4": swing(1, -1), "o5": swing(-1, -1), "o6": {"slide": -84}, "o7": {**swing(-1, -1), **LEVER}, "o8": {**swing(1, 1, turn=60), **LEVER}, "o9": {**swing(-1, 1, depth=3.5), **LEVER, "closet": True}}
 for opening in ground['openings']:
     opening.update(SWINGS.get(opening['id'], {}))
     if 'swing' in opening and 'panes' in opening: opening['panes']['stile'] = opening['panes'].get('stile', 12) - 5
@@ -396,8 +396,9 @@ ground['walls'][6]['indoors'] = [0, -1]
 ground['walls'].append({'id': 'w4-extension', 'x1': 655, 'y1': 27, 'x2': 655, 'y2': 300.4, 'thickness': 30})
 for opening in ground['openings']:
     if opening['id'] == 'o10': opening['panes']['foot'] = 0
-for id, (hinge, side) in {'o0': (1, -1), 'o1': (1, -1), 'o2': (-1, 1), 'o3': (-1, 1), 'o4': (-1, 1)}.items():
+for id, (hinge, side) in {'o0': (1, -1), 'o1': (1, -1), 'o2': (-1, 1), 'o3': (-1, 1), 'o4': (1, -1)}.items():
     next(opening for opening in f.openings if opening['id'] == 'first-' + id).update(**swing(hinge, side), **LEVER)
+next(opening for opening in f.openings if opening['id'] == 'first-o1')['closet'] = True
 for wall in (ground['walls'][2], ground['walls'][3], ground['walls'][-1]): wall['brick'] = '#b5573a'
 ground['walls'].append({'id': 'toilet-cove', 'x1': 626.5, 'y1': 952.5, 'x2': 627.5, 'y2': 952.5, 'thickness': 25, 'lowersWith': ['w4', 'w5']})
 ground['walls'][5]['columns'] = COLUMNS['front']
@@ -461,9 +462,9 @@ g.lamp("rack", 631, 576.8, 140, .6, 260, row=[0, 49.8])
 spots(g, "hall", [(478, 705), (478, 810), (478, 915)], power=1.1, reach=460)
 spots(g, "toilet", [(548, 920), (602, 920)], power=1, reach=400)
 g.raw("wall-disc", 575, 667.5, 28, 5, 144, 28, "#f4f3ee", id="stairs-cupboard-lamp", outside="always", lamp="stairs-cupboard")
-g.raw("cellar", 590.5, 715, 99, 100, -72, 120, "#f2f1ec", outside="always")
-ground["pits"] = [[541, 665, 640, 765]]
-for low, length in ((50, 92), (85, 92)): g.raw("block", 622, 667 + length / 2, 34, length, low, 2.5, "#f4f3ee", outside="always")
+g.raw("cellar", 590.5, 763.5, 99, 197, -72, 120, "#f2f1ec", outside="always")
+ground["pits"] = [[541, 665, 640, 862]]
+for low, length in ((50, 134), (85, 96)): g.raw("block", 622, 667 + length / 2, 34, length, low, 2.5, "#f4f3ee", outside="always")
 g.lamp("stairs-cupboard", 575, 681, 158, 1.5, 500, low=-77)
 spots(f, "landing", [(470, 790)], power=1.1, reach=460)
 spots(f, "bathroom", [(500, 905), (600, 915)], power=.8, reach=420)

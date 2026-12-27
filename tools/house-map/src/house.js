@@ -183,7 +183,7 @@ const placeIn = ({ x, y, angle = 0, offset = 0 }) => {
 };
 
 function doorOf(opening, wallHeight) {
-  const { id, swing, slide, leaf, lever, length } = opening;
+  const { id, swing, slide, leaf, lever, closet, length } = opening;
   const at = placeIn(opening);
   const { z0, z1 } = span(opening, wallHeight);
   const half = length / 2;
@@ -191,7 +191,8 @@ function doorOf(opening, wallHeight) {
   if (!swing) return { id, area, at: at(0), slide: at(slide).map((v, k) => v - at(0)[k]) };
   const { hinge, side, turn = 90 } = swing;
   const handle = leaf ? [...at(leaf.handle * (half - 15)), 108] : lever && [...at(-hinge * (half - CASING - LEVER.inset - LEVER.reach / 2)), LEVER.level];
-  return { id, area, handle, at: at(hinge * (half - CASING), side * 2), turn: -hinge * side * turn };
+  const front = closet && at(0, side).map((v, k) => v - at(0)[k]);
+  return { id, area, handle, front, at: at(hinge * (half - CASING), side * 2), turn: -hinge * side * turn };
 }
 
 function doorFrom({ door: id, x, y, w, angle = 0, elevation: { from }, height3d, swing: { at, turn, handle } }) {
@@ -210,13 +211,13 @@ function knob(sketch, at, middle, level, r, near, far, colour) {
   sketch.solid(ring(near), ring(far), colour);
 }
 
-function buildLevers(sketch, { lever, length, swing: { hinge } }, at) {
+function buildLevers(sketch, { lever, closet, length, swing: { hinge, side: front } }, at) {
   const colour = rgb(lever);
   const { level, inset, reach } = LEVER;
   const grip = -hinge * (length / 2 - CASING - inset);
   const bar = (from, to, low, high, near, far) => sketch.prism([at(from, near), at(to, near), at(to, far), at(from, far)], low, high, colour);
   sketch.over(() => {
-    for (const side of [-1, 1]) {
+    for (const side of closet ? [front] : [-1, 1]) {
       knob(sketch, at, grip, level, 2.6, side * 2, side * 2.9, colour);
       bar(grip - 1, grip + 1, level - 1, level + 1, side * 2.9, side * 5.2);
       bar(grip - hinge, grip + hinge * reach, level - 1, level + 1, side * 5.2, side * 6.8);

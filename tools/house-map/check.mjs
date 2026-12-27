@@ -234,7 +234,7 @@ const grips = await page.evaluate(() => {
   return view.swinging.doors.filter(({ handle }) => handle).map(({ id, handle }) => {
     const [x, y] = view.project(handle);
     view.sightings.clear();
-    return { id, x: left + x, y: top + y, shows: view.doorAt(window.orbit.local({ clientX: left + x, clientY: top + y })) === id };
+    return { id, x: left + x, y: top + y, shows: view.doorAt(window.orbit.local({ clientX: left + x, clientY: top + y }))?.id === id };
   });
 });
 const handles = grips.filter(({ shows }) => shows);

@@ -66,11 +66,16 @@ export class Swinging {
     return [x * c - y * s + z, x * s + y * c + w, ...rest];
   }
 
-  hover(id) {
-    const { value } = this.uniforms.hovered;
-    const index = this.doors.findIndex((door) => door.id === id);
-    if (value[0] === index + 1 || (index < 0 && value[0] < 0)) return false;
-    this.uniforms.hovered.value = index < 0 ? [-1, 0] : [index + 1, this.doors[index].handle ? 1 : 0.45];
+  behind(index, ray) {
+    const { front } = this.doors[index];
+    if (!front) return false;
+    const { x: c, y: s } = this.uniforms.pose.value[index];
+    return (front[0] * c - front[1] * s) * ray[0] + (front[0] * s + front[1] * c) * ray[1] < 0;
+  }
+
+  hover({ mark, strength } = { mark: -1, strength: 0 }) {
+    if (this.uniforms.hovered.value[0] === mark) return false;
+    this.uniforms.hovered.value = [mark, strength];
     return true;
   }
 }

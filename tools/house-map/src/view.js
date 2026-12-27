@@ -974,25 +974,25 @@ export class View {
     const near = swinging.doors.flatMap((door, i) => {
       if (storey >= 0 && door.storey > storey) return [];
       const moved = (at) => swinging.moved(i + 1, at);
-      const middle = moved(door.handle ?? [0, 1, 2].map((k) => (door.area[0][k] + door.area[2][k]) / 2));
+      const grip = !swinging.behind(i, this.ray) && door.handle;
+      const middle = moved(grip || [0, 1, 2].map((k) => (door.area[0][k] + door.area[2][k]) / 2));
       const spot = spotOf(middle);
-      const within = !door.handle && inside(door.area.map((at) => spotOf(moved(at))).map(([x, y]) => ({ x, y })), x, y);
-      const away = door.handle ? Math.hypot(spot[0] - x, spot[1] - y) : within ? 0 : Infinity;
+      const within = !grip && inside(door.area.map((at) => spotOf(moved(at))).map(([x, y]) => ({ x, y })), x, y);
+      const away = grip ? Math.hypot(spot[0] - x, spot[1] - y) : within ? 0 : Infinity;
       if (away >= reach || middle[2] >= UNCUT.value) return [];
-      const spots = door.handle ? [-HANDLE_SIZE, HANDLE_SIZE].flatMap((x) => [-HANDLE_SIZE, HANDLE_SIZE].flatMap((y) => [-HANDLE_SIZE, HANDLE_SIZE].map((z) => [middle[0] + x, middle[1] + y, middle[2] + z]))) : door.area.map(moved);
-      return [{ door, i, spots, away }];
+      const spots = grip ? [-HANDLE_SIZE, HANDLE_SIZE].flatMap((x) => [-HANDLE_SIZE, HANDLE_SIZE].flatMap((y) => [-HANDLE_SIZE, HANDLE_SIZE].map((z) => [middle[0] + x, middle[1] + y, middle[2] + z]))) : door.area.map(moved);
+      return [{ id: door.id, mark: i + (door.handle && !grip ? 0.5 : 1), strength: grip ? 1 : 0.45, spots, away }];
     });
-    return near.sort((a, b) => a.away - b.away).find(({ door, i, spots }) => {
-      const { left, top, wide, high, shows } = this.sighting(i, spots);
-      if (door.handle) return shows.filter(Boolean).length > ENOUGH;
+    return near.sort((a, b) => a.away - b.away).find(({ id, mark, strength, spots }) => {
+      const { left, top, wide, high, shows } = this.sighting(id, mark, spots);
+      if (strength === 1) return shows.filter(Boolean).length > ENOUGH;
       const [column, row] = [((x + (width - this.inset) / 2 - left) / wide) * PROBE, ((top + high - (y + height / 2)) / high) * PROBE].map(Math.floor);
       return shows[row * PROBE + column];
-    })?.door.id;
+    });
   }
 
-  sighting(index, spots) {
+  sighting(id, mark, spots) {
     const { renderer, camera, scene, wavies, size: [width, height], swinging: { uniforms: { hovered } }, ink: { uniforms: { pixel } } } = this;
-    const { id } = this.swinging.doors[index];
     if (this.sightings.has(id)) return this.sightings.get(id);
     this.probe ??= new WebGLRenderTarget(PROBE, PROBE);
     const seen = spots.map((at) => world(at).project(camera));
@@ -1003,7 +1003,7 @@ export class View {
     pixel.value.setScalar((2 * LINE_WIDTH) / PROBE);
     for (const mesh of shown) mesh.visible = false;
     renderer.setRenderTarget(this.probe);
-    const [without, green] = [[-1, 0], [index + 1, 1]].map((value) => {
+    const [without, green] = [[-1, 0], [mark, 1]].map((value) => {
       hovered.value = value;
       renderer.render(scene, camera);
       const pixels = new Uint8Array(PROBE * PROBE * 4);

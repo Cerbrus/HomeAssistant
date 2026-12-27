@@ -50,10 +50,10 @@ def winding():
         [0, 0],
     ]
     corners = {3: [[100, 198]], 8: [[100, 0]]}
-    parts = [box(0, 97.5, 0, 100, 1.5, 108, SHADED)]
+    parts = []
     for step, front in enumerate(rim[:-1]):
         polygon = [pole, front, *corners.get(step, []), rim[step + 1]]
-        foot = 18 * step - 4 if step > 5 else 0
+        foot = max(0, 18 * step - 4)
         parts.append(
             {
                 "extrude": {"polygon": polygon, "height": 18 * (step + 1) - foot},
@@ -61,7 +61,6 @@ def winding():
                 "grain": round(math.degrees(math.atan2(front[1] - pole[1], front[0] - pole[0])), 1),
             }
         )
-        if not foot: continue
         x, y = rim[step + 1]
         long = math.hypot(x - pole[0], y - pole[1])
         behind = [x + 0.5 * (y - pole[1]) / long, y - 0.5 * (x - pole[0]) / long]
@@ -73,7 +72,7 @@ def winding():
 
 
 def cellar():
-    w, d, floor, tiled = 99, 100, 72, 120
+    w, d, floor, tiled = 99, 197, 72, 120
     wide, tall, joint = 33, 25, 0.6
     parts = [box(0, 0, 0, w, d, 0.6, "#7d7c79", texture="tiles", row=70)]
     walls = [
