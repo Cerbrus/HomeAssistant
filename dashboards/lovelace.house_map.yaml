@@ -9179,6 +9179,7 @@ config:
           elevation:
             from: 768
           texture: brick
+          flue: left
         - id: house-f2
           type: block
           x: 29.2
@@ -9255,6 +9256,7 @@ config:
           elevation:
             from: 768
           texture: brick
+          flue: right
         - id: house-f9
           type: block
           x: 650.8
