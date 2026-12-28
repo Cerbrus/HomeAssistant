@@ -19,6 +19,8 @@ const CROP_MS = 350;
 const LIGHT_MS = 600;
 const DRESS_MS = 500;
 const IDLE_MS = 500;
+const SHARP_MS = 200;
+const MOVING_PIXELS = 1.8e6;
 const COMPILE_POLL_MS = 50;
 const COMPILE_LIMIT_MS = 20000;
 const HIDDEN_DEPTH = 45;
@@ -609,7 +611,7 @@ export class View {
   reflect({ corners, normal, target, material, mesh }, paper) {
     const { renderer, camera, house, side } = this;
     const { width, height } = renderer.domElement;
-    const spots = corners.map((corner) => this.project(corner).map((v) => v * devicePixelRatio));
+    const spots = corners.map((corner) => this.project(corner).map((v) => v * this.ratio));
     const [left, top] = [0, 1].map((k) => Math.max(0, Math.floor(Math.min(...spots.map((spot) => spot[k])))));
     const [right, bottom] = [width, height].map((most, k) => Math.min(most, Math.ceil(Math.max(...spots.map((spot) => spot[k])))));
     mesh.visible = normal[0] * this.ray[0] + normal[1] * this.ray[1] > 0.02 && Math.min(right - left, bottom - top) >= SMALLEST_MIRROR;
@@ -902,7 +904,15 @@ export class View {
     const wire = style === "wireframe";
     const flat = lineArt ? this.paper : wire ? this.wire : undefined;
     const [width, height] = this.size;
-    const [pw, ph] = [Math.round(width * devicePixelRatio), Math.round(height * devicePixelRatio)];
+    const now = performance.now();
+    const pose = [...this.camera.matrixWorld.elements, this.camera.left, this.camera.right, this.camera.top].join();
+    if (this.pose && pose !== this.pose) this.turned = now;
+    this.pose = pose;
+    const moving = SHARP_MS - (now - this.turned);
+    clearTimeout(this.sharpening);
+    if (moving > 0) this.sharpening = setTimeout(this.redraw, moving);
+    this.ratio = moving > 0 ? Math.min(devicePixelRatio, Math.sqrt(MOVING_PIXELS / (width * height))) : devicePixelRatio;
+    const [pw, ph] = [Math.round(width * this.ratio), Math.round(height * this.ratio)];
     if (renderer.domElement.width !== pw || renderer.domElement.height !== ph) renderer.setSize(pw, ph, false);
     this.opaque.material = flat ?? this.solid;
     this.clear.material = flat ?? this.glass;
@@ -925,7 +935,6 @@ export class View {
     }
     this.solidWalls = solid;
     this.opaque.geometry.setDrawRange(wire ? this.starts[lowest] : 0, Infinity);
-    const now = performance.now();
     const passed = Math.min(now - this.stepped, 32);
     const share = passed / CROP_MS;
     this.stepped = now;
@@ -958,7 +967,7 @@ export class View {
     this.copied = false;
     this.asking = this.asked || !this.look.textured ? undefined : [];
     if (this.asked) this.asked.outdated = true;
-    renderer.render(this.scene, this.camera);
+    this.shade(flat);
     if (this.asking) {
       const gl = renderer.getContext();
       this.asked = { queries: this.asking, fence: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) };
@@ -967,6 +976,26 @@ export class View {
     }
     this.preparing ??= this.prepare();
     return fading || cutting || dressing || lighting || swinging.length;
+  }
+
+  shade(flat) {
+    const { renderer, scene, camera } = this;
+    if (flat) return renderer.render(scene, camera);
+    const [bodies, later] = [new Set(), []];
+    this.house.traverse((mesh) => {
+      const { material, visible } = mesh;
+      if (!material || !visible || mesh === this.lid) return;
+      if (material.isMeshLambertMaterial && !material.transparent) bodies.add(material);
+      else later.push(mesh);
+    });
+    for (const mesh of later) mesh.visible = false;
+    for (const material of bodies) material.colorWrite = false;
+    renderer.render(scene, camera);
+    for (const mesh of later) mesh.visible = true;
+    for (const material of bodies) material.colorWrite = true;
+    renderer.autoClear = false;
+    renderer.render(scene, camera);
+    renderer.autoClear = true;
   }
 
   project(at) {
@@ -989,7 +1018,7 @@ export class View {
       const seen = world(at).project(camera);
       return [(seen.x * width + this.inset) / 2, (-seen.y * height) / 2];
     };
-    const reach = Math.max(HANDLE_PIXELS[touch ? "touch" : "mouse"], (HANDLE_REACH * this.pixels.value) / devicePixelRatio);
+    const reach = Math.max(HANDLE_PIXELS[touch ? "touch" : "mouse"], (HANDLE_REACH * this.pixels.value) / this.ratio);
     const near = swinging.doors.flatMap((door, i) => {
       if (storey >= 0 && door.storey > storey) return [];
       const moved = (at) => swinging.moved(i + 1, at);

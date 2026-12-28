@@ -63,6 +63,7 @@ One file per decision, numbered in the order the decisions were taken. A decisio
 | [0055](0055-wait-for-firefox-shaders-behind-a-fence.md) | 2026-12-27 | Wait for the house map's shaders in Firefox behind a fence | Recorded |
 | [0056](0056-pick-the-floor-of-the-house-map-with-the-slider.md) | 2026-12-27 | Pick the floor of the house map with the slider | Recorded |
 | [0057](0057-light-the-house-map-with-the-sun-and-the-lamps.md) | 2026-12-27 | Light the house map with the sun and the lamps | Recorded |
+| [0058](0058-shade-only-what-is-seen-and-fewer-pixels-while-turning.md) | 2026-12-28 | Shade only what is seen on the house map, and fewer pixels while it turns | Recorded |
 
 "Backfilled" ADRs were written on 2026-11-21 from the configuration and git history, and their rationale was confirmed by the owner afterwards; the date is when the decision took effect.
 
