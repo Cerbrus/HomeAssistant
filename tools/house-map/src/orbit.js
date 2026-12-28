@@ -1,6 +1,7 @@
 import { activity, buildHouse, inside, middleOf, prepare, running, span, storeysOf, wholeOf } from "./house.js";
 import { View } from "./view.js";
 import { sunAt } from "./sun.js";
+import { PLAN_STYLE, drawPlan, indoors } from "./plan.js";
 import { CUBE_STYLE, ViewCube, towards } from "./cube.js";
 
 const TAG = "easy-floorplan-card";
@@ -109,7 +110,8 @@ const STYLE = `
 .orbit-slice .mark::after { content: ""; width: 18px; height: 2px; border-radius: 1px; background: var(--primary-text-color); }
 .orbit-slice .mark:is(:hover, :focus-visible, [aria-current="true"]) { opacity: 1; color: var(--primary-color, #03a9f4); }
 .orbit-slice .mark[aria-current="true"] { font-weight: 700; }
-${CUBE_STYLE}`;
+${CUBE_STYLE}
+${PLAN_STYLE}`;
 const SLICE_MS = 450;
 const SLICE_KEYS = { ArrowUp: -0.02, ArrowDown: 0.02, PageUp: -0.1, PageDown: 0.1, Home: -1, End: 1 };
 const MOST_HIDDEN = 0.99;
@@ -247,7 +249,6 @@ class Orbit {
       owner[name] = (...args) => (this.on ? mine(original, args) : original.apply(owner, args));
     };
     const strip = (plan) => ({ ...plan, walls: [], openings: [], furniture: [] });
-    const indoors = (plan) => ({ ...plan, furniture: (plan.furniture ?? []).filter((piece) => !piece.outside) });
     const display = card._displayConfig;
     card._displayConfig = () => {
       const config = display.call(card);
@@ -484,6 +485,7 @@ class Orbit {
       card._goToFloor(card._config.floors, this.resting);
     }
     if (!on) {
+      if (card.hasAttribute("fill-page")) drawPlan(card.shadowRoot, floor, this.style === "line-art");
       if (!this.anchors) return;
       this.camera = this.goal;
       this.halt();

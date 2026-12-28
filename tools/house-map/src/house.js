@@ -172,6 +172,18 @@ function modelParts(model, scale, narrowing = 1) {
   return parts;
 }
 
+export function surfaceOf({ type, elevation, height3d = 0 }) {
+  const low = elevation?.from ?? 0;
+  const model = MODELS[type];
+  if (!model) return low + height3d;
+  const [{ level }] = modelParts(model, 1).map(({ points, bottom, top }) => {
+    const corners = points ?? [...bottom, ...top];
+    const [wide, deep] = [0, 1].map((k) => Math.max(...corners.map((p) => p[k])) - Math.min(...corners.map((p) => p[k])));
+    return { spread: Math.round(wide * deep), level: Math.max(...corners.map(([, , z]) => z)) };
+  }).sort((a, b) => b.spread - a.spread || b.level - a.level);
+  return low + (level * (height3d || model.size.height)) / model.size.height;
+}
+
 const slab = (a, b, half) => {
   const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
   const n = [(-(b[1] - a[1]) / long) * half, ((b[0] - a[0]) / long) * half];
@@ -446,6 +458,14 @@ function holesIn(wall, openings, height) {
     })
     .filter((h) => h.hit && h.to > 0 && h.from < long)
     .sort((p, q) => p.from - q.from);
+}
+
+export function cutsOf(wall, openings) {
+  const { long, half, at } = trace(wall);
+  const holes = holesIn(wall, openings, 0);
+  const ends = [-half, ...holes.flatMap(({ from, to }) => [from, to]), long + half];
+  const solid = Array.from({ length: holes.length + 1 }, (_, i) => ends.slice(2 * i, 2 * i + 2)).filter(([from, to]) => to > from);
+  return { at, half, solid, windows: holes.filter(({ opening }) => opening.type === "window").map(({ from, to }) => [from, to]) };
 }
 
 const SLICE_STEP = 12;

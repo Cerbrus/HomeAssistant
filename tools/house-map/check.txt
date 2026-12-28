@@ -73,6 +73,8 @@ lighting switch in Outline: hidden
 3D in the 2D view: off
 styles in 2D: Normal (on), Outline
 floors in 2D: Ground (on), First, Attic
+drawing in 2D: 1 wall shape of 47 parts, 0 walls of the card, 0 see-through shapes, 4 chairs under the table
+drawing of First in 2D: 1 wall shape of 48 parts, 0 walls of the card, 0 see-through shapes, 0 chairs under the table
 back in 3D after First in 2D: 34% hidden, First floor
 floors in 2D from the roof: Ground, First, Attic (on)
 back in 3D: 0% hidden, Whole house

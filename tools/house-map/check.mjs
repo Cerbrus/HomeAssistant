@@ -261,7 +261,18 @@ note("3D in the 2D view:", await page.evaluate(() => (window.orbit.card.hasAttri
 note("styles in 2D:", await styles());
 const floors = () => page.locator(".floor-switcher button").evaluateAll((all) => all.filter((one) => one.offsetWidth).map((one) => one.textContent.trim() + (one.ariaPressed === "true" ? " (on)" : "")).join(", "));
 note("floors in 2D:", await floors());
+const plan = () => page.evaluate(() => {
+  const root = window.orbit.card.shadowRoot;
+  const shown = (name) => [...root.querySelectorAll(name)].filter((el) => getComputedStyle(el).display !== "none").length;
+  const order = [...root.querySelectorAll(".fp-furniture")];
+  const table = order.findIndex((el) => el.dataset.id === "f35");
+  const under = order.slice(0, table).filter((el) => el.matches(".fp-furniture-chair")).length;
+  const clear = [...root.querySelectorAll(".fp-furniture [fill]:not([fill=none])")].filter((el) => getComputedStyle(el).fillOpacity !== "1").length;
+  return `${shown(".plan-walls")} wall shape of ${root.querySelector(".plan-walls").getAttribute("d").split("Z").length - 1} parts, ${shown(".fp-wall-neon")} walls of the card, ${clear} see-through shapes, ${under} chairs under the table`;
+});
+note("drawing in 2D:", await plan());
 await button("First");
+note("drawing of First in 2D:", await plan());
 await button("3D");
 note("back in 3D after First in 2D:", await knob());
 await button("Roof");
