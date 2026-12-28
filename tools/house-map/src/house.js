@@ -327,7 +327,10 @@ function buildOpening(sketch, opening, height, states, { limb = 0, solid = false
       if (opening.motion === "slide") sketch.prism(slab(at(-bar / 2), at(bar / 2), 3), z0, z1, frame);
       sketch.prism(slab(at(-half + bar), at(half - bar), 3), z0, z0 + bar, frame);
       sketch.toned(tone, () => sketch.prism(slab(at(-half + bar), at(half - bar), 3), z1 - bar, z1, frame));
-      sketch.pane(at(-half + bar), at(half - bar), z0 + bar, z1 - bar, textured(rgb("#a9cdf0"), opening.hammered && "hammered"), 0.22, opening.hammered ? sketch.rippled : sketch.clear);
+      const glass = (low, high, texture) => sketch.pane(at(-half + bar), at(half - bar), low, high, textured(rgb("#a9cdf0"), texture), 0.22, texture ? sketch.rippled : sketch.clear);
+      const covered = z0 + bar + (opening.foil ?? 0);
+      if (opening.foil) glass(z0 + bar, covered, "frosted");
+      glass(covered, z1 - bar, opening.hammered && "hammered");
     } else {
       strips(-half, half, (from, to, lines) => sketch.prism(slab(at(from), at(to), 2), z0, z1, rgb(opening.inactiveColor ?? "#cfd4da"), solid ? 1 : 0.55, lines));
     }

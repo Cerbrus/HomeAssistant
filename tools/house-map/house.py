@@ -112,7 +112,7 @@ f.window(30, 258, 330, 3, .28, 150)
 f.window(398, 627, 330, 3, .28, 150)
 OFFICE_WINDOW = (46, 137, 228, 319)
 for left, right in zip(OFFICE_WINDOW, OFFICE_WINDOW[1:]):
-    f.openings.append({"id": f.name("o"), "type": "window", "x": round((left + right) / 2, 2), "y": 980, "length": round(right - left, 2), "angle": 0, "motion": "fixed", "sill": .28, "openingHeight": 150})
+    f.openings.append({"id": f.name("o"), "type": "window", "x": round((left + right) / 2, 2), "y": 980, "length": round(right - left, 2), "angle": 0, "motion": "fixed", "sill": .28, "openingHeight": 150, "foil": 69})
 f.window(465.8, 540.4, 980, 1, .56, 65, hammered=True, frame=11, sills=[{"width": 79, "depth": 14, "shift": -10, "low": 137, "tall": 3, "color": OAK, "texture": "wood"}])
 f.area("Bedroom", [(30, 30), (354, 30), (354, 294), (396, 294), (396, 393), (30, 393)])
 f.area("Den", [(354, 30), (627, 30), (627, 294), (354, 294)])

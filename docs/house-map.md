@@ -117,6 +117,7 @@ These keys are ours; Easy Floorplan does not know them.
 | Wall | `frame` | What is inside a wall that is not made of bricks: `studs` (gypsum boards on metal studs with rockwool) or `pipes` (the wall next to the shower: blocks, studs, rockwool and pipes). With `studs`, `bricks` is the plan coordinate up to which the wall is white bricks instead, as at the chimney. Sizes are in `section.js` |
 | Wall | `niche` | A box in the wall, open on its `side` (`left` or `right`, as for `finishes`): `from`, `to` (plan coordinates), `low`, `tall`, `depth` (inside), `proud` (how far it sticks out), `color` and `hole` (how deep the wall behind it is open). It is cut and lowered with its wall. The same box as furniture gets `flat` for the 2D drawing |
 | Opening | `hammered` | `true`: a window with bumpy glass, as in the bathroom and the toilet |
+| Opening | `foil` | Height in cm of the privacy foil on the lower part of the glass, as in the office. It looks like the frosted plastic of the waste bin there |
 | Opening | `frame` | Width in cm of the border of a window, 4 when left out |
 | Finish, area | `seam` | Plan coordinate where a seam of the 90 cm tiles has to be: along the wall for a finish, `x` for a floor. The seams in the other direction start at the front wall |
 | Opening | `sills` | List of window sills and tiles that are lowered and hidden together with the wall: `width`, `depth`, `shift` (from the middle of the wall towards `+y`), `low`, `tall`, `color` and `texture`. The same sill as furniture gets `flat` for the 2D drawing |
