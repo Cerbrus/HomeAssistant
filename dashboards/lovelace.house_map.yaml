@@ -6712,6 +6712,7 @@ config:
           motion: fixed
           sill: 0.28
           openingHeight: 150
+          foil: 69
         - id: first-o12
           type: window
           x: 182.5
@@ -6721,6 +6722,7 @@ config:
           motion: fixed
           sill: 0.28
           openingHeight: 150
+          foil: 69
         - id: first-o13
           type: window
           x: 273.5
@@ -6730,6 +6732,7 @@ config:
           motion: fixed
           sill: 0.28
           openingHeight: 150
+          foil: 69
         - id: first-o14
           type: window
           x: 515.5
