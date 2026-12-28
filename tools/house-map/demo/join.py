@@ -4,7 +4,7 @@ from pathlib import Path
 
 FADE = 0.5
 folder = Path(sys.argv[1])
-scenes = sorted(folder.glob("[0-9]-*.mp4"))
+scenes = sorted(folder.glob("[0-9][0-9]-*.mp4"))
 
 
 def length_of(file):
