@@ -7281,7 +7281,29 @@ config:
           color: '#121314'
           elevation:
             from: 0
-        - id: first-f39
+        - id: flue-bedroom
+          type: block
+          x: 55.1
+          y: 682.2
+          w: 30
+          h: 34
+          height3d: 273
+          color: '#121314'
+          elevation:
+            from: 0.5
+          flue: inside
+        - id: flue-den
+          type: block
+          x: 626.9
+          y: 633.2
+          w: 26
+          h: 45
+          height3d: 273
+          color: '#121314'
+          elevation:
+            from: 0.5
+          flue: inside
+        - id: first-f41
           type: block
           x: 458.1
           y: 691.1
@@ -7291,7 +7313,7 @@ config:
           color: '#1d1e20'
           elevation:
             from: 0
-        - id: first-f40
+        - id: first-f42
           type: block
           x: 458.1
           y: 639.7
@@ -7301,7 +7323,7 @@ config:
           color: '#b7a468'
           elevation:
             from: 0.2
-        - id: first-f41
+        - id: first-f43
           type: block
           x: 458.1
           y: 660.9
@@ -7311,7 +7333,7 @@ config:
           color: '#b7a468'
           elevation:
             from: 0.2
-        - id: first-f42
+        - id: first-f44
           type: block
           x: 458.1
           y: 681.2
@@ -7321,7 +7343,7 @@ config:
           color: '#b7a468'
           elevation:
             from: 0.2
-        - id: first-f43
+        - id: first-f45
           type: block
           x: 458.1
           y: 701.5
@@ -7331,7 +7353,7 @@ config:
           color: '#b7a468'
           elevation:
             from: 0.2
-        - id: first-f44
+        - id: first-f46
           type: block
           x: 458.1
           y: 721.3
@@ -7341,7 +7363,7 @@ config:
           color: '#b7a468'
           elevation:
             from: 0.2
-        - id: first-f45
+        - id: first-f47
           type: block
           x: 458.1
           y: 742.5
@@ -7351,7 +7373,7 @@ config:
           color: '#b7a468'
           elevation:
             from: 0.2
-        - id: first-f46
+        - id: first-f48
           type: block
           x: 539
           y: 821.4
@@ -7361,7 +7383,7 @@ config:
           color: '#eceef0'
           elevation:
             from: -23
-        - id: first-f47
+        - id: first-f49
           type: block
           x: 535
           y: 764.3
@@ -7381,7 +7403,7 @@ config:
           color: '#3a3f45'
           elevation:
             from: -23
-        - id: first-f49
+        - id: first-f51
           type: stair-trim
           x: 539
           y: 815.4
@@ -7392,7 +7414,7 @@ config:
           elevation:
             from: 90
           texture: wood
-        - id: first-f50
+        - id: first-f52
           type: block
           x: 539
           y: 758.3
@@ -7403,7 +7425,7 @@ config:
           elevation:
             from: 0
           texture: wood
-        - id: first-f51
+        - id: first-f53
           type: block
           x: 542.5
           y: 712.6
@@ -7414,7 +7436,7 @@ config:
           elevation:
             from: -30
           texture: wood
-        - id: first-f52
+        - id: first-f54
           type: block
           x: 541.7
           y: 711.1
@@ -7424,7 +7446,7 @@ config:
           color: '#c3c8cd'
           elevation:
             from: -0.5
-        - id: first-f53
+        - id: first-f55
           type: block
           x: 591.8
           y: 660.4
@@ -7434,7 +7456,7 @@ config:
           color: '#eceef0'
           elevation:
             from: -23
-        - id: first-f54
+        - id: first-f56
           type: block
           x: 591.8
           y: 870.1
@@ -7444,7 +7466,7 @@ config:
           color: '#eceef0'
           elevation:
             from: -23
-        - id: first-f55
+        - id: first-f57
           type: block
           x: 591.8
           y: 869.1
@@ -7455,7 +7477,7 @@ config:
           elevation:
             from: -6
           texture: wood
-        - id: first-f56
+        - id: first-f58
           type: side-desk
           x: 110.4
           y: 746
@@ -7465,7 +7487,7 @@ config:
           color: '#9e9e9e'
           elevation:
             from: 0
-        - id: first-f57
+        - id: first-f59
           type: storage-rack
           x: 222.9
           y: 728.7
@@ -7475,7 +7497,7 @@ config:
           color: '#9e9e9e'
           elevation:
             from: 0
-        - id: first-f58
+        - id: first-f60
           type: cube-cabinet
           x: 285.2
           y: 728.7
@@ -7485,7 +7507,7 @@ config:
           color: '#9e9e9e'
           elevation:
             from: 0
-        - id: first-f59
+        - id: first-f61
           type: block
           x: 152.6
           y: 721.7
@@ -7495,7 +7517,7 @@ config:
           color: '#eceef0'
           elevation:
             from: 192
-        - id: first-f60
+        - id: first-f62
           type: block
           x: 53.1
           y: 834
@@ -7505,7 +7527,7 @@ config:
           color: '#eceef0'
           elevation:
             from: 192
-        - id: first-f61
+        - id: first-f63
           type: sword
           x: 326.3
           y: 860.2
@@ -7516,7 +7538,7 @@ config:
           elevation:
             from: 72
           angle: 90
-        - id: first-f62
+        - id: first-f64
           type: plastic-bin
           x: 312.7
           y: 843.4
@@ -7526,7 +7548,7 @@ config:
           color: '#dfe1de'
           elevation:
             from: 0
-        - id: first-f63
+        - id: first-f65
           type: mesh-bin
           x: 312.7
           y: 871.1
@@ -7536,7 +7558,7 @@ config:
           color: '#66686a'
           elevation:
             from: 0
-        - id: first-f64
+        - id: first-f66
           type: pc-tower
           x: 303.6
           y: 923
@@ -7547,7 +7569,7 @@ config:
           elevation:
             from: 0
           angle: 180
-        - id: first-f65
+        - id: first-f67
           type: office-chair
           x: 245.4
           y: 864.1
@@ -7558,7 +7580,7 @@ config:
           elevation:
             from: 0
           angle: 8
-        - id: first-f66
+        - id: first-f68
           type: printer-cabinet
           x: 63
           y: 921.5
@@ -7569,7 +7591,7 @@ config:
           elevation:
             from: 0
           angle: 180
-        - id: first-f67
+        - id: first-f69
           type: printer
           x: 63
           y: 921.5
@@ -7581,7 +7603,7 @@ config:
             from: 70
           angle: 180
           entity: sensor.canon_ts5100_series
-        - id: first-f68
+        - id: first-f70
           type: office-desk
           x: 207.8
           y: 925.4
@@ -7592,7 +7614,7 @@ config:
           elevation:
             from: 0
           angle: 180
-        - id: first-f69
+        - id: first-f71
           type: monitor
           x: 242.9
           y: 952.6
@@ -7603,7 +7625,7 @@ config:
           elevation:
             from: 74
           angle: 180
-        - id: first-f70
+        - id: first-f72
           type: monitor
           x: 190.7
           y: 945.6
@@ -7614,7 +7636,7 @@ config:
           elevation:
             from: 74
           angle: 196
-        - id: first-f71
+        - id: first-f73
           type: laptop
           x: 285.6
           y: 939.8
@@ -7625,7 +7647,7 @@ config:
           elevation:
             from: 74
           angle: 158
-        - id: first-f72
+        - id: first-f74
           type: desk-lamp
           x: 295.7
           y: 940.3
@@ -7646,7 +7668,7 @@ config:
           color: '#1b1d20'
           elevation:
             from: 74
-        - id: first-f74
+        - id: first-f76
           type: keyboard
           x: 240.9
           y: 917
@@ -7697,7 +7719,7 @@ config:
           color: '#f4f6f7'
           elevation:
             from: 76.7
-        - id: first-f79
+        - id: first-f81
           type: block
           x: 234.4
           y: 949.7
@@ -7707,7 +7729,7 @@ config:
           color: '#b3282d'
           elevation:
             from: 75.2
-        - id: first-f80
+        - id: first-f82
           type: sewing-machine
           x: 127.4
           y: 927.4
@@ -7718,7 +7740,7 @@ config:
           elevation:
             from: 74
           angle: 180
-        - id: first-f81
+        - id: first-f83
           type: radiator-wide
           x: 175.7
           y: 956.1
@@ -7733,7 +7755,7 @@ config:
           activeColor: '#ff8a50'
           tap_action:
             action: more-info
-        - id: first-f82
+        - id: first-f84
           type: block
           x: 184.2
           y: 959.1
@@ -7743,7 +7765,7 @@ config:
           color: '#eceef0'
           elevation:
             from: 66
-        - id: first-f83
+        - id: first-f85
           type: round
           x: 190.8
           y: 814.7
@@ -7756,7 +7778,7 @@ config:
           entity: switch.lights_office
           activeColor: '#ffd54f'
           lamp: office
-        - id: first-f84
+        - id: first-f86
           type: round
           x: 190.8
           y: 814.7
@@ -7769,7 +7791,7 @@ config:
           entity: switch.lights_office
           activeColor: '#ffe9a8'
           lamp: office
-        - id: first-f85
+        - id: first-f87
           type: glassbox
           x: 441.5
           y: 872
@@ -7800,7 +7822,7 @@ config:
           elevation:
             from: 0
           texture: concrete
-        - id: first-f87
+        - id: first-f89
           type: glass-knob
           x: 441.5
           y: 899.2
@@ -7812,7 +7834,7 @@ config:
             from: 104
           angle: 90
           door: shower-door
-        - id: first-f88
+        - id: first-f90
           type: rain-shower
           x: 392.1
           y: 944.2
@@ -7823,7 +7845,7 @@ config:
           elevation:
             from: 0
           angle: 180
-        - id: first-f89
+        - id: first-f91
           type: block
           x: 342.2
           y: 920
@@ -7834,7 +7856,7 @@ config:
           elevation:
             from: 118
           flat: true
-        - id: first-f90
+        - id: first-f92
           type: shower-drain
           x: 392.1
           y: 949.7
@@ -7844,7 +7866,7 @@ config:
           color: '#9e9e9e'
           elevation:
             from: 0
-        - id: first-f91
+        - id: first-f93
           type: block
           x: 466.1
           y: 935.3
@@ -7855,7 +7877,7 @@ config:
           elevation:
             from: 32
           texture: wood
-        - id: first-f92
+        - id: first-f94
           type: block
           x: 467.1
           y: 935.3
@@ -7865,7 +7887,7 @@ config:
           color: '#f4f5f6'
           elevation:
             from: 82
-        - id: first-f93
+        - id: first-f95
           type: block
           x: 472.2
           y: 935.3
@@ -7875,7 +7897,7 @@ config:
           color: '#d3d7db'
           elevation:
             from: 86
-        - id: first-f94
+        - id: first-f96
           type: tap
           x: 455.1
           y: 935.3
@@ -7886,7 +7908,7 @@ config:
           elevation:
             from: 86
           angle: 270
-        - id: first-f95
+        - id: first-f97
           type: wall-basket
           x: 456.1
           y: 935.3
@@ -7897,7 +7919,7 @@ config:
           elevation:
             from: 128
           angle: 270
-        - id: first-f96
+        - id: first-f98
           type: block
           x: 630.5
           y: 924.5
@@ -7908,7 +7930,7 @@ config:
           elevation:
             from: 0
           texture: herringbone
-        - id: first-f97
+        - id: first-f99
           type: block
           x: 630
           y: 924.5
@@ -7919,7 +7941,7 @@ config:
           elevation:
             from: 115
           texture: wood
-        - id: first-f98
+        - id: first-f100
           type: block
           x: 620.4
           y: 925.4
@@ -7929,7 +7951,7 @@ config:
           color: '#c3c8ce'
           elevation:
             from: 92
-        - id: first-f99
+        - id: first-f101
           type: wall-toilet
           x: 594.3
           y: 925.4
@@ -7940,7 +7962,7 @@ config:
           elevation:
             from: 0
           angle: 90
-        - id: first-f100
+        - id: first-f102
           type: block
           x: 515.5
           y: 970
@@ -7952,7 +7974,7 @@ config:
             from: 137
           flat: true
           texture: wood
-        - id: first-f101
+        - id: first-f103
           type: floor-heating
           x: 484
           y: 901.7
@@ -7966,7 +7988,7 @@ config:
           activeColor: '#ff8a50'
           tap_action:
             action: more-info
-        - id: first-f102
+        - id: first-f104
           type: round
           x: 429.9
           y: 847.3
@@ -7978,7 +8000,7 @@ config:
             from: 246
           entity: switch.bathroom_fan
           activeColor: '#4fc3f7'
-        - id: first-f103
+        - id: first-f105
           type: round
           x: 625.9
           y: 893.8
@@ -8362,7 +8384,7 @@ config:
             from: 147
           angle: 0
           outside: always
-        - id: first-f135
+        - id: first-f137
           type: round
           x: 470
           y: 790
@@ -8374,7 +8396,7 @@ config:
             from: 246.5
           outside: always
           lamp: landing
-        - id: first-f136
+        - id: first-f138
           type: round
           x: 500
           y: 905
@@ -8386,7 +8408,7 @@ config:
             from: 246.5
           outside: always
           lamp: bathroom
-        - id: first-f137
+        - id: first-f139
           type: round
           x: 600
           y: 915
@@ -8398,7 +8420,7 @@ config:
             from: 246.5
           outside: always
           lamp: bathroom
-        - id: first-f138
+        - id: first-f140
           type: round
           x: 390
           y: 890
