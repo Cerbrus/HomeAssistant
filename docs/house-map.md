@@ -241,7 +241,7 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 
 ## Demo video
 
-`tools/house-map/demo/` films the real map, with made-up sensor values, and joins ten scenes into one video of about 100 seconds. It needs ffmpeg and the build of [Changing the map](#changing-the-map).
+`tools/house-map/demo/` films the real map, with made-up sensor values, and joins ten scenes into one video of 102 seconds, cut to [its music](#the-music-and-adding-or-removing-a-scene). It needs ffmpeg and the build of [Changing the map](#changing-the-map).
 
 1. `build/names.json` says which room names the video replaces: `{"Real name": "Shown name"}`, or `{}` for none. Git ignores it, so a name that should stay private is not in the repository either.
 2. Change `scenes.mjs`: per scene its length, camera moves, clicks and captions, all in seconds. A click aims at a marker, a door handle, a button, a side of the view cube or a point in the house, not at pixels, so it still hits after a change to the map.
@@ -257,6 +257,44 @@ How it works, and what goes wrong otherwise:
 - The lighting is fixed at a summer morning (`travel` in `page.js`), or the video would depend on the time it is made. A scene can move the time itself. The scenes about the light, the devices, the doors and the shutters follow one day, from morning to night and the next morning, so the lamps are switched when it is dark.
 - ffmpeg converts the colours to bt709, or the video turns slightly green.
 - `icons.json` holds the drawings of the icons, which come from Home Assistant on the real dashboard. The recorder names any icon that is missing.
+
+### The music, and adding or removing a scene
+
+The song is **Retro** by **Wayne Jones**, from the YouTube Audio Library (in YouTube Studio). Its licence allows it in any video without naming the artist, but not sharing the song on its own. That is why the file is not in this public repository: put it at `build/music.mp3`, which git ignores. Without that file the video is joined without sound.
+
+The song runs at exactly 80 beats a minute: a beat takes 0.75 s, a bar 3 s. `join.py` leaves out the silence at the start of the song, so in the video the beats fall at 0.25 s, 1.00 s, 1.75 s and so on. The picture follows the song in five places:
+
+| In the video | In the song file | Music | Picture |
+| --- | --- | --- | --- |
+| 0:12.25 | 0:12.73 | the melody starts | the view is dragged round (scene 2) |
+| 0:48.25 | 0:48.73 | a breather, without the melody | the day begins (scene 5) |
+| 0:54.25 | 0:54.73 | the melody returns | the lamps come on (scene 5) |
+| 1:30.25 | 1:30.73 | the beat returns after a second breather | the map switches to 2D (scene 9) |
+| 1:40.75 | 1:59.23 | the last note | the closing title (scene 10), then a fade of 0.7 s |
+
+The song is 18 s too long, so `SONG` in `join.py` leaves out 1:36.7 to 1:54.7. Scenes overlap by half a second (`FADE`), so a scene of 8 s takes 7.5 s in the video, which is 10 beats.
+
+To add, remove or change a scene:
+
+1. Give the scene a length of a multiple of 0.75 s plus 0.5 s: 8, 9.5 or 11 s for 10, 12 or 14 beats. Then every later scene still starts on the beat.
+2. Put its clicks at 0.25 s plus a multiple of 0.75 s: 1, 1.75, 2.5, 3.25 and so on. The first click needs about a second, for the cursor to get there.
+3. Number the scenes again in `name` when the order changes, with two digits: they are joined in the order of their names. Remove the old `.mp4` files from `build/demo`, or they end up in the video too.
+4. Make up the difference elsewhere, so the five places above still coincide. The slider, the room tour and the styles have the most room to give. A scene can also be swapped for another of the same length.
+5. When the video itself gets longer or shorter, do it in steps of 6 s, and move the cut in the song along:
+
+   | Length of the video | `SONG` in `join.py` |
+   | --- | --- |
+   | 96 s | `[(0.48, 90.7), (114.68, 121.5)]` |
+   | 102 s (now) | `[(0.48, 96.7), (114.68, 121.5)]` |
+   | 108 s | `[(0.48, 96.7), (108.68, 121.5)]` |
+   | 114 s | `[(0.48, 96.7), (102.68, 121.5)]` |
+   | 120 s | the whole song: one part, so `join.py` needs no `acrossfade` |
+
+   Only the cut of now has been listened to; the others follow from the bars of the song. A cut goes from one bar line to another, and the second part starts 0.02 s early because the parts overlap by that much (`SPLICE`).
+6. `node demo/beat.mjs` lists when every scene and click falls in the video, and how far it is off the beat.
+7. `npm run demo -- draft` makes a small video with the music in about 4 minutes. Watch and listen to it before the full render.
+
+Another song needs its own beat, sections and cut: measure those first, then change `BEAT` and `FIRST` in `beat.mjs` and `SONG` in `join.py`.
 
 ## After an update of Easy Floorplan
 
