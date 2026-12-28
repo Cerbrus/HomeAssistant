@@ -1,6 +1,6 @@
 import {
   Box3, BufferGeometry, Color, ColorManagement, DataTexture, DirectionalLight, DoubleSide, Float32BufferAttribute, FloatType, FramebufferTexture, Group, HemisphereLight, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NoBlending,
-  OrthographicCamera, Plane, Raycaster, RedFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
+  OrthographicCamera, Plane, Raycaster, RGBAFormat, RedFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from "three";
 import { RAMP, inside } from "./house.js";
 import { BRICK_COURSE, BRIGHT, DETAILS, GLOW, SLAT, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
@@ -86,6 +86,14 @@ const speck = (x, y) => {
 const NOISE_MAP = { value: new DataTexture(Float32Array.from({ length: NOISE_SIZE ** 2 }, (_, i) => speck(i % NOISE_SIZE, Math.floor(i / NOISE_SIZE))), NOISE_SIZE, NOISE_SIZE, RedFormat, FloatType) };
 NOISE_MAP.value.needsUpdate = true;
 
+const mapOf = (solids) => {
+  const width = Math.max(1, solids.length);
+  const map = new DataTexture(new Float32Array(12 * width), width, 3, RGBAFormat, FloatType);
+  solids.forEach(({ from, to, colour, flue = 0 }, i) => [from, to, [...colour, flue]].forEach((texel, row) => map.image.data.set(texel, 4 * (row * width + i))));
+  map.needsUpdate = true;
+  return map;
+};
+
 const NOISE = `
 uniform highp sampler2D noise;
 float speck(vec2 at) {
@@ -107,7 +115,7 @@ float grain(vec2 at) {
 `;
 
 const DRESSING = `
-varying vec4 cloth; uniform float dressing; uniform vec3 gaze;
+varying vec4 cloth; uniform float dressing; uniform vec3 gaze; uniform highp sampler2D solids;
 ${NOISE}float joint(float at, float size, float gap, float pixel) {
   float wide = max(gap, pixel);
   float edge = min(at, size - at);
@@ -154,15 +162,32 @@ vec3 bricktop(vec3 base, vec3 spot, vec4 pixels, float course) {
 float gloom(float depth) {
   return 0.13 + 0.32 * exp(-depth / 22.0);
 }
-float shaft(vec3 spot, vec4 pixels, out vec2 at, out vec2 pixel) {
-  Place place = placed(spot, pixels);
-  vec2 down = place.turned ? -gaze.yx : -gaze.xy;
-  float across = place.at.y - place.low;
-  float reach = max(0.0, down.y > 0.0 ? place.size - across : across) / max(abs(down.y), 1e-3);
-  float depth = min(reach * gaze.z, 400.0);
-  at = vec2(place.at.x + reach * down.x, spot.z - depth);
-  pixel = vec2(max(place.pixel.x, place.pixel.y));
-  return gloom(depth);
+vec3 shaft(vec3 spot, vec4 pixels, float flue) {
+  vec3 way = -mix(vec3(1e-4), gaze, step(1e-4, abs(gaze)));
+  float reach = 400.0 / gaze.z;
+  vec3 tone = vec3(0.9);
+  vec3 side = vec3(0.0, 0.0, 1.0);
+  int count = textureSize(solids, 0).x;
+  for (int i = 0; i < count; i++) {
+    vec4 bricks = texelFetch(solids, ivec2(i, 2), 0);
+    if (bricks.a != flue) continue;
+    vec3 a = (texelFetch(solids, ivec2(i, 0), 0).xyz - spot) / way;
+    vec3 b = (texelFetch(solids, ivec2(i, 1), 0).xyz - spot) / way;
+    vec3 enter = min(a, b);
+    vec3 leave = max(a, b);
+    float near = max(enter.x, max(enter.y, enter.z));
+    if (near >= reach || min(leave.x, min(leave.y, leave.z)) <= max(near, 0.01)) continue;
+    reach = max(near, 0.0);
+    side = step(vec3(near), enter);
+    tone = bricks.rgb;
+  }
+  vec3 at = spot + reach * way;
+  float pixel = max(max(pixels.x, pixels.y), 1e-4);
+  float course = tone.b > 0.5 ? 8.2 : ${BRICK_COURSE.toFixed(1)};
+  vec3 top = clay(tone, floor(at.xy / 22.0), at.xy, 1.0 - smoothstep(0.35, 0.9, pixel / course), course);
+  vec3 wall = brick(tone, vec2(side.x > 0.5 ? at.y : at.x, at.z), vec2(pixel), course);
+  float light = 0.16 + 0.5 * exp((at.z - spot.z) / 25.0);
+  return reach > 0.0 ? light * (side.z > 0.5 ? top * 0.8 : wall) : top;
 }
 vec3 bay(vec3 spot, vec4 pixels) {
   Place place = placed(spot, pixels);
@@ -303,16 +328,8 @@ vec3 dressed(vec3 base) {
   float near = clamp(1.3 - 1.4 * max(pixel.x, pixel.y), 0.0, 1.0);
   if (kind == 1) return base * wallpaper(at, near);
   if (kind == 2 && lying) return base;
-  if (kind == 2 || kind == 21) {
-    float light = 1.0;
-    float course = ${BRICK_COURSE} + 0.1 * detail;
-    if (kind == 21) {
-      light = shaft(spot, pixels, at, pixel);
-      base = vec3(0.83, 0.82, 0.78);
-      course = 8.2;
-    }
-    return light * brick(base, at, pixel, course);
-  }
+  if (kind == 2) return brick(base, at, pixel, ${BRICK_COURSE} + 0.1 * detail);
+  if (kind == 21) return shaft(spot, pixels, detail);
   if (kind == 3) return pantiles(base, spot.x, detail, max(pixels.x, 1e-4));
   if (kind == 4) return planks(base, at, pixel);
   if (kind == 5 || kind == 11) return wood(base, spot, detail, near, kind == 5 ? 0.65 : 0.22);
@@ -424,7 +441,7 @@ const layered = (material, look, crop = UNCUT, ramps) => Object.assign(material,
       .replace("void main() {", "attribute float bias; attribute float weave; varying vec4 cloth;\nvoid main() {")
       .replace("#include <project_vertex>", "#include <project_vertex>\ngl_Position.z -= bias;");
     if (look.textured) {
-      Object.assign(shader.uniforms, { dressing: look.dressing, gaze: look.gaze, noise: NOISE_MAP });
+      Object.assign(shader.uniforms, { dressing: look.dressing, gaze: look.gaze, solids: look.solids, noise: NOISE_MAP });
       shader.fragmentShader = shader.fragmentShader
         .replace("void main() {", `${DRESSING}\nvoid main() {`)
         .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, dressed(diffuseColor.rgb), dressing);");
@@ -505,7 +522,7 @@ export class View {
     this.sightings = new Map();
     this.lid = drawn(new BufferGeometry(), new MeshBasicMaterial({ colorWrite: false, side: DoubleSide }), -1);
     this.lighting = new Lighting(this.swinging.uniforms);
-    this.look = { textured: false, dressing: { value: 0 }, gaze: { value: new Vector3() }, light: this.lighting.uniforms, swing: this.swinging.uniforms };
+    this.look = { textured: false, dressing: { value: 0 }, gaze: { value: new Vector3() }, solids: { value: mapOf([]) }, light: this.lighting.uniforms, swing: this.swinging.uniforms };
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.outputColorSpace = LinearSRGBColorSpace;
     this.camera = new OrthographicCamera();
@@ -734,7 +751,9 @@ export class View {
     return mesh;
   }
 
-  load({ sketch, starts, frames, walls, veils, radius, tall, box, lamps, doors, pits, shape, partial }) {
+  load({ sketch, starts, frames, walls, veils, radius, tall, box, lamps, doors, pits, solids, shape, partial }) {
+    this.look.solids.value.dispose();
+    this.look.solids.value = mapOf(solids);
     this.swinging.load(doors);
     this.sightings.clear();
     this.unwritten = [];

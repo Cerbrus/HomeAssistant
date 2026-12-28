@@ -351,9 +351,9 @@ g.raw("block", 476.5, 995.6, 307, 1.2, 244, 6.5, BRICK, texture="brick", id="bri
 g.raw("block", 476.5, 995.15, 307, .3, 243, 1, "#4d342b", id="brick-ledge-shadow", **OUT)
 
 h = Floor("house")
-for x, cap, half, pipe, lead, angle in ((28.2, 29.2, 9.8, 25, 28.5, 90), (651.8, 650.8, 670.2, 655, 651.5, 270)):
+for x, cap, half, pipe, lead, angle, party in ((28.2, 29.2, 9.8, 25, 28.5, 90, "left"), (651.8, 650.8, 670.2, 655, 651.5, 270, "right")):
     h.raw("chimney-cement", cap, 655, 38.4, 53, 864.5, 2.8, angle=angle - 90)
-    h.raw("block", x, 655, 36.4, 48, 768, 83.5, BRICK, texture="brick")
+    h.raw("block", x, 655, 36.4, 48, 768, 83.5, BRICK, texture="brick", flue=party)
     h.raw("block", cap, 655, 38.4, 53, 851.5, 13, "#714a3c", texture="brick")
     h.raw("block", half, 655, .4, 48, 768, 83.5, "#b9bab8", texture="cut")
     h.raw("block", half, 655, .4, 53, 851.5, 13, "#b9bab8", texture="cut")

@@ -1,11 +1,12 @@
 import MODELS from "../build/models.json";
 import { HANGING, SHADOWLESS, BRICK_COURSE, DETAILS, SLAT, Sketch, TILE_SIZE, rgb, textured } from "./sketch.js";
-import { pierTop, sectionOf } from "./section.js";
+import { cornerOf, pierTop, sectionOf, solidsOf, stackSolids, stackTop } from "./section.js";
 
 const RAD = Math.PI / 180;
 const WALL = "#dcdddb";
 const CUT = textured(rgb("#b9bab8"), "cut");
 const BRICK = textured(rgb("#96604c"), "brick");
+const brickOf = ({ brick }) => (brick ? textured(rgb(brick), "brick") : BRICK);
 const COLUMN = 7;
 const COLUMN_GRIP = 0.3;
 const TILE = { even: "#b8613f", odd: "#ae5a3a", ridge: "#9a4e33" };
@@ -472,8 +473,9 @@ function outlineHoles(sketch, wall, holes) {
 
 const bordering = (borders, ...points) => borders.some(({ normal: [x, y], reach }) => points.every((p) => Math.abs(p[0] * x + p[1] * y - reach) < BORDER_GRIP));
 
-const MITRE_LAYER = 100;
-const SILL_LAYER = MITRE_LAYER + 2;
+const CORNER_LAYER = 100;
+const STACK_LAYER = 1000;
+const SILL_LAYER = CORNER_LAYER + 2;
 const SILL_COVER = 0.1;
 const clip = (ring, inside) => ring.flatMap((p, i) => {
   const q = ring[(i + 1) % ring.length];
@@ -487,13 +489,13 @@ const normalOf = ([a, b, c]) => {
   return normal.map((v) => v / long);
 };
 
-function buildWall(sketch, wall, openings, height, { outward, borders = [], pitch, roofed = false, scale = height, cuts = [], mitres = [] } = {}) {
+function buildWall(sketch, wall, openings, height, { outward, borders = [], pitch, roofed = false, scale = height, cuts = [], corners = [] } = {}) {
   const { long, u, half, at, reach } = trace(wall);
   if (!long) return;
   const tall = wall.height ?? height;
   const holes = holesIn(wall, openings, scale);
   const colour = rgb(WALL);
-  const masonry = wall.indoors ? colour : wall.brick ? textured(rgb(wall.brick), "brick") : BRICK;
+  const masonry = wall.indoors ? colour : brickOf(wall);
   const outside = wall.indoors || outward;
   const section = sectionOf(wall, { u, half, long }, outside, wall.indoors ? BRICK : masonry);
   const finishes = finishesOf(wall);
@@ -539,7 +541,8 @@ function buildWall(sketch, wall, openings, height, { outward, borders = [], pitc
       const p = at(d, (across - half) * (u[0] - u[1]));
       return [...p, high ? crest(p) : z1];
     };
-    const inside = ({ side, start, slope }) => ([d, across]) => side * (start + (slope * (outside[u[0] ? 1 : 0] > 0 ? 2 * half - across : across)) / (2 * half) - d);
+    const outermost = outside?.[u[0] ? 1 : 0] > 0 ? 2 : 0;
+    const inside = ({ side, limits }, index) => ([d]) => side * (limits[Math.abs(outermost - index)] - d);
     const inset = !high && wall.niche ? HOLE_OVERLAP : 0;
     const strips = section.map(({ tone, start, end, ...strip }) => {
       const [a, b] = [Math.max(from, start - origin), Math.min(to, end - origin)];
@@ -555,10 +558,10 @@ function buildWall(sketch, wall, openings, height, { outward, borders = [], pitc
       }
     };
     sketch.foot = z0;
-    if (wall.frame) sketch.order -= MITRE_LAYER;
+    if (wall.frame) sketch.order -= CORNER_LAYER;
     draw(strips);
-    sketch.order = first + MITRE_LAYER;
-    if (mitres.length) draw(strips.map(({ tone, ring }) => ({ tone, ring: mitres.reduce((rest, mitre) => clip(rest, inside(mitre)), ring) })));
+    sketch.order = first + CORNER_LAYER;
+    if (corners.length) draw(strips.map(({ tone, ring }, index) => ({ tone, ring: corners.reduce((rest, corner) => clip(rest, inside(corner, index)), ring) })));
     if (!high && !wall.niche) {
       sketch.order++;
       sketch.foot = z1 - SILL_COVER;
@@ -642,7 +645,7 @@ function buildWall(sketch, wall, openings, height, { outward, borders = [], pitc
 
 function buildColumn(sketch, wall, ring, height, { outward, borders, pitch, roofed }) {
   const roof = pitch && crown(pitch);
-  const brick = wall.brick ? textured(rgb(wall.brick), "brick") : BRICK;
+  const brick = brickOf(wall);
   const top = ring.map((p) => [...p, roof ? roof.at(p[1]) + (roofed ? ROOF_GRIP : 0) : height]);
   const sides = ring.map((p, i) => (bordering(borders, p, ring[(i + 1) % 4]) ? CUT : brick));
   sketch.solid(ring.map((p) => [...p, 0]), top, brick, { sides, lines: !!roof, cover: pierTop(ring, brick, outward) });
@@ -878,7 +881,7 @@ function solidWalls(floor, { storey, base, height, inner, states, doors }) {
     const corner = trace(wall).half + COLUMN;
     return Math.abs(outwards.get(other)[0] * outwards.get(wall)[0] + outwards.get(other)[1] * outwards.get(wall)[1]) < 0.5 && along > -corner && along < long + corner && Math.abs(dx * u[1] - dy * u[0]) <= half + COLUMN;
   }).map((other) => outwards.get(other));
-  const mitresOf = (wall) => {
+  const cornersOf = (wall) => {
     if (wall.indoors || !outwards.get(wall)) return [];
     const { long, u, half, at } = trace(wall);
     return [[0, -1], [long, 1]].flatMap(([end, side]) => {
@@ -894,7 +897,9 @@ function solidWalls(floor, { storey, base, height, inner, states, doors }) {
       const [nx, ny] = outwards.get(other);
       const { half: depth } = trace(other);
       const facing = nx * u[0] + ny * u[1];
-      return [{ side, start: (nx * (other.x1 - wall.x1) + ny * (other.y1 - wall.y1) + depth) / facing, slope: (-2 * depth) / facing }];
+      const face = nx * (other.x1 - wall.x1) + ny * (other.y1 - wall.y1) + depth;
+      const wins = !wall.shared === !other.shared ? Math.abs(u[0]) > 0.5 : !wall.shared;
+      return [cornerOf({ side, wins, thick: 2 * depth, reach: (deep) => (face - deep) / facing })];
     });
   };
   const built = walls.flatMap((wall) => {
@@ -902,11 +907,15 @@ function solidWalls(floor, { storey, base, height, inner, states, doors }) {
     const ramps = outward ? [] : wall.lowersWith ? wall.lowersWith.map((id) => ({ outer: walls.find((other) => other.id === id), plane: [0, 0, 0], cuts: [] })) : [...sloping.get(wall), ...between(wall)];
     const reach = wall.height ?? (outward ? height : inner);
     const tall = floor.pitch ? Math.max(...[wall.y1, wall.y2, Math.min(Math.max(wall.y1, wall.y2), Math.max(Math.min(wall.y1, wall.y2), crown(floor.pitch).middle))].map(crown(floor.pitch).at)) : reach;
-    const owned = holesIn(wall, openings, floor.wallHeight).map(({ opening }) => opening);
+    const holes = holesIn(wall, openings, floor.wallHeight);
+    const owned = holes.map(({ opening }) => opening);
+    const corners = cornersOf(wall);
+    const facing = wall.indoors || outward;
+    const solids = facing && !wall.frame ? solidsOf(wall, trace(wall), { base, tall, holes, corners, outward: facing, masonry: wall.indoors ? BRICK : brickOf(wall) }) : [];
     const sketch = new Sketch();
     sketch.base = base;
     const slopes = ramps.flatMap(({ cuts }) => cuts).sort((p, q) => p - q);
-    buildWall(sketch, wall, openings, reach, { outward, borders, pitch: floor.pitch, roofed: true, mitres: mitresOf(wall), scale: floor.wallHeight, cuts: floor.pitch ? [...steps(trace(wall).long), ...slopes].sort((p, q) => p - q) : slopes });
+    buildWall(sketch, wall, openings, reach, { outward, borders, pitch: floor.pitch, roofed: true, corners, scale: floor.wallHeight, cuts: floor.pitch ? [...steps(trace(wall).long), ...slopes].sort((p, q) => p - q) : slopes });
     const finer = slopes.flatMap((cut) => Array.from({ length: DOOR_STEPS }, (_, i) => cut + (i * RAMP) / RAMP_STEPS / DOOR_STEPS));
     const { reach: along } = trace(wall);
     for (const opening of owned) buildOpening(sketch, opening, floor.wallHeight, states, { limb: limbOf(doors, opening.id), solid: true, cuts: finer.map((cut) => cut - along(opening[wall.x1 === wall.x2 ? "y" : "x"])).sort((p, q) => p - q) });
@@ -916,7 +925,7 @@ function solidWalls(floor, { storey, base, height, inner, states, doors }) {
       buildColumn(own, wall, column.ring, reach, { outward, borders, pitch: floor.pitch, roofed: true });
       return { place: column, sketch: own, owned: [], outward, beside: besideOf(wall, column), ramps: [] };
     });
-    return [{ wall, place: wall, sketch, owned, outward, ramps, reveal: wall.reveal }, ...columns].map((part) => ({ ...part, storey, base, tall, room: floor.pitch ? tall : Math.min(reach, floor.wallHeight) }));
+    return [{ wall, place: wall, sketch, owned, outward, ramps, solids, reveal: wall.reveal }, ...columns].map((part) => ({ ...part, storey, base, tall, room: floor.pitch ? tall : Math.min(reach, floor.wallHeight) }));
   });
   const sketches = new Map(built.map(({ wall, sketch }) => [wall, sketch]));
   return built.map((wall) => ({ ...wall, ramps: wall.ramps.map(({ outer, plane }) => ({ outer: sketches.get(outer), plane })) }));
@@ -975,7 +984,14 @@ function pieceOf(piece, states, { symbols, lamps, doors }) {
       const top = part.top.map(place).map(([x, y, z]) => [x + leanX, y + leanY, z]);
       const dressed = lamp >= 0 && (whole || part.glow) ? shine(base) : textured(base, signals ? "bright" : texture, GRAINED.has(texture) ? grainOf(bottom, top, part.grain, piece.angle) : part.row);
       own.limb = piece.hanging ? HANGING : piece.shadow === false ? SHADOWLESS : part.moves || !model.parts.some(({ moves }) => moves) ? grip : 0;
-      own.solid(bottom, top, dressed, { foot: piece.hanging ? 0 : undefined, alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.sides ?? (part.plain && part.bottom.map(() => null)), open: part.open, concave: part.concave, back: part.back, lining: part.lining ? dressed : lamp >= 0 && lining ? shine(lining) : lining });
+      own.solid(bottom, top, dressed, { foot: piece.hanging ? 0 : undefined, alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.sides ?? (part.plain && part.bottom.map(() => null)), open: part.open || piece.flue, concave: part.concave, back: part.back, lining: part.lining ? dressed : lamp >= 0 && lining ? shine(lining) : lining });
+      if (piece.flue) {
+        const { order } = own;
+        own.foot = lift;
+        own.order += STACK_LAYER;
+        for (const { tone, ring } of stackTop(piece, dressed)) own.face(ring.map((p) => [...p, top[0][2]]), [0, 0, 1], tone);
+        Object.assign(own, { order, foot: undefined });
+      }
       if (part.mirror) own.mirror(top, [-s, c, 0]);
     }
   };
@@ -1171,6 +1187,7 @@ export function buildHouse(config, states, { highest = Infinity, enclosed = true
   for (const { storey, sketch: { picks } } of veils.values()) sketch.picks.push(...picks.map((pick) => ({ ...pick, storey })));
   return {
     sketch, starts, frames, walls: [...walls, { sketch: roof, storey: storeys.length, base: whole.roof.base, tall: whole.height - whole.roof.base, owned: [], ramps: [] }], veils: [...veils.values()],
+    solids: [...walls.flatMap(({ solids = [] }) => solids), ...whole.furniture.filter(({ flue }) => flue).flatMap((piece) => stackSolids(piece, whole.base ?? 0))],
     lamps: kit.lamps, doors: kit.doors, pits: storeys.flatMap(({ pits = [] }) => pits), box, tall: whole.height, radius: Math.hypot(box[1] - box[0], box[3] - box[2]) / 2 + 3,
   };
 }
