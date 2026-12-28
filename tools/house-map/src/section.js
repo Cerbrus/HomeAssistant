@@ -3,7 +3,7 @@ import { rgb, textured } from "./sketch.js";
 const PLASTERED = rgb("#dcdddb");
 const INNER_BRICK = rgb("#d3d0c7");
 const SHAFT = rgb("#3b3a37");
-const SOOTED = rgb("#5e4a40");
+const SOOTED = { stack: rgb("#5e4a40"), inside: rgb("#7a756c") };
 const GYPSUM = rgb("#ece9e2");
 const WOOL = rgb("#a5945c");
 const METAL = rgb("#aab4bd");
@@ -126,19 +126,23 @@ export function solidsOf(wall, { u, half, long }, { base, tall, holes, corners, 
 const shellOf = ({ x, y, w, h, flue }) => {
   const [left, right, top, bottom] = [x - w / 2, x + w / 2, y - h / 2, y + h / 2];
   const { shell, party } = FLUE;
+  if (flue === "inside") return { bricks: [[left - shell, top, left, bottom], [right, top, right + shell, bottom], [left, top - shell, right, top], [left, bottom, right, bottom + shell]], hollow: [left, top, right, bottom] };
   const [x0, x1] = [left + (flue === "left" ? party : shell), right - (flue === "right" ? party : shell)];
   const [y0, y1] = [top + shell, bottom - shell];
   return { bricks: [[left, top, x0, bottom], [x1, top, right, bottom], [x0, top, x1, y0], [x0, y1, x1, bottom]], hollow: [x0, y0, x1, y1] };
 };
 
-export const stackSolids = (piece, base) => shellOf(piece).bricks.map(([x0, y0, x1, y1]) => ({
-  from: [x0, y0, base + piece.elevation.from - DEEP], to: [x1, y1, base + piece.elevation.from + piece.height3d], colour: SOOTED, flue: 1,
-}));
+export function stackSolids(piece, base, flue) {
+  const { bricks, hollow } = shellOf(piece);
+  const [inside, low] = [piece.flue === "inside", base + piece.elevation.from];
+  const solid = ([x0, y0, x1, y1], from, to) => ({ from: [x0, y0, from], to: [x1, y1, to], colour: inside ? SOOTED.inside : SOOTED.stack, flue });
+  return [...bricks.map((box) => solid(box, inside ? low : low - DEEP, low + piece.height3d)), ...(inside ? [solid(hollow, low - 1, low)] : [])];
+}
 
-export function stackTop(piece, masonry) {
+export function stackTop(piece, masonry, flue) {
   const { bricks, hollow } = shellOf(piece);
   const tops = bricks.map((box, i) => ({ tone: placed("brick-top", masonry, i < 2, box[i < 2 ? 0 : 1]), box }));
-  return [...tops, { tone: textured(SHAFT, "shaft", 1), box: hollow }].map(({ tone, box: [a, b, c, d] }) => ({ tone, ring: [[a, b], [c, b], [c, d], [a, d]] }));
+  return [...(piece.flue === "inside" ? [] : tops), { tone: textured(SHAFT, "shaft", flue), box: hollow }].map(({ tone, box: [a, b, c, d] }) => ({ tone, ring: [[a, b], [c, b], [c, d], [a, d]] }));
 }
 
 export const pierTop = (ring, masonry, outward) => {

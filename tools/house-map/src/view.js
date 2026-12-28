@@ -183,7 +183,7 @@ vec3 shaft(vec3 spot, vec4 pixels, float flue) {
   }
   vec3 at = spot + reach * way;
   float pixel = max(max(pixels.x, pixels.y), 1e-4);
-  float course = tone.b > 0.5 ? 8.2 : ${BRICK_COURSE.toFixed(1)};
+  float course = tone.b > 0.35 ? 8.2 : ${BRICK_COURSE.toFixed(1)};
   vec3 top = clay(tone, floor(at.xy / 22.0), at.xy, 1.0 - smoothstep(0.35, 0.9, pixel / course), course);
   vec3 wall = brick(tone, vec2(side.x > 0.5 ? at.y : at.x, at.z), vec2(pixel), course);
   float light = 0.16 + 0.5 * exp((at.z - spot.z) / 25.0);

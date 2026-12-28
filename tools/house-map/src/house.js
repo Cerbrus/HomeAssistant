@@ -944,7 +944,7 @@ function grainOf(bottom, top, grain, angle = 0) {
 
 const limbOf = (doors, id) => doors.findIndex((door) => door.id === id) + 1;
 
-function pieceOf(piece, states, { symbols, lamps, doors }) {
+function pieceOf(piece, states, { symbols, lamps, doors, flues }) {
   const model = symbols[piece.type];
   if (!model || piece.flat) return undefined;
   const on = running(states[piece.entity]);
@@ -970,6 +970,7 @@ function pieceOf(piece, states, { symbols, lamps, doors }) {
   const whole = lamp >= 0 && !lining && !model.parts.some(({ glow }) => glow);
   const door = limbOf(doors, piece.door);
   const grip = door && !(piece.swing?.handle) ? door + 0.5 : door;
+  const buried = piece.flue === "inside";
   const build = () => {
     for (const part of partsOf(model, scale, piece.taper)) {
       const texture = part.texture ?? (part.color || on ? undefined : piece.texture);
@@ -984,12 +985,12 @@ function pieceOf(piece, states, { symbols, lamps, doors }) {
       const top = part.top.map(place).map(([x, y, z]) => [x + leanX, y + leanY, z]);
       const dressed = lamp >= 0 && (whole || part.glow) ? shine(base) : textured(base, signals ? "bright" : texture, GRAINED.has(texture) ? grainOf(bottom, top, part.grain, piece.angle) : part.row);
       own.limb = piece.hanging ? HANGING : piece.shadow === false ? SHADOWLESS : part.moves || !model.parts.some(({ moves }) => moves) ? grip : 0;
-      own.solid(bottom, top, dressed, { foot: piece.hanging ? 0 : undefined, alpha: part.alpha, lines: !part.hidden && !part.plain, sides: part.sides ?? (part.plain && part.bottom.map(() => null)), open: part.open || piece.flue, concave: part.concave, back: part.back, lining: part.lining ? dressed : lamp >= 0 && lining ? shine(lining) : lining });
+      own.solid(bottom, top, dressed, { foot: piece.hanging ? 0 : undefined, alpha: part.alpha, lines: !part.hidden && !part.plain && !buried, sides: part.sides ?? (part.plain || buried ? part.bottom.map(() => null) : undefined), open: part.open || piece.flue, concave: part.concave, back: part.back, lining: part.lining ? dressed : lamp >= 0 && lining ? shine(lining) : lining });
       if (piece.flue) {
         const { order } = own;
         own.foot = lift;
         own.order += STACK_LAYER;
-        for (const { tone, ring } of stackTop(piece, dressed)) own.face(ring.map((p) => [...p, top[0][2]]), [0, 0, 1], tone);
+        for (const { tone, ring } of stackTop(piece, dressed, flues.findIndex((flue) => flue.piece === piece) + 1)) own.face(ring.map((p) => [...p, top[0][2]]), [0, 0, 1], tone);
         Object.assign(own, { order, foot: undefined });
       }
       if (part.mirror) own.mirror(top, [-s, c, 0]);
@@ -999,23 +1000,27 @@ function pieceOf(piece, states, { symbols, lamps, doors }) {
   return own;
 }
 
-function holderOf(walls, { x, y }) {
-  const near = ({ outward, place }) => {
-    if (!outward) return Infinity;
-    const { long, u, half, at } = trace(place);
-    const spot = at(Math.max(0, Math.min(long, (x - place.x1) * u[0] + (y - place.y1) * u[1])));
-    const [dx, dy] = [x - spot[0], y - spot[1]];
-    return dx * outward[0] + dy * outward[1] > 0 ? Math.hypot(dx, dy) - half : Infinity;
-  };
-  return walls.reduce((best, wall) => (near(wall) < near(best) ? wall : best));
-}
+const offsetFrom = (place, { x, y }) => {
+  const { long, u, at } = trace(place);
+  const spot = at(Math.max(0, Math.min(long, (x - place.x1) * u[0] + (y - place.y1) * u[1])));
+  return [x - spot[0], y - spot[1]];
+};
+const nearest = (walls, distance) => walls.reduce((best, wall) => (distance(wall) < distance(best) ? wall : best));
+
+const holderOf = (walls, piece) => nearest(walls, ({ outward, place }) => {
+  if (!outward) return Infinity;
+  const [dx, dy] = offsetFrom(place, piece);
+  return dx * outward[0] + dy * outward[1] > 0 ? Math.hypot(dx, dy) - trace(place).half : Infinity;
+});
+
+const breastOf = (walls, piece) => nearest(walls.filter(({ ramps }) => ramps.length), ({ place }) => Math.hypot(...offsetFrom(place, piece)));
 
 function furnish(sketch, floor, states, kit, veilFor) {
   for (const area of floor.areas ?? []) {
     sketch.floor(area.points.map((p) => [p.x, p.y]), textured(rgb(area.color ?? "#777"), area.texture, Math.round(area.seam ?? 0) % TILE_SIZE));
   }
   for (const piece of floor.furniture ?? []) {
-    const own = piece.outside !== true && pieceOf(piece, states, kit);
+    const own = piece.outside !== true && piece.flue !== "inside" && pieceOf(piece, states, kit);
     if (own) (piece.reveal ? veilFor(piece.reveal, false, piece.door) : sketch).append(own);
   }
 }
@@ -1024,7 +1029,7 @@ const lampsOf = (config) => storeysOf(config).flatMap(({ lamps = [], base, store
   ...lamp, storey, outside, at: [x, y, base + z], tone: rgb(lamp.color).map((v) => v * lamp.power), low: outside ? 0 : base + low, high: outside ? 1e6 : base + high,
 })));
 
-const kitOf = (config) => ({ lamps: lampsOf(config), symbols: symbolsOf(config), doors: doorsOf(config) });
+const kitOf = (config) => ({ lamps: lampsOf(config), symbols: symbolsOf(config), doors: doorsOf(config), flues: config.floors.flatMap(({ furniture = [], base = 0 }) => furniture.filter(({ flue }) => flue).map((piece) => ({ piece, base }))) });
 
 const symbolsOf = (config) => ({ ...Object.fromEntries(Object.entries(config.symbols ?? {}).map(([k, v]) => [k, v.model3d]).filter(([, v]) => v)), ...MODELS });
 
@@ -1174,6 +1179,7 @@ export function buildHouse(config, states, { highest = Infinity, enclosed = true
       holder.sketch.append(detail);
       holder.owned.push(piece);
     }
+    for (const piece of (storey.furniture ?? []).filter(({ flue }) => flue === "inside")) breastOf(solid, piece).sketch.append(pieceOf(piece, states, kit));
     enclose(index, frame);
     return solid;
   });
@@ -1187,7 +1193,7 @@ export function buildHouse(config, states, { highest = Infinity, enclosed = true
   for (const { storey, sketch: { picks } } of veils.values()) sketch.picks.push(...picks.map((pick) => ({ ...pick, storey })));
   return {
     sketch, starts, frames, walls: [...walls, { sketch: roof, storey: storeys.length, base: whole.roof.base, tall: whole.height - whole.roof.base, owned: [], ramps: [] }], veils: [...veils.values()],
-    solids: [...walls.flatMap(({ solids = [] }) => solids), ...whole.furniture.filter(({ flue }) => flue).flatMap((piece) => stackSolids(piece, whole.base ?? 0))],
+    solids: [...walls.flatMap(({ solids = [] }) => solids), ...kit.flues.flatMap(({ piece, base }, i) => stackSolids(piece, base, i + 1))],
     lamps: kit.lamps, doors: kit.doors, pits: storeys.flatMap(({ pits = [] }) => pits), box, tall: whole.height, radius: Math.hypot(box[1] - box[0], box[3] - box[2]) / 2 + 3,
   };
 }

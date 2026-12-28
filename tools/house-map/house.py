@@ -155,6 +155,8 @@ f.shelve(515, 302, 593, 344, 166, 3, W)
 f.shelve(515, 320, 593, 322, 156, 2, "#8b8f94")
 f.put("block", 30, 354, 60, 388, 0, .5, SOOT, id="chimney-bedroom")
 f.put("block", 601, 299, 627, 344, 0, .5, SOOT, id="chimney-den")
+f.put("block", 30, 354, 60, 388, .5, 273, SOOT, id="flue-bedroom", flue="inside")
+f.put("block", 601, 299, 627, 344, .5, 273, SOOT, id="flue-den", flue="inside")
 
 f.put("block", 412, 310, 480, 450, 0, 1, "#1d1e20")
 for y, h in ((321, 14), (344, 11), (364, 12), (385, 11), (405, 11), (425, 14)): f.put("block", 412, y, 480, y + h, .2, 1.3, "#b7a468")
