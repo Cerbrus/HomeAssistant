@@ -4802,12 +4802,12 @@ void main() {
   gl_Position.z -= bias;
 }`,d5=`
 uniform sampler2D seen; uniform vec4 frame;
-void main() { gl_FragColor = vec4(texture2D(seen, (gl_FragCoord.xy - frame.xy) / frame.zw).rgb * 0.93 + 0.03, 1.0); }`,oc=64,f5=8,p5={textured:!1},ci={value:1e6},cc=(n,t,e=ci,i)=>Object.assign(n,{onBeforeCompile(o){o.vertexShader=o.vertexShader.replace("void main() {",`attribute float bias; attribute float weave; varying vec4 cloth;
+void main() { gl_FragColor = vec4(texture2D(seen, (gl_FragCoord.xy - frame.xy) / frame.zw).rgb * 0.93 + 0.03, 1.0); }`,oc=64,f5=8,p5={textured:!1},ci={value:1e6},cc=(n,t,e=ci,i)=>Object.assign(n,{onBeforeCompile(o){if(o.vertexShader=o.vertexShader.replace("void main() {",`attribute float bias; attribute float weave; varying vec4 cloth;
 void main() {`).replace("#include <project_vertex>",`#include <project_vertex>
 gl_Position.z -= bias;`),t.textured&&(Object.assign(o.uniforms,{dressing:t.dressing,gaze:t.gaze,solids:t.solids,noise:dh}),o.fragmentShader=o.fragmentShader.replace("void main() {",`${c5}
 void main() {`).replace("#include <color_fragment>",`#include <color_fragment>
-diffuseColor.rgb = mix(diffuseColor.rgb, dressed(diffuseColor.rgb), dressing);`));let s=Xd(t.textured);Object.assign(o.uniforms,t.light,t.swing),o.fragmentShader=o.fragmentShader.replace("void main() {",`${s.declare}
-void main() {`).replace("#include <opaque_fragment>",`${s.write}#include <opaque_fragment>`),o.uniforms.crop=e,o.vertexShader=o.vertexShader.replace("void main() {",`attribute float foot; attribute vec2 drift; uniform float crop; ${hh.declare}
+diffuseColor.rgb = mix(diffuseColor.rgb, dressed(diffuseColor.rgb), dressing);`)),Object.assign(o.uniforms,t.light,t.swing),t.light){let s=Xd(t.textured);o.fragmentShader=o.fragmentShader.replace("void main() {",`${s.declare}
+void main() {`).replace("#include <opaque_fragment>",`${s.write}#include <opaque_fragment>`)}o.uniforms.crop=e,o.vertexShader=o.vertexShader.replace("void main() {",`attribute float foot; attribute vec2 drift; uniform float crop; ${hh.declare}
 ${Yn}
 void main() {
 float crop = capOf(crop, foot);`).replace("#include <beginnormal_vertex>",`#include <beginnormal_vertex>

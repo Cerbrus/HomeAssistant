@@ -448,11 +448,13 @@ const layered = (material, look, crop = UNCUT, ramps) => Object.assign(material,
         .replace("void main() {", `${DRESSING}\nvoid main() {`)
         .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, dressed(diffuseColor.rgb), dressing);");
     }
-    const light = lightFragment(look.textured);
     Object.assign(shader.uniforms, look.light, look.swing);
-    shader.fragmentShader = shader.fragmentShader
-      .replace("void main() {", `${light.declare}\nvoid main() {`)
-      .replace("#include <opaque_fragment>", `${light.write}#include <opaque_fragment>`);
+    if (look.light) {
+      const light = lightFragment(look.textured);
+      shader.fragmentShader = shader.fragmentShader
+        .replace("void main() {", `${light.declare}\nvoid main() {`)
+        .replace("#include <opaque_fragment>", `${light.write}#include <opaque_fragment>`);
+    }
     shader.uniforms.crop = crop;
     shader.vertexShader = shader.vertexShader
       .replace("void main() {", `attribute float foot; attribute vec2 drift; uniform float crop; ${LIGHT_VERTEX.declare}\n${LIMB}\nvoid main() {\nfloat crop = capOf(crop, foot);`)
