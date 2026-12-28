@@ -148,8 +148,8 @@ export async function shoot(scene, { scale, every = 1, video, pictures }) {
     const [code] = await once(encoder, "close");
     if (code) errors.push(`ffmpeg stopped with ${code}`);
   }
-  if (drawn !== SIZE.map((v) => v * scale).join(" x ")) errors.push("the 3D picture is not drawn at full size");
+  if (drawn.join() !== SIZE.map((v) => v * scale).join(" x ")) errors.push("not every 3D picture is drawn at full size");
   if (lacking.length) errors.push(`icons missing from icons.json: ${lacking.join(", ")}`);
-  console.log(`${scene.name}: ${total} frames, ${((Date.now() - began) / 1000).toFixed(0)} s, 3D drawn at ${drawn}, errors: ${errors.join(" | ") || "none"}`);
+  console.log(`${scene.name}: ${total} frames, ${((Date.now() - began) / 1000).toFixed(0)} s, 3D drawn at ${drawn.join(", ")}, errors: ${errors.join(" | ") || "none"}`);
   if (errors.length) process.exitCode = 1;
 }

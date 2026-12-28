@@ -251,7 +251,8 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 How it works, and what goes wrong otherwise:
 
 - `page.js` replaces the clock of the page. Every frame moves it by 1/60 second, so the video is smooth however long a frame takes.
-- The scale is set on the browser itself (`native` in `stage.mjs`). With the scale of Playwright the page falls back to normal size while it is captured: the text stays sharp, but the 3D picture is drawn small and enlarged. The recorder reports an error when the 3D picture is not drawn at full size.
+- The scale is set on the browser itself (`native` in `stage.mjs`). With the scale of Playwright the page falls back to normal size while it is captured: the text stays sharp, but the 3D picture is drawn small and enlarged. The recorder reports an error when any frame of the 3D picture is not drawn at full size.
+- The map draws fewer pixels while the camera moves (`MOVING_PIXELS` in `view.js`). `page.js` switches that off by hiding the moves from the view (`turned`). The preview is too small to show it when that stops working; the full render reports it.
 - The lighting is fixed at a summer morning (`travel` in `page.js`), or the video would depend on the time it is made. A scene can move the time itself, as the one about the light does.
 - ffmpeg converts the colours to bt709, or the video turns slightly green.
 - `icons.json` holds the drawings of the icons, which come from Home Assistant on the real dashboard. The recorder names any icon that is missing.

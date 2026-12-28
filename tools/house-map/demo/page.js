@@ -1,5 +1,5 @@
 {
-  const film = window.film = { on: false, now: 0, next: -1, queue: new Map(), lacking: new Set() };
+  const film = window.film = { on: false, now: 0, next: -1, queue: new Map(), lacking: new Set(), drawn: new Set() };
   const [raf, caf, clock] = [requestAnimationFrame.bind(window), cancelAnimationFrame.bind(window), performance.now.bind(performance)];
   performance.now = () => (film.on ? film.now : clock());
   window.requestAnimationFrame = (act) => {
@@ -58,6 +58,7 @@
     const travel = window.orbit.travel.bind(window.orbit);
     film.travel = (hours) => travel(new Date(2026, 5, 21, 0, Math.round(hours * 60)));
     film.travel(9);
+    Object.defineProperty(Object.getPrototypeOf(window.orbit.view), "turned", { get: () => -Infinity, set() {} });
     window.orbit.travel = () => {};
     card().hass = {
       ...card().hass,
@@ -157,10 +158,13 @@
     film.queue.clear();
     for (const act of acts) act(film.now);
     aim(camera);
-    if (orbit.on) orbit.draw();
+    if (orbit.on) {
+      orbit.draw();
+      film.drawn.add(`${orbit.canvas.width} x ${orbit.canvas.height}`);
+    }
     for (const animation of [...document.getAnimations(), ...card().shadowRoot.getAnimations()]) advance(animation, ms);
     dress(look);
   };
 
-  film.report = () => ({ drawn: `${window.orbit.canvas.width} x ${window.orbit.canvas.height}`, lacking: [...film.lacking] });
+  film.report = () => ({ drawn: [...film.drawn], lacking: [...film.lacking] });
 }
