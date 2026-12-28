@@ -2863,7 +2863,7 @@ config:
           }\n.stage {\n  aspect-ratio: auto !important;\n  flex: 1 1 0 !important;\n}\n"
       freeRotation: true
       lighting:
-        front: 120
+        front: 110
         clouds: weather.forecast_home
       floors:
       - id: ground-floor
