@@ -128,6 +128,6 @@ export const scenes = [
     async setup(s) { await s.button("Ground"); await s.hideTools(); await s.view({ turn: 60, tilt: 38, zoom: 0.9 }); },
     camera: [{ at: [0, 7.5], turn: -20, tilt: 24, aside: 170, linear: true }],
     events: [{ t: 0.5, run: (s) => s.slideTo(0, 3000) }],
-    captions: [{ at: [2.5, 7.4], title: "House map", sub: "Home Assistant · Easy Floorplan · three.js", big: true }],
+    captions: [{ at: [2.5, 7.4], title: "House map", sub: "Home Assistant · Easy Floorplan", big: true }],
   },
 ];
