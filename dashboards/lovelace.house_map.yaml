@@ -7241,8 +7241,8 @@ config:
             from: 66
         - id: first-f32
           type: round
-          x: 505.3
-          y: 537.8
+          x: 502.8
+          y: 475.5
           w: 40
           h: 40
           height3d: 7
@@ -7252,8 +7252,8 @@ config:
           lamp: den
         - id: first-f33
           type: round
-          x: 505.3
-          y: 537.8
+          x: 502.8
+          y: 475.5
           w: 34
           h: 34
           height3d: 2
@@ -8806,8 +8806,8 @@ config:
           entity: light.lamp
         - id: den
           at:
-          - 505.3
-          - 537.8
+          - 502.8
+          - 475.5
           - 238
           color: '#ffdfb0'
           power: 1.5
