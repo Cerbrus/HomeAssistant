@@ -169,7 +169,7 @@ class Orbit {
   attach() {
     const { card } = this;
     this.pointers = new Map();
-    this.still = new PlanStill();
+    this.still = new PlanStill((zoom) => card._onZoomSettled({ target: zoom, currentTarget: zoom }));
     this.camera = { turn: 0, tilt: START_TILT, zoom: 1 };
     const root = card.shadowRoot;
     root.append(Object.assign(document.createElement("style"), { textContent: STYLE }));

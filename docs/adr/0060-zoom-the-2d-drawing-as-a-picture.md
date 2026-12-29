@@ -1,6 +1,6 @@
 # ADR-0060: Zoom the 2D drawing of the house map as a picture
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0061](0061-show-the-zoomed-2d-drawing-as-a-picture.md)
 - **Date:** 2026-12-29
 - **Origin:** Recorded at decision time
 
