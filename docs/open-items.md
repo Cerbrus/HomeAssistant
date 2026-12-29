@@ -22,7 +22,7 @@ Loose ends that are known and not yet handled. Remove an item when it is handled
 
 ## House map
 
-- **The light of the den** hangs 62 cm too far towards the street: it belongs in the middle of the room. Move the two `round` pieces and the lamp `den` in `tools/house-map/house.py` from (505.3, 537.8) to (502.8, 475.6).
+- **House Card trial:** the House (trial) dashboard shows our own card next to the current map ([ADR-0062](adr/0062-try-our-own-house-card-next-to-the-map.md)). Decide whether it replaces the House dashboard, then remove the other one with its files.
 
 ## Media
 

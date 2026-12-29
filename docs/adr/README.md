@@ -67,6 +67,7 @@ One file per decision, numbered in the order the decisions were taken. A decisio
 | [0059](0059-correct-the-2d-drawing-of-the-card.md) | 2026-12-28 | Correct the 2D drawing of the card instead of replacing it | Recorded |
 | [0060](0060-zoom-the-2d-drawing-as-a-picture.md) | 2026-12-29 | Zoom the 2D drawing of the house map as a picture (superseded by 0061) | Recorded |
 | [0061](0061-show-the-zoomed-2d-drawing-as-a-picture.md) | 2026-12-29 | Show the zoomed 2D drawing of the house map as a picture and move it ourselves | Recorded |
+| [0062](0062-try-our-own-house-card-next-to-the-map.md) | 2026-12-30 | Try our own House Card next to the current map | Recorded |
 
 "Backfilled" ADRs were written on 2026-11-21 from the configuration and git history, and their rationale was confirmed by the owner afterwards; the date is when the decision took effect.
 

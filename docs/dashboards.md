@@ -12,6 +12,7 @@ Dashboards are edited in the UI (storage mode). A redacted clone of their config
 | --- | --- | --- | --- |
 | Home | `cerbrus-home` | Everyone | Main dashboard with the views Home, Energy, Heating, Weather, Media, System, Pis and Security |
 | House | `house-map` | Everyone | 3D map of the house, see [House](#house) |
+| House (trial) | `house-trial` | Admin | The same house drawn by our own House Card, see [house-map.md](house-map.md#house-card-trial) |
 | Map | `map` | Everyone, hidden from the sidebar | Built-in map |
 | Plex | `pl-ex` | Admin | Iframe |
 | Requests - Seerr | `se-err` | Admin | Iframe |

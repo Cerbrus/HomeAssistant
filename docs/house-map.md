@@ -21,6 +21,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | `tools/house-map/src/view.js` | three.js scene, shaders, wall cropping, hit testing |
 | `tools/house-map/src/swing.js` | Opening and closing of the doors |
 | `tools/house-map/src/light.js`, `sun.js` | The [lighting](#lighting) and where the sun stands |
+| `tools/house-map/house-card.py` | Makes the files of the [House Card trial](#house-card-trial) |
 | `tools/house-map/check.mjs`, `check.txt` | Automatic check in a headless browser and its expected result |
 | `tools/house-map/perf.mjs` | Measures loading and drawing speed in Firefox or Chromium |
 | `tools/house-map/render.mjs`, `stage.mjs` | Pictures from any angle, and the test page all scripts share |
@@ -238,6 +239,14 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 2. Raise the number in the dashboard resource `/local/house-map.js?v=N`, or browsers keep the old file.
 3. When `build/config.json` changed, paste it over the House dashboard in its raw configuration editor (JSON is valid there). Changes made in the card's visual editor are lost by that, so make them in the source instead.
 4. Run the dashboard export ([dashboards.md](dashboards.md#clone)) and commit it.
+
+## House Card trial
+
+[House Card](https://github.com/Cerbrus/house-card) is our own card, meant to replace Easy Floorplan and `www/house-map.js` ([ADR-0062](adr/0062-try-our-own-house-card-next-to-the-map.md)). During the trial it runs on its own dashboard, House (trial) (`house-trial`), and everything above stays the source of both maps.
+
+- The card comes from the Marketplace, as a custom repository. Its own repository describes the card and its file format.
+- It reads `www/house/house.json`, `models.json` and `devices.json`. After `npm run build`, `python house-card.py <folder of the house-card repository>` makes them from `build/`. It needs a clone of that repository with `npm ci` done.
+- The dashboard only holds the addresses of the house and the devices. After a change to the map: commit and push the three files, and reload the page.
 
 ## Demo video
 
