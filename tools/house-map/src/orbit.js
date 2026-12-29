@@ -1,7 +1,7 @@
 import { activity, buildHouse, inside, middleOf, prepare, running, span, storeysOf, wholeOf } from "./house.js";
 import { View } from "./view.js";
 import { sunAt } from "./sun.js";
-import { PLAN_STYLE, drawPlan, indoors } from "./plan.js";
+import { PLAN_STYLE, PlanStill, drawPlan, indoors } from "./plan.js";
 import { CUBE_STYLE, ViewCube, towards } from "./cube.js";
 
 const TAG = "easy-floorplan-card";
@@ -169,6 +169,7 @@ class Orbit {
   attach() {
     const { card } = this;
     this.pointers = new Map();
+    this.still = new PlanStill();
     this.camera = { turn: 0, tilt: START_TILT, zoom: 1 };
     const root = card.shadowRoot;
     root.append(Object.assign(document.createElement("style"), { textContent: STYLE }));
@@ -485,7 +486,10 @@ class Orbit {
       card._goToFloor(card._config.floors, this.resting);
     }
     if (!on) {
-      if (card.hasAttribute("fill-page")) drawPlan(card.shadowRoot, floor, this.style === "line-art");
+      if (card.hasAttribute("fill-page")) {
+        drawPlan(card.shadowRoot, floor, this.style === "line-art");
+        this.still.watch(zoom);
+      }
       if (!this.anchors) return;
       this.camera = this.goal;
       this.halt();
