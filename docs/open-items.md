@@ -20,6 +20,10 @@ Loose ends that are known and not yet handled. Remove an item when it is handled
 
 - **Bosch integration deprecations:** Home Assistant warns that the integration still uses the old temperature properties, which stop working in 2027.11, and reads `DeviceInfo` as a dict, which stops working in 2027.12. Update the integration before upgrading Home Assistant to 2027.11.
 
+## House map
+
+- **The light of the den** hangs 62 cm too far towards the street: it belongs in the middle of the room. Move the two `round` pieces and the lamp `den` in `tools/house-map/house.py` from (505.3, 537.8) to (502.8, 475.6).
+
 ## Media
 
 - **Disk space sensors** of Radarr and Transmission read 0. Find out why before putting them on the Media view.
