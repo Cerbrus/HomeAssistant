@@ -282,7 +282,10 @@ for kind, x, y, w, d, low, angle in (
     ("rack-switch", 420, 739.6, 4.4, 18, 155, 270), ("fuse-box", 418.2, 707, 55.4, 14.3, 108, 270), ("chromecast", 385.8, 737.6, 16, 1.6, 95, 270), ("smart-meter", 416.5, 697, 20, 11, 70, 270), ("gas-meter", 420.5, 700, 28, 18.4, 16, 270),
 ): g.raw(kind, x, y, w, d, low, MODELS[kind]["size"]["height"], id=kind, angle=angle)
 for name, x in (("server-pi", 414.6), ("home-assistant-pi", 417.8), ("pi-hole-1", 421)): g.raw("raspberry-pi", x, 712, 10, 3.2, 158, 7, "#1c1e21", id=name, angle=270)
-g.raw("tap", 621, 560, 5, 20, 92, 26, chrome, id="tap-kitchen", angle=90)
+for kind, x, y, w, d, angle in (
+    ("kitchen-tap", 620, 562.2, 15.2, 13.6, 180), ("coffee-machine", 623.1, 640.3, 19, 31, 120), ("knife-block", 627, 503, 14, 8, 180),
+    ("utensils", 630.5, 493, 9, 9, 90), ("paper-roll", 627, 517, 14, 14, 90), ("spice-rack", 631, 614.5, 33, 12, 90), ("soap-pump", 629.5, 574, 7, 7, 90), ("cutting-boards", 616, 354.5, 19, 48, 90), ("hand-scanner", 626, 530.5, 9, 17, 100),
+): g.raw(kind, x, y, w, d, 92, MODELS[kind]["size"]["height"], chrome, id=kind, angle=angle)
 g.raw("wall-tap", 361, 279, 16, 24, 98, 12, chrome, id="tap-utility-room", angle=270)
 g.raw("tap", 539, 953, 4, 13, 86, 16, chrome, id="tap-toilet", angle=270)
 g.raw("block", 571, 970, 47, 14, 144, 3, OAK, id="toilet-sill", flat=True)

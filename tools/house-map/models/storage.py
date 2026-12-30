@@ -1,4 +1,4 @@
-from .parts import BIRCH, OAK, OAK_SHELF, OFF_WHITE, STEEL, box, model, panel
+from .parts import BIRCH, OAK, OAK_SHELF, OFF_WHITE, STEEL, box, can, disc, model, panel
 
 
 def bookcase():
@@ -113,6 +113,28 @@ def vitrine():
     return model(w, d, h, parts)
 
 
+def bottle(x, y, z, r, h, color, cap, **more):
+    body, neck = h * 0.62, r * 0.4
+    return [
+        can(x, y, z, r, body, color, **more),
+        can(x, y, z + body, r, h * 0.13, color, 0.4, **more),
+        can(x, y, z + h * 0.75, neck, h * 0.17, color, **more),
+        can(x, y, z + h * 0.92, neck * 1.15, h * 0.08, cap),
+    ]
+
+
+def rack_contents(floor):
+    parts = []
+    for x, share, food in ((8.5, 0.28, "#8a6a48"), (17.5, 0.62, "#e3d9c4"), (26.3, 0.8, "#dba44a")):
+        parts += [can(x, 14, floor, 3.5, 25 * share, food), can(x, 14, floor, 4, 25, "#dfe8ec", alpha=0.25), can(x, 14, floor + 25, 4.2, 1.6, "#f1f1ee")]
+    parts += [box(30.8, 4, floor, 2.8, 18, 28, "#141517"), box(30.9, 22, floor + 15, 2.6, 0.2, 12, "#f1f1ee")]
+    parts += bottle(94.5, 12, floor, 3.2, 27, "#24402c", "#141517") + bottle(102.5, 14, floor, 4, 28, "#9c4a2c", "#e8e0cc")
+    parts += [disc(102.5, floor + 9, 3, 17.9, 18.2, "#e8dcc0"), can(118.5, 9, floor, 5, 13, "#17181a")]
+    parts += bottle(110.8, 14, floor, 3.3, 22, "#b08a3a", "#c9a14a") + [can(125.8, 14, floor, 3.6, 12, "#ececea", 0.6)]
+    parts += [can(136.5, 13, floor, 3.9, 16, "#a9adb1"), can(136.5, 13, floor + 16, 4, 1.4, "#17181a")]
+    return parts
+
+
 def wall_rack():
     w, d, h, t = 145, 25, 37, 3
     posts = [0, 34, 87, w - t]
@@ -121,7 +143,7 @@ def wall_rack():
     parts += [box(x, t, z, t, d - 2 * t, t, STEEL) for x in posts for z in (0, h - t)]
     parts += [box(t, t, z, w - 2 * t, d - 2 * t, 1.5, OAK_SHELF) for z in (1, h - 2.5)]
     parts += [box(37, 1, 3, 50, d - 1.5, h - 6, OAK_SHELF), box(38.5, d - 0.5, 4.5, 47, 1, h - 9, OAK_SHELF)]
-    return model(w, d, h, parts)
+    return model(w, d, h, parts + rack_contents(2.5))
 
 
 def coat_rack():

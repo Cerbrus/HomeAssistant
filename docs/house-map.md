@@ -186,6 +186,7 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - The tiles behind the sink in the utility room: five rows, of 30 cm each going by a photo with the sink as the ruler, from the countertop to the wall of the kitchen
 - The sill in the doorway of the toilet: 1.5 cm high and as deep as the wall, from a photo
 - The handle, the knob and the clock of the combi oven, from a photo
+- The inset sink, the tap and the hob with its zones, what stands on the kitchen counter, and simplified contents of the wall rack above it, from photos. The top of the rack is left empty on purpose, and so are the loose things that change every day
 - The gray trim around the bathroom door on the bathroom side, with a post up to the ceiling and tiles up to that post, from a photo
 - The drawers under the washbasin, its tap, and the lamp on its arm on top of the rack, from a photo
 - The tall kitchen cabinet (237 cm high) and the place of the combi oven in it (134 cm above the floor), calculated from a photo with the oven as the ruler: 59.5 cm wide and 45.5 cm high, the standard size
@@ -259,21 +260,22 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 
 ## Demo video
 
-`tools/house-map/demo/` films the real map, with made-up sensor values, and joins ten scenes into one video of 102 seconds, cut to [its music](#the-music-and-adding-or-removing-a-scene). It needs ffmpeg and the build of [Changing the map](#changing-the-map).
+`tools/house-map/demo/` films House Card with the house in `www/house`, with made-up sensor values, and joins ten scenes into one video of 102 seconds, cut to [its music](#the-music-and-adding-or-removing-a-scene). It needs ffmpeg and a clone of [House Card](https://github.com/Cerbrus/house-card) in which `npm run build` has run. After a change to the house, run `house-card.py` first. The folder of the clone is the first argument of every command below, `../../../house-card` in the examples.
 
 1. `build/names.json` says which room names the video replaces: `{"Real name": "Shown name"}`, or `{}` for none. Git ignores it, so a name that should stay private is not in the repository either.
 2. Change `scenes.mjs`: per scene its length, camera moves, clicks and captions, all in seconds. A click aims at a marker, a door handle, a button, a side of the view cube or a point in the house, not at pixels, so it still hits after a change to the map.
-3. `npm run demo` takes a picture per second and puts them on one sheet per scene, `build/demo/sheet-<scene>.jpg`, in about a minute. Check the captions and whether each click hits.
-4. `npm run demo -- full` renders `build/demo/demo-2160p.mp4` in 4K at 60 frames per second, in a little over 20 minutes. With numbers behind it (`full 04 06`) it renders only those scenes and joins them with the earlier ones. From the result it makes two small copies for sharing, `demo-1080p.mp4` and `demo-720p.mp4`, at 30 frames per second. `npm run demo -- small` makes only those copies again.
+3. `npm run demo -- ../../../house-card` takes a picture per second and puts them on one sheet per scene, `build/demo/sheet-<scene>.jpg`, in about a minute. Check the captions and whether each click hits.
+4. `npm run demo -- ../../../house-card full` renders `build/demo/demo-2160p.mp4` in 4K at 60 frames per second, in a little over 20 minutes. With numbers behind it (`full 04 06`) it renders only those scenes and joins them with the earlier ones. From the result it makes two small copies for sharing, `demo-1080p.mp4` and `demo-720p.mp4`, at 30 frames per second. `npm run demo -- small` makes only those copies again.
 5. The log must say `errors: none` for every scene. Look at a part of a frame at full size as well: a soft picture does not show on a small one.
 
 How it works, and what goes wrong otherwise:
 
 - `page.js` replaces the clock of the page. Every frame moves it by 1/60 second, so the video is smooth however long a frame takes.
-- The scale is set on the browser itself (`native` in `stage.mjs`). With the scale of Playwright the page falls back to normal size while it is captured: the text stays sharp, but the 3D picture is drawn small and enlarged. The recorder reports an error when any frame of the 3D picture is not drawn at full size.
-- The map draws fewer pixels while the camera moves (`MOVING_PIXELS` in `view.js`). `page.js` switches that off by hiding the moves from the view (`turned`). The preview is too small to show it when that stops working; the full render reports it.
-- The lighting is fixed at a summer morning (`travel` in `page.js`), or the video would depend on the time it is made. A scene can move the time itself. The scenes about the light, the devices, the doors and the shutters follow one day, from morning to night and the next morning, so the lamps are switched when it is dark.
+- The scale is set on the browser itself (`demo/stage.mjs`). With the scale of Playwright the page falls back to normal size while it is captured: the text stays sharp, but the 3D picture is drawn small and enlarged. The recorder reports an error when any frame of the 3D picture is not drawn at full size.
+- The card draws fewer pixels while the camera moves. `page.js` switches that off by hiding the moves from the view (`turned`). The preview is too small to show it when that stops working; the full render reports it.
+- The lighting is fixed at a summer morning (`travel` in `page.js`), or the video would depend on the time it is made. A scene can move the time itself, or drag the time slider of the card as in scene 5. The scenes about the light, the devices, the doors and the shutters follow one day, from morning to night and the next morning, so the lamps are switched when it is dark.
 - ffmpeg converts the colours to bt709, or the video turns slightly green.
+- `page.js` reaches into the card for the camera, the slider and the doors (`film.space()`). These parts are private, so an update of House Card can break the recorder. The preview shows that.
 - `icons.json` holds the drawings of the icons, which come from Home Assistant on the real dashboard. The recorder names any icon that is missing.
 
 ### The music, and adding or removing a scene
@@ -310,7 +312,7 @@ To add, remove or change a scene:
 
    Only the cut of now has been listened to; the others follow from the bars of the song. A cut goes from one bar line to another, and the second part starts 0.02 s early because the parts overlap by that much (`SPLICE`).
 6. `node demo/beat.mjs` lists when every scene and click falls in the video, and how far it is off the beat.
-7. `npm run demo -- draft` makes a small video with the music in about 4 minutes. Watch and listen to it before the full render.
+7. `npm run demo -- ../../../house-card draft` makes a small video with the music in about 4 minutes. Watch and listen to it before the full render.
 
 Another song needs its own beat, sections and cut: measure those first, then change `BEAT` and `FIRST` in `beat.mjs` and `SONG` in `join.py`.
 

@@ -30,6 +30,11 @@ def disc(x, z, r, y0, y1, color, taper=1):
     return {"disc": r, "position": [x, 0, z], "y": [y0, y1], "color": color, "taper": taper}
 
 
+def can(x, y, z, r, h, color, taper=1, **more):
+    shape = {"cylinder": {"radius": r, "height": h}, "position": [round(x - r, 2), round(y - r, 2), z], "color": color}
+    return {**shape, **({"taper": taper} if taper != 1 else {}), **more}
+
+
 def rounded(x, y, w, d, r, steps=4):
     centres = ((x + w - r, y + r, -90), (x + w - r, y + d - r, 0), (x + r, y + d - r, 90), (x + r, y + r, 180))
     angles = [(cx, cy, math.radians(turn + 90 * i / steps)) for cx, cy, turn in centres for i in range(steps + 1)]

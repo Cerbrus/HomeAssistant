@@ -130,6 +130,16 @@ MODELS = {
     "wall-tap": bathroom.wall_tap(),
     "wall-toilet": bathroom.wall_toilet(),
     "winding": stairs.winding(),
+    "coffee-machine": kitchen.coffee_machine(),
+    "cutting-boards": kitchen.cutting_boards(),
+    "kitchen-tap": kitchen.kitchen_tap(),
+    "knife-block": kitchen.knife_block(),
+    "paper-roll": kitchen.paper_roll(),
+    "utensils": kitchen.utensils(),
+    "hand-scanner": kitchen.hand_scanner(),
+    "induction-hob": kitchen.induction_hob(),
+    "soap-pump": kitchen.soap_pump(),
+    "spice-rack": kitchen.spice_rack(),
     **lego(),
 }
 for made in MODELS.values():
