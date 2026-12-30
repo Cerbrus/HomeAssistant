@@ -113,11 +113,11 @@ HEART = np.array([15.8, 18.0])
 
 
 def candle(page):
-    around = 84
-    turns = np.linspace(0, 2 * np.pi, around, endpoint=False)
+    around, rim = 60, 44
+    turns, edges = (np.linspace(0, 2 * np.pi, count, endpoint=False) for count in (around, rim))
     profile = [(LOW, 9.6), (4, 8.9), (12, 8.7), (22, 8.6), (28, 9.2), (31, 9.5), (33.4, 8.9), (35.2, 7.1), (36.4, 4.6), (36.9, 2)]
     rings = []
-    for z, radius in smooth(profile, 40):
+    for z, radius in smooth(profile, 30):
         push, _ = melt(turns, np.full(around, z))
         lump = 0.35 * np.sin(5 * turns + z) * np.clip((z - 30) / 4, 0, 1)
         reach = radius + (push + lump) * min(1, radius / 7)
@@ -157,10 +157,10 @@ def candle(page):
     parts.append(knob.part("#57475f", 60))
     dish = []
     for radius, z in ((14.6, 0), (16.2, 0.5), (17, 1.5), (16.9, 1.75), (16.2, 1.4), (15.3, 1.15), (15, 1.1)):
-        dish.append(np.stack([17 + radius * np.cos(turns), 17 + radius * np.sin(turns), np.full(around, z)], 1))
-    edge = 13.2 + 0.9 * np.sin(5 * turns + 1) + 0.6 * np.sin(11 * turns) + 0.4 * np.sin(19 * turns + 2)
+        dish.append(np.stack([17 + radius * np.cos(edges), 17 + radius * np.sin(edges), np.full(rim, z)], 1))
+    edge = 13.2 + 0.9 * np.sin(5 * edges + 1) + 0.6 * np.sin(11 * edges)
     for share, z in ((1, 1.12), (0.97, 1.8), (0.88, 2.1), (0.78, 2.5), (0.66, 3.2)):
-        dish.append(np.stack([16.8 + edge * share * np.cos(turns), 17.2 + edge * share * np.sin(turns), z + 0.25 * np.sin(7 * turns + share * 9) * (z > 2)], 1))
+        dish.append(np.stack([16.8 + edge * share * np.cos(edges), 17.2 + edge * share * np.sin(edges), z + 0.25 * np.sin(7 * edges + share * 9) * (z > 2)], 1))
     plate = loft(dish)
 
     def pool(where, normal):
@@ -360,7 +360,7 @@ def grain(where, light, dark, seed, pitch=1.1):
     return rgb(light) * (1 - mix) + rgb(dark) * mix
 
 
-def pierced(outline, place, thick, a0, b0, wide, half=1.1, around=48):
+def pierced(outline, place, thick, a0, b0, wide, half=1.1, around=28):
     middle = np.array([a0, b0])
     turns = np.linspace(0, 2 * np.pi, around, endpoint=False)
     corners = np.array(outline)
@@ -381,11 +381,11 @@ def pierced(outline, place, thick, a0, b0, wide, half=1.1, around=48):
         inner.append(middle + steps[np.argmax(apart > half)])
     outer, inner = np.array(outer), np.array(inner)
     inset = middle + (outer - middle) * (1 - 0.3 / np.linalg.norm(outer - middle, axis=1, keepdims=True))
-    layers = [(inner, 0), (inset, 0), (outer, 0.25), (outer, thick - 0.3), (inset, thick), (inner, thick), (inner, 0)]
+    layers = [(inner, 0), (outer, 0), (outer, thick - 0.3), (inset, thick), (inner, thick), (inner, 0)]
     rings = np.array([[place(a, b, depth) for a, b in ring] for ring, depth in layers])
-    side = np.cross(rings[2, 1] - rings[2, 0], rings[3, 0] - rings[2, 0])
+    side = np.cross(rings[1, 1] - rings[1, 0], rings[2, 0] - rings[1, 0])
     mesh = Mesh()
-    mesh.add(rings, closed=True, flip=side @ (rings[2, 0] - rings[2].mean(0)) < 0)
+    mesh.add(rings, closed=True, flip=side @ (rings[1, 0] - rings[1].mean(0)) < 0)
     return mesh
 
 

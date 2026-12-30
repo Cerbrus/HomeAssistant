@@ -7,7 +7,7 @@ from subprocess import run
 
 HERE = Path(__file__).parent
 MODELS = HERE / "models"
-SOURCES = ("helmet", "boots", "gear", "coats", "pieces", "fittings")
+SOURCES = ("helmet", "boots", "gear", "coats", "pieces", "fittings", "household")
 
 
 def bake(source):
