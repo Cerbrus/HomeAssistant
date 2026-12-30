@@ -121,16 +121,12 @@ f.area("Landing", [(396, 294), (627, 294), (627, 354), (531, 354), (531, 519), (
 f.area("Bathroom", [(429.5, 524), (524.4, 524), (524.4, 570), (627, 570), (627, 657), (429.5, 657)], "#7d7c79", "tiles", seam=SHOWER[0])
 f.area("Shower", [(326.7, 524), (429.5, 524), (429.5, 657), (326.7, 657)], "#8a8272", "tiles", seam=SHOWER[0])
 
-f.put("bed", 30, 80, 243, 256, 0, 93, "#605d62")
-f.put("vitrine", 309, 34, 346, 77, 0, 163, "#e4e6e8")
+f.put("ikea-malm-bed", 30, 80, 239, 256, 0, 100, "#605d62")
+f.put("ikea-detolf", 309, 34, 346, 77, 0, 163, "#e4e6e8")
 f.put("bedside", 309, 81, 349, 121, 0, 55, W, angle=90)
 f.put("director", 298, 127, 346, 183, 0, 88, angle=90)
-for x in (68, 168): f.put("block", x + .2, 331.5, x + 99.8, 388, 0, 201, W)
-f.put("block", 68.6, 331, 267.4, 331.5, 2, 198, "#85898d")
-for x in (68, 118, 168, 218):
-    f.put("block", x + .3, 329, x + 49.7, 331, 2, 198.6, W)
-    f.put("block", x + (45 if x % 100 == 68 else 3), 328, x + (47 if x % 100 == 68 else 5), 329, 92, 5, "#8b8f94")
-f.put("block", 30, 304, 58, 346, 0, 72, "#6f757c")
+for x in (68, 168): f.put("ikea-pax", x, 327, x + 100, 388, 0, 201, W, angle=180)
+f.put("ikea-helmer", 30, 303, 58, 346, 0, 69, "#6f757c", angle=180)
 for y, middle, kind in ((329, 177.5, "hat-feather"), (299, 180, "hat-leather"), (269, 181, "hat-felt")):
     size = MODELS[kind]["size"]
     f.put(kind, 30, y - size["width"] / 2, 42, y + size["width"] / 2, round(middle - size["height"] / 2, 1), size["height"], angle=270)
@@ -143,9 +139,7 @@ f.put("round", 145, 189, 185, 229, 243, 7, "#2b2d31", entity="light.lamp", activ
 f.put("round", 148, 192, 182, 226, 242, 2, "#f1efe6", entity="light.lamp", activeColor="#ffe9a8", lamp="bedroom")
 
 f.put("bookcase", 359, 58, 394, 278, 0, 202, W, angle=270)
-f.put("block", 569, 80, 627, 180, 0, 201, W)
-for y in (80, 130): f.put("block", 567, y + .4, 569, y + 49.6, 4, 196, "#23262b")
-for y in (80, 130): f.put("wardrobe-knobs", 565, y, 567, y + 50, 14, 122, W, angle=90)
+f.put("ikea-pax-knobs", 565, 80, 627, 180, 0, 201, W, angle=90)
 f.put("radiator-wide", 396, 34, 618, 44, 12, 45, WHITE, **HEAT)
 f.put("block", 398, 22, 625, 50, 66, 3, W)
 f.put("round", 470.5, 142, 510.5, 182, 243, 7, "#2b2d31", lamp="den")
@@ -171,23 +165,25 @@ f.put("block", 531, 344, 627, 354, -23, 22.4, W)
 f.put("block", 531, 557, 627, 565, -23, 17, W)
 f.put("block", 531, 555, 627, 565, -6, 6, OAK)
 
-f.put("side-desk", 30, 398, 170, 473, 0, 148)
-f.put("storage-rack", 172, 398, 252, 438, 0, 180)
-f.put("cube-cabinet", 254, 398, 294, 438, 0, 147)
-f.put("block", 30, 398, 254, 424, 192, 5, W)
-f.put("block", 30, 424, 56, 625, 192, 5, W)
+f.put("ikea-mikael-desk", 30, 398, 170, 473, 0, 148)
+f.put("ikea-helmer", 135, 418, 163, 461, 0, 69, "#2a2c30")
+f.put("ikea-jonaxel", 172, 398, 252, 436, 0, 160)
+f.put("ikea-kallax-1x4-shelves", 254, 398, 296, 437, 0, 147)
+f.put("power-supply", 258.6, 417.5, 278.1, 435.3, 74.3, 14, "#1c1d20")
+f.put("ikea-lack-shelf", 30, 398, 254, 424, 192, 5, W)
+f.put("ikea-lack-shelf", 30, 424, 56, 625, 192, 5, W, angle=90)
 f.put("sword", 311.85, 536, 317.85, 566, 72, 134.2, angle=90)
 f.put("plastic-bin", 288.8, 521.5, 313.8, 546.5, 0, 28, "#dfe1de")
 f.put("mesh-bin", 288.8, 549.5, 313.8, 574.5, 0, 30, "#66686a")
 f.put("pc-tower", 281.8, 592, 302.8, 637, 0, 46, "#17181b", angle=180)
-f.put("office-chair", 204.4, 525, 264.4, 585, 0, 123, angle=8)
-f.put("printer-cabinet", 31.4, 588, 74.4, 638, 0, 70, angle=180)
+f.put("ikea-styrspel", 198.9, 520.5, 269.9, 589.5, 0, 123, angle=8)
+f.put("ikea-mikael-cabinet", 31.4, 588, 74.4, 638, 0, 70, angle=180)
 f.put("printer", 32.9, 591, 72.9, 635, 70, 13.9, angle=180, entity="sensor.canon_ts5100_series")
 f.put("office-desk", 77.6, 577, 316.4, 657, 0, 74, angle=180)
 f.put("monitor", 205.4, 633.5, 258.4, 655.5, 74, 45, angle=180)
 f.raw("monitor", X(179.9), Y(637.4), 53, 22, 74, 45, angle=196)
 f.raw("laptop", X(274.4), Y(631.5), 31.2, 22, 74, 42.5, angle=158)
-f.raw("desk-lamp", X(284.4), Y(632), 60, 40, 74, 71.1, angle=180)
+f.raw("ikea-skurup", X(284.4), Y(632), 60, 40, 74, 71.1, angle=180)
 f.put("block", 174.4, 587.5, 264.4, 627.5, 74, .4, "#1b1d20", id="desk-mat")
 f.put("keyboard", 214.4, 598, 245.4, 619, 74.4, .85, angle=180)
 f.put("block", 195.9, 600, 203.4, 612, 74.4, 3.6, "#2c2f34", id="mouse")
@@ -246,9 +242,10 @@ for rect in ((349, 30, 359, 299), (349, 289, 401, 299), (391, 289, 401, 657)): a
 a.openings.append({"id": "attic-passage", "type": "passage", "x": X(396), "y": round((Y(334) + Y(417)) / 2, 1), "length": 82, "angle": 90, "openingHeight": 130, "arch": {"color": "#d3d0c7", "mortar": "#9d988d"}})
 a.area("Storage", [(29, 29), (354, 29), (354, 294), (396, 294), (396, 658), (29, 658)], OSB, texture="bitumen")
 a.area("Storage", [(354, 29), (628, 29), (628, 658), (396, 658), (396, 294), (354, 294)], OSB, texture="bitumen")
-a.put("block", 424, 346, 496, 471, 0, 1, W)
-a.put("block", 428, 350, 492, 467, .5, 1.5, OAK)
-a.put("loft-ladder", 428, 350, 492, 467, 1.5, 20, OAK)
+HATCH = (479, 665)
+a.raw("block", *HATCH, 65, 93, 0, 1, W)
+a.raw("block", *HATCH, 58, 87, .5, 1.5, OAK)
+a.raw("loft-ladder", *HATCH, 58, 87, 1.5, 20, OAK)
 a.put("access-point", 463.5, 599.5, 480.5, 616.5, 0, 3.4, "#f3f4f5")
 a.put("desk-switch", 438, 617, 454, 627, 0, 2.6, "#1c1e21", angle=180)
 a.put("inverter", 401, 437, 419.5, 470, 62, 57, "#f3f4f5", angle=270, entity=SOLAR)
@@ -278,7 +275,7 @@ g.raw("block", 167, 309, 250, 12, 230, 26, white, **OUT)
 g.raw("block", 438.5, 6, 112, 12, 214, 22, white, **OUT)
 chrome = "#c3c8cd"
 for kind, x, y, w, d, low, angle in (
-    ("wall-access-point", 41.7, 372, 17, 3.4, 17.5, 270), ("home-base", 56, 926, 11, 11, 0, 270), ("modem-gateway", 386.5, 944, 16, 16, 0, 0), ("thermostat", 361, 614.1, 10.1, 2.2, 151, 0),
+    ("wall-access-point", 41.7, 386.5, 17, 3.4, 38, 270), ("home-base", 56, 926, 11, 11, 0, 270), ("modem-gateway", 386.5, 944, 16, 16, 0, 0), ("thermostat", 361, 614.1, 10.1, 2.2, 151, 0),
     ("rack-switch", 420, 739.6, 4.4, 18, 155, 270), ("fuse-box", 418.2, 707, 55.4, 14.3, 108, 270), ("chromecast", 385.8, 737.6, 16, 1.6, 95, 270), ("smart-meter", 416.5, 697, 20, 11, 70, 270), ("gas-meter", 420.5, 700, 28, 18.4, 16, 270),
 ): g.raw(kind, x, y, w, d, low, MODELS[kind]["size"]["height"], id=kind, angle=angle)
 for name, x in (("server-pi", 414.6), ("home-assistant-pi", 417.8), ("pi-hole-1", 421)): g.raw("raspberry-pi", x, 712, 10, 3.2, 158, 7, "#1c1e21", id=name, angle=270)
@@ -397,6 +394,7 @@ for opening in ground['openings']:
 TEXTURES = {'f0': 'fabric', 'f12': 'fabric', 'f13': 'fabric', 'f82': 'herringbone'}
 for piece in ground['furniture']:
     if piece['id'] in TEXTURES: piece['texture'] = TEXTURES[piece['id']]
+    if piece['id'] in ('f75', 'f80'): piece['flat'] = True
     if piece['id'] == 'f86': piece.update(color=WALL, flat=True)
     if piece['type'] == 'winding': piece['color'] = STAIR_WOOD
 for area in ground['areas']: area.update({'texture': 'tiles', 'color': '#7d7c79', 'seam': 520} if area['name'] == 'Toilet' else {'texture': 'planks', 'color': PLANKS}, labelSize=ROOM_NAME)
@@ -412,7 +410,7 @@ for wall in (ground['walls'][2], ground['walls'][3], ground['walls'][-1]): wall[
 ground['walls'].append({'id': 'toilet-cove', 'x1': 626.5, 'y1': 952.5, 'x2': 627.5, 'y2': 952.5, 'thickness': 25, 'lowersWith': ['w4', 'w5']})
 ground['walls'][5]['columns'] = COLUMNS['front']
 ground['walls'][1]['columns'] = COLUMNS['back'][:1]
-ground['furniture'] = [{**p, 'type': 'vitrine', 'w': 37, 'height3d': 163, 'elevation': {'from': 0}, 'color': '#e4e6e8'} if p['id'] == 'f43' else p for p in ground['furniture'] if p['id'] not in ('f42', 'f44')]
+ground['furniture'] = [{**p, 'type': 'ikea-detolf', 'w': 37, 'height3d': 163, 'elevation': {'from': 0}, 'color': '#e4e6e8'} if p['id'] == 'f43' else p for p in ground['furniture'] if p['id'] not in ('f42', 'f44')]
 ground['areas'] = [e for e in ground['areas'] if e['name'] != 'Meter cupboard'] 
 ground['areas'].append({"id": "meter-cupboard", "name": "Meter cupboard", "points": [{"x": x, "y": y} for x, y in ((408, 660), (453, 660), (453, 749), (408, 749))], "color": PLANKS, "texture": "planks", "opacity": 1, "labelSize": ROOM_NAME, "nameHeight": 243})
 live = Floor("live")
@@ -429,7 +427,7 @@ for piece in g.furniture:
 for part in ground['walls'] + ground['openings']:
     if part['id'] in ('w12', 'o9'): part['reveal'] = {**METER, "opacity": .16}
 g.raw("block", 448, 705.5, 4, 54, 0, 203, "#3a3f45", id="meter-cupboard-door", reveal={**METER, "opacity": 0})
-g.raw("boiler-cabinet-doors", 572.2, 283.5, 62.2, 0.8, 9, 216, "#e4e6e8", id="boiler-cabinet-door", angle=90, reveal={**BOILER, "opacity": 0}, door="boiler-cabinet-door", swing={"at": [572.2, 314.6], "turn": -90})
+g.raw("boiler-cabinet-doors", 572.2, 283.5, 62.2, 0.8, 9, 216, "#e4e6e8", id="boiler-cabinet-door", angle=90, reveal={**BOILER, "opacity": 0}, door="boiler-cabinet-door", swing={"at": [572.2, 314.6], "turn": -75})
 NAMED = {"showName": True}
 STATED = {"showState": True}
 POSITION = {"readings": [{"attribute": "current_position"}]}
@@ -475,7 +473,7 @@ g.raw("cellar", 590.5, 763.5, 99, 197, -72, 120, "#f2f1ec", outside="always")
 ground["pits"] = [[541, 665, 640, 862]]
 for low, length in ((50, 134), (85, 96)): g.raw("block", 622, 667 + length / 2, 34, length, low, 2.5, "#f4f3ee", outside="always")
 g.lamp("stairs-cupboard", 575, 681, 158, 1.5, 500, low=-77)
-spots(f, "landing", [(470, 790)], power=1.1, reach=460)
+spots(f, "landing", [(485, 737), (591, 737)], power=1.1, reach=460)
 spots(f, "bathroom", [(500, 905), (600, 915)], power=.8, reach=420)
 spots(f, "shower", [(390, 890)], power=1, reach=400)
 f.raw("basin-lamp", 469, Y(627), 31, 13.5, 218, 2.5, "#17181b", id="basin-lamp", angle=270, outside="always", lamp="basin")
@@ -493,6 +491,70 @@ for piece in ground['furniture']:
     if lamp: piece['lamp'] = lamp
     if piece['id'] in ('f37', 'f40'): piece['shadow'] = False
 card['lighting'] = {"front": 110, "clouds": "weather.forecast_home"}
+
+SWITCH, LOW, CEILING = 105, 19.8, 248
+TOWARDS = {0: (0, 1), 90: (-1, 0), 180: (0, -1), 270: (1, 0)}
+def fit(floor, kind, x, y, middle, angle):
+    size = MODELS[kind]["size"]
+    dx, dy = TOWARDS[angle]
+    away = size["depth"] / 2
+    floor.raw(kind, round(x + dx * away, 2), round(y + dy * away, 2), size["width"], size["depth"], round(middle - size["height"] / 2, 2), size["height"], "#26282b", angle=angle, outside="always")
+
+def alarm(floor, x, y):
+    size = MODELS["smoke-alarm"]["size"]
+    floor.raw("smoke-alarm", x, y, size["width"], size["depth"], CEILING - size["height"], size["height"], "#f4f5f4", outside="always")
+
+for place in (
+    ("wall-network-socket-socket", 40, 386.5, LOW, 270),
+    ("wall-shutter", 40, 378, SWITCH, 270),
+    ("wall-network-socket-socket", 40, 930, LOW, 270),
+    ("wall-socket-socket", 40, 785, LOW, 270),
+    ("wall-socket-socket-network", 395, 941, LOW, 90),
+    ("wall-socket-socket", 395, 668, LOW, 90),
+    ("wall-shutter", 337, 965, SWITCH, 180),
+    ("wall-socket-dimmer-dimmer-switch", 358.7, 586, SWITCH, 180),
+    ("wall-socket-socket", 339, 354, LOW, 90),
+    ("wall-socket-usb", 640, 479, 112.2, 90),
+    ("wall-socket-socket", 640, 632, 112.2, 90),
+    ("wall-switch-switch", 582, 345, 112.2, 0),
+    ("wall-socket-dimmer-switch", 556, 655, SWITCH, 180),
+    ("wall-switch-switch-socket", 411, 861.5, SWITCH, 270),
+    ("wall-usb", 411, 762, 198.2, 270),
+    ("wall-switch", 535, 864, 125, 180),
+    ("wall-switch", 548, 875, SWITCH, 0),
+    ("socket-block-six", 411, 717.7, 98.8, 270),
+    ("socket-strip", 411, 691, 176.2, 270),
+    ("wall-socket-switch-switch", 368.5, 43, SWITCH, 0),
+    ("wall-socket", 640, 86, 204, 90),
+    ("wall-white-double", 639.2, 293, 106, 90),
+    ("wall-white-upright", 639.2, 265, 108, 90),
+): fit(g, *place)
+for x, y in ((498, 556), (480, 731), (480, 200)): alarm(g, x, y)
+for place in (
+    ("wall-switch", 412.9, 706, SWITCH, 270),
+    ("wall-switch", 532, 665.4, SWITCH, 0),
+    ("wall-switch", 531.9, 851, SWITCH, 90),
+    ("wall-switch-socket", 446, 952.5, 97, 270),
+    ("wall-switch-socket", 388, 699, SWITCH, 180),
+    ("wall-switch-socket", 424, 601, SWITCH, 180),
+    ("wall-switch", 389, 828.5, SWITCH, 180),
+    ("wall-socket-socket", 40, 366, LOW, 270),
+    ("wall-network-socket-socket", 40, 634, LOW, 270),
+    ("wall-network-socket", 360.6, 366, LOW, 90),
+    ("wall-network-socket-socket", 640, 375, LOW, 90),
+    ("wall-socket-socket-network", 370.7, 375, LOW, 270),
+    ("wall-network-socket-socket", 40, 943, LOW, 270),
+    ("wall-socket-socket-network", 40, 721, LOW, 270),
+): fit(f, *place)
+alarm(f, 491, 790)
+g.raw("hall-coats", 435, 796.5, 101, 48, 0, 222, "#2f353f", id="hall-coats", angle=270, outside="always")
+g.raw("teddy", 440.5, 787, 18, 17, 193, 22, "#c9a27c", id="teddy", angle=270, outside="always")
+g.raw("helmet", 431, 762.5, 26, 34, 193, 28.4, "#ededeb", id="helmet", angle=300, outside="always")
+g.raw("riding-boots", 586, 62, 23, 29, 1, 46, "#1f1b19", id="riding-boots", angle=180, outside="always")
+g.raw("mountain-boots", 611, 62, 23, 29, 1, 18, "#77716a", id="mountain-boots", angle=180, outside="always")
+g.raw("riding-gear", 608, 86, 82, 64, 0, 228, "#202125", id="riding-gear", angle=90, outside="always")
+fit(a, "socket-block-four", 435, 945, 16, 180)
+
 layer = lambda floor: {k: getattr(floor, k, []) for k in KEYS}
 first = layer(f); first['furniture'] = first['furniture'] + u.furniture
 card['floors'] = [

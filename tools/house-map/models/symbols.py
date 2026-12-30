@@ -2,8 +2,24 @@ from .bathroom import TOILET_DEPTH, TOILET_WIDTH, toilet_shape
 
 BUILT_IN = {"chair", "sofa", "winding"}
 NAMES = {
+    "ikea-besta": "BESTÅ TV bench",
+    "ikea-detolf": "DETOLF",
+    "ikea-helmer": "HELMER",
+    "ikea-jonaxel": "JONAXEL with SAMLA boxes",
+    "ikea-kallax-1x4": "KALLAX 42x147",
+    "ikea-kallax-1x4-shelves": "KALLAX 42x147 with shelves",
+    "ikea-lack-shelf": "LACK wall shelf",
+    "ikea-lack-table": "LACK 55x55",
+    "ikea-malm-bed": "MALM 160x200",
+    "ikea-mikael-cabinet": "MIKAEL cabinet",
+    "ikea-mikael-desk": "MIKAEL desk",
+    "ikea-pax": "PAX 100x58x201",
+    "ikea-pax-knobs": "PAX 100x58x201 with knobs",
+    "ikea-skurup": "SKURUP",
+    "ikea-styrspel": "STYRSPEL",
     "front-dryer": "dryer",
     "front-washer": "washing machine",
+    "power-supply": "power supply",
     "track-light": "track light",
     "tv-foot": "TV foot",
     "wall-rack": "wall rack",
@@ -23,7 +39,7 @@ def office_desk():
 
 
 OUTLINES = {
-    "bed": [BODY, upright(2), {"rect": [4, 10, 19, 34]}, {"rect": [4, 56, 19, 34]}, upright(25)],
+    "ikea-malm-bed": [BODY, upright(2), {"rect": [4, 10, 19, 34]}, {"rect": [4, 56, 19, 34]}, upright(25)],
     "bookcase": [BODY, upright(36.4), upright(63.6)],
     "drip-candle": [{"circle": [50, 50, 50]}, {"circle": [40, 57, 30]}, {"circle": [35, 56, 6]}],
     "floor-heating": [{"polygon": [[0, 0], [67.5, 0], [67.5, 36], [100, 36], [100, 100], [0, 100]]}],

@@ -68,7 +68,7 @@ def director():
     return model(w, d, 88, parts)
 
 
-def office_chair():
+def styrspel():
     gray, black = CHAIR_GRAY, "#1b1c1e"
     mesh = {"color": "#8d8a87", "texture": "ribbed"}
 

@@ -34,27 +34,100 @@ def bookcase():
     return model(220, d, h, parts)
 
 
-def storage_rack():
-    w, d, h = 80, 40, 180
-    parts = [box(x, y, 0, 2.5, 4, h, OFF_WHITE) for x in (0, w - 2.5) for y in (0, d - 4)]
-    levels = (8, 42, 76, 110, 144, h - 5)
-    parts += [box(2.5, 0, z, w - 5, d, 2.5, OFF_WHITE) for z in levels]
-    parts += [box(x, 3, z + 2.5, 34, d - 5, 20, "#e4e9ec", alpha=0.32) for z in levels[:-1] for x in (4.5, 41.5)]
-    parts += [
-        box(x - 0.5, 2.5, z + 22.5, 35, d - 4, 1.5, "#eaeff2", alpha=0.5) for z in levels[:-1] for x in (4.5, 41.5)
-    ]
+def samla(x, z, w, h, d=37.5):
+    clear = {"color": "#b9c6cd", "alpha": 0.42}
+    return [box(x, 0.3, z, w, d, h - 1.5, **clear), box(x - 0.3, 0, z + h - 1.5, w + 0.6, d + 0.4, 1.5, "#dfe7eb", alpha=0.75)]
+
+
+def jonaxel():
+    w, d, h, levels = 80, 38, 160, (6, 43, 80, 117, 153)
+    parts = [box(x, y, 0, 2, 2, h, OFF_WHITE) for x in (0, w - 2) for y in (0, d - 2)]
+    parts += [box(2, 0, z, w - 4, d, 2, OFF_WHITE) for z in levels]
+    small, large, narrow = (28, (14, 14)), (28, (28,)), (18, (14, 14))
+    rows = ((small, small), (large, small, narrow), (large, small), (small, (28, (14,))))
+    for level, row in zip(levels, rows):
+        for x, (wide, stack) in zip((2.6, 31.4, 60), row):
+            for i, tall in enumerate(stack):
+                parts += samla(x, level + 2 + sum(stack[:i]), wide, tall)
+    parts += [box(60, 2, levels[2] + 2, 17.5, 34, 13, "#a97f50"), box(60, 3, levels[2] + 15, 17.5, 32, 8, "#25272b")]
     return model(w, d, h, parts)
 
 
-def wardrobe_knobs():
-    return model(50, 2, 122, [box(x, 0, z, 2, 2, 2, "#f1f2f3") for z in range(0, 121, 20) for x in (7, 24, 41)])
+def pax(door=None, knobs=False):
+    w, d, h, wide = 100, 58, 201, 49.4
+    parts = [box(0, 0, 0, w, d - 0.5, h), box(0.3, d - 0.5, 2, w - 0.6, 0.5, h - 2.4, "#6f7377")]
+    parts += [box(x + 0.3, d, 2.4, wide, 2, 198, **({"color": door} if door else {})) for x in (0, 50)]
+    if knobs:
+        rows = range(14, 135, 20)
+        parts += [box(x + a, d + 2, z, 2, 2, 2, "#f1f2f3") for x in (0, 50) for z in rows for a in (7, 24, 41)]
+    else:
+        parts += [box(x, d + 2, 92, 2, 1, 5, "#8b8f94") for x in (45, 53)]
+    return model(w, d + (4 if knobs else 3), h, parts)
 
 
-def cube_cabinet():
-    w, d, h, t, black = 40, 40, 147, 3, "#23262b"
-    parts = [box(0, 0, 0, t, d, h, black), box(w - t, 0, 0, t, d, h, black), box(t, 0, 0, w - 2 * t, 1.5, h, "#1a1c1f")]
-    parts += [box(t, 1.5, z, w - 2 * t, d - 1.5, t, black) for z in (0, 28.8, 57.6, 86.4, 115.2, h - t)]
-    parts += [box(t + 0.4, d - 3, z + t + 0.4, w - 2 * t - 0.8, 2, 25, "#2c3036") for z in (0, 28.8)]
+def kallax(shelves=()):
+    w, d, h, t, inner, black = 42, 39, 147, 3.8, 1.6, "#23262b"
+    space = (h - 2 * t - 3 * inner) / 4
+    floors = [round(t + i * (space + inner), 2) for i in range(4)]
+    parts = [box(0, 0, 0, t, d, h, black), box(w - t, 0, 0, t, d, h, black), box(t, 0, 0, w - 2 * t, 1, h, "#1a1c1f")]
+    parts += [box(t, 1, z, w - 2 * t, d - 1, t, black) for z in (0, h - t)]
+    parts += [box(t, 1, round(z - inner, 2), w - 2 * t, d - 1.5, inner, black) for z in floors[1:]]
+    parts += [box(t, 1, round(floors[i] + (space - 1.6) / 2, 2), w - 2 * t, d - 1.5, 1.6, black) for i in shelves]
+    parts += [box(t + 0.4, d - 3, z + 0.4, w - 2 * t - 0.8, 2, round(space - 0.8, 2), "#2c3036") for z in floors[:2]]
+    return model(w, d, h, parts)
+
+
+def lack_table():
+    w, h, leg, black = 55, 45, 5, "#23262b"
+    legs = [box(x, y, 0, leg, leg, h - leg, black) for x in (0, w - leg) for y in (0, w - leg)]
+    return model(w, w, h, [box(0, 0, h - leg, w, w, leg, black), *legs])
+
+
+def candles(x, z, front, rows):
+    parts, r = [], 1.05
+    for level, colors in enumerate(rows):
+        for i, color in enumerate(colors):
+            if color:
+                a, b, reach = round(x + r + 2.15 * i + r * level, 2), round(z + r + 1.85 * level, 2), front - (i * 7 % 4) * 0.5
+                parts += [disc(a, b, r, reach - 24, reach, color), disc(a, b, 0.9, reach, reach + 1.6, color, 0.35)]
+                parts += [disc(a, b, 0.12, reach + 1.6, reach + 2.4, "#e9e6da")]
+    return parts
+
+
+def besta():
+    w, d, h, leg, t = 180, 40, 48, 10, 1.6
+    black, front, inside = "#23262b", "#25282d", "#0b0c0e"
+    top, niche = h - t, h - t - 10.4
+    parts = [box(x, 0, leg, 60, d - 2, top - leg, inside) for x in (0, 120)]
+    parts += [box(60, 0, leg, 60, d - 2, niche - leg, inside), box(60, 0, niche, 60, 1, top - niche, "#17191c")]
+    parts += [box(x, 1, niche, t, d - 1, top - niche, black) for x in (60, 120 - t)]
+    parts += [box(60 + t, 1, niche, 60 - 2 * t, d - 1.4, 0.8, "#1d2024")]
+    parts += [box(0, 0, top, w, d, t, black)]
+    parts += [box(x + 0.3, d - 2, leg, 59.4, 2, top - leg - 0.3, front) for x in (0, 120)]
+    parts += [box(60.3, d - 2, leg, 59.4, 2, niche - leg - 0.3, front)]
+    cream, sage, navy, plum, teal, white = "#e6e0cb", "#a9b3a0", "#23273a", "#5b1f34", "#1f5a58", "#eeeeea"
+    parts += candles(62.6, niche + 0.8, 34, ((cream,) * 5, (cream,) * 3))
+    parts += candles(
+        86,
+        niche + 0.8,
+        34.5,
+        (
+            (sage, sage, sage, sage, plum, plum, plum, plum, plum, navy, teal, teal, teal, teal),
+            (sage, sage, sage, navy, plum, plum, plum, plum, navy, None, teal, teal, teal),
+            (None, sage, None, navy, white, white, navy, white, None, None, teal, teal),
+        ),
+    )
+    parts += [box(x, y, 0, 3.6, 3.6, leg, "#b9bdc2") for x in (4, 56.6, 62.4, 117.6, 172.4) for y in (2, d - 6)]
+    return model(w, d, h, parts)
+
+
+def helmer():
+    w, d, h, high = 28, 43, 69, 10.2
+    parts = [can(x, y, 0, 2, 4, "#1b1c1f") for x in (3.5, w - 3.5) for y in (4, d - 5)]
+    parts += [box(0, 0, 4, w, d - 1, h - 4)]
+    for i in range(6):
+        z = round(5 + 10.6 * i, 2)
+        parts += [box(0.8, d - 1, z, w - 1.6, 0.6, high), box(w / 2 - 4.5, d - 0.4, z + 6.4, 9, 0.4, 0.9, "#b9bec4")]
     return model(w, d, h, parts)
 
 
@@ -70,7 +143,7 @@ def bedside():
     return model(w, d, h, parts)
 
 
-def printer_cabinet():
+def mikael_cabinet():
     inner = "#b9a679"
     parts = [
         box(0, 0, 67, 40, 50, 3, BIRCH),
@@ -103,7 +176,7 @@ def wall_basket():
     return model(w, d, h, parts)
 
 
-def vitrine():
+def detolf():
     w, d, h, chrome = 37, 43, 163, "#b4babf"
     parts = [
         box(0, 0, 0, w, d, 5),

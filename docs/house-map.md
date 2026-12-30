@@ -13,7 +13,8 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | `www/house/` | The house, the models and the devices for House Card. Generated, never edited by hand |
 | `tools/house-map/house.py` | The generator: first floor, attic, outside, roof and markers |
 | `tools/house-map/ground-floor.json` | The ground floor and the options of the map, in the format of Easy Floorplan |
-| `tools/house-map/models/` | The furniture models by theme (`seating`, `storage`, `office`, `bathroom`, `laundry`, `kitchen` with the utility room, `heating`, `stairs`, `candle`, `decoration`, `lego`). `__init__.py` lists them all, `parts.py` has the helpers and shared colours, `symbols.py` the 2D symbols |
+| `tools/house-map/models/` | The furniture models by theme (`seating`, `storage`, `office`, `bathroom`, `laundry`, `kitchen` with the utility room, `heating`, `stairs`, `candle`, `decoration`, `electrics`, `wardrobe`, `lego`). `__init__.py` lists them all, `parts.py` has the helpers and shared colours, `symbols.py` the 2D symbols |
+| `tools/house-map/detail/` | The detailed models: made of meshes with drawn pictures on them, baked to `models/` and `images/` in that folder |
 | `tools/house-map/house-card.py` | Makes the files in `www/house` for [House Card](#house-card) |
 | `tools/house-map/materials.json` | Where the studs stand in the stud walls |
 | `tools/house-map/check.mjs`, `check.txt` | Automatic check of the house in House Card, in a headless browser, and its expected result |
@@ -122,6 +123,8 @@ A furniture `type` is a model name. A model has a `size` (`width`, `depth`, `hei
 
 ### Lego
 
+IKEA furniture has the name of the product as its key ([ADR-0066](adr/0066-name-models-after-the-product.md)), with `ikea-` in front (`ikea-kallax-1x4`, `ikea-detolf`, `ikea-pax`), and the published size of that product. Two are adjusted: the BESTÅ bench is 40 cm deep, as measured, and the two LACK shelves in the office have the length of their wall part. Only products that the owner confirmed get such a name.
+
 The Lego sets are in `models/lego.py`, one function per kind, with names that start with `lego-`. `Floor.lego()` in `house.py` places them as `(name, x, y, height, angle)` from the middle of a cabinet or shelf. Vehicles have their nose towards `+x`, everything else its front towards `+y`.
 
 - They stay cheap: about 125 triangles per set, 6,700 in total, 15% of the house. A vehicle is a side view pulled to its width, a wheel has eight sides, and both wheels of an axle are one shape.
@@ -140,6 +143,15 @@ The textures are formulas in the shader of House Card, not pictures, so they sta
 - The OSB floor of the attic is `bitumen` in the colour of wood: its grains look like the chips.
 - A new texture has to be added to House Card first.
 
+## Switches, sockets and alarms
+
+`models/electrics.py` makes the frames from a list of units, seen from left to right: `switch`, `shutter` (up and down), `dimmer`, `socket`, `usb` (a socket with USB) and `network`. `FRAMES` holds the combinations in the house; each is a model called `wall-` plus its units. The white ones in the boiler cabinet and the blocks in the meter cupboard and the attic are separate models.
+
+- `fit()` in `house.py` hangs one on a wall: the point on the wall, the height of its middle, and the direction it faces (0 street, 180 garden, 90 the neighbours at the living room, 270 the neighbours at the stairs). `alarm()` puts a smoke alarm on the ceiling.
+- Switches have their middle at 105 cm, the one at the foot of the stairs at 125 cm, and low sockets at 20 cm.
+- They are `outside: "always"`, so 2D leaves them out, and nothing happens on a tap.
+- Left out: the sockets of the built-in kitchen appliances and of the freezer, which cannot be seen.
+
 ## Measurements
 
 Walls, floors and most furniture come from measurements by the owner or photos. These are estimates; replace them when the real size is known:
@@ -152,6 +164,9 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - Calculated from photos: the height of the green paint in the living room (172 cm), the size and place of the lamp above the dining table and of the painting, the place and height of the toilet window and its outer opening (12 cm), the place of the lamp next to the front door, the width of the brick pier next to the drain pipe, the lowered ceiling above the kitchen worktop
 - Calculated from photos with the bricks as the ruler: places and heights of the lamps, mailbox, doorbell and canopy (250 cm wide) outside, and the brick columns at the corners. The depth of the mailbox (16 cm), of the canopy (66 cm) and of the columns (7 cm) is a guess
 - Sizes and exact places of the devices: access points, gateway, HomeBase, thermostat, 3D printer, inverter, boiler, hot water tank and everything in the meter cupboard. They were placed from photos
+- Switches, sockets and smoke alarms: the heights of the switches and of one low frame are measured, the kinds and most places come from photos. Behind furniture, the places come from the drawing of the electrical installation, which is older than the renovation: behind the sofa, the TV and the glass cabinet upstairs, and the low sockets in the bedroom, the den and the office
+- The two ceiling spots of the landing (equally far from the front, says the owner), the smoke alarm next to them, and the place and size of the attic hatch, from a photo of the ceiling
+- What hangs on and lies under the two coat racks, from photos and simplified
 - Heights in the built-in cupboard in the den: ceiling 217 cm, shelf 166 cm, rod 156 cm
 - The candle in the living room (50 cm high, plate 40 cm wide), calculated from photos with its 55 cm table as the ruler
 - Sizes of the bricks, planks and tiles
@@ -193,7 +208,9 @@ Things that look like mistakes but are right:
 - The oak trim on the wall at the top of the stairs runs on past the start of the bathroom wall, to the end of the stairwell.
 - The doors of the meter cupboard and of the boiler cabinet show glass when looked at from the front; the real ones are closed.
 - The markers of the gateway and the modem, of the three Raspberry Pis and the switch above the meters, and of the devices in the attic are higher or lower than the devices, to keep all of them within reach.
-- The access point in the living room is drawn on the wall, where it is easy to see; the real one lies on the floor below it.
+- The display cabinet next to the kitchen stands against the wall where the sockets are, and covers part of them.
+- The switch of the attic light is on the landing, between the doors of the bedroom and the office. The attic has no switch and no smoke alarm.
+- The lamp in the cupboard under the stairs switches itself, so there is no switch for it.
 - The Chromecast hangs behind the TV.
 - The worktop with the 3D printer runs on to the back wall, but the drawers below it stop earlier.
 - The side window of the utility room used to be lower. Its sill and shutter rails are still at the old height; green boards and an aluminium sill fill the part between.
@@ -210,6 +227,7 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 
 1. Once: `npm install`, and a clone of [House Card](https://github.com/Cerbrus/house-card) with `npm ci`, `npx playwright install chromium` and `npm run build` done. Use the version of the card that is installed in Home Assistant. Its folder is `../../../house-card` in the examples.
 2. Change `house.py`, `models/` or `ground-floor.json`.
+   After a change in `detail/`: `python -m detail` bakes its models again, or `python -m detail fittings` for one file. It needs numpy and Pillow. A detailed model replaces the simple one of the same name in `models/`, which stays for its size and its 2D symbol.
 3. `npm run build` writes the house to `build/`, and `python house-card.py ../../../house-card` checks it and writes `www/house`.
 4. `npm run check -- ../../../house-card` opens the house in the card, goes through all floors, styles and doors, and compares the markers and the furniture with `check.txt`. After an intended change: add `--update`.
 5. Look at it: `npm run render -- ../../../house-card shots.json "Solid"` writes `build/shots/<name>.png` for each entry of a list like `[{"name": "desk", "floor": "first-floor", "turn": 180, "tilt": 30, "zoom": 7, "target": [230, 940, 90]}]`. `target` is the point in the middle of the picture; the style can be left out. `"doors": true` opens the doors. With `"time": "2026-06-21T09:00"` it is drawn with the lighting of that moment, without it the lighting is off.
@@ -224,7 +242,7 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 ## House Card
 
 - The card comes from the Marketplace, as a custom repository. Its own repository describes the card and its file format.
-- It reads `www/house/house.json`, `models.json` and `devices.json`. The view only holds the addresses of the house and the devices, and the `version`. The service worker of Home Assistant shows its saved copy of a file first and fetches the new one for the next visit; a new `version` changes the address of the files, so the first visit gets the new ones.
+- It reads `www/house/house.json`, `models.json`, `devices.json` and the pictures (`.webp`) of the detailed models ([ADR-0067](adr/0067-bake-detailed-models-with-drawn-pictures.md)). The view only holds the addresses of the house and the devices, and the `version`. The service worker of Home Assistant shows its saved copy of a file first and fetches the new one for the next visit; a new `version` changes the address of the files, so the first visit gets the new ones.
 - Test a new release on the PC before installing it: it goes to the House view directly.
 - Update the card before its files when a new release adds keys to them: an older card refuses a file with keys it does not know.
 - When a file is missing or refused, the card says which one and why.

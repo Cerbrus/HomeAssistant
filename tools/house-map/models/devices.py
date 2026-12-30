@@ -313,16 +313,16 @@ def wall_disc():
 
 
 def loft_ladder():
-    w, d, h, pine = 64, 117, 20, "#d3ab74"
+    w, d, h, pine = 58, 87, 20, "#d3ab74"
     parts = [box(0, 0, 0, w, d, 3, "#ece6d6")]
-    for level, (low, high) in enumerate(((3, 112), (6, 104), (6, 98))):
+    for level, (low, high) in enumerate(((3, 84), (6, 80), (6, 76))):
         z = 3.4 + 5 * level
-        parts += [box(x, low, z, 2.6, high - low, 4.4, pine) for x in (11, 50.4)]
-        parts += [box(13.6, low + 8 + 25 * i, z + 0.8, 36.8, 7.5, 2, "#c79a5f") for i in range(4)]
+        parts += [box(x, low, z, 2.6, high - low, 4.4, pine) for x in (9, 46.4)]
+        parts += [box(11.6, low + 6 + 19 * i, z + 0.8, 34.8, 7.5, 2, "#c79a5f") for i in range(4)]
     parts += [
-        box(54.6, 24, 6, 1.6, 66, 1.6, "#c5302b"),
-        box(54.6, 24, 3, 1.6, 1.6, 3, "#c5302b"),
-        box(54.6, 88.4, 3, 1.6, 1.6, 3, "#c5302b"),
+        box(50, 18, 6, 1.6, 50, 1.6, "#c5302b"),
+        box(50, 18, 3, 1.6, 1.6, 3, "#c5302b"),
+        box(50, 66.4, 3, 1.6, 1.6, 3, "#c5302b"),
     ]
-    parts += [box(x, 6, 3, 1, 84, 1, "#a9adb2") for x in (6, 58.4)]
+    parts += [box(x, 6, 3, 1, 64, 1, "#a9adb2") for x in (5, 53)]
     return model(w, d, h, parts)

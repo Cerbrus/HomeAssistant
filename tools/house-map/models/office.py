@@ -1,4 +1,4 @@
-from .parts import BEECH, BIRCH, CHAIR_GRAY, box, model, panel, ring
+from .parts import BEECH, BIRCH, CHAIR_GRAY, OAK, box, disc, model, panel, ring, rounded
 
 
 def office_desk():
@@ -20,7 +20,7 @@ def office_desk():
     return model(w, d, 74, parts)
 
 
-def side_desk():
+def mikael_desk():
     w, d = 140, 75
     parts = [
         box(0, 0, 70, w, d, 4, BIRCH),
@@ -28,9 +28,7 @@ def side_desk():
         box(w - 4, 0, 0, 4, d, 70, BIRCH),
         box(4, 2, 40, w - 8, 2, 30, BIRCH),
     ]
-    parts += [box(18, 20, 74, 94, 53, 0.4, "#2e7d68"), box(w - 36, 20, 2, 29, 45, 66, "#2a2c30")]
-    parts += [box(w - 35, 65, 4 + 10.7 * i, 27, 0.8, 9.7, "#34373c") for i in range(6)]
-    parts += [box(w - 26, 65.8, 9.5 + 10.7 * i, 9, 1.4, 0.8, "#b9bec4") for i in range(6)]
+    parts += [box(18, 20, 74, 94, 53, 0.4, "#2e7d68")]
     parts += (
         drawer_cabinet(33, 74, True)
         + drawer_cabinet(86, 74, True)
@@ -193,7 +191,7 @@ def keyboard():
     return model(31, 21, 0.85, parts)
 
 
-def desk_lamp():
+def skurup():
     black = "#1a1b1e"
     tube = lambda x, y, z, r, h, taper=1, lean=(0, 0), color=black: {
         "cylinder": {"radius": r, "height": h},
@@ -286,3 +284,29 @@ def sewing_machine():
         box(18, 6, 30, 1, 1, 1.5, "#aab0b6"),
     ]
     return model(52, 20, 31, parts)
+
+
+def power_supply():
+    w, d, h, face = 19.5, 17.8, 14, 15.8
+    shell, frame, glass, red = "#1c1d20", "#33363a", "#06070a", "#e8402c"
+    plate = lambda z, tall: {
+        "extrude": {"polygon": rounded(0, 0, w, 16, 1.2), "height": tall},
+        "position": [0, 0, z],
+        "color": OAK,
+        "texture": "wood",
+    }
+    parts = [plate(0, 0.8), plate(h - 1.2, 1.2)]
+    parts += [{"extrude": {"polygon": rounded(0.3, 0.2, w - 0.6, face - 0.2, 1), "height": h - 2}, "position": [0, 0, 0.8], "color": shell}]
+    parts += [box(1, face, 8.6, 8.2, 0.4, 3.8, frame), box(1.6, face + 0.4, 9.1, 7, 0.1, 2.8, glass)]
+    parts += [disc(7.3, 10.9, 0.75, face + 0.4, face + 1.6, "#c9ccd0"), disc(7.6, 9.6, 0.4, face + 0.4, face + 0.6, "#d8ab2a")]
+    parts += [disc(16.3, 10.3, 1.7, face, face + 0.4, "#0d0e10"), disc(16.3, 10.3, 1.25, face + 0.4, face + 0.5, frame)]
+    parts += [box(15.6, face + 0.5, z, 1.4, 0.1, 0.45, "#d5d8db") for z in (9.75, 10.4)]
+    sockets = ((9.9, 11.3), (1.9, 4.5), (7.7, 4.5), (13.4, 4.5))
+    for x, z in sockets:
+        parts += [disc(x, z, 0.6, face, face + 2, red), disc(x, z, 0.28, face + 2, face + 2.05, "#3a0f0a")]
+        parts += [disc(x + 1.65, z, 0.6, face, face + 2, "#0c0d0f"), disc(x + 0.85, z - 1.5, 0.55, face, face + 1.1, "#0c0d0f")]
+        parts += [box(x + 2.6, face, z - 2.4, 1.3, 0.4, 2, "#0c0d0f"), box(x + 2.85, face + 0.4, z - 2.1, 0.8, 0.25, 1.4, "#3d4146")]
+    for x in (1.2, 7, 12.8):
+        parts += [box(x, face, 5.8, 4.8, 0.4, 2.3, "#0d0e10"), box(x + 0.5, face + 0.4, 6.2, 3.3, 0.1, 1.5, "#3a1012")]
+        parts += [box(x + 4, face + 0.4, z, 0.35, 0.1, 0.45, "#dfe2e5") for z in (6.3, 7.1)]
+    return model(w, d, h, parts)
