@@ -2885,6 +2885,102 @@ config:
               - 0
               - 0
               - 7
+        combi-oven:
+          name: combi-oven
+          category: other
+          size:
+            w: 59.5
+            h: 6.5
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 59.5
+              depth: 6.5
+              height: 45.5
+            parts:
+            - box:
+              - 59.5
+              - 6.5
+              - 45.5
+        door-mat:
+          name: door-mat
+          category: other
+          size:
+            w: 98
+            h: 77
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 98
+              depth: 77
+              height: 1
+            parts:
+            - box:
+              - 98
+              - 77
+              - 1
+        fridge-cabinet:
+          name: fridge-cabinet
+          category: other
+          size:
+            w: 39
+            h: 58
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 39
+              depth: 58
+              height: 237
+            parts:
+            - box:
+              - 39
+              - 58
+              - 237
+        oven-cabinet:
+          name: oven-cabinet
+          category: other
+          size:
+            w: 60
+            h: 58
+          parts:
+          - rect:
+            - 0
+            - 0
+            - 100
+            - 100
+          model3d:
+            version: 1
+            units: cm
+            size:
+              width: 60
+              depth: 58
+              height: 237
+            parts:
+            - box:
+              - 60
+              - 58
+              - 237
       rotation: 270
       card_mod:
         style: ".fp-iso-furniture .fp-iso-top {\n  fill: color-mix(in srgb, var(--fp-iso-color, #9e9e9e) 88%, white) !important;\n\
@@ -2930,6 +3026,14 @@ config:
           y2: 335
           thickness: 20
           brick: '#b5573a'
+          finishes:
+          - side: left
+            color: '#c6c0b5'
+            from: 253
+            to: 315
+            top: 150
+            texture: wide-tiles
+            seam: 253
         - id: w3
           x1: 344.5
           y1: 27.5
@@ -3380,9 +3484,9 @@ config:
           points:
           - x: 453
             y: 660
-          - x: 534
+          - x: 540
             y: 660
-          - x: 534
+          - x: 540
             y: 865
           - x: 510
             y: 865
@@ -3443,7 +3547,7 @@ config:
             from: 0
           texture: fabric
         - id: f1
-          type: block
+          type: door-mat
           x: 461
           y: 925.5
           w: 98
@@ -4062,31 +4166,31 @@ config:
           entity: media_player.lg_tv
           activeColor: '#2f8fe0'
         - id: f48
-          type: block
+          type: oven-cabinet
           x: 379
           y: 374
           w: 60
           h: 58
           height3d: 237
-          color: '#2b2f35'
+          color: '#1d1f22'
           elevation:
             from: 0
         - id: f49
-          type: block
+          type: fridge-cabinet
           x: 429.5
           y: 374
           w: 39
           h: 58
           height3d: 237
-          color: '#2b2f35'
+          color: '#1d1f22'
           elevation:
             from: 0
         - id: f50
-          type: block
+          type: combi-oven
           x: 379
-          y: 404
+          y: 406.25
           w: 59.5
-          h: 2
+          h: 6.5
           height3d: 45.5
           color: '#0b0d10'
           elevation:
@@ -4183,9 +4287,10 @@ config:
           w: 40
           h: 82
           height3d: 4
-          color: '#3a3837'
+          color: '#4b4743'
           elevation:
             from: 89
+          texture: slate
         - id: f60
           type: utility-units
           x: 380
@@ -4204,9 +4309,10 @@ config:
           w: 64
           h: 128
           height3d: 4
-          color: '#3a3837'
+          color: '#4b4743'
           elevation:
             from: 89
+          texture: slate
         - id: f62
           type: ender-printer
           x: 371
@@ -4478,6 +4584,17 @@ config:
           color: '#4a4d52'
           elevation:
             from: 0
+        - id: threshold-toilet
+          type: block
+          x: 515
+          y: 918
+          w: 10
+          h: 84
+          height3d: 1.5
+          color: '#211f1d'
+          elevation:
+            from: 0
+          texture: stone
         - id: outside-ground-f0
           type: block
           x: 496.5
@@ -7851,10 +7968,10 @@ config:
           w: 9
           h: 68
           height3d: 2.5
-          color: '#1b1c1e'
+          color: '#211f1d'
           elevation:
             from: 0
-          texture: concrete
+          texture: stone
         - id: first-f89
           type: glass-knob
           x: 441.5
