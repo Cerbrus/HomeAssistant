@@ -74,19 +74,13 @@ export const scenes = [
       await s.travel(EVENING);
       await s.view({ turn: 108, tilt: 48, zoom: 1.3 });
     },
-    camera: [
-      { at: [0, 5], turn: 116, linear: true },
-      { at: [5.1, 7.4], turn: 135, tilt: 46, zoom: 6.5, target: [480, 928, 362] },
-    ],
+    camera: [{ at: [0, 8], turn: 120, linear: true }],
     cursor: [
       { t: 1.75, target: { marker: "light-office" } },
       { t: 3.25, target: { marker: "light-bedroom" } },
       { t: 4.75, target: { marker: "fan-shower" } },
     ],
-    captions: [
-      { at: [0.3, 5], title: "Live devices", sub: "Tap a marker to switch a light or a fan" },
-      { at: [5.1, 7.6], title: "Down to the tap", sub: "Drawn from photos of the real thing" },
-    ],
+    captions: [{ at: [0.3, 7.6], title: "Live devices", sub: "Tap a marker to switch a light or a fan" }],
   },
   {
     name: "07-doors", length: 8,
