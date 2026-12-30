@@ -188,99 +188,125 @@ def cow(page):
 
 
 UNIT = 2.1
+PANEL, PLATES = 27.4, ((37.6, 12.2), (22.6, 4.2), (17.6, 4.8), (0.2, 10.6))
+START, TOP, LOW, TALL = 1.1, 27, 11, 6.4
+COVER, FITTED = 12.8, 19.2
+BREAKERS, LARGE, BELL = 0, 4, 9
+
+
+def fuse_sheet(page):
+    art = page.art((0, 345, 316, 217), (PANEL, FITTED))
+    art.fill(0, 0, PANEL, FITTED, "#1b1e21")
+    art.fill(0.3, 0.2, 26.8, 0.12, "#33373b")
+    for x in (1.2, 21):
+        art.fill(x, 6, 5.2, 3, "#e9eae6", 0.2)
+        for i in range(4):
+            for j in range(3):
+                art.oval(x + 0.9 + i * 0.75, 6.8 + j * 0.7, 0.12, "#c4c7c4")
+        art.fill(x + 4.2, 6.6, 0.35, 1.8, "#55595c", 0.15)
+
+    def breaker(slot, units=1):
+        x, y, w = START + slot * UNIT, COVER, units * UNIT
+        art.fill(x, y, w, TALL, "#dfe1df")
+        art.fill(x + 0.15, y + 0.2, w - 0.3, 0.75, "#25292c")
+        art.text(x + w / 2, y + 0.58, "EMAT", 0.55, "#eef0f0")
+        art.fill(x + 0.25, y + 1.2, w - 0.5, 0.9, "#8c9296")
+        art.fill(x + 0.2, y + 2.05, w - 0.4, 1.9, "#aeb3b5")
+        for i in range(4):
+            art.fill(x + 0.3, y + 4.5 + i * 0.42, (w - 0.6) * (0.95, 0.7, 0.85, 0.5)[i], 0.16, "#6d7377")
+
+    for slot in range(4):
+        breaker(BREAKERS + slot)
+    breaker(LARGE, 2)
+    breaker(LARGE + 2, 3)
+    bell = START + BELL * UNIT
+    art.fill(bell, COVER, 2 * UNIT, TALL, "#f3f4f2")
+    for i, share in enumerate((0.8, 0.6, 0.7)):
+        art.fill(bell + 0.4, COVER + 1 + i * 0.6, share * 3.6, 0.2, "#7e858a")
+    art.line([(bell + 0.6, COVER + 4.5), (bell + 1.4, COVER + 3.8), (bell + 2.2, COVER + 4.5), (bell + 3.4, COVER + 3.8)], 0.12, "#7e858a")
+    art.done()
+
+    note = page.art((320, 345, 111, 132), (9.6, 11.4))
+    note.fill(0, 0, 9.6, 11.4, "#f1efe9")
+    note.fill(0, 0, 9.6, 1.5, "#c8322f")
+    note.text(4.8, 0.75, "230 VOLT ROOK/HITTEMELDER", 0.58, "#ffffff")
+    note.text(0.6, 2.1, "VERWIJDEREN MELDER", 0.6, "#c8322f", anchor="lm")
+    for i, share in enumerate((4.6, 4.2, 4.7, 3.9, 4.4)):
+        note.fill(0.6, 2.9 + i * 0.62, share, 0.2, "#cf6a66")
+    for r in (1.7, 1.3):
+        note.oval(7.4, 4.4, r, "#c8322f", r * 0.5)
+        note.oval(7.4, 4.4, r - 0.14, "#f1efe9", r * 0.5 - 0.14)
+    for i in range(5):
+        note.fill(0.5, 7.1 + i * 0.8, 8.6, 0.09, "#c8322f")
+    for x in (0.5, 3.3, 6.2, 9.02):
+        note.fill(x, 7.1, 0.09, 3.2, "#c8322f")
+    note.done()
+    return art, note
+
+
+def cut(art, x, y, wide, tall, to, flipped=False):
+    left, top, w, h = art.place
+    area = [left + x / art.size[0] * w, top + y / art.size[1] * h, wide / art.size[0] * w, tall / art.size[1] * h]
+    number = lambda *values: [round(value, 3) for value in values]
+    spot, across, up = number(to[0], 14.6, to[1]), number(wide, 0, 0), [0, 0, tall]
+    if flipped:
+        spot, across, up = number(to[0] + wide, 14.6, to[1] + tall), number(-wide, 0, 0), [0, 0, -tall]
+    entry = {**art.print(spot, across, up, 3), "area": [round(value / 1024, 5) for value in area]}
+    return {**entry, "mirror": True} if flipped else entry
 
 
 def fuse_box(page):
-    wide, high = 55.4, 50
-    art = page.art((0, 345, 640, 578), (wide, high))
-    down = lambda z: high - z
-    art.fill(0, 0, wide, high, "#17191c")
-    for left in (0, 28):
-        for z, tall in ((37.6, 12.2), (22.6, 4.2), (17.6, 4.8), (0.2, 10.6)):
-            art.fill(left + 0.3, down(z + tall), 26.8, tall, "#1d2023", 0.4)
-            art.fill(left + 0.3, down(z + tall), 26.8, 0.12, "#33373b")
+    high = 50
+    sheet, note = fuse_sheet(page)
+    case, latches, rail, blanks, bell, black, red, sticker = (Mesh() for _ in range(8))
+    ends = []
+    for side in (0, 28):
+        block(case, side, 0, 0, PANEL, 11.4, high)
+        for z, tall in PLATES:
+            block(case, side + 0.3, 11.4, z, 26.8, 0.6, tall)
         for x in (1.2, 21):
             for z in (2.2, 41):
-                art.fill(left + x, down(z + 3), 5.2, 3, "#e9eae6", 0.2)
-                for i in range(4):
-                    for j in range(3):
-                        art.oval(left + x + 0.9 + i * 0.75, down(z + 0.8 + j * 0.7), 0.12, "#c4c7c4")
-                art.fill(left + x + 4.2, down(z + 2.4), 0.35, 1.8, "#55595c", 0.15)
-    art.fill(27.4, 0, 0.6, high, "#060708")
-    strips = Mesh()
-    black, red, lifted = Mesh(), Mesh(), Mesh()
+                block(latches, side + x, 12, z, 5.2, 0.35, 3)
+        for z in (TOP, LOW):
+            block(rail, side + START, 11.4, z, 12 * UNIT, 0.8, TALL)
+        ends += [cut(sheet, 0, 0, PANEL, 12, (side, high - 12)), cut(sheet, 0, 3.8, PANEL, 8, (side, 0), True)]
 
-    def blank(x, z):
-        art.fill(x + 0.06, down(z + 6.4), UNIT - 0.12, 6.4, "#e8e9e6", 0.12)
-        art.fill(x + UNIT - 0.2, down(z + 6.4), 0.14, 6.4, "#b9bdbd")
-
-    def breaker(x, z, units=1, tone="#17191c", grip=None):
-        w = units * UNIT
-        art.fill(x + 0.05, down(z + 6.4), w - 0.1, 6.4, "#dfe1df", 0.12)
-        art.fill(x + 0.15, down(z + 6.2), w - 0.3, 0.75, "#25292c")
-        art.text(x + w / 2, down(z + 5.82), "EMAT", 0.55, "#eef0f0")
-        art.fill(x + 0.25, down(z + 5.2), w - 0.5, 0.9, "#8c9296")
-        for i in range(4):
-            art.fill(x + 0.3, down(z + 1.9 - i * 0.42), (w - 0.6) * (0.95, 0.7, 0.85, 0.5)[i], 0.16, "#6d7377")
-        art.fill(x + 0.2, down(z + 4.35), w - 0.4, 1.9, "#aeb3b5")
-        held = (grip or units) * UNIT
-        block(red if tone != "#17191c" else black, x + 0.35, 12.9, z + 2.7, held - 0.7, 1.2, 1.2)
-        block(lifted, x + 0.08, 12.4, z, w - 0.16, 0.5, 6.4)
-
-    left, right = 1.1, 29.1
-    for z in (27, 11):
-        for start in (left, right):
-            block(strips, start, 11.9, z, 12 * UNIT, 0.5, 6.4)
-            for i in range(12):
-                blank(start + i * UNIT, z)
-    for i in range(8):
-        breaker(left + i * UNIT, 27)
-    for i in range(8, 12):
-        breaker(right + i * UNIT, 27)
-    breaker(left, 11)
-    breaker(right + 7 * UNIT, 11, 2, grip=1)
-    breaker(right + 9 * UNIT, 11, 3, "#cf2f2a")
-    bell = left + 10 * UNIT
-    art.fill(bell + 0.05, down(17.4), 2 * UNIT - 0.1, 6.4, "#f3f4f2", 0.12)
-    for i, share in enumerate((0.8, 0.6, 0.7)):
-        art.fill(bell + 0.4, down(16.4 - i * 0.6), share * 3.6, 0.2, "#7e858a")
-    art.line([(bell + 0.6, down(12.9)), (bell + 1.4, down(13.6)), (bell + 2.2, down(12.9)), (bell + 3.4, down(13.6))], 0.12, "#7e858a")
-    for x, w in ((left, 16.5), (right + 8 * UNIT, 8.2)):
-        art.fill(x, down(35.9), w, 1.7, "#a7a99c", 0.1)
-        for i in range(16):
-            art.fill(x + w * i / 16, down(35.9), 0.05, 1.7, "#96988c")
-    art.fill(10, down(49.4), 9.6, 11.4, "#f1efe9", 0.2)
-    art.fill(10, down(49.4), 9.6, 1.5, "#c8322f", 0.2)
-    art.text(14.8, down(48.65), "230 VOLT ROOK/HITTEMELDER", 0.62, "#ffffff")
-    art.text(10.6, down(47.3), "VERWIJDEREN MELDER", 0.6, "#c8322f", anchor="lm")
-    for i, share in enumerate((4.6, 4.2, 4.7, 3.9, 4.4)):
-        art.fill(10.6, down(46.5 - i * 0.62), share, 0.2, "#cf6a66")
-    for r in (1.7, 1.3):
-        art.oval(17.4, down(45), r, "#c8322f", r * 0.5)
-        art.oval(17.4, down(45), r - 0.14, "#f1efe9", r * 0.5 - 0.14)
-    for i in range(5):
-        art.fill(10.5, down(42.3 - i * 0.8), 8.6, 0.09, "#c8322f")
-    for x in (10.5, 13.3, 16.2, 19.02):
-        art.fill(x, down(42.3), 0.09, 3.2, "#c8322f")
-    art.done()
-    front = art.print([0, 14.6, 0], [wide, 0, 0], [0, 0, high], 3)
-    case, seam = Mesh(), 0.6
-    for x in (0, 28):
-        block(case, x, 0, 0, 27.4, 11.4, high)
-        for z, tall in ((37.6, 12.2), (22.6, 4.2), (17.6, 4.8), (0.2, 10.6)):
-            block(case, x + 0.3, 11.4, z, 26.8, 0.6, tall)
-        for a in (1.2, 21):
-            for z in (2.2, 41):
-                block(lifted, x + a, 12, z, 5.2, 0.35, 3)
+    fields = [
+        (0, range(8, 12), range(1, 10), [(0, 4, TOP, BREAKERS), (4, 4, TOP, BREAKERS), (0, 1, LOW, BREAKERS)]),
+        (28, range(8), range(7), [(8, 4, TOP, BREAKERS), (7, 5, LOW, LARGE)]),
+    ]
+    row = lambda x, z, first, units: cut(sheet, START + first * UNIT, COVER, units * UNIT, TALL, (x, z))
+    lifted = []
+    for side, upper, lower, fitted in fields:
+        for z, slots in ((TOP, upper), (LOW, lower)):
+            for slot in slots:
+                block(blanks, side + START + slot * UNIT + 0.05, 12.2, z, UNIT - 0.1, 0.2, TALL)
+        mesh, prints = Mesh(), []
+        for slot, units, z, first in fitted:
+            at = side + START + slot * UNIT
+            prints.append(row(at, z, first, units))
+            sizes = ((0, 2, 1, black), (2, 3, 3, red)) if first == LARGE else [(i, 1, 1, black) for i in range(units)]
+            for step, wide, held, grip in sizes:
+                x = at + step * UNIT
+                block(grip, x + 0.35, 12.9, z + 2.7, held * UNIT - 0.7, 1.2, 1.2)
+                block(mesh, x + 0.08, 12.2, z, wide * UNIT - 0.16, 0.7, TALL)
+        lifted.append(mesh.part("#dfe1df", 30, prints=prints))
+    ring = START + 10 * UNIT
+    block(bell, ring + 0.05, 12.2, LOW, 2 * UNIT - 0.1, 0.2, TALL)
+    block(sticker, 10, 12, 38, 9.6, 0.05, 11.4)
     parts = [
         {"box": [55, 10, 49.4], "position": [0.2, 0.2, 0.3], "color": "#060708"},
-        case.part("#1b1e21", 30, prints=[front]),
-        strips.part("#e8e9e6", 30, prints=[front]),
-        lifted.part("#dfe1df", 30, prints=[front]),
+        case.part("#1b1e21", 30, prints=ends),
+        latches.part("#dfe1df", 30, prints=ends),
+        rail.part("#a4a8a8", 30),
+        blanks.part("#e8e9e6", 30),
+        *lifted,
+        bell.part("#f3f4f2", 30, prints=[row(ring, LOW, BELL, 2)]),
+        sticker.part("#f1efe9", 30, prints=[cut(note, 0, 0, 9.6, 11.4, (10, 38))]),
         black.part("#17191c", 30),
         red.part("#cf2f2a", 30),
     ]
-    return model("Fuse box", wide, 14.3, high, parts)
+    return model("Fuse box", 55.4, 14.3, high, parts)
 
 
 ROWS = [

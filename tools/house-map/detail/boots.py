@@ -59,13 +59,11 @@ def shine(color, normal, toward, power, sharp):
     return color + (np.array([225, 228, 235]) - color) * glow[:, None]
 
 
-def riding_paint(x, side):
+def riding_paint(x, side, logo=False):
     def paint(where, normal):
         a, y, z = (where[:, 0] - x) * side, where[:, 1], where[:, 2]
         color = np.tile(rgb("#19191b"), (len(where), 1))
         color *= (0.94 + 0.12 * cloud(where * (1, 1, 0.35), 1.6, 5))[:, None]
-        folds = np.exp(-(((z - 12.5) / 4) ** 2)) * (0.5 + 0.5 * np.sin(z * 3.4 + y * 0.9 + 3 * cloud(where, 3, 9)))
-        color *= (1 + 0.45 * folds)[:, None]
         color = shine(color, normal, (side * 0.8, 0.5, 0.25), 0.2, 9)
         color = shine(color, normal, (-side * 0.6, 0.75, 0.2), 0.12, 12)
         put(color, near(np.array([(21.6, 9), (20.4, 6), (20, 3.4)]), y, z, 0.1) & (z > 3), "#0b0a0a")
@@ -87,7 +85,8 @@ def riding_paint(x, side):
         put(color, outer & near(flap, y, z, 0.09) & (z > 34), "#0a0909")
         put(color, outer & ((y - 3.6) ** 2 + (z - 38.4) ** 2 < 0.2), "#b7a988")
         along = (8.8 - y) if side > 0 else (y - 5)
-        put(color, outer & EGO.at(along / 3.8, (z - 36.8 - 0.12 * (y - 7)) / 1.1), "#b9b9b6")
+        if logo:
+            put(color, outer & EGO.at(along / 3.8, (z - 36.8 - 0.12 * (y - 7)) / 1.1), "#b9b9b6")
         put(color, near(np.vstack([guard, guard[:1]]), y + 0.2, z, 0.09) & (y < 6), "#0a0a0b")
         put(color, z < 2, "#141415")
         return color
@@ -124,7 +123,7 @@ def cup(rows, x, colors, floor):
     return parts
 
 
-def tiles(box, x, wide, deep, tall, scale=(1, 1)):
+def tiles(box, x, wide, deep, tall):
     left, top = box
     w, h, f = round(deep * 11), round(tall * 10.8), 138
     return {
@@ -135,19 +134,51 @@ def tiles(box, x, wide, deep, tall, scale=(1, 1)):
     }
 
 
-def baked(mesh, views, page, name, paint):
+def above_toes(views, x):
+    half, low, high = 3.73, 1.5, 43.2
+    size = (92, 410)
+    return {
+        **views,
+        "back": View((x + half, 0, low), (-2 * half, 0, 0), (0, 0, high - low), (0, 0, *size)),
+        "front": View((x - half, 29, low), (2 * half, 0, 0), (0, 0, high - low), (546, 0, *size)),
+    }
+
+
+def baked(mesh, views, page, name, paint, side):
     order = ("right", "left", "back", "front")
-    for key in order:
-        views[key].draw(page, mesh, paint, least=0.04 if key in ("right", "left") else 0.62, bleed=key in ("right", "left"))
-    return [views[key].print(name, page, 40) for key in order]
+    if side > 0:
+        for key in order:
+            views[key].draw(page, mesh, paint, least=0.04 if key in ("right", "left") else 0.62, bleed=key in ("right", "left"))
+        return [views[key].print(name, page, 40) for key in order]
+    twin = {"right": "left", "left": "right"}
+    drawn = {key: views[key].print(name, page, 40) for key in order}
+    return [{**drawn[key], "area": drawn[twin.get(key, key)]["area"], "mirror": True} for key in order]
 
 
-def riding_boot(x, side, box, page):
+def logo(rows, x, side, box, page):
+    rows = np.array(rows)
+    good = (rows[0, :, 1] > 3) & (rows[0, :, 1] < 11) & ((rows[0, :, 0] - x) * side > 0)
+    outer = rows[:, good]
+    outer = outer[:, np.argsort(outer[0, :, 1])]
+    low, high, back, front = 36.45, 38.2, 4.9, 8.9
+    grid = []
+    for z in np.linspace(low, high, 3):
+        level = [[np.interp(z, outer[:, i, 2], outer[:, i, axis]) for axis in (0, 1)] for i in range(outer.shape[1])]
+        out, along = np.array(level).T
+        grid.append([(np.interp(y, along, out) + 0.05 * side, y, z) for y in np.linspace(back, front, 7)])
+    mesh = Mesh()
+    mesh.add(grid, flip=side < 0)
+    view = View((x + side * 9, front if side > 0 else back, low), (0, side * (back - front), 0), (0, 0, high - low), box)
+    view.draw(page, mesh, riding_paint(x, side, True))
+    return mesh.part("#19191b", 70, prints=[view.print("riding-boots.webp", page, 20)])
+
+
+def riding_boot(x, side, badge, page):
     rows = [ring(level, x, side=side) for level in smooth(RIDING, 26)]
     rows.append(top_edge(rows[-1], x, side))
     mesh = Mesh()
     mesh.add(rows, closed=True)
-    prints = baked(mesh, tiles(box, x, 5.6, 29, 47), page, "riding-boots.webp", riding_paint(x, side))
+    prints = baked(mesh, above_toes(tiles((0, 0), x, 5.6, 29, 47), x), page, "riding-boots.webp", riding_paint(x, side), side)
     narrow = lambda row: [(x + (px - x) * 0.92, 7.7 + (py - 7.7) * 0.93, z) for px, py, z in row]
     inner = [[(px, py, z - 0.02) for px, py, z in narrow(rows[-1])], *(narrow(row) for row in rows[-3:-10:-2])]
     rim = Mesh()
@@ -156,6 +187,7 @@ def riding_boot(x, side, box, page):
     tube(strap, [(x + side * 1.4, 0.6, 40.6), (x - side * 0.8, 0.1, 39.8), (x - side * 2.6, -0.3, 37), (x - side * 3.6, -0.2, 34)], [(0.25, 1), (0.25, 1.1), (0.25, 1), (0.2, 0.7)], 8)
     return [
         mesh.part("#19191b", 70, prints=prints),
+        logo([row for row in rows[:-1] if row[0][2] > 34], x, side, badge, page),
         *cup(inner, x, ("#a9743c", "#8a5e31", "#5d4022", "#2b1e12"), 7.7),
         rim.part("#151414", 30),
         strap.part("#121112", 50),
@@ -241,15 +273,16 @@ def laces(x, side):
     return mesh.part("#4b4b47", 60)
 
 
-def hiking_boot(x, side, box, page):
+def hiking_boot(x, side, page):
     rows = [ring(level, x, side=side) for level in smooth(HIKING, 26)]
     mesh = Mesh()
     mesh.add(rows, closed=True)
-    prints = baked(mesh, tiles(box, x, 5.6, 29.4, 24), page, "hiking-boots.webp", hiking_paint(x, side))
+    prints = baked(mesh, tiles((0, 0), x, 5.6, 29.4, 24), page, "hiking-boots.webp", hiking_paint(x, side), side)
     inner = [[(x + (px - x) * size, 6.4 + (py - 6.4) * size, z - drop) for px, py, z in rows[-1]] for drop, size in ((0, 1), (0.6, 0.86), (4, 0.8), (9, 0.8))]
     front, back, edge = tongue(x)
-    face = View((x - 3.8, 25, 9), (7.6, 0, 0), (0, 0, 15), (930, box[1], 94, 180))
-    face.draw(page, front, tongue_paint(x))
+    face = View((x - 3.8, 25, 9), (7.6, 0, 0), (0, 0, 15), (930, 0, 94, 180))
+    if side > 0:
+        face.draw(page, front, tongue_paint(x))
     metal = []
     for step in range(5):
         for sign in (1, -1):
@@ -269,11 +302,11 @@ def hiking_boot(x, side, box, page):
 
 
 def build():
-    page = sheet()
-    riding = riding_boot(6, -1, (0, 0), page) + riding_boot(17.4, 1, (0, 512), page)
+    page = sheet(638, 512)
+    riding = riding_boot(17.4, 1, (93, 2, 56, 24), page) + riding_boot(6, -1, (93, 28, 56, 24), page)
     save("riding-boots.webp", page)
-    page = sheet(1024, 540)
-    hiking = hiking_boot(6, -1, (0, 0), page) + hiking_boot(17.8, 1, (0, 270), page)
+    page = sheet(1024, 270)
+    hiking = hiking_boot(6, -1, page) + hiking_boot(17.8, 1, page)
     save("hiking-boots.webp", page)
     return {
         "riding-boots": {"name": "Ego7 riding boots", "size": {"width": 23.4, "depth": 29, "height": 47}, "parts": riding},

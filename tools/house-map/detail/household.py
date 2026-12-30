@@ -411,7 +411,7 @@ def feather_hat(drawn):
         piece.add(rows[low : high + 1])
         piece.add(rows[low : high + 1], flip=True)
         parts.append(piece.part(tone, 60, painted=True))
-    return hat.built(drawn, "felt hat with a feather", (0, 440, 230, 290), "#413b2a", paint, parts)
+    return hat.built(drawn, "felt hat with a feather", (0, 418, 230, 290), "#413b2a", paint, parts)
 
 
 def leather_hat(drawn):
@@ -428,7 +428,7 @@ def leather_hat(drawn):
 
     x = 21.3
     cords = [cord([(x, 0.8, 0.5), (x + 0.3, 0.8, -6), (x - 0.2, 0.8, -14), (x + 0.4, 0.8, -21)], "#1c1d20"), cord([(x + 0.7, 0.8, 0.5), (x + 0.6, 0.8, -6), (x + 1, 0.8, -14), (x + 1.4, 0.8, -20)], "#1c1d20")]
-    return hat.built(drawn, "leather hat", (232, 440, 270, 330), "#1b1c1f", paint, [*cords, bead((x + 0.4, 0.8, -2), 0.75, "#101113")])
+    return hat.built(drawn, "leather hat", (232, 418, 270, 330), "#1b1c1f", paint, [*cords, bead((x + 0.4, 0.8, -2), 0.75, "#101113")])
 
 
 def felt_hat(drawn):
@@ -446,13 +446,13 @@ def felt_hat(drawn):
 
     x = 11
     cords = [cord([(x, 0.8, 0.5), (x + 0.4, 0.8, -2), (x - 1.2, 0.8, -8), (x - 1, 0.8, -17)], "#3a2418"), cord([(x + 0.4, 0.8, 0.5), (x + 0.6, 0.8, -2), (x + 0.9, 0.8, -10), (x + 1.3, 0.8, -20)], "#3a2418")]
-    return hat.built(drawn, "felt hat", (504, 440, 250, 330), "#625733", paint, [*cords, bead((x + 0.5, 0.8, -1.4), 0.7, "#6b3d22")])
+    return hat.built(drawn, "felt hat", (504, 418, 250, 330), "#625733", paint, [*cords, bead((x + 0.5, 0.8, -1.4), 0.7, "#6b3d22")])
 
 
 def build():
     page, drawn = Page(NAME), sheet()
     models = {"kitchen-tap": kitchen_tap(), "basin-tap": basin_tap(), "front-washer": washer(page), "front-dryer": dryer(page), "wall-rack": rack(page)}
     models |= {"hat-feather": feather_hat(drawn), "hat-leather": leather_hat(drawn), "hat-felt": felt_hat(drawn)}
-    page.picture.paste(Image.fromarray(drawn[440:].round().astype(np.uint8), "RGBA"), (0, 440))
+    page.picture.paste(Image.fromarray(drawn[418:].round().astype(np.uint8), "RGBA"), (0, 418))
     page.save()
     return models

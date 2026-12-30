@@ -228,6 +228,7 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 1. Once: `npm install`, and a clone of [House Card](https://github.com/Cerbrus/house-card) with `npm ci`, `npx playwright install chromium` and `npm run build` done. Use the version of the card that is installed in Home Assistant. Its folder is `../../../house-card` in the examples.
 2. Change `house.py`, `models/` or `ground-floor.json`.
    After a change in `detail/`: `python -m detail` bakes its models again, or `python -m detail fittings` for one file. It needs numpy and Pillow. A detailed model replaces the simple one of the same name in `models/`, which stays for its size and its 2D symbol.
+   A house may use at most 16 images. `house-card.py` therefore joins small drawings into shared sheets of 1024 by 1024 in `www/house/textures/`; `detail/pack.py` holds which drawing goes where.
 3. `npm run build` writes the house to `build/`, and `python house-card.py ../../../house-card` checks it and writes `www/house`.
 4. `npm run check -- ../../../house-card` opens the house in the card, goes through all floors, styles and doors, and compares the markers and the furniture with `check.txt`. After an intended change: add `--update`.
 5. Look at it: `npm run render -- ../../../house-card shots.json "Solid"` writes `build/shots/<name>.png` for each entry of a list like `[{"name": "desk", "floor": "first-floor", "turn": 180, "tilt": 30, "zoom": 7, "target": [230, 940, 90]}]`. `target` is the point in the middle of the picture; the style can be left out. `"doors": true` opens the doors. With `"time": "2026-06-21T09:00"` it is drawn with the lighting of that moment, without it the lighting is off.
@@ -242,7 +243,7 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 ## House Card
 
 - The card comes from the Marketplace, as a custom repository. Its own repository describes the card and its file format.
-- It reads `www/house/house.json`, `models.json`, `devices.json` and the pictures (`.webp`) of the detailed models ([ADR-0067](adr/0067-bake-detailed-models-with-drawn-pictures.md)). The view only holds the addresses of the house and the devices, and the `version`. The service worker of Home Assistant shows its saved copy of a file first and fetches the new one for the next visit; a new `version` changes the address of the files, so the first visit gets the new ones.
+- It reads `www/house/house.json`, `models.json`, `devices.json` and the pictures (`textures/*.webp`) of the detailed models ([ADR-0067](adr/0067-bake-detailed-models-with-drawn-pictures.md)). The view only holds the addresses of the house and the devices, and the `version`. The service worker of Home Assistant shows its saved copy of a file first and fetches the new one for the next visit; a new `version` changes the address of the files, so the first visit gets the new ones.
 - Test a new release on the PC before installing it: it goes to the House view directly.
 - Update the card before its files when a new release adds keys to them: an older card refuses a file with keys it does not know.
 - When a file is missing or refused, the card says which one and why.
