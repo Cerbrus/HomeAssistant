@@ -35,12 +35,6 @@ items:
 - id: 9a968d15b9b24896b3cf8e1d644591cc
   url: /local/community/mini-media-player/mini-media-player-bundle.js?v=148520838-v1.17.0
   type: module
-- id: a617b410c7784347ac711eb9e7117868
-  url: /local/community/easy-floorplan/easy-floorplan-card.js?v=1245294334-v3.5.0
-  type: module
-- id: efa6dc96d4a540ff8c073ef8e4142a59
-  url: /local/house-map.js?v=69
-  type: module
 - id: d3c9f1732c5743b2b341a516375e5b0b
   url: /local/community/house-card/house-card.js?v=1517231688-v0.1.13
   type: module

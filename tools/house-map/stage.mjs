@@ -1,55 +1,22 @@
 import { readFileSync } from "node:fs";
-import { chromium, firefox } from "playwright";
+import { resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { sampleStates } from "./states.mjs";
 
-const read = (name) => readFileSync(new URL(`./build/${name}`, import.meta.url), "utf8");
-const PAGE = '<!doctype html><body style="margin:0;background:#1c1c1c;--primary-background-color:#1c1c1c;--card-background-color:#1c1c1c;--primary-text-color:#e1e1e1;--divider-color:#444"><easy-floorplan-card style="display:block"></easy-floorplan-card>';
+const HOUSE = new URL("../../www/house/", import.meta.url);
+const read = (name) => JSON.parse(readFileSync(new URL(name, HOUSE), "utf8"));
 
-export const config = JSON.parse(read("config.json")).views[0].cards[0];
+export const house = read("house.json");
+export const devices = read("devices.json");
 
-const states = sampleStates(config.floors.flatMap((floor) => floor.items).map(({ entity }) => entity));
-
-const FIREFOX_PREFS = { "widget.windows.window_occlusion_tracking.enabled": false, "privacy.reduceTimerPrecision": false };
-const launch = (engine, shown) => (engine === "firefox"
-  ? firefox.launch({ headless: !shown, firefoxUserPrefs: FIREFOX_PREFS })
-  : chromium.launch({ headless: !shown, args: shown ? [] : ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"] }));
-
-export async function open(width, height, card = (source) => source, { engine = "chromium", shown = false, scale = 1, watch = () => {} } = {}) {
-  const browser = await launch(engine, shown);
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => /error|warn/.test(message.type()) && errors.push(message.text().slice(0, 300)));
-  await page.route("http://house.test/", (route) => route.fulfill({ contentType: "text/html", body: PAGE }));
-  await page.goto("http://house.test/");
-  await page.addScriptTag({ type: "module", content: card(read("easy-floorplan-card.js")) });
-  await page.evaluate(async ([config, states]) => {
-    window.calls = [];
-    document.addEventListener("hass-more-info", (event) => window.calls.push(`info ${event.detail.entityId}`));
-    customElements.define("ha-icon", class extends HTMLElement { connectedCallback() { this.textContent = "●"; } });
-    const freeze = (value) => {
-      if (value && typeof value === "object") Object.values(Object.freeze(value)).forEach(freeze);
-      return value;
-    };
-    const card = document.querySelector("easy-floorplan-card");
-    card.setConfig(freeze(config));
-    card.hass = {
-      states, entities: {}, config: { latitude: 52.1, longitude: 5.1 },
-      formatEntityAttributeValue: ({ attributes }, name) => `${attributes[name]}${{ temperature: " °C", current_temperature: " °C", current_position: "%" }[name] ?? ""}`,
-      formatEntityState: ({ state, attributes }) => [state, attributes.unit_of_measurement].filter(Boolean).join(" "),
-      callService: async (domain, service, data, target) => { window.calls.push(`call ${domain}.${service} ${JSON.stringify({ ...data, ...target })}`); },
-    };
-    await card.updateComplete;
-  }, [config, states]);
-  await page.evaluate(watch);
-  await page.addScriptTag({ type: "module", content: read("house-map.js").replace("orbits.set(this, new Orbit(this))", "orbits.set(this, window.orbit = new Orbit(this))") });
-  await page.waitForFunction(() => window.orbit?.stopped || window.orbit?.view?.look.dressing.value === 1);
-  await page.waitForTimeout(400);
-  const settled = () => page.waitForFunction(() => !window.orbit.gliding);
-  const button = async (name) => {
-    await page.locator("easy-floorplan-card button", { hasText: name }).filter({ visible: true }).first().click();
-    await page.waitForTimeout(500);
-    await settled();
-  };
-  return { browser, page, errors, settled, button };
+export async function open(card, width, height, engine = "chromium") {
+  const { open: stage } = await import(pathToFileURL(resolve(card, "tools/stage.ts")));
+  const opened = await stage({ width, height, engine, house: fileURLToPath(HOUSE).replace(/[\\/]$/, "") });
+  const { page, show, settle, probe } = opened;
+  const badges = Object.values(devices.floors).flatMap(({ badges = [] }) => badges);
+  await page.evaluate((hass) => Object.assign(window, { hass }), { config: { latitude: 52.1, longitude: 5.1 }, states: sampleStates(badges.map(({ entity }) => entity)) });
+  await show({ type: "custom:house-card", house: "/house/house.json", devices: "/house/devices.json" });
+  await page.waitForFunction(() => document.querySelector("house-card").probe().ready, undefined, { timeout: 60000 });
+  await settle();
+  return { ...opened, state: async () => JSON.parse(await probe()) };
 }

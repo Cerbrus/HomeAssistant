@@ -70,6 +70,7 @@ One file per decision, numbered in the order the decisions were taken. A decisio
 | [0062](0062-try-our-own-house-card-next-to-the-map.md) | 2026-12-30 | Try our own House Card next to the current map (superseded by 0063) | Recorded |
 | [0063](0063-show-the-house-with-house-card.md) | 2026-12-30 | Show the house with our own House Card | Recorded |
 | [0064](0064-house-map-as-the-first-tab-of-home.md) | 2026-12-30 | Make the house map the first tab of Home | Recorded |
+| [0065](0065-remove-the-old-map-and-check-with-house-card.md) | 2026-12-30 | Remove the old house map and check the house with House Card | Recorded |
 
 "Backfilled" ADRs were written on 2026-11-21 from the configuration and git history, and their rationale was confirmed by the owner afterwards; the date is when the decision took effect.
 

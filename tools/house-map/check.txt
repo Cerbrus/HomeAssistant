@@ -1,84 +1,23 @@
-styles: Solid (on), Transparent, Outline, Wireframe
-styles after a choice: Solid, Transparent (on), Outline, Wireframe
-Ground 6 labels, 25 markers
-First 6 labels, 13 markers
-Attic 2 labels, 5 markers
-Roof 0 labels, 4 markers
-tap radiator at the back: info climate.heating_zone
-tap window in front of the radiator, from the other side: info cover.shutter_back
-tap back window behind its brick sill: info cover.shutter_back
-turn and tilt stay, centre moves up: 180 60 1 340 655 400.5
-marker light-bedroom: call homeassistant.toggle {"entity_id":"light.lamp"}
-marker light-office: call homeassistant.toggle {"entity_id":"switch.lights_office"}
-marker fan-toilet: call script.turn_on {"entity_id":"script.toggle_bathroom_fan"}
-marker pi-hole-2: nothing
-marker printer: info sensor.canon_ts5100_series
-tap floor heating: info climate.heating_zone
-tap desk without an entity: nothing
-marker switch-attic: info binary_sensor.switch_attic
-marker access-point-attic: info binary_sensor.access_point_attic
-marker house-shutter-front: info cover.shutter_front
-marker house-i12: call homeassistant.toggle {"entity_id":"switch.front_door_light"}
-tap front window: info cover.shutter_front
-tap side wall in front of the back window: nothing
-tap roof: nothing
-back shutter seen from the front: hidden
-tap back window: info cover.shutter_back
-front entrance light seen from the back: hidden
-cut at Attic: 23% hidden, Attic - access-point-attic switch-attic inverter
-  camera: 0 35 1 340 655 582
-  floors of the lowered walls: 2
-cut at First: 34% hidden, First floor - light-bedroom light-office ics-2000-marker printer pi-hole-2 fan-shower fan-toilet
-  camera: 0 35 1 340 655 400.5
-  floors of the lowered walls: 1 1 1
-marker light-office: call homeassistant.toggle {"entity_id":"switch.lights_office"}
-tap window of the ground floor below: info cover.shutter_front
-  walls lowered after switching it off: none
-cut at Ground: 69% hidden, Ground floor - i0 i1 i2 i3 i4 i5 i6 i7 i8 i9 i10 i11 i12 i13 shutter-back shutter-front smart-meter boiler chromecast
-  camera: 0 35 1 340 503.5 125.5
-  floors of the lowered walls: 0 0 0 0
-tap window of the first floor, cut away: nothing
-cut at Roof: 0% hidden, Whole house - house-i8 house-i12 house-shutter-front
-  camera: 0 35 1 340 655 400
-  floors of the lowered walls: none
-slider halfway: 50% hidden, First floor - camera 0 35 1 340 655 400.5
-slider further down, after moving the view: 80% hidden, Ground floor - camera 0 35 0.8 100 900 300
-slider with the keyboard: 99% hidden, Ground floor
-cube corner: 90 35
-cube top edge: 45 45
-cube upright edge: 90 0
-cube face: 135 0
-cube top edge of that face: 135 45
-cube top: 135 90
-reset: 0 35 1 340 503.5 125.5
-styles after a reset: Solid (on), Transparent, Outline, Wireframe
-slider after a reset: 69% hidden, Ground floor
-drag: -29.4 44.7 1 340 503.5 125.5
-view after moving the mouse 1 px sideways: 1 px
-light at midsummer, 14:00: ●
-21 Jun, 14:00 - lamps front-door bedroom office, sun up
-light at midwinter, 20:00: ●
-21 Dec, 20:00 - lamps dining sofa television kitchen utility-room counter street-spots garden-spots kitchen-spots rack hall toilet stairs-cupboard front-door back-door landing bathroom shower basin bedroom den office desk attic-210 attic-511, sun down
-light at midwinter, 03:00: ●
-21 Dec, 03:00 - lamps front-door bedroom office, sun down
-lighting switched off: lamps off, sun down - time control hidden
-time after a reset: ●
-Now
-doors open: true - boiler-cabinet-door first-o0 first-o1 first-o2 first-o3 first-o4 o4 o5 o6 o7 o8 o9 shower-door
-doors after a reset: false - none
-handles in sight: o4 o5 o8 o9 - out of sight: o7 first-o0 first-o1 first-o2 first-o3 first-o4 shower-door
-pointer on a handle: a hand, highlight 1
-clicked the handle: true - o4 - stored ["o4"]
-lighting switch in Outline: hidden
-3D in the 2D view: off
-styles in 2D: Normal (on), Outline
-floors in 2D: Ground (on), First, Attic
-drawing in 2D: 1 wall shape of 47 parts, 0 walls of the card, 0 see-through shapes, 4 chairs under the table
-drawing of First in 2D: 1 wall shape of 48 parts, 0 walls of the card, 0 see-through shapes, 0 chairs under the table
-back in 3D after First in 2D: 34% hidden, First floor
-floors in 2D from the roof: Ground, First, Attic (on)
-back in 3D: 0% hidden, Whole house
-stored: house-map-doors:/ house-map-doors:/cerbrus-home/pis house-map-light:/ house-map-light:/cerbrus-home/pis house-map-style:/ house-map-style:/cerbrus-home/pis house-map-view:/cerbrus-home/pis:ground-floor house-map-view:/cerbrus-home/pis:house house-map-walls:/ house-map-walls:/cerbrus-home/pis
+ground-floor: 18 walls, 16 openings, 6 areas, 15 lamps, 212 pieces
+  air-bricks 4x, air-bricks-extension 2x, block 69x, boiler-cabinet, boiler-cabinet-doors, cellar, chair 4x, chromecast, coat-rack, coffee-machine, combi-oven, cube-cabinet, cutting-boards, door-bricks, door-canopy, door-mat, doorbell, drip-candle, ender-printer, fridge-cabinet, front-dryer, front-washer, fuse-box, gas-meter, hand-scanner, highland-cow, home-base, induction-hob, kitchen-radiator, kitchen-tap, kitchen-units, knife-block, lego-beetle, lego-bmw, lego-camper, lego-caravan, lego-defender-classic, lego-defender-technic, lego-ducati, lego-fat-boy, lego-fiat-500, lego-horse, lego-london-bus, lego-mini-bus, lego-mini-camper, lego-mini-cooper, lego-mini-defender, lego-mini-fiat, lego-mini-mini, lego-mini-motorbike, lego-train, louver-vent, mailbox, modem-gateway, outside-socket 2x, outside-tap, outside-tap-brass, oven-cabinet, panel-sill, paper-roll, rack-switch, radiator-small 3x, radiator-wide 2x, raspberry-pi 3x, round 31x, round-vent 2x, sill-back, sill-dining, sill-extension, sill-front, sill-living, sliding-rail, smart-meter, soap-pump, sofa 2x, spice-rack, stringer-garden, stringer-side, stringer-street, tall-cabinet, tap, television, thermostat, track-light 2x, tv-foot, utensils, utility-drawers, utility-sink, utility-units, vitrine, wall-access-point, wall-disc, wall-lantern 2x, wall-rack, wall-tap, wall-toilet, winding
+first-floor: 19 walls, 15 openings, 6 areas, 8 lamps, 156 pieces
+  basin, basin-cabinet, basin-lamp, basin-tap, bed, bedside, block 65x, bookcase, cube-cabinet, desk-lamp, director, floor-heating, glass-knob, glassbox, hat-feather, hat-felt, hat-leather, ics-2000, keyboard, laptop, lego-blacksmith, lego-boba-fett, lego-brickheadz, lego-bulldozer, lego-captain-rex, lego-commander-cody, lego-corvette, lego-crafting-table, lego-crane, lego-crocodile, lego-dark-trooper, lego-darth-vader, lego-excavator, lego-ford-t, lego-hogwarts, lego-jango-fett, lego-mandalorian, lego-mini-hauler, lego-minifigures, lego-pirate-bay, lego-red-five, lego-sauron, lego-scout-trooper, lego-sith-trooper, lego-stormtrooper, lego-tank, lego-tie-pilot, lego-tow-truck, lego-tree-house, lego-volvo-hauler, lego-yoda, mesh-bin, monitor 2x, office-chair, office-desk, pc-tower, plastic-bin, printer, printer-cabinet, radiator-wide 3x, rain-shower, round 14x, sewing-machine, shower-drain, side-desk, sill-bathroom, sill-bedroom 2x, stair-trim, storage-rack, sword, vitrine, wall-basket, wall-toilet, wardrobe-knobs 2x
+attic: 7 walls, 1 openings, 2 areas, 2 lamps, 8 pieces
+  access-point, block 2x, desk-switch, inverter, light-tube 2x, loft-ladder
+house: 0 walls, 0 openings, 0 areas, 0 lamps, 28 pieces
+  block 21x, chimney-bricks, chimney-cement 2x, chimney-cowl 2x, chimney-lead 2x
+start: 3d, ground-floor, solid, slider 69% hidden, Ground floor, 0 doors open, markers i0 "Access point" #66bb6a i1 "Gateway" #66bb6a i2 "Internet" #66bb6a i3 "Switch" #66bb6a i4 "Home Assistant" #66bb6a i5 "Server Pi" #66bb6a i6 "Pi-hole 1" #66bb6a i7 "Freezer" #66bb6a i8 "Doorbell" #66bb6a i9 "TV" var(--state-light-active-color, var(--state-active-color, #fdd835)) i10 "3D printer · on" #66bb6a i11 "Armed home" #66bb6a i12 "Light" #ffd54f i13[21°] "Set to · 21 °C" var(--state-light-active-color, var(--state-active-color, #fdd835)) shutter-back "80%" #4fc3f7 shutter-front "80%" #4fc3f7 smart-meter "0.234 kW" boiler "35.0 °C" chromecast "Chromecast" var(--state-light-active-color, var(--state-active-color, #fdd835))
+3D Ground: 3d, ground-floor, solid, slider 69% hidden, Ground floor, 0 doors open, markers i0 "Access point" #66bb6a i1 "Gateway" #66bb6a i2 "Internet" #66bb6a i3 "Switch" #66bb6a i4 "Home Assistant" #66bb6a i5 "Server Pi" #66bb6a i6 "Pi-hole 1" #66bb6a i7 "Freezer" #66bb6a i8 "Doorbell" #66bb6a i9 "TV" var(--state-light-active-color, var(--state-active-color, #fdd835)) i10 "3D printer · on" #66bb6a i11 "Armed home" #66bb6a i12 "Light" #ffd54f i13[21°] "Set to · 21 °C" var(--state-light-active-color, var(--state-active-color, #fdd835)) shutter-back "80%" #4fc3f7 shutter-front "80%" #4fc3f7 smart-meter "0.234 kW" boiler "35.0 °C" chromecast "Chromecast" var(--state-light-active-color, var(--state-active-color, #fdd835))
+3D First: 3d, first-floor, solid, slider 34% hidden, First floor, 0 doors open, markers light-bedroom "Light" #ffd54f light-office "Light" #ffd54f ics-2000-marker "KaKu ICS-2000" printer "Printer" #66bb6a pi-hole-2 "Pi-hole 2" #66bb6a fan-shower "Fan" (label hidden) #4fc3f7 fan-toilet "Fan" #4fc3f7
+3D Attic: 3d, attic, solid, slider 23% hidden, Attic, 0 doors open, markers access-point-attic "Access point" #66bb6a switch-attic "Switch" #66bb6a inverter "1240 W"
+3D Roof: 3d, house, solid, slider 0% hidden, Whole house, 0 doors open, markers house-i8 "Doorbell" #66bb6a house-i12 "Light" #ffd54f house-shutter-front "80%" #4fc3f7
+doors open: 3d, ground-floor, solid, slider 69% hidden, Ground floor, 13 doors open, markers i0 "Access point" #66bb6a i1 "Gateway" #66bb6a i2 "Internet" #66bb6a i3 "Switch" #66bb6a i4 "Home Assistant" #66bb6a i5 "Server Pi" #66bb6a i6 "Pi-hole 1" #66bb6a i7 "Freezer" #66bb6a i8 "Doorbell" #66bb6a i9 "TV" var(--state-light-active-color, var(--state-active-color, #fdd835)) i10 "3D printer · on" #66bb6a i11 "Armed home" #66bb6a i12 "Light" #ffd54f i13[21°] "Set to · 21 °C" var(--state-light-active-color, var(--state-active-color, #fdd835)) shutter-back "80%" #4fc3f7 shutter-front "80%" #4fc3f7 smart-meter "0.234 kW" boiler "35.0 °C" chromecast "Chromecast" var(--state-light-active-color, var(--state-active-color, #fdd835))
+doors closed: 3d, ground-floor, solid, slider 69% hidden, Ground floor, 0 doors open, markers i0 "Access point" #66bb6a i1 "Gateway" #66bb6a i2 "Internet" #66bb6a i3 "Switch" #66bb6a i4 "Home Assistant" #66bb6a i5 "Server Pi" #66bb6a i6 "Pi-hole 1" #66bb6a i7 "Freezer" #66bb6a i8 "Doorbell" #66bb6a i9 "TV" var(--state-light-active-color, var(--state-active-color, #fdd835)) i10 "3D printer · on" #66bb6a i11 "Armed home" #66bb6a i12 "Light" #ffd54f i13[21°] "Set to · 21 °C" var(--state-light-active-color, var(--state-active-color, #fdd835)) shutter-back "80%" #4fc3f7 shutter-front "80%" #4fc3f7 smart-meter "0.234 kW" boiler "35.0 °C" chromecast "Chromecast" var(--state-light-active-color, var(--state-active-color, #fdd835))
+Transparent: 3d, ground-floor, normal, slider 69% hidden, Ground floor, 0 doors open, markers i0 "Access point" #66bb6a i1 "Gateway" #66bb6a i2 "Internet" #66bb6a i3 "Switch" #66bb6a i4 "Home Assistant" #66bb6a i5 "Server Pi" #66bb6a i6 "Pi-hole 1" #66bb6a i7 "Freezer" #66bb6a i8 "Doorbell" #66bb6a i9 "TV" var(--state-light-active-color, var(--state-active-color, #fdd835)) i10 "3D printer · on" #66bb6a i11 "Armed home" #66bb6a i12 "Light" #ffd54f i13[21°] "Set to · 21 °C" var(--state-light-active-color, var(--state-active-color, #fdd835)) shutter-back "80%" #4fc3f7 shutter-front "80%" #4fc3f7 smart-meter "0.234 kW" boiler "35.0 °C" chromecast "Chromecast" var(--state-light-active-color, var(--state-active-color, #fdd835))
+Outline: 3d, ground-floor, line-art, slider 69% hidden, Ground floor, 0 doors open, markers i0 "Access point" #66bb6a i1 "Gateway" #66bb6a i2 "Internet" #66bb6a i3 "Switch" #66bb6a i4 "Home Assistant" #66bb6a i5 "Server Pi" #66bb6a i6 "Pi-hole 1" #66bb6a i7 "Freezer" #66bb6a i8 "Doorbell" #66bb6a i9 "TV" var(--state-light-active-color, var(--state-active-color, #fdd835)) i10 "3D printer · on" #66bb6a i11 "Armed home" #66bb6a i12 "Light" #ffd54f i13[21°] "Set to · 21 °C" var(--state-light-active-color, var(--state-active-color, #fdd835)) shutter-back "80%" #4fc3f7 shutter-front "80%" #4fc3f7 smart-meter "0.234 kW" boiler "35.0 °C" chromecast "Chromecast" var(--state-light-active-color, var(--state-active-color, #fdd835))
+Wireframe: 3d, ground-floor, wireframe, slider 69% hidden, Ground floor, 0 doors open, markers i0 "Access point" #66bb6a i1 "Gateway" #66bb6a i2 "Internet" #66bb6a i3 "Switch" #66bb6a i4 "Home Assistant" #66bb6a i5 "Server Pi" #66bb6a i6 "Pi-hole 1" #66bb6a i7 "Freezer" #66bb6a i8 "Doorbell" #66bb6a i9 "TV" var(--state-light-active-color, var(--state-active-color, #fdd835)) i10 "3D printer · on" #66bb6a i11 "Armed home" #66bb6a i12 "Light" #ffd54f i13[21°] "Set to · 21 °C" var(--state-light-active-color, var(--state-active-color, #fdd835)) shutter-back "80%" #4fc3f7 shutter-front "80%" #4fc3f7 smart-meter "0.234 kW" boiler "35.0 °C" chromecast "Chromecast" var(--state-light-active-color, var(--state-active-color, #fdd835))
+Solid: 3d, ground-floor, solid, slider 69% hidden, Ground floor, 0 doors open, markers i0 "Access point" #66bb6a i1 "Gateway" #66bb6a i2 "Internet" #66bb6a i3 "Switch" #66bb6a i4 "Home Assistant" #66bb6a i5 "Server Pi" #66bb6a i6 "Pi-hole 1" #66bb6a i7 "Freezer" #66bb6a i8 "Doorbell" #66bb6a i9 "TV" var(--state-light-active-color, var(--state-active-color, #fdd835)) i10 "3D printer · on" #66bb6a i11 "Armed home" #66bb6a i12 "Light" #ffd54f i13[21°] "Set to · 21 °C" var(--state-light-active-color, var(--state-active-color, #fdd835)) shutter-back "80%" #4fc3f7 shutter-front "80%" #4fc3f7 smart-meter "0.234 kW" boiler "35.0 °C" chromecast "Chromecast" var(--state-light-active-color, var(--state-active-color, #fdd835))
+2D Ground: 2d, ground-floor, normal, slider undefined, 0 doors open, markers i0 "Access point" #66bb6a i1 "Gateway" (label left) (lifted) #66bb6a i2 "Internet" (label left) #66bb6a i3 "Switch" (lifted) #66bb6a i4 "Home Assistant" (lifted) #66bb6a i5 "Server Pi" (lifted) #66bb6a i6 "Pi-hole 1" (lifted) #66bb6a i7 "Freezer" #66bb6a i8 "Doorbell" #66bb6a i9 "TV" var(--state-light-active-color, var(--state-active-color, #fdd835)) i10 "3D printer · on" (label left) #66bb6a i11 "Armed home" #66bb6a i12 "Light" #ffd54f i13[21°] "Set to · 21 °C" (label left) var(--state-light-active-color, var(--state-active-color, #fdd835)) shutter-back "80%" #4fc3f7 shutter-front "80%" #4fc3f7 smart-meter "0.234 kW" (label left) boiler "35.0 °C" chromecast "Chromecast" (lifted) var(--state-light-active-color, var(--state-active-color, #fdd835))
+2D First: 2d, first-floor, normal, slider undefined, 0 doors open, markers light-bedroom "Light" #ffd54f light-office "Light" #ffd54f ics-2000-marker "KaKu ICS-2000" printer "Printer" #66bb6a pi-hole-2 "Pi-hole 2" #66bb6a fan-shower "Fan" #4fc3f7 fan-toilet "Fan" #4fc3f7
+2D Attic: 2d, attic, normal, slider undefined, 0 doors open, markers access-point-attic "Access point" #66bb6a switch-attic "Switch" #66bb6a inverter "1240 W"
 errors: none
-a hook is gone: our view off, the card's view on; House map: 3D renderer switched off, the card's own view is used. Easy Floorplan no longer has _furnitureControl
-an error while drawing: our view off, the card's view on; House map: 3D renderer switched off, the card's own view is used. Error: test

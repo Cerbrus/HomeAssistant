@@ -20,10 +20,6 @@ Loose ends that are known and not yet handled. Remove an item when it is handled
 
 - **Bosch integration deprecations:** Home Assistant warns that the integration still uses the old temperature properties, which stop working in 2027.11, and reads `DeviceInfo` as a dict, which stops working in 2027.12. Update the integration before upgrading Home Assistant to 2027.11.
 
-## House map
-
-- **Old house map:** Easy Floorplan, its two dashboard resources, `www/house-map.js`, `tools/house-map/src` and the tools that load the old card stay until 2027-01-06 as a way back ([ADR-0063](adr/0063-show-the-house-with-house-card.md)). After that: remove them, choose what replaces `npm run check`, and take the old map out of [house-map.md](house-map.md).
-
 ## Media
 
 - **Disk space sensors** of Radarr and Transmission read 0. Find out why before putting them on the Media view.

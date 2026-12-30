@@ -3,16 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "python house.py && npm run bundle -- --outfile=build/house-map.js && npm run bundle -- --minify --legal-comments=eof --outfile=../../www/house-map.js",
-    "bundle": "esbuild src/orbit.js --bundle --format=esm --target=es2022 --log-level=warning",
+    "build": "python house.py",
     "check": "node check.mjs",
     "demo": "node demo/run.mjs",
-    "perf": "node perf.mjs",
     "render": "node render.mjs"
   },
   "devDependencies": {
-    "esbuild": "0.21.5",
-    "playwright": "1.62.1",
-    "three": "0.188.0"
+    "playwright": "1.62.1"
   }
 }
