@@ -246,7 +246,8 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 
 - The card comes from the Marketplace, as a custom repository. Its own repository describes the card and its file format.
 - It reads `www/house/house.json`, `models.json` and `devices.json`. After `npm run build`, `python house-card.py <folder of the house-card repository>` makes them from `build/`. It needs a clone of that repository with `npm ci` done.
-- The dashboard only holds the addresses of the house and the devices. After a change to the map: commit and push the three files, and reload the page.
+- The dashboard only holds the addresses of the house and the devices, and a `version`. The service worker of Home Assistant shows its saved copy of a file first and fetches the new one for the next visit; a new `version` changes the address of the files, so the first visit gets the new ones.
+- After a change to the map: commit and push the three files, update the Pi, and only then set `version` to the value that `house-card.py` prints. The other way round, the browser saves the old files under the new version.
 
 ## Demo video
 

@@ -8,3 +8,4 @@ config:
     - type: custom:house-card
       house: /local/house/house.json
       devices: /local/house/devices.json
+      version: 3df0ee0c
