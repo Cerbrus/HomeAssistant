@@ -96,7 +96,7 @@ def hand_scanner():
 
 def induction_hob():
     glass, line, sign = "#08090a", "#8f9396", "#c9ccce"
-    parts = [box(0, 0, 0, 60, 52, 0.6, glass), box(0, 0, 0.6, 60, 4, 0.05, "#1a1c1e")]
+    parts = [box(0, 0, 0, 60, 52, 0.6, glass)]
     for x, y, wide in ((15.5, 13, 21), (43.5, 12, 15.5), (15.5, 35, 15), (43.5, 34, 19)):
         parts.append(box(x - wide / 2, y - 0.1, 0.6, wide, 0.25, 0.05, line))
         parts += [box(x - 0.1, y + step, 0.6, 0.25, 0.6, 0.05, line) for step in range(-9, 10, 2)]
