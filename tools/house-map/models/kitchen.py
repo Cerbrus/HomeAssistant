@@ -51,8 +51,8 @@ def combi_oven():
         box(5, 2.6, strip - 5.6, 1.5, 2.6, 2.4, STEEL),
         box(w - 6.5, 2.6, strip - 5.6, 1.5, 2.6, 2.4, STEEL),
         box(4, 5.2, strip - 6.2, w - 8, 1.3, 3.6, STEEL),
-        disc(26.5, strip + 5.6, 2.6, 2.6, 5, STEEL, 0.94),
-        disc(26.5, strip + 5.6, 2.1, 5, 5.1, "#101214"),
+        disc(w / 2, strip + 5.6, 2.6, 2.6, 5, STEEL, 0.94),
+        disc(w / 2, strip + 5.6, 2.1, 5, 5.1, "#101214"),
     ]
     dots = [((38.35, z, 0.2, 0.2), 28) for z in (0.5, 1.3)]
     segments = [
