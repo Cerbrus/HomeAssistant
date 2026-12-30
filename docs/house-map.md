@@ -22,6 +22,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | `tools/house-map/src/swing.js` | Opening and closing of the doors |
 | `tools/house-map/src/light.js`, `sun.js` | The [lighting](#lighting) and where the sun stands |
 | `tools/house-map/house-card.py` | Makes the files of the [House Card trial](#house-card-trial) |
+| `tools/house-map/materials.json` | Where the studs stand in the stud walls, for the trial. The current map has the same numbers in `section.js` |
 | `tools/house-map/check.mjs`, `check.txt` | Automatic check in a headless browser and its expected result |
 | `tools/house-map/perf.mjs` | Measures loading and drawing speed in Firefox or Chromium |
 | `tools/house-map/render.mjs`, `stage.mjs` | Pictures from any angle, and the test page all scripts share |
@@ -247,6 +248,7 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 - The card comes from the Marketplace, as a custom repository. Its own repository describes the card and its file format.
 - It reads `www/house/house.json`, `models.json` and `devices.json`. After `npm run build`, `python house-card.py <folder of the house-card repository>` makes them from `build/`. It needs a clone of that repository with `npm ci` done.
 - The dashboard only holds the addresses of the house and the devices, and a `version`. The service worker of Home Assistant shows its saved copy of a file first and fetches the new one for the next visit; a new `version` changes the address of the files, so the first visit gets the new ones.
+- Update the card before its files when a new release adds keys to them: an older card refuses a file with keys it does not know.
 - After a change to the map: commit and push the three files, update the Pi, and only then set `version` to the value that `house-card.py` prints. The other way round, the browser saves the old files under the new version.
 
 ## Demo video

@@ -16,7 +16,7 @@ def run(tool, *paths):
 
 
 shutil.rmtree(SOURCE, ignore_errors=True)
-run("convert.ts", HERE / "build" / "config.json", HERE / "build" / "models.json", SOURCE)
+run("convert.ts", "--extra", HERE / "materials.json", HERE / "build" / "config.json", HERE / "build" / "models.json", SOURCE)
 for name in STAIRS:
     path = SOURCE / "models" / f"{name}.json"
     path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), "stairs": True}), encoding="utf-8")
