@@ -49,7 +49,7 @@ export const scenes = [
       { at: [0.2, 3], turn: 62, tilt: 44, zoom: 2.3, target: [170, 740, 50] },
       { at: [3.6, 5.8], turn: 12, tilt: 30, zoom: 3, target: [260, 450, 90] },
       { at: [6.5, 8.4], turn: 10, tilt: 26, zoom: 5, target: [410, 430, 120] },
-      { at: [9.1, 11], turn: -12, tilt: 36, zoom: 2.9, target: [450, 90, 60] },
+      { at: [9.1, 11], turn: -45, tilt: 44, zoom: 4.4, target: [610, 510, 115] },
       { at: [11.7, 14], turn: 0, tilt: 35, zoom: 1, target: [340, 503.5, 122.5] },
     ],
     captions: [{ at: [0.3, 13.6], title: "Every room, furnished", sub: "Modelled from measurements and photos" }],

@@ -59,7 +59,7 @@
     for (const [name, value] of Object.entries(THEME)) document.body.style.setProperty(name, value);
     document.body.style.fontFamily = '"Segoe UI", sans-serif';
     document.body.insertAdjacentHTML("beforeend", `<div class="film">${overlay}</div>`);
-    style(".orbit-time { visibility: hidden !important; }");
+    style(".orbit-time { visibility: hidden !important; } .tools { user-select: none; }");
     const space = film.space();
     const travel = space.travel.bind(space);
     space.travel = (moment) => moment && travel(moment);
