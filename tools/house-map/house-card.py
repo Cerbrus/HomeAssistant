@@ -6,7 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 SOURCE, RESULT = HERE / "build" / "source", HERE.parents[1] / "www" / "house"
-STAIRS = "winding", "cellar"
+STAIRS = ("winding",)
 
 card = Path(sys.argv[1]).resolve()
 
