@@ -1,6 +1,16 @@
 from .parts import box, disc, model
 
-GRANITE = "#1b1c1f"
+GRANITE, STEEL = "#2b2825", "#a9acb0"
+SEGMENTS = {"0": "abcdef", "1": "bc", "5": "acdfg", "9": "abcdfg"}
+STROKES = {
+    "a": (0, 1.8, 1, 0.2),
+    "b": (0.8, 1, 0.2, 1),
+    "c": (0.8, 0, 0.2, 1),
+    "d": (0, 0, 1, 0.2),
+    "e": (0, 0, 0.2, 1),
+    "f": (0, 1, 0.2, 1),
+    "g": (0, 0.9, 1, 0.2),
+}
 
 
 def kitchen_units():
@@ -8,14 +18,56 @@ def kitchen_units():
     parts = [
         box(0, 0, 0, w, 62, 12, "#5a5754"),
         box(0, 0, 12, w, 66, 76, "#1f2022"),
-        box(0, 0, 88, w, d, 4, GRANITE),
-        box(0, 0, 92, w, 2, 14, GRANITE),
-        box(0, 2, 92, 2, 68, 14, GRANITE),
-        box(w - 2, 2, 92, 2, 68, 14, GRANITE),
+        box(0, 0, 88, w, d, 4, GRANITE, texture="quartz"),
+        box(0, 0, 92, w, 2, 14, GRANITE, texture="quartz"),
+        box(0, 2, 92, 2, 68, 14, GRANITE, texture="quartz"),
+        box(w - 2, 2, 92, 2, 68, 14, GRANITE, texture="quartz"),
     ]
     fronts = [(0, 124, 13, 35.5), (0, 124, 51.5, 35), (124, 62, 13, 73.5), (186, 62, 13, 73.5), (248, 62, 13, 73.5)]
     parts += [box(x + seam, 66, z, wide - 2 * seam, 2, tall, texture="concrete") for x, wide, z, tall in fronts]
     return model(w, d, 106, parts)
+
+
+def black_cabinet(w, fronts):
+    d, h, inside = 58, 237, "#17191c"
+    parts = [box(0, 0, 0, w, d - 6, 10, inside), box(0, 0, 10, w, d - 2.4, h - 10, inside)]
+    parts += [box(0.3, d - 2.4, low, w - 0.6, 2.4, high - low, texture="ash") for low, high in fronts]
+    return model(w, d, h, parts)
+
+
+def oven_cabinet():
+    return black_cabinet(60, [(10.5, 133.8), (180.3, 236.5)])
+
+
+def fridge_cabinet():
+    return black_cabinet(39, [(10.5, 236.5)])
+
+
+def combi_oven():
+    w, d, h, strip, glass, light = 59.5, 6.5, 45.5, 35.2, "#0b0d10", "#dfe8f2"
+    parts = [
+        box(0, 0, 0, w, 2, h, "#050607"),
+        box(0, 2, 0, w, 0.6, strip - 0.8, glass),
+        box(0, 2, strip + 0.8, w, 0.6, h - strip - 0.8, glass),
+        box(5, 2.6, strip - 5.6, 1.5, 2.6, 2.4, STEEL),
+        box(w - 6.5, 2.6, strip - 5.6, 1.5, 2.6, 2.4, STEEL),
+        box(4, 5.2, strip - 6.2, w - 8, 1.3, 3.6, STEEL),
+        disc(26.5, strip + 5.6, 2.6, 2.6, 5, STEEL, 0.94),
+        disc(26.5, strip + 5.6, 2.1, 5, 5.1, "#101214"),
+    ]
+    strokes = [(38.35, 0.5, 0.2, 0.2), (38.35, 1.3, 0.2, 0.2)]
+    for digit, x in zip("1059", (35.4, 36.9, 39, 40.5)):
+        strokes += [(x + a, z, wide, tall) for a, z, wide, tall in (STROKES[name] for name in SEGMENTS[digit])]
+    for x, z, wide, tall in strokes:
+        low, high = strip + 4.6 + z, strip + 4.6 + z + tall
+        corners = [[x, low], [x + wide, low], [x + wide, high], [x, high]]
+        parts.append({"profile": corners, "y": [2.6, 2.7], "color": light, "plain": True})
+    return model(w, d, h, parts)
+
+
+def door_mat():
+    w, d, edge = 98, 77, 3
+    return model(w, d, 1, [box(0, 0, 0, w, edge, 0.5, "#2a2b2d"), box(0, edge, 0, w, d - edge, 1, texture="doormat")])
 
 
 GROOVE = "#a9adb0"

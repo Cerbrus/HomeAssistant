@@ -17,7 +17,7 @@ export function rgb(css) {
   return colours.get(css);
 }
 
-const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered", "cut", "ridge", "ribbed", "frosted", "shingles", "brick-top", "inner-top", "shaft", "bay", "glow", "bright", "shutter"];
+const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered", "cut", "ridge", "ribbed", "frosted", "shingles", "brick-top", "inner-top", "shaft", "bay", "glow", "bright", "shutter", "stone", "quartz", "slate", "ash", "doormat", "wide-tiles"];
 const FROSTED = TEXTURES.indexOf("frosted");
 export const GLOW = TEXTURES.indexOf("glow");
 export const BRIGHT = TEXTURES.indexOf("bright");

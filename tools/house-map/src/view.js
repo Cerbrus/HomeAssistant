@@ -254,10 +254,9 @@ vec3 wood(vec3 base, vec3 spot, float direction, float near, float strength) {
 float clouds(vec2 at) {
   return grain(at * 0.045) + 0.6 * grain(at * vec2(0.13, 0.1)) + 0.35 * grain(at * vec2(0.4, 0.3)) - 0.975;
 }
-vec3 tiles(vec3 base, vec2 at, vec2 pixel, vec3 grout) {
-  float size = ${TILE_SIZE}.0;
+vec3 tiles(vec3 base, vec2 at, vec2 pixel, vec3 grout, vec2 size) {
   vec2 part = fract(at / size) * size;
-  float lines = max(joint(part.x, size, 0.5, pixel.x), joint(part.y, size, 0.5, pixel.y));
+  float lines = max(joint(part.x, size.x, 0.5, pixel.x), joint(part.y, size.y, 0.5, pixel.y));
   float tint = 0.06 * (speck(floor(at / size)) - 0.5);
   return mix(base * (1.0 + tint + 0.13 * clouds(at + 31.0 * floor(at / size))), grout, 0.55 * lines);
 }
@@ -313,6 +312,40 @@ vec3 shingles(vec3 base, float x, float row, float pixel) {
   float tint = 0.24 * (speck(vec2(floor(along), row + 11.0)) - 0.5) * (1.0 - smoothstep(0.3, 0.6, pixel / 17.857));
   return base * (1.0 + tint) * (1.0 - 0.5 * joint(fract(along) * 17.857, 17.857, 0.3, pixel));
 }
+float net(vec2 at) {
+  return 1.0 - smoothstep(0.02, 0.1, min(abs(grain(at) - 0.5), abs(grain(at * 1.7 + 13.0) - 0.5)));
+}
+vec3 stone(vec3 base, vec2 at, float near) {
+  float patches = smoothstep(0.38, 0.62, 0.6 * grain(at * 0.09 + 5.0) + 0.4 * grain(at * 0.3 + 17.0));
+  float flakes = smoothstep(0.62, 0.72, grain(at * 0.4 + 29.0)) * smoothstep(0.62, 0.7, grain(at * vec2(1.5, 2.1) + 3.0));
+  return base * (1.0 + 0.35 * clouds(at)) + vec3(0.5, 0.47, 0.41) * (patches * mix(0.08, 0.42 * net(at * 2.6), near) + 0.4 * near * flakes);
+}
+vec3 quartz(vec3 base, vec2 at, float near) {
+  float dust = step(0.86, speck(floor(at * 5.0))) * (0.4 + 0.6 * speck(floor(at * 5.0) + 23.0));
+  vec2 cell = floor(at / 3.0);
+  vec2 off = at / 3.0 - cell - 0.2 - 0.6 * vec2(speck(cell + 7.0), speck(cell + 71.0));
+  float chip = step(0.7, speck(cell + 37.0)) * (1.0 - smoothstep(0.03, 0.05, length(off)));
+  float haze = smoothstep(0.35, 0.7, grain(at * 0.28)) * net(at * 0.9);
+  return base * (1.0 + 0.2 * clouds(at)) + vec3(0.6, 0.57, 0.52) * (mix(0.05, 0.28 * dust, near) + near * (0.1 * haze + 0.7 * chip));
+}
+vec3 slate(vec3 base, vec2 at, float near) {
+  float pits = smoothstep(0.66, 0.8, grain(at * 0.9 + 41.0)) * smoothstep(0.45, 0.65, grain(at * 0.11 + 3.0));
+  float worn = clouds(at * 1.6) + 0.5 * (grain(at * vec2(0.5, 0.75) + 11.0) - 0.5);
+  return base * (1.0 + 0.42 * worn + 0.1 * near * (grain(at * 2.6) - 0.5)) * (1.0 - 0.35 * near * pits);
+}
+vec3 ash(vec3 base, vec2 at, float near) {
+  float bend = 5.0 * grain(vec2(at.x * 0.055, at.y * 0.011)) + 1.2 * grain(vec2(at.x * 0.16 + 9.0, at.y * 0.03));
+  float ridges = pow(0.5 + 0.5 * sin(2.0 * PI * (at.x * 0.3 + bend)), 5.0);
+  float bold = smoothstep(0.42, 0.68, grain(vec2(at.x * 0.07 + 31.0, at.y * 0.006)));
+  float pores = grain(vec2(at.x * 2.4, at.y * 0.09)) - 0.5;
+  return base * (1.0 + 0.3 * near * pores) + vec3(0.062, 0.063, 0.066) * mix(0.25, ridges, near) * mix(0.25, 1.0, bold);
+}
+vec3 doormat(vec3 base, vec2 at, vec2 pixel) {
+  float seen = 1.0 - smoothstep(0.35, 0.9, max(pixel.x, pixel.y));
+  float wave = at.y / 1.9 + 0.55 * grain(at * vec2(0.6, 0.3)) + 0.13 * sin(at.x * 2.1 + 5.0 * grain(at * 0.2));
+  float tufts = 0.5 + 0.5 * sin(2.0 * PI * wave) + 0.9 * (grain(at * vec2(1.6, 2.6)) - 0.5) + 0.5 * (grain(at * 5.0) - 0.5);
+  return base * mix(1.0, mix(0.3, 1.75, smoothstep(0.25, 0.7, tufts)), seen);
+}
 vec3 dressed(vec3 base) {
   vec3 spot = cloth.xyz;
   vec4 spread = vec4(spot, spot.x + spot.y);
@@ -336,7 +369,7 @@ vec3 dressed(vec3 base) {
   if (kind == 4) return planks(base, at, pixel);
   if (kind == 5 || kind == 11) return wood(base, spot, detail, near, kind == 5 ? 0.65 : 0.22);
   if (kind == 6) return base * (1.0 + 0.15 * clouds(at) + 0.06 * near * (grain(at * vec2(1.4, 0.25)) - 0.5));
-  if (kind == 7) return tiles(base, at - vec2(detail, lying ? ${TILE_ROW}.0 : 0.0), pixel, lying ? base * 0.7 : vec3(0.72, 0.71, 0.68));
+  if (kind == 7) return tiles(base, at - vec2(detail, lying ? ${TILE_ROW}.0 : 0.0), pixel, lying ? base * 0.7 : vec3(0.72, 0.71, 0.68), vec2(${TILE_SIZE}.0));
   if (kind == 8) return lying ? base : herringbone(base, at, pixel);
   if (kind == 10) return cladding(base, spot.x + spot.y - 997.2, max(pixels.x, 1e-4));
   if (kind == 12) return lying ? bitumen(base, at, pixel) : base;
@@ -347,6 +380,12 @@ vec3 dressed(vec3 base) {
   if (kind == 19 || kind == 20) return bricktop(base, spot, pixels, kind == 19 ? ${BRICK_COURSE.toFixed(1)} : 8.2);
   if (kind == 22) return bay(spot, pixels);
   if (kind == 25) return lying ? base : slats(base, spot.z / ${SLAT} - detail / ${DETAILS}.0, pixel.y);
+  if (kind == 26) return stone(base, at, near);
+  if (kind == 27) return quartz(base, at, near);
+  if (kind == 28) return slate(base, at, near);
+  if (kind == 29) return ash(base, lying ? at : vec2(spot.x + spot.y, spot.z), near);
+  if (kind == 30) return doormat(base, at, pixel);
+  if (kind == 31) return tiles(base, at - vec2(detail, 0.0), pixel, base * 0.62, vec2(${TILE_SIZE}.0, 30.0));
   return base * fabric(at, near);
 }`;
 

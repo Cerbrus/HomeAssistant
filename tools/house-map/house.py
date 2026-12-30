@@ -203,7 +203,7 @@ f.put("round", 163, 488, 197, 522, 242, 2, "#f1efe6", entity="switch.lights_offi
 
 SHOWER_DOOR = {"at": [round(X(429.5), 1), round(Y(529), 1)], "turn": 90, "handle": [round(X(429.5), 1), round(Y(590.5), 1), 106]}
 f.put("glassbox", 429, 529, 430, 597, 2.5, 200.5, "#9fb4c0", door="shower-door", swing=SHOWER_DOOR)
-f.put("block", 425, 529, 434, 597, 0, 2.5, "#1b1c1e", texture="concrete", id="shower-ridge")
+f.put("block", 425, 529, 434, 597, 0, 2.5, "#211f1d", texture="stone", id="shower-ridge")
 f.put("glass-knob", 424.95, 589, 434.05, 592, 104, 3, "#c3c8cd", angle=90, door="shower-door")
 f.put("rain-shower", 361.3, 615, 399.3, 657, 0, 212, angle=180)
 f.put("block", 325.7, 566, 335.7, 657, 118, 32, "#121315", flat=True)

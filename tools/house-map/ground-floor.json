@@ -20,7 +20,7 @@
   "walls": [
     {"id": "w0", "x1": 25, "y1": 330, "x2": 25, "y2": 980, "thickness": 30, "finishes": [{"side": "left", "color": "#98a191", "top": 172}]},
     {"id": "w1", "x1": 25, "y1": 330, "x2": 334, "y2": 330, "thickness": 30},
-    {"id": "w2", "x1": 339, "y1": 22, "x2": 339, "y2": 335, "thickness": 20},
+    {"id": "w2", "x1": 339, "y1": 22, "x2": 339, "y2": 335, "thickness": 20, "finishes": [{"side": "left", "color": "#c6c0b5", "from": 253, "to": 315, "top": 150, "texture": "wide-tiles", "seam": 253}]},
     {"id": "w3", "x1": 344.5, "y1": 27.5, "x2": 654.5, "y2": 27.5, "thickness": 31},
     {"id": "w4", "x1": 655, "y1": 27, "x2": 655, "y2": 980, "thickness": 30, "cove": {"from": 345, "to": 655, "low": 208, "depth": 35, "lights": [501, 557, 615]}},
     {"id": "w5", "x1": 25, "y1": 980, "x2": 655, "y2": 980, "thickness": 30},
@@ -55,7 +55,7 @@
   ],
   "furniture": [
     {"id": "f0", "type": "block", "x": 220.0, "y": 725.0, "w": 160, "h": 240, "height3d": 2, "color": "#858a90", "elevation": {"from": 0}},
-    {"id": "f1", "type": "block", "x": 461.0, "y": 925.5, "w": 98, "h": 77, "height3d": 1, "color": "#4a4c50", "elevation": {"from": 0}},
+    {"id": "f1", "type": "door-mat", "x": 461.0, "y": 925.5, "w": 98, "h": 77, "height3d": 1, "color": "#4a4c50", "elevation": {"from": 0}},
     {"id": "f2", "type": "block", "x": 438.5, "y": 69.0, "w": 73, "h": 42, "height3d": 1, "color": "#3a3c40", "elevation": {"from": 0}},
     {"id": "f3", "type": "block", "x": 508.0, "y": 269.0, "w": 84, "h": 48, "height3d": 1, "color": "#1d1e20", "elevation": {"from": 0}},
     {"id": "f3-mat", "type": "block", "x": 508.0, "y": 269.0, "w": 78, "h": 42, "height3d": 1.5, "color": "#5f6b4c", "elevation": {"from": 0}},
@@ -111,9 +111,9 @@
     {"id": "f45", "type": "cube-cabinet", "x": 375.0, "y": 638.0, "w": 40, "h": 40, "height3d": 147, "color": "#23262b", "elevation": {"from": 0}, "angle": 90},
     {"id": "f46", "type": "block", "x": 375.0, "y": 750.0, "w": 40, "h": 180, "height3d": 55, "color": "#23262b", "elevation": {"from": 0}},
     {"id": "f47", "type": "television", "x": 382.0, "y": 750.0, "w": 124, "h": 6, "height3d": 72, "color": "#1d2329", "elevation": {"from": 62}, "angle": 90, "entity": "media_player.lg_tv", "activeColor": "#2f8fe0"},
-    {"id": "f48", "type": "block", "x": 379.0, "y": 374.0, "w": 60, "h": 58, "height3d": 237, "color": "#2b2f35", "elevation": {"from": 0}},
-    {"id": "f49", "type": "block", "x": 429.5, "y": 374.0, "w": 39, "h": 58, "height3d": 237, "color": "#2b2f35", "elevation": {"from": 0}},
-    {"id": "f50", "type": "block", "x": 379.0, "y": 404.0, "w": 59.5, "h": 2, "height3d": 45.5, "color": "#0b0d10", "elevation": {"from": 134.3}},
+    {"id": "f48", "type": "oven-cabinet", "x": 379.0, "y": 374.0, "w": 60, "h": 58, "height3d": 237, "color": "#1d1f22", "elevation": {"from": 0}},
+    {"id": "f49", "type": "fridge-cabinet", "x": 429.5, "y": 374.0, "w": 39, "h": 58, "height3d": 237, "color": "#1d1f22", "elevation": {"from": 0}},
+    {"id": "f50", "type": "combi-oven", "x": 379.0, "y": 406.25, "w": 59.5, "h": 6.5, "height3d": 45.5, "color": "#0b0d10", "elevation": {"from": 134.3}},
     {"id": "f51", "type": "kitchen-units", "x": 604, "y": 500.0, "w": 310, "h": 72, "height3d": 106, "color": "#8a8783", "elevation": {"from": 0}, "angle": 90},
     {"id": "f53", "type": "block", "x": 596.0, "y": 560.0, "w": 40, "h": 40, "height3d": 1, "color": "#c3ccd6", "elevation": {"from": 92}},
     {"id": "f54", "type": "block", "x": 602.0, "y": 410.0, "w": 50, "h": 60, "height3d": 1, "color": "#3a3f45", "elevation": {"from": 92}},
@@ -122,9 +122,9 @@
     {"id": "f57", "type": "wall-rack", "x": 627.5, "y": 581.5, "w": 145, "h": 25, "height3d": 37, "color": "#33302c", "elevation": {"from": 142}, "angle": 90},
     {"id": "sliding-rail", "type": "sliding-rail", "x": 447.5, "y": 311.5, "w": 183, "h": 7, "height3d": 22, "color": "#17181b", "elevation": {"from": 206}, "angle": 180},
     {"id": "f58", "type": "utility-drawers", "x": 368, "y": 95, "w": 60, "h": 38, "angle": 270, "height3d": 89, "color": "#e4e6e8", "elevation": {"from": 0}},
-    {"id": "f59", "type": "block", "x": 369.0, "y": 84.0, "w": 40, "h": 82, "height3d": 4, "color": "#3a3837", "elevation": {"from": 89}},
+    {"id": "f59", "type": "block", "x": 369.0, "y": 84.0, "w": 40, "h": 82, "height3d": 4, "color": "#4b4743", "texture": "slate", "elevation": {"from": 89}},
     {"id": "f60", "type": "utility-units", "x": 380.0, "y": 189.0, "w": 128, "h": 62, "height3d": 89, "color": "#e4e6e8", "elevation": {"from": 0}, "angle": 270},
-    {"id": "f61", "type": "block", "x": 381.0, "y": 189.0, "w": 64, "h": 128, "height3d": 4, "color": "#3a3837", "elevation": {"from": 89}},
+    {"id": "f61", "type": "block", "x": 381.0, "y": 189.0, "w": 64, "h": 128, "height3d": 4, "color": "#4b4743", "texture": "slate", "elevation": {"from": 89}},
     {"id": "f62", "type": "ender-printer", "x": 371, "y": 101, "w": 44, "h": 40, "height3d": 74, "color": "#17191c", "elevation": {"from": 93}, "angle": 270},
     {"id": "f66", "type": "utility-sink", "x": 369.0, "y": 279.0, "w": 48, "h": 40, "height3d": 25, "color": "#f4f5f6", "elevation": {"from": 62}, "angle": 270},
     {"id": "f68", "type": "tall-cabinet", "x": 606.0, "y": 158.0, "w": 62, "h": 68, "height3d": 225, "color": "#e4e6e8", "elevation": {"from": 0}, "angle": 90},
@@ -149,14 +149,15 @@
     {"id": "light-utility-room", "type": "track-light", "x": 494, "y": 143, "w": 22, "h": 68, "height3d": 16, "color": "#e8e7e3", "elevation": {"from": 234}},
     {"id": "light-kitchen", "type": "track-light", "x": 494, "y": 495, "w": 22, "h": 68, "height3d": 16, "color": "#e8e7e3", "elevation": {"from": 234}},
     {"id": "threshold-front", "type": "block", "x": 461, "y": 979, "w": 97, "h": 32, "height3d": 2, "color": "#4a4d52", "elevation": {"from": 0}},
-    {"id": "threshold-back", "type": "block", "x": 438.5, "y": 28.5, "w": 99, "h": 33, "height3d": 2, "color": "#4a4d52", "elevation": {"from": 0}}
+    {"id": "threshold-back", "type": "block", "x": 438.5, "y": 28.5, "w": 99, "h": 33, "height3d": 2, "color": "#4a4d52", "elevation": {"from": 0}},
+    {"id": "threshold-toilet", "type": "block", "x": 515, "y": 918, "w": 10, "h": 84, "height3d": 1.5, "color": "#211f1d", "elevation": {"from": 0}, "texture": "stone"}
   ],
   "texts": [],
   "areas": [
     {"id": "a0", "name": "Living room", "points": [{"x": 40, "y": 345}, {"x": 344, "y": 345}, {"x": 344, "y": 604}, {"x": 398, "y": 604}, {"x": 398, "y": 965}, {"x": 40, "y": 965}], "color": "#b08d62", "opacity": 1, "labelSize": 18},
     {"id": "a1", "name": "Kitchen", "points": [{"x": 344, "y": 330}, {"x": 640, "y": 330}, {"x": 640, "y": 660}, {"x": 408, "y": 660}, {"x": 408, "y": 594}, {"x": 344, "y": 594}], "color": "#b08d62", "opacity": 1, "labelSize": 18},
     {"id": "a2", "name": "Utility room", "points": [{"x": 349, "y": 43}, {"x": 640, "y": 43}, {"x": 640, "y": 330}, {"x": 349, "y": 330}], "color": "#b08d62", "opacity": 1, "labelSize": 18},
-    {"id": "a3", "name": "Hall", "points": [{"x": 453, "y": 660}, {"x": 534, "y": 660}, {"x": 534, "y": 865}, {"x": 510, "y": 865}, {"x": 510, "y": 965}, {"x": 408, "y": 965}, {"x": 408, "y": 749}, {"x": 453, "y": 749}], "color": "#b08d62", "opacity": 1, "labelSize": 12},
+    {"id": "a3", "name": "Hall", "points": [{"x": 453, "y": 660}, {"x": 540, "y": 660}, {"x": 540, "y": 865}, {"x": 510, "y": 865}, {"x": 510, "y": 965}, {"x": 408, "y": 965}, {"x": 408, "y": 749}, {"x": 453, "y": 749}], "color": "#b08d62", "opacity": 1, "labelSize": 12},
     {"id": "a4", "name": "Toilet", "points": [{"x": 520, "y": 875}, {"x": 640, "y": 875}, {"x": 640, "y": 965}, {"x": 520, "y": 965}], "color": "#8f9296", "opacity": 1, "labelSize": 12}
   ],
   "items": [
