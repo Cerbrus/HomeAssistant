@@ -12,7 +12,6 @@ Dashboards are edited in the UI (storage mode). A redacted clone of their config
 | --- | --- | --- | --- |
 | Home | `cerbrus-home` | Everyone | Main dashboard with the views Home, Energy, Heating, Weather, Media, System, Pis and Security |
 | House | `house-map` | Everyone | 3D map of the house, see [House](#house) |
-| House (trial) | `house-trial` | Admin | The same house drawn by our own House Card, see [house-map.md](house-map.md#house-card-trial) |
 | Map | `map` | Everyone, hidden from the sidebar | Built-in map |
 | Plex | `pl-ex` | Admin | Iframe |
 | Requests - Seerr | `se-err` | Admin | Iframe |
@@ -39,7 +38,7 @@ The Security view shows the probing traffic that the proxy refused or redirected
 
 ### House
 
-The House dashboard is one full-width view with a 3D map of the house, with a slider that cuts it open at the attic, the first floor or the ground floor ([ADR-0054](adr/0054-house-map-in-3d-with-our-own-renderer.md)). A cube next to the zoom buttons picks the side to look from. The map is lit by the sun of that moment and by the lamps that are on; a button shows it at another time or day, and a switch turns the lighting off ([ADR-0057](adr/0057-light-the-house-map-with-the-sun-and-the-lamps.md)). A door opens and closes with a click on its handle, and another switch does all doors at once. How it is made, changed and published is in [house-map.md](house-map.md).
+The House dashboard is one full-width view with a 3D map of the house, with a slider that cuts it open at the attic, the first floor or the ground floor ([ADR-0063](adr/0063-show-the-house-with-house-card.md)). A cube next to the zoom buttons picks the side to look from. The map is lit by the sun of that moment and by the lamps that are on; a button shows it at another time or day, and a switch turns the lighting off ([ADR-0057](adr/0057-light-the-house-map-with-the-sun-and-the-lamps.md)). A door opens and closes with a click on its handle, and another switch does all doors at once. How it is made, changed and published is in [house-map.md](house-map.md).
 
 | On the map | Shows | Tap |
 | --- | --- | --- |

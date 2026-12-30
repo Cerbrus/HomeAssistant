@@ -1,6 +1,6 @@
 # ADR-0059: Correct the 2D drawing of the card instead of replacing it
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0063](0063-show-the-house-with-house-card.md)
 - **Date:** 2026-12-28
 - **Origin:** Recorded at decision time
 

@@ -1,6 +1,6 @@
 # ADR-0061: Show the zoomed 2D drawing of the house map as a picture and move it ourselves
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0063](0063-show-the-house-with-house-card.md)
 - **Date:** 2026-12-29
 - **Origin:** Recorded at decision time
 

@@ -1,6 +1,6 @@
 # ADR-0054: Show the house map in 3D with Easy Floorplan and our own renderer
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0063](0063-show-the-house-with-house-card.md)
 - **Date:** 2026-12-26
 - **Origin:** Recorded at decision time
 

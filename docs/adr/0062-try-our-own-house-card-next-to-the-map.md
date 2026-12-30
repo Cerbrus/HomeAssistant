@@ -1,6 +1,6 @@
 # ADR-0062: Try our own House Card next to the current map
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0063](0063-show-the-house-with-house-card.md)
 - **Date:** 2026-12-30
 - **Origin:** Recorded at decision time
 

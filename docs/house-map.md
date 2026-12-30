@@ -1,6 +1,8 @@
 # House map
 
-The House dashboard (`house-map`) shows the house in 3D, with a slider that cuts it open at the attic, the first floor or the ground floor. [Easy Floorplan](https://github.com/irori-org/easy-floorplan) is the card: it holds the plan, the markers, the actions and the 2D view. Our own renderer, `www/house-map.js`, replaces the card's 3D view with a three.js one that turns freely ([ADR-0054](adr/0054-house-map-in-3d-with-our-own-renderer.md)).
+The House dashboard (`house-map`) shows the house in 3D, with a slider that cuts it open at the attic, the first floor or the ground floor. Our own card, [House Card](https://github.com/Cerbrus/house-card), draws it in 3D and 2D from the files in `www/house` ([ADR-0063](adr/0063-show-the-house-with-house-card.md)). How the dashboard, the card and the files belong together is under [House Card](#house-card).
+
+Until 2027-01-06 the map before it stays installed as a [way back](#going-back-to-the-old-map): [Easy Floorplan](https://github.com/irori-org/easy-floorplan) with our renderer `www/house-map.js`. The source in `tools/house-map` still builds that map, and `house-card.py` converts the result for House Card. Where this document names files in `src/`, `orbit.js`, `plan.js`, Easy Floorplan or "the card's own drawing", it is about the old map. House Card draws the same house with the same controls; its code is described in its own repository.
 
 What each marker shows and does is in [dashboards.md](dashboards.md#house).
 
@@ -8,7 +10,8 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 
 | Path | Contents |
 | --- | --- |
-| `www/house-map.js` | The built renderer with the furniture models in it. Generated, never edited by hand |
+| `www/house/` | The house, the models and the devices for House Card. Generated, never edited by hand |
+| `www/house-map.js` | Old map: the built renderer with the furniture models in it. Generated, never edited by hand |
 | `tools/house-map/house.py` | The generator: first floor, attic, outside, roof and markers |
 | `tools/house-map/ground-floor.json` | The ground floor and the card's options, in the card's own format |
 | `tools/house-map/models/` | The furniture models by theme (`seating`, `storage`, `office`, `bathroom`, `laundry`, `kitchen` with the utility room, `heating`, `stairs`, `candle`, `decoration`, `lego`). `__init__.py` lists them all, `parts.py` has the helpers and shared colours, `symbols.py` the 2D symbols |
@@ -21,8 +24,8 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | `tools/house-map/src/view.js` | three.js scene, shaders, wall cropping, hit testing |
 | `tools/house-map/src/swing.js` | Opening and closing of the doors |
 | `tools/house-map/src/light.js`, `sun.js` | The [lighting](#lighting) and where the sun stands |
-| `tools/house-map/house-card.py` | Makes the files of the [House Card trial](#house-card-trial) |
-| `tools/house-map/materials.json` | Where the studs stand in the stud walls, for the trial. The current map has the same numbers in `section.js` |
+| `tools/house-map/house-card.py` | Makes the files in `www/house` for [House Card](#house-card) |
+| `tools/house-map/materials.json` | Where the studs stand in the stud walls, for House Card. The old map has the same numbers in `section.js` |
 | `tools/house-map/check.mjs`, `check.txt` | Automatic check in a headless browser and its expected result |
 | `tools/house-map/perf.mjs` | Measures loading and drawing speed in Firefox or Chromium |
 | `tools/house-map/render.mjs`, `stage.mjs` | Pictures from any angle, and the test page all scripts share |
@@ -243,20 +246,22 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 
 ## Publishing
 
-1. Commit and push; the Git pull app brings `www/house-map.js` to the Pi.
-2. Raise the number in the dashboard resource `/local/house-map.js?v=N`, or browsers keep the old file.
-3. When `build/config.json` changed, paste it over the House dashboard in its raw configuration editor (JSON is valid there). Changes made in the card's visual editor are lost by that, so make them in the source instead.
+1. `npm run build`, then `python house-card.py ../../../house-card` in `tools/house-map` (the argument is the folder of a clone of the card's repository with `npm ci` done). It checks the house, writes `www/house` and prints a `version`.
+2. Commit and push; the Git pull app brings `www/house` to the Pi.
+3. When the files are on the Pi, set `version` on the House dashboard to the printed value. The other way round, the browser saves the old files under the new version.
 4. Run the dashboard export ([dashboards.md](dashboards.md#clone)) and commit it.
 
-## House Card trial
-
-[House Card](https://github.com/Cerbrus/house-card) is our own card, meant to replace Easy Floorplan and `www/house-map.js` ([ADR-0062](adr/0062-try-our-own-house-card-next-to-the-map.md)). During the trial it runs on its own dashboard, House (trial) (`house-trial`), and everything above stays the source of both maps.
+## House Card
 
 - The card comes from the Marketplace, as a custom repository. Its own repository describes the card and its file format.
-- It reads `www/house/house.json`, `models.json` and `devices.json`. After `npm run build`, `python house-card.py <folder of the house-card repository>` makes them from `build/`. It needs a clone of that repository with `npm ci` done.
-- The dashboard only holds the addresses of the house and the devices, and a `version`. The service worker of Home Assistant shows its saved copy of a file first and fetches the new one for the next visit; a new `version` changes the address of the files, so the first visit gets the new ones.
+- It reads `www/house/house.json`, `models.json` and `devices.json`. The dashboard only holds the addresses of the house and the devices, and the `version`. The service worker of Home Assistant shows its saved copy of a file first and fetches the new one for the next visit; a new `version` changes the address of the files, so the first visit gets the new ones.
+- Test a new release on the PC before installing it: it goes to the House dashboard directly.
 - Update the card before its files when a new release adds keys to them: an older card refuses a file with keys it does not know.
-- After a change to the map: commit and push the three files, update the Pi, and only then set `version` to the value that `house-card.py` prints. The other way round, the browser saves the old files under the new version.
+- When a file is missing or refused, the card says which one and why.
+
+## Going back to the old map
+
+Until it is removed: put the card of `dashboards/lovelace.house_map.yaml` as it was in commit `3440323` back on the House dashboard, in its raw configuration editor. Its resources and files are still in place.
 
 ## Demo video
 
@@ -316,7 +321,7 @@ To add, remove or change a scene:
 
 Another song needs its own beat, sections and cut: measure those first, then change `BEAT` and `FIRST` in `beat.mjs` and `SONG` in `join.py`.
 
-## After an update of Easy Floorplan
+## After an update of Easy Floorplan (old map)
 
 The renderer hooks into internals of the card (`_displayConfig`, `_resetView`, `_zoomStep`, `_rotation`, `_furnitureControl`, `_onOpeningAction` and others), which can change without notice. Repeat step 1 above with the new version and run `npm run check` before relying on it. The check also covers the fallback below.
 

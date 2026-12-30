@@ -22,7 +22,8 @@ Loose ends that are known and not yet handled. Remove an item when it is handled
 
 ## House map
 
-- **House Card trial:** the House (trial) dashboard shows our own card next to the current map ([ADR-0062](adr/0062-try-our-own-house-card-next-to-the-map.md)). It is going to replace the map on the House dashboard. What is left: the move itself with its ADR, and removing the current map with its files.
+- **House map on a phone:** in House Card 0.1.10, labels at the right edge of the 2D view run out of the picture. With the phone on its side the slider is too short to use, and in 2D the button of the attic falls outside the card.
+- **Old house map:** Easy Floorplan, its two dashboard resources, `www/house-map.js`, `tools/house-map/src` and the tools that load the old card stay until 2027-01-06 as a way back ([ADR-0063](adr/0063-show-the-house-with-house-card.md)). After that: remove them, choose what replaces `npm run check`, and take the old map out of [house-map.md](house-map.md).
 
 ## Media
 

@@ -59,15 +59,16 @@ One file per decision, numbered in the order the decisions were taken. A decisio
 | [0051](0051-media-players-mini-media-player.md) | 2026-12-20 | Show the media players with Mini Media Player | Recorded |
 | [0052](0052-watch-the-network-with-ping.md) | 2026-12-22 | Watch the network with Ping until the gateway is replaced | Recorded |
 | [0053](0053-house-map-with-ha-floorplan.md) | 2026-12-26 | Draw the house map ourselves and show it with ha-floorplan (superseded by 0054) | Recorded |
-| [0054](0054-house-map-in-3d-with-our-own-renderer.md) | 2026-12-26 | Show the house map in 3D with Easy Floorplan and our own renderer | Recorded |
+| [0054](0054-house-map-in-3d-with-our-own-renderer.md) | 2026-12-26 | Show the house map in 3D with Easy Floorplan and our own renderer (superseded by 0063) | Recorded |
 | [0055](0055-wait-for-firefox-shaders-behind-a-fence.md) | 2026-12-27 | Wait for the house map's shaders in Firefox behind a fence | Recorded |
 | [0056](0056-pick-the-floor-of-the-house-map-with-the-slider.md) | 2026-12-27 | Pick the floor of the house map with the slider | Recorded |
 | [0057](0057-light-the-house-map-with-the-sun-and-the-lamps.md) | 2026-12-27 | Light the house map with the sun and the lamps | Recorded |
 | [0058](0058-shade-only-what-is-seen-and-fewer-pixels-while-turning.md) | 2026-12-28 | Shade only what is seen on the house map, and fewer pixels while it turns | Recorded |
-| [0059](0059-correct-the-2d-drawing-of-the-card.md) | 2026-12-28 | Correct the 2D drawing of the card instead of replacing it | Recorded |
+| [0059](0059-correct-the-2d-drawing-of-the-card.md) | 2026-12-28 | Correct the 2D drawing of the card instead of replacing it (superseded by 0063) | Recorded |
 | [0060](0060-zoom-the-2d-drawing-as-a-picture.md) | 2026-12-29 | Zoom the 2D drawing of the house map as a picture (superseded by 0061) | Recorded |
-| [0061](0061-show-the-zoomed-2d-drawing-as-a-picture.md) | 2026-12-29 | Show the zoomed 2D drawing of the house map as a picture and move it ourselves | Recorded |
-| [0062](0062-try-our-own-house-card-next-to-the-map.md) | 2026-12-30 | Try our own House Card next to the current map | Recorded |
+| [0061](0061-show-the-zoomed-2d-drawing-as-a-picture.md) | 2026-12-29 | Show the zoomed 2D drawing of the house map as a picture and move it ourselves (superseded by 0063) | Recorded |
+| [0062](0062-try-our-own-house-card-next-to-the-map.md) | 2026-12-30 | Try our own House Card next to the current map (superseded by 0063) | Recorded |
+| [0063](0063-show-the-house-with-house-card.md) | 2026-12-30 | Show the house with our own House Card | Recorded |
 
 "Backfilled" ADRs were written on 2026-11-21 from the configuration and git history, and their rationale was confirmed by the owner afterwards; the date is when the decision took effect.
 
