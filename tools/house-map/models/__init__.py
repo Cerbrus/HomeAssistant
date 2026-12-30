@@ -20,6 +20,10 @@ from .symbols import symbols
 
 MODELS = {
     "access-point": devices.access_point(),
+    "basin": bathroom.basin(),
+    "basin-cabinet": bathroom.basin_cabinet(),
+    "basin-lamp": bathroom.basin_lamp(),
+    "basin-tap": bathroom.basin_tap(),
     "bed": bedroom.bed(),
     "bedside": storage.bedside(),
     "boiler-cabinet": devices.boiler_cabinet(),

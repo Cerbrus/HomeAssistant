@@ -2,7 +2,7 @@ import {
   BufferGeometry, Camera, DepthTexture, DoubleSide, FloatType, LessEqualCompare, LinearFilter, Matrix4, Mesh, RedFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget,
 } from "three";
 import { LAMP_LIMIT } from "./house.js";
-import { BRIGHT, DETAILS, GLOW, SHADOWLESS } from "./sketch.js";
+import { BRIGHT, DETAILS, DIGIT, GLOW, SHADOWLESS } from "./sketch.js";
 import { LIMB } from "./swing.js";
 import { towardsSun } from "./sun.js";
 
@@ -115,6 +115,7 @@ if (place.z < lid - 0.05) {
   vec3 added = dressing * diffuseColor.rgb * (sunTone * sunny(place, face) + lamplight(place, face));
   outgoingLight += added * (1.0 - 0.75 * min(outgoingLight, 1.0));
 }
+if (light == ${DIGIT} && lit()) outgoingLight = mix(outgoingLight, SEGMENT, dressing);
 if (light == ${GLOW}) outgoingLight = mix(outgoingLight, ${SHINE}, dressing * glow[int(fract(cloth.w + 0.002) * ${DETAILS}.0)]);
 ` : "outgoingLight *= sky;\n",
 });

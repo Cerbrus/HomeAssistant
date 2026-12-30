@@ -3,7 +3,7 @@ import {
   OrthographicCamera, Plane, Raycaster, RGBAFormat, RedFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from "three";
 import { RAMP, inside } from "./house.js";
-import { BRICK_COURSE, BRIGHT, DETAILS, GLOW, SLAT, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
+import { BRICK_COURSE, BRIGHT, DETAILS, DIGIT, GLOW, SLAT, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.js";
 import { LIGHT_VERTEX, Lighting, lightFragment } from "./light.js";
 import { LIMB, Swinging } from "./swing.js";
 import { PIPE_BAY } from "./section.js";
@@ -338,13 +338,19 @@ vec3 ash(vec3 base, vec2 at, float near) {
   float ridges = pow(0.5 + 0.5 * sin(2.0 * PI * (at.x * 0.3 + bend)), 5.0);
   float bold = smoothstep(0.42, 0.68, grain(vec2(at.x * 0.07 + 31.0, at.y * 0.006)));
   float pores = grain(vec2(at.x * 2.4, at.y * 0.09)) - 0.5;
-  return base * (1.0 + 0.3 * near * pores) + vec3(0.062, 0.063, 0.066) * mix(0.25, ridges, near) * mix(0.25, 1.0, bold);
+  return base * (1.0 + 0.2 * near * pores) + vec3(0.03, 0.031, 0.033) * mix(0.25, ridges, near) * mix(0.25, 1.0, bold);
 }
 vec3 doormat(vec3 base, vec2 at, vec2 pixel) {
   float seen = 1.0 - smoothstep(0.35, 0.9, max(pixel.x, pixel.y));
   float wave = at.y / 1.9 + 0.55 * grain(at * vec2(0.6, 0.3)) + 0.13 * sin(at.x * 2.1 + 5.0 * grain(at * 0.2));
   float tufts = 0.5 + 0.5 * sin(2.0 * PI * wave) + 0.9 * (grain(at * vec2(1.6, 2.6)) - 0.5) + 0.5 * (grain(at * 5.0) - 0.5);
   return base * mix(1.0, mix(0.3, 1.75, smoothstep(0.25, 0.7, tufts)), seen);
+}
+const vec3 SEGMENT = vec3(0.85, 0.9, 0.96);
+uniform ivec4 clock;
+bool lit() {
+  int segment = int(fract(cloth.w + 0.002) * ${DETAILS}.0);
+  return segment > 27 || (clock[segment / 7] >> (segment % 7)) % 2 == 1;
 }
 vec3 dressed(vec3 base) {
   vec3 spot = cloth.xyz;
@@ -380,6 +386,7 @@ vec3 dressed(vec3 base) {
   if (kind == 19 || kind == 20) return bricktop(base, spot, pixels, kind == 19 ? ${BRICK_COURSE.toFixed(1)} : 8.2);
   if (kind == 22) return bay(spot, pixels);
   if (kind == 25) return lying ? base : slats(base, spot.z / ${SLAT} - detail / ${DETAILS}.0, pixel.y);
+  if (kind == ${DIGIT}) return lit() ? SEGMENT : base;
   if (kind == 26) return stone(base, at, near);
   if (kind == 27) return quartz(base, at, near);
   if (kind == 28) return slate(base, at, near);
@@ -482,7 +489,7 @@ const layered = (material, look, crop = UNCUT, ramps) => Object.assign(material,
       .replace("void main() {", "attribute float bias; attribute float weave; varying vec4 cloth;\nvoid main() {")
       .replace("#include <project_vertex>", "#include <project_vertex>\ngl_Position.z -= bias;");
     if (look.textured) {
-      Object.assign(shader.uniforms, { dressing: look.dressing, gaze: look.gaze, solids: look.solids, noise: NOISE_MAP });
+      Object.assign(shader.uniforms, { clock: look.clock, dressing: look.dressing, gaze: look.gaze, solids: look.solids, noise: NOISE_MAP });
       shader.fragmentShader = shader.fragmentShader
         .replace("void main() {", `${DRESSING}\nvoid main() {`)
         .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, dressed(diffuseColor.rgb), dressing);");
@@ -565,7 +572,7 @@ export class View {
     this.sightings = new Map();
     this.lid = drawn(new BufferGeometry(), new MeshBasicMaterial({ colorWrite: false, side: DoubleSide }), -1);
     this.lighting = new Lighting(this.swinging.uniforms);
-    this.look = { textured: false, dressing: { value: 0 }, gaze: { value: new Vector3() }, solids: { value: mapOf([]) }, light: this.lighting.uniforms, swing: this.swinging.uniforms };
+    this.look = { clock: { value: [0, 0, 0, 0] }, textured: false, dressing: { value: 0 }, gaze: { value: new Vector3() }, solids: { value: mapOf([]) }, light: this.lighting.uniforms, swing: this.swinging.uniforms };
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.outputColorSpace = LinearSRGBColorSpace;
     this.camera = new OrthographicCamera();

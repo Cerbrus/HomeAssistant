@@ -75,6 +75,53 @@ def wall_tap():
     return model(16, 24, 12, parts)
 
 
+def basin_cabinet():
+    w, d, h, side, gap, front = 58, 40, 50, 1.6, 0.6, 2
+    deep = d - front - gap
+    parts = [box(x, 0, 0, side, deep, h) for x in (0, w - side)]
+    parts += [box(side, 0, 0, w - 2 * side, deep, h - 10.5), box(0.4, deep, 0.4, w - 0.8, gap, h - 0.8, "#1c1a18")]
+    for low, tall in ((0, 24.4), (25, 24)):
+        parts += [box(0, deep + gap, low, w, front, tall - 3), box(0, deep + gap, low + tall - 3, w, 0.9, 3)]
+    return model(w, d, h, parts)
+
+
+def basin():
+    w, d, h, rim, back, front, side, chrome = 60, 42, 14, 4, 14, 4, 7, "#b4babf"
+    wide, deep, low = w - 2 * side, d - back - front, h - rim
+    parts = [
+        box(0, 0, low, w, back, rim),
+        box(0, d - front, low, w, front, rim),
+        box(0, back, low, side, deep, rim),
+        box(w - side, back, low, side, deep, rim),
+        box(side - 1, back - 1, 0, wide + 2, 1, low),
+        box(side - 1, d - front, 0, wide + 2, 1, low),
+        box(side - 1, back, 0, 1, deep, low),
+        box(w - side, back, 0, 1, deep, low),
+        box(side, back, 0, wide, deep, 1),
+        {"cylinder": {"radius": 2.4, "height": 0.6}, "position": [w / 2 - 2.4, 21, 1], "color": chrome},
+        disc(w / 2, 9, 1.2, back, back + 0.2, chrome),
+    ]
+    return model(w, d, h, parts)
+
+
+def basin_tap():
+    pipe = lambda z, r, start, end, rise: {**disc(3, z, r, start, end, None), "lean": [0, rise]}
+    round_part = lambda r, z, tall: {"cylinder": {"radius": r, "height": tall}, "position": [3 - r, 3 - r, z]}
+    parts = [round_part(3, 0, 0.7), round_part(2.4, 0.7, 12.3), round_part(2.5, 13.3, 3.7)]
+    parts += [pipe(6, 1.3, 4.5, 12, 2.6), pipe(8.6, 1.5, 12, 17, 1.7), pipe(14.6, 0.5, 5, 10, 1.4)]
+    return model(6, 17, 17, [{key: value for key, value in part.items() if value is not None} for part in parts])
+
+
+def basin_lamp():
+    w, d, steel = 31, 13.5, "#17181b"
+    parts = [
+        box(w / 2 - 2, 0, 0, 4, d - 3.5, 1.5, steel),
+        box(0, d - 3.5, 1.6, w, 3.5, 0.9, steel),
+        box(0, d - 3.5, 0, w, 3.5, 1.6, "#f4f6ff", glow=True),
+    ]
+    return model(w, d, 2.5, parts)
+
+
 def tap():
     return model(4, 16, 20, [box(0, 0, 0, 4, 4, 20), box(0.5, 4, 14, 3, 12, 2.5)])
 

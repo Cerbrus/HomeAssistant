@@ -17,9 +17,10 @@ export function rgb(css) {
   return colours.get(css);
 }
 
-const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered", "cut", "ridge", "ribbed", "frosted", "shingles", "brick-top", "inner-top", "shaft", "bay", "glow", "bright", "shutter", "stone", "quartz", "slate", "ash", "doormat", "wide-tiles"];
+const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered", "cut", "ridge", "ribbed", "frosted", "shingles", "brick-top", "inner-top", "shaft", "bay", "glow", "bright", "shutter", "stone", "quartz", "slate", "ash", "doormat", "wide-tiles", "digit"];
 const FROSTED = TEXTURES.indexOf("frosted");
 export const GLOW = TEXTURES.indexOf("glow");
+export const DIGIT = TEXTURES.indexOf("digit");
 export const BRIGHT = TEXTURES.indexOf("bright");
 export const DETAILS = 128;
 export const TILE_SIZE = 90;

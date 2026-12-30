@@ -102,7 +102,7 @@ f.between(391, 289, 401, 524, finishes=[{"side": "right", "color": WALLPAPER, "f
 f.between(30, 388, 401, 398, finishes=[{"side": "left", "color": SOOT, "from": X(30), "to": X(60)}, {"side": "left", "color": WALLPAPER, "texture": "wallpaper"}], frame="studs", bricks=X(68))
 f.between(60, 354, 68, 388, finishes=[{"side": "left", "color": SAGE}, {"side": "right", "color": SOOT}])
 f.between(30, 346, 68, 354, finishes=[{"side": "left", "color": SAGE}, {"side": "right", "color": SOOT}, {"side": "end", "color": SAGE}])
-f.between(396, 519, 529.4, 529, finishes=[{"side": "right", "color": TILES, "from": X(396), "to": X(425), "texture": "tiles", "seam": SHOWER[0]}])
+f.between(396, 519, 529.4, 529, finishes=[{"side": "right", "color": TILES, "from": X(396), "to": X(440), "texture": "tiles", "seam": SHOWER[0]}])
 f.between(317.85, 519, 335.5, 657, finishes=[{"side": "left", "color": TILES, "texture": "tiles", "seam": SHOWER[1]}], frame="pipes", niche={"side": "left", "from": SHOWER[1] - 90, "to": SHOWER[1], "low": 118, "tall": 32, "depth": 9.9, "hole": 12, "proud": 0.2, "color": "#121315"})
 f.between(425, 597, 434, 657, finishes=[{"side": "right", "color": TILES, "texture": "tiles", "seam": SHOWER[1]}, {"side": "start", "color": TILES, "texture": "tiles", "seam": Y(597)}])
 f.between(317.85, 519, 401, 529, finishes=[{"side": "right", "color": TILES, "texture": "tiles", "seam": SHOWER[0]}])
@@ -201,6 +201,10 @@ f.put("block", 30, 637, 317, 665, 66, 3, W)
 f.put("round", 160, 485, 200, 525, 243, 7, "#2b2d31", entity="switch.lights_office", activeColor="#ffd54f", lamp="office")
 f.put("round", 163, 488, 197, 522, 242, 2, "#f1efe6", entity="switch.lights_office", activeColor="#ffe9a8", lamp="office")
 
+TRIM, TRIM_DEPTH = "#454c54", 1.2
+for id, left, right, low, tall in (("post", 452, 459.2, 0, 250), ("beam", 459.2, 532, 204.8, 9.2), ("side", 523.6, 532, 0, 204.8)):
+    f.raw("block", (left + right) / 2, 838.4 + TRIM_DEPTH / 2, right - left, TRIM_DEPTH, low, tall, TRIM, id="bathroom-trim-" + id, outside="always")
+
 SHOWER_DOOR = {"at": [round(X(429.5), 1), round(Y(529), 1)], "turn": 90, "handle": [round(X(429.5), 1), round(Y(590.5), 1), 106]}
 f.put("glassbox", 429, 529, 430, 597, 2.5, 200.5, "#9fb4c0", door="shower-door", swing=SHOWER_DOOR)
 f.put("block", 425, 529, 434, 597, 0, 2.5, "#211f1d", texture="stone", id="shower-ridge")
@@ -208,10 +212,10 @@ f.put("glass-knob", 424.95, 589, 434.05, 592, 104, 3, "#c3c8cd", angle=90, door=
 f.put("rain-shower", 361.3, 615, 399.3, 657, 0, 212, angle=180)
 f.put("block", 325.7, 566, 335.7, 657, 118, 32, "#121315", flat=True)
 f.put("shower-drain", 350.3, 638, 410.3, 645, 0, .3)
-f.put("block", 434, 598, 474, 656, 32, 50, VANITY)
-f.put("block", 434, 597, 476, 657, 82, 4, "#f4f5f6")
-f.put("block", 448, 604, 472, 650, 86, .5, "#d3d7db")
-f.put("tap", 435, 625, 451, 629, 86, 20, "#b9bec4", angle=270)
+f.put("basin-cabinet", 434, 598, 474, 656, 32, 50, VANITY, texture="wood", angle=270)
+f.put("basin", 434, 597, 476, 657, 72, 14, "#f4f5f6", angle=270)
+f.put("block", 448, 604, 472, 650, 86, .5, "#d3d7db", flat=True)
+f.put("basin-tap", 436, 624, 453, 630, 86, 17, "#b9bec4", angle=270)
 f.put("wall-basket", 434, 599, 454, 655, 128, 90, angle=270)
 f.put("block", 608, 575, 627, 657, 0, 115, "#1f2422", texture="herringbone")
 f.put("block", 607.1, 575, 627, 657, 115, 4, OAK)
@@ -219,7 +223,7 @@ f.put("block", 607, 607, 608, 627, 92, 14, "#c3c8ce")
 f.put("wall-toilet", 555, 599, 608, 635, 0, 43, "#f4f5f6", angle=90)
 f.put("block", 463.8, 655.1, 542.4, 669.1, 137, 3, OAK, flat=True)
 f.put("floor-heating", 335.5, 529, 608, 657, .1, 1.4, "#d9d6cc", **HEAT)
-f.put("round", 411, 531, 425, 545, 246, 3, W, entity="switch.bathroom_fan", activeColor="#4fc3f7")
+f.put("round", 411, 599, 425, 613, 246, 3, W, entity="switch.bathroom_fan", activeColor="#4fc3f7")
 f.put("round", 606, 578, 620, 592, 246, 3, W, entity="switch.bathroom_fan", activeColor="#4fc3f7")
 
 f.item("light-bedroom", "light.lamp", "light", "mdi:lightbulb", "Bedroom light", 165, 209, 236, **TOGGLE)
@@ -228,7 +232,7 @@ f.item("ics-2000-marker", None, "generic", "mdi:remote", "KaKu ICS-2000", 338.7,
 f.item("printer", "sensor.canon_ts5100_series", "sensor", "mdi:printer", "Printer", 53.9, 612, 92, states=PRESENT, **INFO)
 f.item("pi-hole-2", "binary_sensor.pi_hole_2_online", "binary_sensor", "mdi:pi-hole", "Pi-hole 2", 236.6, 636.7, 79, 20, PING, tap_action={"action": "navigate", "navigation_path": "/cerbrus-home/pis"})
 FAN = {"tap_action": {"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.toggle_bathroom_fan"}}, "hold_action": {"action": "more-info"}, "activeColor": "#4fc3f7"}
-f.item("fan-shower", "switch.bathroom_fan", "fan", "mdi:fan", "Bathroom fan, shower", 418, 538, 240, 24, **FAN)
+f.item("fan-shower", "switch.bathroom_fan", "fan", "mdi:fan", "Bathroom fan, shower", 418, 606, 240, 24, **FAN)
 f.item("fan-toilet", "switch.bathroom_fan", "fan", "mdi:fan", "Bathroom fan, toilet", 613, 585, 240, 24, **FAN)
 
 PITCH = {"eave": 10, "ridge": 235, "from": 315, "to": 995}
@@ -471,8 +475,8 @@ g.lamp("stairs-cupboard", 575, 681, 158, 1.5, 500, low=-77)
 spots(f, "landing", [(470, 790)], power=1.1, reach=460)
 spots(f, "bathroom", [(500, 905), (600, 915)], power=.8, reach=420)
 spots(f, "shower", [(390, 890)], power=1, reach=400)
-f.raw("block", 474, 935, 3, 32, 212, 3, "#f4f6ff", id="basin-lamp", outside="always", lamp="basin")
-f.lamp("basin", 481, 935, 210, .5, 320, "#eef3ff")
+f.raw("basin-lamp", 469, Y(627), 31, 13.5, 218, 2.5, "#17181b", id="basin-lamp", angle=270, outside="always", lamp="basin")
+f.lamp("basin", 481, Y(627), 214, .5, 320, "#eef3ff")
 g.lamp("front-door", 542, 1021, 168, entity="switch.front_door_light", **ON_THE_WALL)
 g.lamp("back-door", 343, -14, 185, **ON_THE_WALL)
 f.lamp("bedroom", X(165), Y(209), 238, entity="light.lamp")

@@ -1,7 +1,6 @@
 from .parts import box, disc, model
 
 GRANITE, STEEL = "#2b2825", "#a9acb0"
-SEGMENTS = {"0": "abcdef", "1": "bc", "5": "acdfg", "9": "abcdfg"}
 STROKES = {
     "a": (0, 1.8, 1, 0.2),
     "b": (0.8, 1, 0.2, 1),
@@ -44,7 +43,7 @@ def fridge_cabinet():
 
 
 def combi_oven():
-    w, d, h, strip, glass, light = 59.5, 6.5, 45.5, 35.2, "#0b0d10", "#dfe8f2"
+    w, d, h, strip, glass = 59.5, 6.5, 45.5, 35.2, "#0b0d10"
     parts = [
         box(0, 0, 0, w, 2, h, "#050607"),
         box(0, 2, 0, w, 0.6, strip - 0.8, glass),
@@ -55,13 +54,17 @@ def combi_oven():
         disc(26.5, strip + 5.6, 2.6, 2.6, 5, STEEL, 0.94),
         disc(26.5, strip + 5.6, 2.1, 5, 5.1, "#101214"),
     ]
-    strokes = [(38.35, 0.5, 0.2, 0.2), (38.35, 1.3, 0.2, 0.2)]
-    for digit, x in zip("1059", (35.4, 36.9, 39, 40.5)):
-        strokes += [(x + a, z, wide, tall) for a, z, wide, tall in (STROKES[name] for name in SEGMENTS[digit])]
-    for x, z, wide, tall in strokes:
+    dots = [((38.35, z, 0.2, 0.2), 28) for z in (0.5, 1.3)]
+    segments = [
+        ((x + a, z, wide, tall), 7 * place + index)
+        for place, x in enumerate((35, 36.7, 39, 40.7))
+        for index, (a, z, wide, tall) in enumerate(STROKES.values())
+    ]
+    for (x, z, wide, tall), row in dots + segments:
         low, high = strip + 4.6 + z, strip + 4.6 + z + tall
         corners = [[x, low], [x + wide, low], [x + wide, high], [x, high]]
-        parts.append({"profile": corners, "y": [2.6, 2.7], "color": light, "plain": True})
+        digit = {"color": glass, "texture": "digit", "row": row, "plain": True}
+        parts.append({"profile": corners, "y": [2.6, 2.7], **digit})
     return model(w, d, h, parts)
 
 

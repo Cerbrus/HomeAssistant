@@ -133,7 +133,8 @@ ${ICON("bare left", "restore", "Rotate left")}${ICON("bare right", "reload", "Ro
 </div>
 <button type="button" class="chip" aria-expanded="false" title="Light at another time"><ha-icon></ha-icon><span></span></button>
 </div>`;
-const TICK_MS = 60000;
+const MINUTE_MS = 60000;
+const SEGMENTS = ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abcdfg"].map((lit) => [...lit].reduce((sum, name) => sum + (1 << "abcdefg".indexOf(name)), 0));
 const HOUR = { hour: "2-digit", minute: "2-digit" };
 const DATE = { day: "numeric", month: "short" };
 const written = (moment, parts) => moment.toLocaleString("en-GB", parts);
@@ -825,10 +826,11 @@ class Orbit {
     this.cube.draw(this.axes());
     const { light } = this;
     if (light) this.showTime(light.sun);
+    view.look.clock.value = [this.moment.getHours(), this.moment.getMinutes()].flatMap((part) => [SEGMENTS[Math.floor(part / 10)], SEGMENTS[part % 10]]);
     view.sightings.clear();
     if (view.draw({ style, paper, ink, light })) this.schedule();
     clearTimeout(this.ticking);
-    if (light && !this.preview) this.ticking = setTimeout(() => this.card.isConnected && this.schedule(), TICK_MS);
+    if (!this.preview) this.ticking = setTimeout(() => this.card.isConnected && this.schedule(), MINUTE_MS - (Date.now() % MINUTE_MS));
     this.busy.toggleAttribute("done", !view.stalling);
     this.declutter();
     for (const anchor of [...this.anchors, ...this.stops]) {
