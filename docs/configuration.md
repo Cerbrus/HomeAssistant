@@ -10,7 +10,7 @@
 | `custom_templates/` | Jinja macros shared between templates |
 | `www/icons/` | Dashboard icons (media stack logos, TV app logos, mascot) |
 | `www/flags/` | Country flags for the Security view, named by lower-case country code |
-| `www/house/` | Generated house, models and devices of the House dashboard, see [house-map.md](house-map.md#house-card) |
+| `www/house/` | Generated house, models and devices of the House view, see [house-map.md](house-map.md#house-card) |
 | `www/house-map.js` | Built 3D renderer of the old house map, kept for a while as a [way back](house-map.md#going-back-to-the-old-map) |
 | `www/sidebar-organizer.yaml` | Sidebar grouping, see [dashboards.md](dashboards.md) |
 | `dashboards/` | Redacted clone of the UI-managed dashboards, see [dashboards.md](dashboards.md) |

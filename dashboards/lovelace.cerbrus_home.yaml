@@ -1,5 +1,15 @@
 config:
   views:
+  - title: House
+    path: house
+    icon: mdi:floor-plan
+    type: panel
+    cards:
+    - type: custom:house-card
+      house: /local/house/house.json
+      devices: /local/house/devices.json
+      version: 0298b34d
+    show_icon_and_title: true
   - title: Home
     path: home
     icon: mdi:home
