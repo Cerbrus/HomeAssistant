@@ -1,5 +1,6 @@
 import { span, mix } from "./film.mjs";
 
+const MORNING = 7;
 const EVENING = 22.6;
 
 export const scenes = [
@@ -47,7 +48,7 @@ export const scenes = [
     camera: [
       { at: [0.2, 3], turn: 62, tilt: 44, zoom: 2.3, target: [170, 740, 50] },
       { at: [3.6, 5.8], turn: 12, tilt: 30, zoom: 3, target: [260, 450, 90] },
-      { at: [6.5, 8.4], turn: -22, tilt: 34, zoom: 2.9, target: [540, 540, 80] },
+      { at: [6.5, 8.4], turn: 10, tilt: 26, zoom: 5, target: [410, 430, 120] },
       { at: [9.1, 11], turn: -12, tilt: 36, zoom: 2.9, target: [450, 90, 60] },
       { at: [11.7, 14], turn: 0, tilt: 35, zoom: 1, target: [340, 503.5, 122.5] },
     ],
@@ -55,10 +56,13 @@ export const scenes = [
   },
   {
     name: "05-light", length: 8,
-    async setup(s) { await s.button("Ground"); await s.showTime(); await s.view({ turn: 25, tilt: 48, zoom: 1.15 }); },
+    async setup(s) { await s.button("Ground"); await s.showTime(); await s.travel(MORNING); await s.view({ turn: 25, tilt: 48, zoom: 1.15 }); },
     camera: [{ at: [0, 8], turn: -10, linear: true }],
-    captions: [{ at: [0.3, 7.6], title: "Real light", sub: "The sun of that moment by day, the lamps in the evening" }],
-    async frame(s, t) { if (t < 7.4) await s.travel(mix(7, EVENING, span(t, 0.6, 7))); },
+    captions: [{ at: [0.3, 7.6], title: "Real light", sub: "Pick any time: the sun by day, the lamps in the evening" }],
+    cursor: [
+      { t: 1, target: { css: ".chip" } },
+      { t: 1.75, target: { clock: MORNING }, slide: [[1.75, MORNING], [7.3, EVENING]] },
+    ],
   },
   {
     name: "06-devices", length: 8,
@@ -68,25 +72,32 @@ export const scenes = [
       await s.set("switch.lights_office", "off");
       await s.showTime();
       await s.travel(EVENING);
-      await s.view({ turn: 15, tilt: 45, zoom: 1.3 });
+      await s.view({ turn: 108, tilt: 48, zoom: 1.3 });
     },
-    camera: [{ at: [0, 8], turn: 5, linear: true }],
+    camera: [
+      { at: [0, 5], turn: 116, linear: true },
+      { at: [5.1, 7.4], turn: 135, tilt: 46, zoom: 6.5, target: [480, 928, 362] },
+    ],
     cursor: [
       { t: 1.75, target: { marker: "light-office" } },
       { t: 3.25, target: { marker: "light-bedroom" } },
       { t: 4.75, target: { marker: "fan-shower" } },
     ],
-    captions: [{ at: [0.3, 7.6], title: "Live devices", sub: "Tap a marker to switch a light or a fan" }],
+    captions: [
+      { at: [0.3, 5], title: "Live devices", sub: "Tap a marker to switch a light or a fan" },
+      { at: [5.1, 7.6], title: "Down to the tap", sub: "Drawn from photos of the real thing" },
+    ],
   },
   {
     name: "07-doors", length: 8,
-    async setup(s) { await s.button("Ground"); await s.showTime(); await s.travel(EVENING); await s.view({ turn: -14, tilt: 52, zoom: 2.5, target: [530, 790, 70] }); },
-    camera: [{ at: [0, 2.4], turn: -18, tilt: 56, zoom: 3.2, target: [540, 800, 70] }],
+    async setup(s) { await s.button("Ground"); await s.showTime(); await s.travel(EVENING); await s.view({ turn: -10, tilt: 50, zoom: 1.5, target: [470, 700, 70] }); },
+    camera: [{ at: [2.2, 4], turn: -18, tilt: 56, zoom: 3.2, target: [540, 800, 70] }],
     cursor: [
-      { t: 3.25, target: { door: "o8" } },
-      { t: 4.75, target: { door: "o9" } },
+      { t: 1.75, target: { css: ".orbit-doors" } },
+      { t: 4.75, target: { door: "o8" } },
+      { t: 6.25, target: { door: "o8" } },
     ],
-    captions: [{ at: [0.3, 7.6], title: "Doors open", sub: "Click a handle, and the light comes along" }],
+    captions: [{ at: [0.3, 7.6], title: "Doors open", sub: "All at once, or one by its handle" }],
   },
   {
     name: "08-shutters", length: 8,
@@ -128,6 +139,6 @@ export const scenes = [
     async setup(s) { await s.button("Ground"); await s.hideTools(); await s.view({ turn: 60, tilt: 38, zoom: 0.9 }); },
     camera: [{ at: [0, 7.5], turn: -20, tilt: 24, aside: 170, linear: true }],
     events: [{ t: 0.5, run: (s) => s.slideTo(0, 3000) }],
-    captions: [{ at: [2.5, 7.4], title: "House map", sub: "Home Assistant · Easy Floorplan", big: true }],
+    captions: [{ at: [2.5, 7.4], title: "House map", sub: "Home Assistant · House Card", big: true }],
   },
 ];

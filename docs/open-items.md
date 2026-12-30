@@ -22,7 +22,7 @@ Loose ends that are known and not yet handled. Remove an item when it is handled
 
 ## House map
 
-- **House Card trial:** the House (trial) dashboard shows our own card next to the current map ([ADR-0062](adr/0062-try-our-own-house-card-next-to-the-map.md)). Decide whether it replaces the House dashboard, then remove the other one with its files.
+- **House Card trial:** the House (trial) dashboard shows our own card next to the current map ([ADR-0062](adr/0062-try-our-own-house-card-next-to-the-map.md)). It is going to replace the map on the House dashboard. What is left: the move itself with its ADR, and removing the current map with its files.
 
 ## Media
 

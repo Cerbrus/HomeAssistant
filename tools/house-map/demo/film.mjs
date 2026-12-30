@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { once } from "node:events";
 import { spawn } from "node:child_process";
-import { config, open } from "../stage.mjs";
+import { open } from "./stage.mjs";
 
 const FPS = 60;
 const SIZE = [1280, 720];
@@ -12,7 +12,6 @@ const overlay = read("./overlay.html").trim();
 
 if (!existsSync(NAMES)) throw new Error('build/names.json is missing. It says which room names the video replaces: {"Real name": "Shown name"}, or {} for none.');
 const names = JSON.parse(readFileSync(NAMES, "utf8"));
-for (const area of config.floors.flatMap(({ areas = [] }) => areas)) area.name = names[area.name] ?? area.name;
 
 const COLOURS = ["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"];
 const encode = (file) => spawn("ffmpeg", [
@@ -63,7 +62,7 @@ class Hand {
     if (slide) {
       const next = Math.max(1, slide.findIndex(([time]) => time > t));
       const [[t0, from], [t1, to]] = t >= end ? slide.slice(-2) : slide.slice(next - 1, next + 1);
-      [this.x, this.y] = await this.stage.at({ slider: mix(from, to, span(t, t0, t1)) });
+      [this.x, this.y] = await this.stage.at({ [Object.keys(move.target)[0]]: mix(from, to, span(t, t0, t1)) });
     } else [this.x, this.y] = move.point.map((v, i) => v + drag.by[i] * span(t, move.to, end));
     await mouse.move(this.x, this.y);
     if (t < end) return;
@@ -87,7 +86,7 @@ const aim = async (page, moves, t) => {
   for (const move of moves) {
     const [from, to] = move.at;
     if (t < from || t > to + 1 / FPS) continue;
-    move.start ??= await page.evaluate(() => structuredClone(window.orbit.camera));
+    move.start ??= await page.evaluate(() => structuredClone(window.film.space().camera));
     const share = move.linear ? Math.min(1, (t - from) / (to - from)) : span(t, from, to);
     for (const key of ["turn", "tilt"]) if (key in move) camera[key] = mix(move.start[key], move[key], share);
     if (move.aside) camera.aside = move.aside;
@@ -104,9 +103,9 @@ const caption = (captions, t) => {
   return { ...rest, shown: Math.min(span(t, from, from + 0.5), 1 - span(t, to - 0.4, to)) };
 };
 
-export async function shoot(scene, { scale, every = 1, video, pictures }) {
+export async function shoot(scene, { card, scale, every = 1, video, pictures }) {
   const began = Date.now();
-  const { browser, page, errors, button } = await open(...SIZE, (source) => script + source, { scale, native: true });
+  const { browser, page, errors, button } = await open(SIZE, card, script, names, scale);
   await page.evaluate((overlay) => window.film.prepare(overlay), overlay);
   const cdp = await page.context().newCDPSession(page);
   const stage = {
@@ -117,7 +116,7 @@ export async function shoot(scene, { scale, every = 1, video, pictures }) {
     travel: (hours) => page.evaluate((hours) => window.film.travel(hours), hours),
     showTime: () => page.evaluate(() => window.film.showTime()),
     hideTools: () => page.evaluate(() => window.film.hideTools()),
-    slideTo: (...cut) => page.evaluate((cut) => window.orbit.slideTo(...cut), cut),
+    slideTo: (...cut) => page.evaluate((cut) => window.film.space().slideTo(...cut), cut),
   };
   await scene.setup(stage);
   await page.waitForTimeout(1500);

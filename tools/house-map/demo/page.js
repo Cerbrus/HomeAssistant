@@ -34,15 +34,20 @@
       root.innerHTML = `<svg viewBox="0 0 24 24" style="width:100%;height:100%;display:block" fill="currentColor"><path d="${path}"/></svg>`;
     }
   }
-  const { define } = customElements;
-  customElements.define = function (name, type, options) { define.call(this, name, name === "ha-icon" ? Icon : type, options); };
+  customElements.define("ha-icon", Icon);
+  customElements.define("ha-card", class extends HTMLElement {
+    connectedCallback() { this.style.cssText = "display: block; background: var(--card-background-color)"; }
+  });
 
   const THEME = {
-    "--header-height": "0px", "--primary-color": "#009ac7", "--primary-background-color": "#111", "--card-background-color": "#1c1c1c", "--secondary-background-color": "#282828",
+    "--house-card-height": "100vh", "--primary-text-color": "#e1e1e1", "--primary-color": "#009ac7", "--primary-background-color": "#111", "--card-background-color": "#1c1c1c", "--secondary-background-color": "#282828",
     "--divider-color": "#e1e1e11f", "--secondary-text-color": "#9b9b9b", "--disabled-text-color": "#6f6f6f", "--state-active-color": "#ffc107",
   };
+  const THUMB = 16;
   const SWITCHED_BY = { "script.toggle_bathroom_fan": "switch.bathroom_fan" };
-  const card = () => window.orbit.card;
+  const card = () => document.querySelector("house-card");
+  const flat = () => !("slicer" in card().view);
+  film.space = () => card().view;
   const style = (textContent) => card().shadowRoot.append(Object.assign(document.createElement("style"), { textContent }));
 
   film.set = (id, state, attributes = {}) => {
@@ -54,12 +59,13 @@
     for (const [name, value] of Object.entries(THEME)) document.body.style.setProperty(name, value);
     document.body.style.fontFamily = '"Segoe UI", sans-serif';
     document.body.insertAdjacentHTML("beforeend", `<div class="film">${overlay}</div>`);
-    style(".zoom-out, .orbit-time { visibility: hidden !important; }");
-    const travel = window.orbit.travel.bind(window.orbit);
+    style(".orbit-time { visibility: hidden !important; }");
+    const space = film.space();
+    const travel = space.travel.bind(space);
+    space.travel = (moment) => moment && travel(moment);
     film.travel = (hours) => travel(new Date(2026, 5, 21, 0, Math.round(hours * 60)));
     film.travel(9);
-    Object.defineProperty(Object.getPrototypeOf(window.orbit.view), "turned", { get: () => -Infinity, set() {} });
-    window.orbit.travel = () => {};
+    Object.defineProperty(space.view, "turned", { get: () => -Infinity, set() {} });
     card().hass = {
       ...card().hass,
       callService: async (_, __, { entity_id }) => {
@@ -74,12 +80,10 @@
 
   film.showTime = () => style(".orbit-time { visibility: visible !important; }");
 
-  film.hideTools = () => style(".orbit-tools, .view-controls { visibility: hidden !important; }");
+  film.hideTools = () => style(".tools, .tools * { visibility: hidden !important; }");
 
   film.view = (camera) => {
-    window.orbit.halt();
-    Object.assign(window.orbit.camera, camera);
-    window.orbit.draw();
+    film.space().pose(camera);
   };
 
   film.start = () => {
@@ -93,22 +97,27 @@
   };
 
   film.at = (target) => {
-    const { orbit } = window;
+    const space = film.space();
     const root = card().shadowRoot;
     if (Array.isArray(target)) {
-      const { left, top } = orbit.canvas.getBoundingClientRect();
-      orbit.aim();
-      const [x, y] = orbit.view.project(target);
+      const { left, top } = space.canvas.getBoundingClientRect();
+      space.aim();
+      const [x, y] = space.view.project(target);
       return [left + x, top + y];
     }
     if (target.door) {
-      const { swinging } = orbit.view;
+      const { swinging } = space.view;
       const index = swinging.doors.findIndex(({ id }) => id === target.door);
       return film.at(swinging.moved(index + 1, swinging.doors[index].handle));
     }
-    if (target.marker) return middle(root.querySelector(`.item[data-id="${target.marker}"]`));
+    if (target.marker) return middle(root.querySelector(`.badge[data-id="${target.marker}"]`));
+    if (target.clock !== undefined) {
+      const input = root.querySelector(".orbit-time .minutes");
+      const { left, top, width, height } = input.getBoundingClientRect();
+      return [left + THUMB / 2 + (width - THUMB) * (target.clock * 60) / input.max, top + height / 2];
+    }
     if (target.slider !== undefined) {
-      const { left, top, width, height } = orbit.scale.getBoundingClientRect();
+      const { left, top, width, height } = space.scale.getBoundingClientRect();
       return [left + width / 2, top + height * target.slider];
     }
     if (target.cube) {
@@ -131,11 +140,11 @@
   };
 
   const aim = ({ aside, ...camera }) => {
-    const { orbit } = window;
-    Object.assign(orbit.camera, camera);
+    const space = film.space();
+    Object.assign(space.camera, camera);
     if (aside === undefined) return;
-    const { right } = orbit.axes();
-    orbit.camera.target = orbit.home().target.map((v, i) => v - right[i] * aside);
+    const { right } = space.axes();
+    space.camera.target = space.home().target.map((v, i) => v - right[i] * aside);
   };
 
   const dress = ({ title, sub, big = false, shown, x, y, seen, press, ripple }) => {
@@ -152,15 +161,15 @@
   };
 
   film.step = (ms, camera, look) => {
-    const { orbit } = window;
     film.now += ms;
     const acts = [...film.queue.values()];
     film.queue.clear();
     for (const act of acts) act(film.now);
-    aim(camera);
-    if (orbit.on) {
-      orbit.draw();
-      film.drawn.add(`${orbit.canvas.width} x ${orbit.canvas.height}`);
+    if (!flat()) {
+      const space = film.space();
+      aim(camera);
+      space.draw();
+      film.drawn.add(`${space.canvas.width} x ${space.canvas.height}`);
     }
     for (const animation of [...document.getAnimations(), ...card().shadowRoot.getAnimations()]) advance(animation, ms);
     dress(look);

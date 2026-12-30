@@ -1,30 +1,22 @@
 import { readFileSync } from "node:fs";
 import { chromium, firefox } from "playwright";
+import { sampleStates } from "./states.mjs";
 
 const read = (name) => readFileSync(new URL(`./build/${name}`, import.meta.url), "utf8");
 const PAGE = '<!doctype html><body style="margin:0;background:#1c1c1c;--primary-background-color:#1c1c1c;--card-background-color:#1c1c1c;--primary-text-color:#e1e1e1;--divider-color:#444"><easy-floorplan-card style="display:block"></easy-floorplan-card>';
 
 export const config = JSON.parse(read("config.json")).views[0].cards[0];
 
-const states = {};
-const state = (entity_id, value, attributes = {}) => { states[entity_id] = { entity_id, state: value, attributes }; };
-for (const { entity } of config.floors.flatMap((floor) => floor.items)) if (entity) state(entity, "on", { current_temperature: 21 });
-state("climate.heating_zone", "heat", { current_temperature: 20.5, temperature: 21, hvac_action: "idle" });
-state("sensor.dsmr_reading_electricity_currently_delivered", "0.234", { unit_of_measurement: "kW" });
-state("alarm_control_panel.homebase", "Armed home");
-state("sensor.boiler_supply_temperature", "35.0", { unit_of_measurement: "°C" });
-state("sensor.solis_inverter_1002020226290079_solis_ac_output_total_power", "1240", { unit_of_measurement: "W" });
-state("weather.forecast_home", "sunny", { cloud_coverage: 0 });
-for (const side of ["front", "back"]) state(`cover.shutter_${side}`, "open", { current_position: 80 });
+const states = sampleStates(config.floors.flatMap((floor) => floor.items).map(({ entity }) => entity));
 
 const FIREFOX_PREFS = { "widget.windows.window_occlusion_tracking.enabled": false, "privacy.reduceTimerPrecision": false };
-const launch = (engine, shown, extra = []) => (engine === "firefox"
+const launch = (engine, shown) => (engine === "firefox"
   ? firefox.launch({ headless: !shown, firefoxUserPrefs: FIREFOX_PREFS })
-  : chromium.launch({ headless: !shown, args: [...extra, ...(shown ? [] : ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"])] }));
+  : chromium.launch({ headless: !shown, args: shown ? [] : ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"] }));
 
-export async function open(width, height, card = (source) => source, { engine = "chromium", shown = false, scale = 1, native = false, watch = () => {} } = {}) {
-  const browser = await launch(engine, shown, native ? [`--force-device-scale-factor=${scale}`, `--window-size=${width},${height}`] : []);
-  const page = await browser.newPage(native ? { viewport: null } : { viewport: { width, height }, deviceScaleFactor: scale });
+export async function open(width, height, card = (source) => source, { engine = "chromium", shown = false, scale = 1, watch = () => {} } = {}) {
+  const browser = await launch(engine, shown);
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => /error|warn/.test(message.type()) && errors.push(message.text().slice(0, 300)));
