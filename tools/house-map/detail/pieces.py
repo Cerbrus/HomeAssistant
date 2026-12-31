@@ -439,7 +439,7 @@ def cutting_boards(page):
         board_part(page, shift(rounded(25, 34, 1.4), 20.6), (33, 17), 12.4, 0.18, 0.9, plastic("#3a3d40"), (648, 856, 122, 168), "#3a3d40", hole=(33.1, 30.6, 5)),
     ]
     for i in range(3):
-        parts.append(board_part(page, shift(rounded(16, 23.5, 1), 19 - 0.5 * i), (27 - 0.5 * i, 12), 14 + 1.25 * i, 0.2, 0.9, plastic("#1c1e20"), (0, 860, 110, 164), "#1c1e20", hole=(27 - 0.5 * i, 20.8, 4)))
+        parts.append(board_part(page, shift(rounded(16, 23.5, 1), 25.6 - 0.5 * i), (33.6 - 0.5 * i, 12), 14 + 1.25 * i, 0.2, 0.9, plastic("#1c1e20"), (0, 860, 110, 164), "#1c1e20", hole=(33.6 - 0.5 * i, 20.8, 4)))
     return {"name": "cutting boards", "size": {"width": 19, "depth": 48, "height": 70}, "parts": parts}
 
 
