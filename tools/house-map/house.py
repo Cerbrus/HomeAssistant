@@ -281,8 +281,9 @@ for kind, x, y, w, d, low, angle in (
 for name, x in (("server-pi", 414.6), ("home-assistant-pi", 417.8), ("pi-hole-1", 421)): g.raw("raspberry-pi", x, 712, 10, 3.2, 158, 7, "#1c1e21", id=name, angle=270)
 for kind, x, y, w, d, angle in (
     ("kitchen-tap", 620, 562.2, 15.2, 13.6, 180), ("coffee-machine", 623.1, 640.3, 19, 31, 120), ("knife-block", 627, 503, 14, 8, 180),
-    ("utensils", 630.5, 493, 9, 9, 90), ("paper-roll", 627, 517, 14, 14, 90), ("spice-rack", 631, 614.5, 33, 12, 90), ("soap-pump", 629.5, 574, 7, 7, 90), ("cutting-boards", 616, 354.5, 19, 48, 90), ("hand-scanner", 626, 530.5, 9, 17, 100),
+    ("utensils", 630.5, 493, 9, 9, 90), ("paper-roll", 627, 517, 14, 14, 90), ("spice-rack", 631, 614.5, 33, 12, 90), ("soap-pump", 629.5, 574, 7, 7, 90), ("cutting-boards", 616, 354.5, 19, 48, 90), ("hand-scanner", 629.5, 533, 9, 17, 100),
 ): g.raw(kind, x, y, w, d, 92, MODELS[kind]["size"]["height"], chrome, id=kind, angle=angle)
+for name, x, y, angle in (("window", 140.5, 874, 180), ("wall", 99.5, 832.3, 270)): g.raw("armrest-tray", x, y, 21.5, 37, 37.8, 22.4, "#222123", id=f"armrest-tray-{name}", angle=angle)
 g.raw("wall-tap", 361, 279, 16, 24, 98, 12, chrome, id="tap-utility-room", angle=270)
 g.raw("tap", 539, 953, 4, 13, 86, 16, chrome, id="tap-toilet", angle=270)
 g.raw("block", 571, 970, 47, 14, 144, 3, OAK, id="toilet-sill", flat=True)
@@ -454,8 +455,8 @@ ON_THE_WALL = {"power": 2.6, "reach": 420, "outside": True}
 g.lamp("dining", 125, 487.5, 208, 1.7)
 g.lamp("sofa", 58, 595, 141, 1.5, 450)
 g.lamp("television", 374, 867, 141, 1.5, 450)
-g.lamp("kitchen", 494, 495, 228)
-g.lamp("utility-room", 494, 143, 228)
+g.lamp("kitchen", 494, 495, 240, row=[0, 52])
+g.lamp("utility-room", 494, 143, 240, row=[0, 52])
 g.lamp("counter", 622, 557, 204, 1, 400)
 def spots(floor, name, places, z=243, **more):
     for x, y in places: floor.raw("round", x, y, 9, 9, z + 3.5, 1.5, "#f1efe6", outside="always", lamp=name)
@@ -529,7 +530,7 @@ for place in (
     ("wall-white-double", 639.2, 293, 106, 90),
     ("wall-white-upright", 639.2, 265, 108, 90),
 ): fit(g, *place)
-for x, y in ((498, 556), (480, 731), (480, 200)): alarm(g, x, y)
+for x, y in ((498, 575), (480, 731), (480, 200)): alarm(g, x, y)
 for place in (
     ("wall-switch", 412.9, 706, SWITCH, 270),
     ("wall-switch", 532, 665.4, SWITCH, 0),

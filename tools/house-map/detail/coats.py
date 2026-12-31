@@ -4,6 +4,7 @@ from models import wardrobe
 
 from .bake import Mesh, Stamp, View, save, sheet, smooth, tube
 from .cloth import Canvas, hang
+from .shoes import hall_shoes
 
 HOOKS_AT = [(360, 18), (447, 26), (540, 35), (710, 51), (793, 58), (875, 66), (955, 73.5), (1036, 81), (1112, 88)]
 ORANGE = "#d9702a"
@@ -320,9 +321,6 @@ def build():
     parts.append(slumped_bag(48, 13, 125, 25, 17, 41, 6))
     parts += shelf()
     parts += wardrobe.tray(46, 4, 48, 42)
-    for x in (55, 65.5):
-        parts += wardrobe.shoe(x, 12, "#1f2023", "#0f1011")
-    for x in (75, 84.6):
-        parts += wardrobe.shoe(x, 14, "#8f959c", "#eeefef")
+    parts += hall_shoes()
     save(name, page)
     return {"hall-coats": {"name": "Hall coats", "size": {"width": 101, "depth": 48, "height": 222}, "parts": parts}}

@@ -257,39 +257,107 @@ def cups(at):
     return [glass(at, profile, "#ececea", 18), glass(at, upper, "#f3f3f0", 18)]
 
 
-def oval_ring(x, y, z, wide, deep, count=20):
+JAR = {"wide": 4, "deep": 8.5, "middle": 16}
+
+
+def oval_ring(x, z, inset, count=32, tilt=0.0, turn=0.0):
     turns = np.linspace(0, 2 * np.pi, count, endpoint=False)
-    bow = lambda value: np.sign(value) * np.abs(value) ** 0.55
-    return np.stack([x + wide * bow(np.cos(turns)), y + deep * bow(np.sin(turns)), np.full(count, z)], 1)
+    bow = lambda value: np.sign(value) * np.abs(value) ** 0.72
+    across, along = (JAR["wide"] - inset) * bow(np.cos(turns)), (JAR["deep"] - inset * 1.25) * bow(np.sin(turns))
+    return np.stack([x + across * np.cos(turn) - along * np.sin(turn) * 0.4, JAR["middle"] + along * np.cos(turn) + across * np.sin(turn), z + tilt * along], 1)
 
 
-def canister(page, x, floor, high, place, color, spots, straws=False):
-    art = page.art(place, (8, high))
-    dice = np.random.default_rng(int(x * 10))
-    art.fill(0, 0, 8, high, color)
-    if straws:
-        for _ in range(110):
-            a = dice.uniform(0, 8)
-            art.line([(a, 0), (a + dice.normal(0, 0.9), high)], 0.12, str(dice.choice(spots)))
+def around_oval(count=2048):
+    ring = oval_ring(0, 0, 0.35, count) - (0, JAR["middle"], 0)
+    angle = np.unwrap(np.arctan2(ring[:, 1], ring[:, 0]))
+    far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(ring, axis=0), axis=1))]
+    return angle, far
+
+
+def grains(art, wide, high, dice, food):
+    if food == "rice":
+        art.fill(0, 0, wide, high, "#cdbf9f")
+        for shade in ["#d9ccb0", "#e6dcc4", "#f0e8d4", "#f7f1e2"]:
+            for _ in range(int(wide * high * 5)):
+                x, y, turn = dice.uniform(0, wide), dice.uniform(0, high), dice.uniform(0, np.pi)
+                reach = np.array([np.cos(turn), np.sin(turn)]) * 0.3
+                art.line([(x - reach[0], y - reach[1]), (x + reach[0], y + reach[1])], 0.17, shade)
+        return
+    art.fill(0, 0, wide, high, "#6d4a2a")
+    for size, count in ((0.75, 1.6), (0.5, 3.4), (0.32, 6)):
+        for _ in range(int(wide * high * count)):
+            x, y = dice.uniform(0, wide), dice.uniform(0, high)
+            dark = dice.random() < 0.1
+            for reach, dx, dy, shade in ((1, 0.05, 0.08, "#5c3d22"), (0.88, 0, 0, "#33241b" if dark else dice.choice(["#b98d58", "#c79c66", "#a97d4a"])), (0.5, -0.1, -0.12, "#4b3a2f" if dark else "#dcb884")):
+                art.oval(x + dx, y + dy, size * reach * 0.62, str(shade), size * reach * 0.5)
+
+
+def contents(page, x, floor, high, place, lid, food, seed):
+    dice = np.random.default_rng(seed)
+    angle, far = around_oval()
+    long, middle = far[-1], [x, JAR["middle"], floor + 0.4]
+    side, top = page.art(place, (long, high)), page.art(lid, (8, 17))
+    if food == "spaghetti":
+        side.fill(0, 0, long, high, "#a86f1e")
+        for shade in ("#c98d2c", "#d8a03c", "#e3b152", "#edc36c"):
+            for _ in range(int(long * 5)):
+                start = dice.uniform(-1, long + 1)
+                side.line([(start, dice.uniform(0, 0.7)), (start + dice.normal(0.8, 0.7), high)], 0.17, shade)
+        top.fill(0, 0, 8, 17, "#8a5a18")
+        for _ in range(900):
+            top.oval(dice.uniform(0, 8), dice.uniform(0, 17), 0.13, str(dice.choice(["#e3b152", "#edc36c", "#c98d2c"])))
+        levels = [(0.4, 1.3, 0, 0.1), (3, 1.15, 0, 0.08), (12, 0.8, 0, 0), (high + 0.1, 0.45, 0, -0.09), (high + 0.4, 0.6, 0, -0.09)]
     else:
-        for _ in range(int(high * 70)):
-            art.oval(dice.uniform(0, 8), dice.uniform(0, high), dice.uniform(0.08, 0.22), str(dice.choice(spots)))
-    art.done()
-    rings = lambda levels: [oval_ring(x, 13, floor + z, 4 - inset, 9 - inset) for z, inset in levels]
-    food = loft(rings([(0.3, 0.6), (0.8, 0.3), (high, 0.3)]))
-    clear = loft(rings([(high, 0.1), (25.4, 0)]), top=False, bottom=False)
-    lid = loft(rings([(25.3, -0.15), (27.2, -0.15), (27.8, 0.3)]))
-    face = art.print([x - 4, 24, floor], [8, 0, 0], [0, 0, high], 12)
-    return [food.part(color, 40, prints=[face]), clear.part("#dfe6ea", 40, alpha=0.28), lid.part("#efece2", 40)]
+        grains(side, long, high, dice, food)
+        grains(top, 8, 17, dice, food)
+        tilt = -0.07 if food == "rice" else 0.03
+        levels = [(0.4, 1, 0, 0), (0.9, 0.35, 0, 0), (high * 0.5, 0.35, 0, 0), (high - 0.5, 0.35, tilt, 0), (high + 0.1, 0.7, tilt, 0), (high + 0.5, 1.8, tilt * 0.8, 0)]
+    columns = np.linspace(angle[-1], angle[0], side.wide)
+    spread = np.interp(columns, angle, far) / long * (side.wide - 1)
+    side.picture = Image.fromarray(np.asarray(side.picture)[:, spread.astype(int)])
+    side.done()
+    top.done()
+    area = lambda art: [round(value / 1024, 5) for value in art.place]
+    band = {"image": page.name, "at": middle, "axis": [0, 0, high], "from": [1, 0, 0], "turn": 360, "area": area(side)}
+    mesh = loft([oval_ring(x, floor + z, inset, 32, slope, turn) for z, inset, slope, turn in levels])
+    color = {"rice": "#e6dcc4", "cruesli": "#a97d4a", "spaghetti": "#d8a03c"}[food]
+    return mesh.part(color, 50, prints=[band, top.print([x - 4, 24.5, floor + 40], [8, 0, 0], [0, -17, 0], 60)])
 
 
-def rack(page):
+def canister(page, x, floor, *filling):
+    cream = "#ecebdc"
+    ring = lambda z, inset, tilt=0.03: oval_ring(x, floor + z, inset, 32, tilt)
+    clear = loft([ring(0.05, 0.6, 0), ring(0.5, 0.15, 0), ring(20, 0.05, 0), ring(26.4, 0.05), ring(26.8, -0.12), ring(27.4, -0.12)], top=False)
+    rim = loft([ring(27.3, 0.3), ring(27.2, -0.15), ring(29.2, -0.15), ring(29.6, 0.1), ring(29.6, 0.9), ring(29.1, 1), ring(28.4, 1)], top=False, bottom=False)
+    parts = [contents(page, x, floor, *filling), rim.part(cream, 40, lining=True)]
+    for front, color, more in ((False, cream, {}), (True, "#c9cbc6", {"alpha": 0.45})):
+        edge = ring(29.2, 0.95)
+        half = edge[(edge[:, 1] - JAR["middle"]) * (1 if front else -1) > -0.01]
+        start = 0 if front else np.pi
+        half = half[np.argsort((np.arctan2(half[:, 1] - JAR["middle"], half[:, 0] - x) - start + 0.01) % (2 * np.pi))]
+        plate = Mesh()
+        plate.points = [tuple(point) for point in half]
+        plate.triangles = [[0, i, i + 1] for i in range(1, len(half) - 1)]
+        parts.append(plate.part(color, 40, lining=True, **more))
+    return [*parts, clear.part("#e4eaec", 40, alpha=0.2)]
+
+
+def oil_bottle(at, level):
+    ribs = lambda spoke, radius: 1 + 0.035 * np.cos(12 * np.arctan2(spoke[1], spoke[0]))
+    oil = glass(at, [(2.5, 0.5), (2.6, 0.8), (2.6, level)], "#c9c23a", 18)
+    body = turned([(2.7, 0), (2.9, 0.4), (2.9, 2), (2.75, 2.4), (2.75, 14), (2.9, 14.6), (2.7, 16.4), (1.5, 18.4), (1.2, 20)], at, around=24, reach=ribs)
+    spout = [glass(at, [(1.35, 19.8), (1.35, 21.6), (0.8, 22), (0.5, 22.4)], "#17181a", 12), glass(at, [(0.4, 22.3), (0.28, 26)], "#b9bdc0", 8)]
+    return [oil, *spout, body.part("#d6e4d8", 50, alpha=0.3)]
+
+
+def rack(page, jars):
     floor = 2.5
     frame = [{**part, **({"texture": WOODS[part["color"]]} if part["color"] in WOODS else {})} for part in wall_rack()["parts"][: -len(rack_contents(floor))]]
-    parts = canister(page, 8.5, floor, 7.5, (810, 256, 60, 60), "#8a6a48", ["#b08a5c", "#5f432a", "#d0b083", "#3f2b1c"])
-    parts += canister(page, 17.5, floor, 16.5, (872, 256, 60, 124), "#e3d9c0", ["#f4eedd", "#cdbf9d", "#ece2ca"])
-    parts += canister(page, 26.3, floor, 21.5, (934, 256, 60, 160), "#dca63f", ["#f0c05c", "#b9812a", "#e2ab46"], True)
-    parts += [box(30.8, 4, floor, 2.8, 18, 28, "#141517"), box(30.9, 22, floor + 15, 2.6, 0.2, 12, "#f1f1ee")]
+    parts = canister(jars, 8.2, floor, 17, (0, 0, 640, 220), (0, 800, 100, 212), "cruesli", 3)
+    parts += canister(jars, 17, floor, 19, (0, 224, 640, 246), (104, 800, 100, 212), "rice", 4)
+    parts += canister(jars, 25.8, floor, 24.5, (0, 474, 640, 318), (208, 800, 100, 212), "spaghetti", 5)
+    parts += oil_bottle((12.6, 4, floor), 4.5) + oil_bottle((5.6, 4, floor), 8.5)
+    parts += [box(30.9, 4, floor, 2.8, 18, 28, "#141517"), box(30.9, 22, floor + 15, 2.6, 0.2, 12, "#f1f1ee")]
     parts += green_bottle(page, (94.5, 12, floor)) + stone_bottle(page, (102.8, 14, floor)) + gold_bottle(page, (110.9, 14, floor))
     parts += pads_jar(page, (119.4, 9, floor)) + cups((128, 14, floor))
     parts += [glass((137, 13, floor), [(3.8, 0), (3.9, 0.3), (3.9, 16)], "#a9adb1", 20), glass((137, 13, floor), [(4, 15.9), (4.05, 17), (3.8, 17.5)], "#17181a", 20)]
@@ -480,9 +548,10 @@ def felt_hat(drawn):
 
 
 def build():
-    page, drawn = Page(NAME), sheet()
-    models = {"kitchen-tap": kitchen_tap(), "basin-tap": basin_tap(), "front-washer": washer(page), "front-dryer": dryer(page), "wall-rack": rack(page)}
+    page, jars, drawn = Page(NAME), Page("jars.webp"), sheet()
+    models = {"kitchen-tap": kitchen_tap(), "basin-tap": basin_tap(), "front-washer": washer(page), "front-dryer": dryer(page), "wall-rack": rack(page, jars)}
     models |= {"hat-feather": feather_hat(drawn), "hat-leather": leather_hat(drawn), "hat-felt": felt_hat(drawn)}
     page.picture.paste(Image.fromarray(drawn[418:].round().astype(np.uint8), "RGBA"), (0, 418))
     page.save()
+    jars.save()
     return models

@@ -103,6 +103,7 @@ MODELS = {
     "sliding-rail": kitchen.sliding_rail(),
     "smart-meter": devices.smart_meter(),
     "sofa": seating.sofa(),
+    "armrest-tray": seating.armrest_tray(),
     "stair-trim": stairs.parapet_trim(),
     "power-supply": office.power_supply(),
     "ikea-besta": storage.besta(),

@@ -356,57 +356,112 @@ def sewing_machine(page):
     return model("Husqvarna 500 Computer", 52, 20, 31, parts)
 
 
-def cushion(wide, deep, thick, place, seed, puff=2.2, corner=7):
-    outline = np.array(rounded(0, 0, wide, deep, corner, 4))
-    middle = np.array([wide / 2, deep / 2])
+LINEN, WELT = "#988c7d", "#7c705f"
+
+
+def outline_of(wide, deep, corner):
+    sharp = np.array(rounded(0, 0, wide, deep, corner, 5))
+    points = []
+    for i, (here, there) in enumerate(zip(sharp, np.roll(sharp, -1, 0))):
+        points += [here] if i % 6 < 5 else [here + (there - here) * share for share in np.linspace(0, 1, 9)[:-1]]
+    return np.array(points)
+
+
+def cushion(wide, deep, thick, place, seed, puff, corner, slump=0.0):
+    outline, middle = outline_of(wide, deep, corner), np.array([wide / 2, deep / 2])
     dice = np.random.default_rng(seed)
-    waves = dice.uniform(0, 2 * np.pi, 6)
+    corners = np.array([(0, 0), (wide, 0), (0, deep), (wide, deep)])
+    creases = [(corners[i % 4], dice.uniform(0.25, 1.3), dice.uniform(12, 26), dice.uniform(0.35, 0.8)) for i in range(12)]
+    waves = dice.uniform(0, 2 * np.pi, 4)
 
-    def ring(shrink, height):
+    def folds(points):
+        total = 0.45 * np.sin(points[:, 0] / 8 + waves[0]) * np.sin(points[:, 1] / 10 + waves[1]) + 0.35 * np.sin(points[:, 0] / 17 + points[:, 1] / 9 + waves[2])
+        for start, angle, long, deepness in creases:
+            toward = np.sign(middle - start) * (np.cos(angle), np.sin(angle))
+            along, aside = (points - start) @ toward, (points - start) @ (-toward[1], toward[0])
+            total -= deepness * np.exp(-((aside / 1.3) ** 2)) * np.exp(-(((along - long * 0.7) / (long * 0.45)) ** 2))
+        return total
+
+    def ring(shrink, height, loose):
         points = middle + (outline - middle) * (1 - shrink)
-        dips = 0.35 * np.sin(points[:, 0] / 7 + waves[0]) * np.sin(points[:, 1] / 9 + waves[1]) + 0.3 * np.sin(points[:, 0] / 13 + points[:, 1] / 11 + waves[2])
-        return [place(a, b, height + dip * (0.4 + 2.2 * min(shrink, 0.45))) for (a, b), dip in zip(points, dips)]
+        rise = height + folds(points) * loose
+        share = points[:, 0] / wide * 2 - 1
+        drop = slump * (1 - np.abs(share) ** 2.2) * np.clip(points[:, 1] / deep, 0, 1) ** 3
+        return [place(a, b - down, up) for (a, b), up, down in zip(points, rise, drop)]
 
-    side = 0.015
-    rings = [ring(0.5, -puff * 0.4), ring(side, 0), ring(-0.006, thick * 0.3), ring(-0.006, thick * 0.7), ring(side, thick), ring(0.1, thick + puff * 0.55), ring(0.28, thick + puff * 0.9), ring(0.55, thick + puff)]
+    dome = [(0.035, 0.3), (0.09, 0.52), (0.17, 0.7), (0.28, 0.84), (0.42, 0.93), (0.6, 0.98), (0.8, 1)]
+    rings = [ring(0.5, -puff * 0.3, 0), ring(0.012, 0, 0), ring(-0.012, thick * 0.3, 0.25), ring(-0.012, thick * 0.7, 0.25), ring(0.012, thick, 0.2)]
+    rings += [ring(shrink, thick + puff * share, min(1, 0.4 + 2 * shrink)) for shrink, share in dome]
     mesh = Mesh()
     up = np.cross(np.subtract(place(1, 0, 0), place(0, 0, 0)), np.subtract(place(0, 1, 0), place(0, 0, 0)))
     flip = up @ np.subtract(place(0, 0, 1), place(0, 0, 0)) < 0
     base = mesh.add(rings, closed=True, flip=flip)
-    count = len(outline)
-    mesh.cap(base, count, len(rings) - 1, np.mean(rings[-1], 0), up=not flip)
+    mesh.cap(base, len(outline), len(rings) - 1, np.mean(rings[-1], 0), up=not flip)
     seams = []
+    top = unit(np.mean(rings[4], 0) - np.mean(rings[1], 0))
     for row in (1, 4):
         path = np.array(rings[row])
         away = unit(path - path.mean(0))
-        up = unit(np.array(rings[4]).mean(0) - np.array(rings[1]).mean(0))
         cord = Mesh()
-        cord.add([[p + (a * np.cos(t) + up * np.sin(t)) * 0.55 for p, a in zip(path, away)] for t in np.linspace(-0.6 * np.pi, 0.6 * np.pi, 4)], closed=True, flip=flip)
+        cord.add([[p + (a * np.cos(t) + top * np.sin(t)) * 0.5 for p, a in zip(path, away)] for t in np.linspace(-0.6 * np.pi, 0.6 * np.pi, 4)], closed=True, flip=flip)
         seams.append(cord)
     return mesh, seams
 
 
+ARM = {"wide": 21, "high": 59, "round": 7.5}
+
+
+def soft_ends(start, end):
+    return [(start, 2.4), (start + 0.4, 1.1), (start + 1.4, 0.3), (start + 2.8, 0), (end - 2.8, 0), (end - 1.4, 0.3), (end - 0.4, 1.1), (end, 2.4)]
+
+
 def sofa():
-    w, d, arm = 225, 96, 21
+    w, d, arm = 225, 96, ARM["wide"]
     seat = (w - 2 * arm) / 2
     fabric = {"texture": "fabric"}
-    shade = "#75716b"
     parts = []
-    for x in (arm - 0.5, arm + seat + 0.3):
-        parts.append(brick(x, 6, 1, seat + 0.2, d - 9, 27, 2, 0.9).part("#7b7771", 40, **fabric))
-    parts.append(brick(0.5, 0, 1, w - 1, 20, 66, 5, 2.5).part("#7d7973", 50, **fabric))
+    for x in (arm - 1, arm + seat + 0.25):
+        parts.append(brick(x, 6, 0.6, seat + 0.75, d - 8.2, 28, 1.2, 0.7).part(LINEN, 40, **fabric))
+    for x in (0.6, w / 2 + 0.2):
+        shape = rounded(x, 0.6, w / 2 - 0.8, 71, 5.5, 7)
+        parts.append(extruded(shape, lambda a, b, t: (a, t, b), soft_ends(0, 19), (x + w / 4, 36)).part(LINEN, 50, **fabric))
     for x in (0, w - arm):
-        parts.append(brick(x, 1, 1, arm, d - 2, 57, 5.5, 2.6, "y").part("#817d77", 50, **fabric))
-    lean = np.radians(12)
-    for i, x in enumerate((arm + 0.4, arm + seat + 0.4)):
-        size = seat - 0.8
-        flat = lambda a, b, t, x=x: (x + a, 25 + b, 28.6 + t)
-        upright = lambda a, b, t, x=x: (x + a, 22 + t * np.cos(lean) - b * np.sin(lean), 44 + b * np.cos(lean) + t * np.sin(lean))
-        for place, deep, thick, puff, corner, seed in ((flat, d - 25.5, 13, 2.6, 7, 3 + i), (upright, 34, 15, 4.2, 6, 11 + i)):
-            body, seams = cushion(size, deep, thick, place, seed, puff, corner)
-            parts.append(body.part("#85817b", 60, **fabric))
-            parts += [seam.part(shade, 60, **fabric) for seam in seams]
+        shape = [(x + arm, 0.6), *rounded(x, 0.6, arm, ARM["high"], ARM["round"], 9)[10:30], (x, 0.6)]
+        parts.append(extruded(shape, lambda a, b, t: (a, t, b), soft_ends(0, d - 1.4), (x + arm / 2, 30)).part(LINEN, 50, **fabric))
+    lean = np.radians(13)
+    for i, x in enumerate((arm + 0.2, arm + seat + 0.3)):
+        size = seat - 0.5
+        flat = lambda a, b, t, x=x: (x + a, 24 + b, 28.6 + t - 1.1 * (b / 70) ** 4)
+        upright = lambda a, b, t, x=x: (x + a, 20.5 + t * np.cos(lean) - b * np.sin(lean) * 0.75, 43 + b * np.cos(lean) + t * np.sin(lean))
+        for place, deep, thick, puff, corner, seed, slump in ((flat, d - 23.6, 12, 4.2, 6, 3 + i, 0), (upright, 38, 14, 6, 6.5, 11 + i, 3.6)):
+            body, seams = cushion(size, deep, thick, place, seed, puff, corner, slump)
+            parts.append(body.part(LINEN, 60, **fabric))
+            parts += [seam.part(WELT, 60) for seam in seams]
     return model("sofa", w, d, 80, parts)
+
+
+def armrest_tray():
+    gap, long, drop = 0.25, 37, 22
+    wide, radius = ARM["wide"] + 2 * gap, ARM["round"] + gap
+    middle = wide / 2
+    over = [(0, drop - radius - 16.4 + i * 1.8) for i in range(9)]
+    turns = np.linspace(np.pi, np.pi / 2, 8)
+    over += [(radius + radius * np.cos(t), drop - radius + radius * np.sin(t)) for t in turns]
+    path = np.array(over + [(wide - x, z) for x, z in over[::-1]])
+    far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
+    count = 34
+    marks = np.linspace(0, far[-1], count + 1)
+    slats = Mesh()
+    for a, b in zip(marks, marks[1:]):
+        ends = [np.array([np.interp(at, far, path[:, axis]) for axis in (0, 1)]) for at in (a + 0.12, b - 0.12)]
+        out = unit([-(ends[1] - ends[0])[1], (ends[1] - ends[0])[0]])
+        ring = [ends[0], ends[0] + out * 0.35 + (ends[1] - ends[0]) * 0.08, ends[1] + out * 0.35 - (ends[1] - ends[0]) * 0.08, ends[1]]
+        base = slats.add([[(x, y, z) for x, z in ring] for y in (0, long)], closed=True)
+        slats.cap(base, 4, 1, np.mean([(x, long, z) for x, z in ring], 0))
+        slats.cap(base, 4, 0, np.mean([(x, 0, z) for x, z in ring], 0), up=False)
+    cloth = Mesh()
+    cloth.add([[(x, y, z) for y in (0.4, long - 0.4)] for x, z in path])
+    return model("Rödeby armrest tray", wide, long, drop + 0.4, [slats.part("#222123", 30), cloth.part("#101011", 60, lining=True)])
 
 
 def coat_rack(drawn):
@@ -481,7 +536,7 @@ def coat_rack(drawn):
 
 def build():
     page, drawn = Page(NAME), sheet()
-    models = {"power-supply": power_supply(page), "coffee-machine": senseo(page), "sewing-machine": sewing_machine(page), "sofa": sofa(), "coat-rack": coat_rack(drawn)}
+    models = {"power-supply": power_supply(page), "coffee-machine": senseo(page), "sewing-machine": sewing_machine(page), "sofa": sofa(), "armrest-tray": armrest_tray(), "coat-rack": coat_rack(drawn)}
     painted = Image.fromarray(drawn.round().astype(np.uint8), "RGBA")
     page.picture.paste(painted, (0, 0), painted)
     page.save()

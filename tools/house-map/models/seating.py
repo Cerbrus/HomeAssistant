@@ -138,3 +138,8 @@ def styrspel():
         },
     ]
     return model(60, 60, 126, parts)
+
+
+def armrest_tray():
+    black = "#222123"
+    return model(21.5, 37, 22.4, [box(0, 0, 0, 0.5, 37, 21.9, black), box(21, 0, 0, 0.5, 37, 21.9, black), box(0, 0, 21.9, 21.5, 37, 0.5, black)])
