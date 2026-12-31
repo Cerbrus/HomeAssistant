@@ -26,7 +26,7 @@ class Sight:
         return x, 168 - (v - 690) / 6.4
 
 
-FLIGHT, NORTH = Stamp("BEFORE FLIGHT", "arialbd.ttf"), Stamp("RICHA", "arialbi.ttf")
+FLIGHT, NORTH = Stamp("INSERT BEFORE FLIGHT", "ARIALNB.TTF"), Stamp("RICHA", "arialbi.ttf")
 
 
 def gray_shell(c):
@@ -298,7 +298,7 @@ def keys(page, name):
 
     def paint(where, normal):
         color = np.tile(np.array([196.0, 42, 34]), (len(where), 1))
-        along, down = (where[:, 2] - 140.5) / 17, ((x + 0.9) - where[:, 0]) / 1.8
+        along, down = (where[:, 2] - 140.3) / 17.4, ((x + 0.75) - where[:, 0]) / 1.5
         color[FLIGHT.at(along, down)] = (240, 236, 230)
         return color
 

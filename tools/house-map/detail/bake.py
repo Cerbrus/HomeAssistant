@@ -195,6 +195,7 @@ class View:
         for _ in range(rounds):
             for axis, step in ((0, 1), (0, -1), (1, 1), (1, -1)):
                 other, paint = np.roll(solid, step, axis), np.roll(color, step, axis)
+                other[(slice(None),) * axis + (0 if step > 0 else -1,)] = False
                 fresh = other & ~solid
                 color[fresh] = paint[fresh]
                 solid |= fresh

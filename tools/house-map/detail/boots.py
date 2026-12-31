@@ -134,14 +134,10 @@ def tiles(box, x, wide, deep, tall):
     }
 
 
-def above_toes(views, x):
-    half, low, high = 3.73, 1.5, 43.2
-    size = (92, 410)
-    return {
-        **views,
-        "back": View((x + half, 0, low), (-2 * half, 0, 0), (0, 0, high - low), (0, 0, *size)),
-        "front": View((x - half, 29, low), (2 * half, 0, 0), (0, 0, high - low), (546, 0, *size)),
-    }
+def shaft(views, x):
+    half, low, high = 5.6, 13, 47
+    size = (138, 367)
+    return {**views, "front": View((x - half, 29, low), (2 * half, 0, 0), (0, 0, high - low), (776, 0, *size))}
 
 
 def baked(mesh, views, page, name, paint, side):
@@ -178,7 +174,7 @@ def riding_boot(x, side, badge, page):
     rows.append(top_edge(rows[-1], x, side))
     mesh = Mesh()
     mesh.add(rows, closed=True)
-    prints = baked(mesh, above_toes(tiles((0, 0), x, 5.6, 29, 47), x), page, "riding-boots.webp", riding_paint(x, side), side)
+    prints = baked(mesh, shaft(tiles((0, 0), x, 5.6, 29, 47), x), page, "riding-boots.webp", riding_paint(x, side), side)
     narrow = lambda row: [(x + (px - x) * 0.92, 7.7 + (py - 7.7) * 0.93, z) for px, py, z in row]
     inner = [[(px, py, z - 0.02) for px, py, z in narrow(rows[-1])], *(narrow(row) for row in rows[-3:-10:-2])]
     rim = Mesh()
@@ -302,8 +298,8 @@ def hiking_boot(x, side, page):
 
 
 def build():
-    page = sheet(638, 512)
-    riding = riding_boot(17.4, 1, (93, 2, 56, 24), page) + riding_boot(6, -1, (93, 28, 56, 24), page)
+    page = sheet(1024, 512)
+    riding = riding_boot(17.4, 1, (920, 0, 64, 28), page) + riding_boot(6, -1, (920, 32, 64, 28), page)
     save("riding-boots.webp", page)
     page = sheet(1024, 270)
     hiking = hiking_boot(6, -1, page) + hiking_boot(17.8, 1, page)

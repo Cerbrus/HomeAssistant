@@ -338,6 +338,22 @@ class Hat:
         mesh.cap(base, count, len(rings) - 1, (self.middle[0], 7.2, self.middle[1]), up=False)
         return mesh
 
+    def wall(self, turn, height, out):
+        turn = np.radians(turn)
+        far = self.reach(self.crown, turn) * np.interp(height, [1.1, 1.8, 5.5], [1.05, 1.0, 0.9]) + out
+        return self.middle[0] + far * np.cos(turn), height, self.middle[1] + far * np.sin(turn)
+
+    def strap(self, color, width):
+        turns = np.linspace(0, 360, 48, endpoint=False)
+        rows = [[self.wall(turn, 1.2 + share * width(turn), out) for turn in turns] for share, out in ((0, 0.02), (0.02, 0.35), (0.98, 0.35), (1, 0.02))]
+        mesh = Mesh()
+        mesh.add(rows, closed=True, flip=True)
+        return mesh.part(color, 50)
+
+    def lace(self, spots):
+        path = [self.wall(turn, height, 0.43) for turn, height in spots]
+        return pipe(path, 0.17, 6).part("#d8cba6", 80)
+
     def polar(self, where):
         x, z = where[:, 0] - self.middle[0], where[:, 2] - self.middle[1]
         turn, far = np.arctan2(z, x), np.hypot(x, z)
@@ -422,13 +438,15 @@ def leather_hat(drawn):
         sheen = np.clip(normal @ unit([-0.35, 0.75, 0.55]), 0, 1) ** 14
         color = rgb("#1b1c1f") * (0.8 + 0.5 * cloud(where, 1.3, 31))[:, None] + sheen[:, None] * 105
         color[(brim > 0.955) & (brim < 0.968)] = rgb("#4c4e53")
-        side = (np.abs(np.cos(np.radians(turn))) > 0.45) & (crown > 1.02) & (crown < 1.09)
-        color[side & (np.sin(np.radians(turn) * 26) > -0.2)] = rgb("#a89d80")
         return hat.pinch(where, color, 0.2, 1.1)
 
+    laces = []
+    for middle in range(0, 360, 45):
+        for up in (1, -1):
+            laces.append(hat.lace([(middle + 4.2 * (i - 2.5), 2.35 + up * (-1) ** i * (0.7 if 0 < i < 5 else 0.35)) for i in range(6)]))
     x = 21.3
     cords = [cord([(x, 0.8, 0.5), (x + 0.3, 0.8, -6), (x - 0.2, 0.8, -14), (x + 0.4, 0.8, -21)], "#1c1d20"), cord([(x + 0.7, 0.8, 0.5), (x + 0.6, 0.8, -6), (x + 1, 0.8, -14), (x + 1.4, 0.8, -20)], "#1c1d20")]
-    return hat.built(drawn, "leather hat", (232, 418, 270, 330), "#1b1c1f", paint, [*cords, bead((x + 0.4, 0.8, -2), 0.75, "#101113")])
+    return hat.built(drawn, "leather hat", (232, 418, 270, 330), "#1b1c1f", paint, [*cords, bead((x + 0.4, 0.8, -2), 0.75, "#101113"), hat.strap("#101113", lambda turn: 2.3), *laces])
 
 
 def felt_hat(drawn):
@@ -438,15 +456,12 @@ def felt_hat(drawn):
         turn, crown, brim = hat.polar(where)
         color = felt(where, normal, "#625733", 41)
         color[(brim > 0.95) & (brim < 0.963)] *= 0.72
-        color[(crown > 1.01) & (crown < 1.055)] = rgb("#3a2418")
-        braid = (turn > 178) & (turn < 262)
-        ties = braid & (crown > 0.99) & (crown < 1.1)
-        color[ties] = np.where(np.sin(np.radians(turn) * 34 + 26 * crown)[:, None] > 0.1, rgb("#8a6644"), rgb("#2e1b11"))[ties]
         return hat.pinch(where, color, 0.2, 0.22)
 
+    laces = [hat.lace([(turn - 3.5 * way, 3.25), (turn - 1.5 * way, 3.2), (turn + 3.5 * way, 2.3), (turn - 1.5 * way, 1.5), (turn - 3.5 * way, 1.45)]) for turns, way in (((212, 224, 236, 248, 260), 1), ((282, 294, 306, 318, 329), -1)) for turn in turns]
     x = 11
     cords = [cord([(x, 0.8, 0.5), (x + 0.4, 0.8, -2), (x - 1.2, 0.8, -8), (x - 1, 0.8, -17)], "#3a2418"), cord([(x + 0.4, 0.8, 0.5), (x + 0.6, 0.8, -2), (x + 0.9, 0.8, -10), (x + 1.3, 0.8, -20)], "#3a2418")]
-    return hat.built(drawn, "felt hat", (504, 418, 250, 330), "#625733", paint, [*cords, bead((x + 0.5, 0.8, -1.4), 0.7, "#6b3d22")])
+    return hat.built(drawn, "felt hat", (504, 418, 250, 330), "#625733", paint, [*cords, bead((x + 0.5, 0.8, -1.4), 0.7, "#6b3d22"), hat.strap("#33211a", lambda turn: np.interp(turn, [195, 210, 330, 345], [0.8, 2.3, 2.3, 0.8])), *laces])
 
 
 def build():

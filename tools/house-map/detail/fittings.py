@@ -19,19 +19,19 @@ class Page:
         self.name = name
         self.picture = Image.new("RGBA", (1024, 1024))
 
-    def art(self, place, size):
-        return Art(self, place, size)
+    def art(self, place, size, clear=False):
+        return Art(self, place, size, clear)
 
     def save(self):
         self.picture.save(IMAGES / self.name, quality=90, method=6, exact=True)
 
 
 class Art:
-    def __init__(self, page, place, size):
+    def __init__(self, page, place, size, clear=False):
         self.page, self.place, self.size = page, place, size
         self.wide, self.tall = place[2] * FINE, place[3] * FINE
         self.scale = np.array([self.wide / size[0], self.tall / size[1]])
-        self.picture = Image.new("RGB", (self.wide, self.tall))
+        self.picture = Image.new("RGBA" if clear else "RGB", (self.wide, self.tall))
         self.draw = ImageDraw.Draw(self.picture, "RGBA")
 
     def spot(self, points):
@@ -353,34 +353,112 @@ def keyboard(page):
     return model("Zenbook keyboard", 31, 21, 0.85, [slab.part("#4c5055", 40, prints=[seen]), keys.part("#1b1d20", 30, prints=[seen])])
 
 
+MAT, PALE = "#1b5248", "#d3e2da"
+OVALS = [(10, 5), (12, 6), (15, 7), (17, 9), (20, 10), (25, 12), (30, 13), (33, 15), (35, 18), (38, 20), (40, 22), (42, 24), (45, 25), (48, 28), *((size, size - 20) for size in range(50, 55))]
+
+
+class Mat:
+    def __init__(self, art):
+        self.art = art
+
+    def at(self, x, y):
+        return x + 1, 59 - y
+
+    def line(self, *points, wide=0.075):
+        self.art.line([self.at(*point) for point in points], wide, PALE)
+
+    def text(self, x, y, words, tall=0.62):
+        self.art.text(*self.at(x, y), words, tall, PALE)
+
+    def oval(self, x, y, wide, deep):
+        x, y = self.at(x, y)
+        self.art.oval(x, y, wide / 2, PALE, deep / 2)
+        self.art.oval(x, y, wide / 2 - 0.09, MAT, deep / 2 - 0.09)
+
+    def spread(self, sizes, left, right):
+        gap = (right - left - sum(sizes)) / (len(sizes) - 1)
+        for size in sizes:
+            yield left + size / 2
+            left += size + gap
+
+    def grid(self):
+        for i in range(89):
+            self.line((i, 0), (i, 58), wide=0.055)
+            for y in (-0.5, 58.45):
+                self.text(i, y, str(i), 0.5)
+        for i in range(59):
+            self.line((0, i), (88, i), wide=0.055)
+            for x in (-0.5, 88.5):
+                self.text(x, i, str(i), 0.5)
+
+    def protractor(self):
+        x, y = 15, 5
+        for turn in (30, 45, 60, 75):
+            slope = math.tan(math.radians(turn))
+            if turn > 30:
+                self.line((x - y / slope, 0), (x + 53 / slope, 58))
+            if turn < 75:
+                self.line((0, y + x * slope), (x + y / slope, 0))
+        for reach, tick in ((14, 0.3), (5.6, 0.22)):
+            self.line(*((x + reach * math.cos(math.radians(a)), y + reach * math.sin(math.radians(a))) for a in range(0, 181, 3)))
+            for a in range(181):
+                long = tick * (2 if a % 10 == 0 else 1.5 if a % 5 == 0 else 1)
+                self.line(*((x + r * math.cos(math.radians(a)), y + r * math.sin(math.radians(a))) for r in (reach, reach - long)), wide=0.04)
+        for a, b, words in ((8.4, 8.3, 30), (9.4, 9.5, 45), (11.4, 10.2, 60), (15.4, 11.6, 90), (17.4, 11.2, 75), (18.7, 10.4, 60), (20.4, 9.5, 45)):
+            self.text(a, b, f"{words}°", 0.7)
+
+    def arcs(self):
+        for i, size in enumerate((90, *range(100, 301, 20))):
+            reach, top = size / 2, 37 + i
+            path = [(x, top - reach + math.sqrt(reach**2 - (x - 45) ** 2)) for x in np.linspace(max(0, 45 - math.sqrt(reach**2 - (reach - top + 35) ** 2)), min(88, 45 + math.sqrt(reach**2 - (reach - top + 35) ** 2)), 60)]
+            self.line(*path)
+            self.text(44.4, top + 0.15, str(size), 0.7)
+
+    def hexagons(self):
+        x, y = 35.25, 22.2
+        for size in range(150, 0, -20):
+            corners = [(x + size / 20 * math.sin(math.radians(60 * i)), y + size / 20 * math.cos(math.radians(60 * i))) for i in range(7)]
+            self.art.shape([self.at(*corner) for corner in corners], MAT)
+            self.line(*corners, corners[1])
+        for size in range(10, 151, 20):
+            self.text(x, y - max(0, size / 20 - 0.5), str(size), 0.7)
+
+    def shapes(self):
+        for first, last, top in ((10, 25, 30), (35, 26, 27), (43, 36, 23), (50, 44, 18)):
+            step = 1 if last > first else -1
+            sizes = [size / 10 for size in range(first, last + step, step)]
+            for x, size in zip(self.spread(sizes, 47.1, 86.95), sizes):
+                self.oval(x, top - size / 2, size, size)
+                self.text(x, top - size / 2, str(round(size * 10)), 0.7)
+        for first, last, low in ((10, 21, 9), (30, 22, 4)):
+            step = 1 if last > first else -1
+            sizes = [size / 10 for size in range(first, last + step, step)]
+            for x, size in zip(self.spread(sizes, 47.15, 86.9), sizes):
+                corners = [(x - size / 2, low), (x, low + size * 0.866), (x + size / 2, low)]
+                self.art.shape([self.at(*corner) for corner in corners], MAT)
+                self.line(*corners, corners[0], corners[1])
+                self.text(x, low + size * 0.3, str(round(size * 10)), 0.6)
+        for x, (wide, deep) in zip(self.spread([wide / 10 for wide, _ in OVALS], 5.45, 87.9), OVALS):
+            self.oval(x, 57 - deep / 20, wide / 10, deep / 10)
+            self.text(x, 57 - deep / 20, f"{wide}*{deep}mm", min(0.55, wide / 50))
+        large = [(size, size - 20) for size in range(65, 54, -1)]
+        for x, (wide, deep) in zip(self.spread([wide / 10 for wide, _ in large], 4.75, 87.85), large):
+            self.oval(x, 49.8 + deep / 20, wide / 10, deep / 10)
+            self.text(x, 49.8 + deep / 20, f"{wide}*{deep}mm", 0.55)
+        self.art.fill(1.06, 1.06, 4.9, 2.88, MAT)
+        self.text(2.5, 56.9, "Cutting Mat", 0.75)
+        self.text(2.5, 55.9, "Size: 90x60cm", 0.6)
+
+
 def mat(page):
-    art = page.art((0, 0, 1024, 577), (94, 53))
-    art.fill(0, 0, 94, 53, "#1c5a50")
-    pale = "#cfe3da"
-    for i in range(91):
-        art.fill(2 + i - 0.03, 1.5, 0.12 if i % 5 == 0 else 0.06, 50, (207, 227, 218, 105 if i % 5 == 0 else 60))
-    for i in range(51):
-        art.fill(2, 1.5 + i - 0.03, 90, 0.12 if i % 5 == 0 else 0.06, (207, 227, 218, 105 if i % 5 == 0 else 60))
-    for i in range(19):
-        art.text(2 + 5 * i, 0.8, str(5 * i), 0.8, pale, "arial.ttf")
-        art.text(2 + 5 * i, 52.2, str(5 * i), 0.8, pale, "arial.ttf")
-    for row, (y, r, count) in enumerate([(6, 2.6, 10), (31, 1.4, 14), (35, 1.8, 13), (39.6, 2.3, 12)]):
-        for i in range(count):
-            x = 34 + i * (r * 2 + 0.7)
-            if x < 90:
-                art.oval(x, y, r, pale)
-                art.oval(x, y, r - 0.12, "#17493f")
-                art.text(x, y, str(count + row + i), 0.7, pale, "arial.ttf")
-    for i in range(11):
-        x, size = 36 + i * 5, 1 + 0.18 * i
-        corners = [(x, 48.6 - size * 1.7), (x - size, 48.6), (x + size, 48.6), (x, 48.6 - size * 1.7)]
-        art.line(corners, 0.12, pale)
-    for turn in (30, 45, 60):
-        reach = math.radians(turn)
-        art.line([(4, 50), (4 + 30 * math.cos(reach), 50 - 30 * math.sin(reach))], 0.1, pale)
+    art = page.art((0, 0, 1016, 678), (90, 60))
+    art.fill(0, 0, 90, 60, MAT)
+    drawn = Mat(art)
+    for draw in (drawn.grid, drawn.protractor, drawn.arcs, drawn.hexagons, drawn.shapes):
+        draw()
     art.done()
-    sheet = {"box": [94, 53, 0.4], "position": [18, 20, 74], "color": "#1c5a50"}
-    return {**sheet, "prints": [art.print([18, 73, 74.8], [94, 0, 0], [0, -53, 0], 1)]}
+    sheet = {"box": [90, 60, 0.3], "position": [32.6, 15, 74], "color": MAT}
+    return {**sheet, "prints": [art.print([32.6, 75, 74.8], [90, 0, 0], [0, -60, 0], 1)]}
 
 
 def cabinet(page, x, z, place, mixed, seed):
@@ -436,7 +514,7 @@ def cabinet(page, x, z, place, mixed, seed):
     return [box(x + 0.5, 1, z + 0.4, wide - 1, 11, high - 0.8, "#1b1c20"), rim.part("#2a3e90", 30, prints=[print_]), fronts.part("#8b959e", 30, prints=[print_])]
 
 
-def desk(page):
+def desk(page, cutting):
     w, d = 140, 75
     parts = [
         box(0, 0, 70, w, d, 3.6, BIRCH, texture="birch"),
@@ -444,7 +522,7 @@ def desk(page):
         box(w - 4, 0, 0, 4, d, 70, BIRCH, texture="birch"),
         box(4, 2, 40, w - 8, 2, 30, BIRCH, texture="birch"),
         box(0.2, 0.2, 73.6, w - 0.4, d - 0.4, 0.4, "#d4e6da", alpha=0.28),
-        mat(page),
+        mat(cutting),
     ]
     parts += cabinet(page, 33, 74, (0, 580, 341, 243), True, 1)
     parts += cabinet(page, 86, 74, (341, 580, 341, 243), True, 2)
@@ -513,8 +591,8 @@ def cellar(page):
 
 
 def build():
-    pictures, supplies = Page("fittings.webp"), Page("desk.webp")
-    models = {"highland-cow": cow(pictures), "fuse-box": fuse_box(pictures), "keyboard": keyboard(pictures), "ikea-mikael-desk": desk(supplies), "cellar": cellar(supplies)}
+    pictures, supplies, cutting = Page("fittings.webp"), Page("desk.webp"), Page("mat.webp")
+    models = {"highland-cow": cow(pictures), "fuse-box": fuse_box(pictures), "keyboard": keyboard(pictures), "ikea-mikael-desk": desk(supplies, cutting), "cellar": cellar(supplies)}
     face, chest = (645, 610, 379, 302), (645, 915, 124, 107)
     drawn, models["teddy"] = teddy(pictures.name, face, chest)
     for x, y, wide, tall in (face, chest):
@@ -522,4 +600,5 @@ def build():
         pictures.picture.paste(patch, (x, y))
     pictures.save()
     supplies.save()
+    cutting.save()
     return models

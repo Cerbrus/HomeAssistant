@@ -1,5 +1,5 @@
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from models.parts import OAK, box, rounded
 
@@ -23,121 +23,156 @@ def brick(x, y, z, w, d, h, r, edge=0.3, axis="z", steps=4):
     return extruded(outline, place, levels, np.mean(outline, 0))
 
 
-def supply_front(page):
-    w, h = 19.5, 11.4
-    art = page.art((0, 0, 560, 328), (w, h))
-    art.fill(0, 0, w, h, "#1d1e21")
-    for row in range(76):
-        art.line([(0, row * 0.15), (w, row * 0.15)], 0.03, (0, 0, 0, 70) if row % 3 else (90, 92, 96, 45))
-    art.fill(0.9, 0.7, 8, 4, "#3a3d42", 0.25)
-    art.fill(1.4, 1.1, 7, 3.2, "#07080b", 0.15)
-    art.fill(1.6, 1.3, 4.6, 2.8, "#0d1018", 0.1)
-    art.oval(7.35, 3.6, 0.48, "#d8ab2a")
-    art.oval(7.35, 3.6, 0.28, "#2a2410")
-    art.text(7.35, 3.6, "I", 0.4, "#d8ab2a")
-    for x, y in ((11.1, 3.35), (2.9, 10.15), (8.6, 10.15), (14.2, 10.15)):
-        art.oval(x, y, 0.72, "#0b0c0e")
-        art.text(x, y, "FUSE", 0.42, "#7d8187", "arial.ttf")
-    art.oval(16.6, 2.9, 1.72, "#0b0c0e")
-    art.oval(16.6, 2.9, 1.42, "#17181b")
-    for y in (2.35, 3.05):
-        art.fill(16.05, y, 1.1, 0.48, "#c9cdd1", 0.05)
-        art.fill(16.15, y + 0.2, 0.9, 0.2, "#2a2c2f")
-    for y in (1.85, 4):
-        art.text(16.6, y, "5V 2.1A", 0.42, "#b9bdc2", "arial.ttf")
-    for x in (1.1, 6.8, 12.5):
-        art.fill(x, 5.1, 4.6, 2.5, "#0c0d0f", 0.15)
-        art.fill(x + 0.4, 5.45, 3.8, 1.8, "#170608")
-        for line, unit_name in ((5.9, "V"), (6.75, "A")):
-            for digit in range(3):
-                left = x + 0.75 + 0.75 * digit
-                art.text(left + 0.25, line, "8", 0.85, "#4a1116", "arialbd.ttf")
-            art.text(x + 3.7, line, unit_name, 0.5, "#dfe2e5")
-    for x, y in ((13.45, 2.55), (5.35, 9.35), (11.05, 9.35), (16.75, 9.35)):
-        art.fill(x - 0.65, y - 0.95, 1.3, 1.95, "#0a0b0c", 0.1)
-        art.fill(x - 0.45, y - 0.7, 0.9, 1.45, "#26282b", 0.08)
-        art.oval(x, y - 0.35, 0.2, "#e3e5e8")
-        art.oval(x, y - 0.35, 0.13, "#26282b")
-        art.line([(x, y + 0.15), (x, y + 0.55)], 0.08, "#e3e5e8")
+CASE = "#1d1e21"
+
+
+def supply_display(page):
+    art = page.art((0, 0, 224, 112), (8, 4))
+    art.fill(0, 0, 8, 4, "#3a3d42")
+    art.fill(0.5, 0.4, 7, 3.2, "#07080b", 0.15)
+    art.fill(0.7, 0.6, 4.6, 2.8, "#0d1018", 0.1)
+    art.oval(6.45, 2.9, 0.48, "#d8ab2a")
+    art.oval(6.45, 2.9, 0.28, "#2a2410")
+    art.text(6.45, 2.9, "I", 0.4, "#d8ab2a")
     art.done()
-    return art.print([0, 20, 1.2], [w, 0, 0], [0, 0, h], 8)
+    return art
 
 
-def vents(art, x, y, count, pitch, wide, tall, inside="#050506"):
-    for i in range(count):
-        art.fill(x + pitch * i, y, wide, tall, inside, wide / 2)
+def supply_meter(page):
+    art = page.art((226, 0, 130, 70), (4.6, 2.5))
+    art.fill(0, 0, 4.6, 2.5, "#0c0d0f")
+    art.fill(0.4, 0.35, 3.8, 1.8, "#170608")
+    for line, unit_name in ((0.8, "V"), (1.65, "A")):
+        for digit in range(3):
+            art.text(0.95 + 0.75 * digit, line, "8", 0.85, "#4a1116", "arialbd.ttf")
+        art.text(3.7, line, unit_name, 0.5, "#dfe2e5")
+    art.done()
+    return art
 
 
-def supply_side(page, place, left):
-    w, h = 15.6, 11.4
-    art = page.art(place, (w, h))
-    art.fill(0, 0, w, h, "#1d1e21")
-    for row in range(76):
-        art.line([(0, row * 0.15), (w, row * 0.15)], 0.03, (0, 0, 0, 70) if row % 3 else (90, 92, 96, 45))
-    screws = [(2.4, 0.8), (13.2, 0.8)]
-    if left:
-        art.oval(4.6, 2.4, 1.05, "#0b0c0e")
-        art.oval(4.6, 2.4, 0.75, "#4b4e53")
-        art.oval(4.45, 2.2, 0.5, "#5d6166")
-        vents(art, 1.2, 7.8, 7, 0.76, 0.42, 2.9)
-    else:
-        vents(art, 0.8, 5.1, 7, 0.82, 0.48, 5)
-        vents(art, 8.3, 5.1, 7, 0.82, 0.48, 5)
+def supply_switch(page):
+    art = page.art((358, 0, 40, 60), (1.3, 1.95))
+    art.fill(0, 0, 1.3, 1.95, "#0a0b0c")
+    art.fill(0.2, 0.25, 0.9, 1.45, "#26282b", 0.08)
+    art.oval(0.65, 0.6, 0.2, "#e3e5e8")
+    art.oval(0.65, 0.6, 0.13, "#26282b")
+    art.line([(0.65, 1.1), (0.65, 1.5)], 0.08, "#e3e5e8")
+    art.done()
+    return art
+
+
+def supply_ports(page):
+    art = page.art((400, 0, 100, 100), (3.44, 3.44))
+    art.fill(0, 0, 3.44, 3.44, "#0f1012")
+    art.oval(1.72, 1.72, 1.42, "#17181b")
+    for y in (1.17, 1.87):
+        art.fill(1.17, y, 1.1, 0.48, "#c9cdd1", 0.05)
+        art.fill(1.27, y + 0.2, 0.9, 0.2, "#2a2c2f")
+    for y in (0.67, 2.82):
+        art.text(1.72, y, "5V 2.1A", 0.42, "#b9bdc2", "arial.ttf")
+    art.done()
+    return art
+
+
+def supply_fuse(page):
+    art = page.art((502, 0, 34, 34), (1.1, 1.1))
+    art.fill(0, 0, 1.1, 1.1, "#0c0d0f")
+    art.text(0.55, 0.55, "FUSE", 0.4, "#7d8187", "arial.ttf")
+    art.done()
+    return art
+
+
+def supply_inlet(page):
+    art = page.art((538, 0, 138, 68), (5.3, 2.6))
+    art.fill(0, 0, 5.3, 2.6, "#0d0e10")
+    art.shape([(1.2, 0.8), (1.8, 0.2), (3.5, 0.2), (4.1, 0.8), (4.1, 2.3), (1.2, 2.3)], "#020203")
+    for x, y in ((2.65, 0.7), (2, 1.4), (3.3, 1.4)):
+        art.fill(x - 0.08, y, 0.16, 0.6, "#aeb2b7")
+    for x in (0.4, 4.9):
+        art.oval(x, 1.3, 0.22, "#3a3d42")
+    art.done()
+    return art
+
+
+def slots(art, starts, wide, inside):
+    inside()
+    window = Image.new("L", art.picture.size)
+    draw = ImageDraw.Draw(window)
+    for x in starts:
+        spots = art.spot([(x, 0), (x + wide, art.size[1])])
+        draw.rounded_rectangle([*spots[0], *spots[1]], wide / 2 * art.scale[0], 255)
+    small = [picture.resize(art.place[2:], Image.LANCZOS) for picture in (art.picture.convert("RGB"), window)]
+    small[0].putalpha(small[1])
+    art.page.picture.paste(small[0], tuple(art.place[:2]))
+    return art
+
+
+def supply_fan(page):
+    wide, tall = 7.38, 6.8
+    art = page.art((0, 114, 177, 164), (wide, tall))
+
+    def fan():
+        art.fill(0, 0, wide, tall, "#08090a")
+        for r, tone in ((3.2, "#9a9ea3"), (2.95, "#08090a"), (2.3, "#9a9ea3"), (2.05, "#08090a"), (1.35, "#c9ccd0"), (1.1, "#e2e4e6")):
+            art.oval(wide / 2, tall / 2, r, tone)
+
+    return slots(art, [0.87 * i for i in range(9)], 0.42, fan)
+
+
+def supply_vents(page, place, details):
+    wide, tall = (13.4, 5) if details else (4.98, 2.9)
+    art = page.art(place, (wide, tall))
+
+    def inside():
+        art.fill(0, 0, wide, tall, "#050506")
         for i in range(3, 7):
             for k in range(11):
-                art.oval(1.04 + 0.82 * i, 5.55 + 0.42 * k, 0.15, "#6d7176")
+                art.oval(0.24 + 0.82 * i, 0.45 + 0.42 * k, 0.15, "#6d7176")
         for i in range(7):
-            art.line([(8.54 + 0.82 * i, 6.2 + 0.5 * (i % 3)), (8.54 + 0.82 * i, 8.4 + 0.3 * (i % 4))], 0.3, "#3d4147")
-        screws += [(3.9, 4.4), (1.8, 10.6), (5.7, 10.6), (7.9, 5.3), (14.2, 5.3), (7.9, 10), (14.2, 10)]
-    for x, y in screws:
-        art.oval(x, y, 0.32, "#0a0b0c")
-        art.oval(x, y, 0.16, "#3a3d42")
-    art.done()
-    at, across = ([-1, 0.2, 1.2], [0, w, 0]) if left else ([20.5, 0.2 + w, 1.2], [0, -w, 0])
-    return art.print(at, across, [0, 0, h], 3)
+            art.line([(7.74 + 0.82 * i, 1.1 + 0.5 * (i % 3)), (7.74 + 0.82 * i, 3.3 + 0.3 * (i % 4))], 0.3, "#3d4147")
+
+    if details:
+        return slots(art, [0.82 * i for i in range(7)] + [7.5 + 0.82 * i for i in range(7)], 0.48, inside)
+    return slots(art, [0.76 * i for i in range(7)], 0.42, lambda: art.fill(0, 0, wide, tall, "#050506"))
 
 
-def supply_back(page):
-    w, h = 19.5, 11.4
-    art = page.art((562, 0, 462, 270), (w, h))
-    art.fill(0, 0, w, h, "#1d1e21")
-    for row in range(76):
-        art.line([(0, row * 0.15), (w, row * 0.15)], 0.03, (0, 0, 0, 70) if row % 3 else (90, 92, 96, 45))
-    art.fill(2.7, 4, 7.4, 6.8, "#08090a")
-    for r, tone in ((3.2, "#9a9ea3"), (2.95, "#08090a"), (2.3, "#9a9ea3"), (2.05, "#08090a"), (1.35, "#c9ccd0"), (1.1, "#e2e4e6")):
-        art.oval(7, 7.5, r, tone)
-    for i in range(10):
-        art.fill(2.3 + 0.82 * i, 3.9, 0.4, 7, "#1d1e21")
-    art.fill(10.9, 1, 1.6, 2.4, "#0a0b0c", 0.1)
-    art.fill(11.15, 1.3, 1.1, 1.8, "#303338", 0.08)
-    art.oval(11.7, 1.75, 0.22, "#e3e5e8")
-    art.oval(11.7, 1.75, 0.14, "#303338")
-    art.line([(11.7, 2.35), (11.7, 2.8)], 0.09, "#e3e5e8")
-    art.shape([(12.8, 2.3), (13.8, 1), (17.1, 1), (18.1, 2.3), (17.1, 3.6), (13.8, 3.6)], "#0d0e10")
-    art.shape([(14, 1.8), (14.6, 1.2), (16.3, 1.2), (16.9, 1.8), (16.9, 3.3), (14, 3.3)], "#020203")
-    for x, y in ((15.45, 1.7), (14.8, 2.4), (16.1, 2.4)):
-        art.fill(x - 0.08, y, 0.16, 0.6, "#aeb2b7")
-    for x in (13.2, 17.7):
-        art.oval(x, 2.3, 0.22, "#3a3d42")
+def supply_lines(page):
+    art = page.art((0, 280, 16, 152), (16, 152))
+    art.fill(0, 0, 16, 152, CASE)
+    for row in range(38):
+        art.fill(0, 4 * row, 16, 1, "#26272b")
     art.done()
-    return art.print([w, -1, 1.2], [-w, 0, 0], [0, 0, h], 3)
+    return {"at": [9.75, 8, 1.2], "axis": [0, 0, 11.4], "from": [1, 0, 0], "turn": 360, "image": NAME, "area": [round(value / 1024, 5) for value in (4, 280, 8, 152)]}
 
 
 def power_supply(page):
     w, high, face = 19.5, 14, 15.8
-    front = supply_front(page)
-    prints = [front, supply_back(page), supply_side(page, (0, 330, 330, 240), True), supply_side(page, (332, 330, 330, 240), False)]
+    ahead = lambda art, x, z, a, b: art.print([round(x, 3), face + 2, round(z, 3)], [a, 0, 0], [0, 0, b], 3)
+    behind = lambda art, x, z, a, b: art.print([round(x + a, 3), -1, round(z, 3)], [-a, 0, 0], [0, 0, b], 2)
+    display, meter, switch, ports, fuse, inlet = (draw(page) for draw in (supply_display, supply_meter, supply_switch, supply_ports, supply_fuse, supply_inlet))
+    fan = behind(supply_fan(page), 9.42, 1.8, 7.38, 6.8)
+    small, large = supply_vents(page, (180, 114, 120, 70), False), supply_vents(page, (302, 114, 322, 120), True)
+    prints = [supply_lines(page), fan, small.print([-1, 1.4, 1.9], [0, 4.98, 0], [0, 0, 2.9], 2), large.print([20.5, 15, 2.5], [0, -13.4, 0], [0, 0, 5], 2)]
     parts = [brick(0, 0, z, w, 16, tall, 1.2, 0.35).part(OAK, 40, texture="wood") for z, tall in ((0, 1.2), (12.6, 1.4))]
-    parts.append(brick(0.3, 0.2, 1.1, w - 0.6, face - 0.2, 11.6, 0.9, 0.05).part("#1d1e21", 40, prints=prints))
-    raised = [(0.9, 7.9, 8, 4, 0.35), *((x, 5, 4.6, 2.5, 0.3) for x in (1.1, 6.8, 12.5)), *((x - 0.65, z, 1.3, 1.95, 0.45) for x, z in ((13.45, 9.05), (5.35, 2.25), (11.05, 2.25), (16.75, 2.25)))]
-    parts += [brick(x, face - 0.1, z, a, proud + 0.1, b, 0.15, 0.12, "y", 1).part("#15161a", 30, prints=[front]) for x, z, a, b, proud in raised]
+    parts.append(brick(0.3, 0.2, 1.1, w - 0.6, face - 0.2, 11.6, 0.9, 0.05).part(CASE, 40, prints=prints))
+    raised = [(display, 0.9, 7.9, 8, 4, 0.35), *((meter, x, 5, 4.6, 2.5, 0.3) for x in (1.1, 6.8, 12.5)), *((switch, x - 0.65, z, 1.3, 1.95, 0.45) for x, z in ((13.45, 9.05), (5.35, 2.25), (11.05, 2.25), (16.75, 2.25)))]
+    parts += [brick(x, face - 0.1, z, a, proud + 0.1, b, 0.15, 0.12, "y", 1).part("#15161a", 30, prints=[ahead(art, x, z, a, b)]) for art, x, z, a, b, proud in raised]
+    parts += [brick(7, -0.2, 9.2, 1.6, 0.5, 2.4, 0.15, 0.1, "y", 1).part("#15161a", 30, prints=[behind(switch, 7, 9.2, 1.6, 2.4)])]
+    rim = [(1.4, 10.3), (2.4, 9), (5.7, 9), (6.7, 10.3), (5.7, 11.6), (2.4, 11.6)]
+    parts += [extruded(rim, lambda a, b, t: (a, t, b), [(-0.15, 0.1), (-0.05, 0), (0.3, 0)], (4.05, 10.3)).part("#0d0e10", 30, prints=[behind(inlet, 1.4, 9, 5.3, 2.6)])]
     parts += [turned([(0.8, 0), (0.8, 1.1), (0.7, 1.2)], (7.35, face + 0.2, 10.75), FRONT, 18).part("#c9ccd0", 40)]
-    parts += [turned([(1.72, 0), (1.72, 0.3), (1.5, 0.4)], (16.6, face, 9.7), FRONT, 24).part("#0f1012", 40, prints=[front])]
+    parts += [turned([(1.72, 0), (1.72, 0.3), (1.5, 0.4)], (16.6, face, 9.7), FRONT, 24).part("#0f1012", 40, prints=[ahead(ports, 14.88, 7.98, 3.44, 3.44)])]
     for x, z in ((10.2, 10.9), (2, 3.9), (7.7, 3.9), (13.3, 3.9)):
         for left, tone in ((x, "#e8402c"), (x + 1.75, "#24262a")):
             parts.append(turned([(0.45, 0), (0.45, 0.5), (0.62, 0.55), (0.62, 1.9), (0.55, 2)], (left, face, z), FRONT, 12).part(tone, 40))
             parts.append(turned([(0.3, 0), (0.3, 0.02)], (left, face + 2, z), FRONT, 8).part("#1c0806"))
-        parts.append(turned([(0.55, 0), (0.55, 0.55), (0.45, 0.65)], (x + 0.9, face, z - 1.45), FRONT, 12).part("#0c0d0f", 40, prints=[front]))
+        parts.append(turned([(0.55, 0), (0.55, 0.55), (0.45, 0.65)], (x + 0.9, face, z - 1.45), FRONT, 12).part("#0c0d0f", 40, prints=[ahead(fuse, x + 0.35, z - 2, 1.1, 1.1)]))
+    screw = [(0.32, 0), (0.32, 0.04), (0.18, 0.05)]
+    for y, z in ((2.6, 11.8), (13.4, 11.8)):
+        parts.append(turned(screw, (0.3, y, z), (-1, 0, 0), 10).part("#08090a", 40))
+    for y, z in ((13.4, 11.8), (2.6, 11.8), (11.9, 8.2), (14, 2), (10.1, 2), (7.9, 7.3), (1.6, 7.3), (7.9, 2.6), (1.6, 2.6)):
+        parts.append(turned(screw, (w - 0.3, y, z), (1, 0, 0), 10).part("#08090a", 40))
+    parts += [turned([(1.05, 0), (1.05, 0.25), (0.85, 0.3)], (0.3, 4.8, 10.2), (-1, 0, 0), 20).part("#0b0c0e", 40), turned([(0.75, 0.2), (0.75, 0.6), (0.6, 0.65)], (0.3, 4.8, 10.2), (-1, 0, 0), 20).part("#4b4e53", 40)]
     return model("power supply", w, 17.8, high, parts)
 
 
@@ -235,77 +270,82 @@ def senseo(page):
     return model("Philips Senseo", 19, 31, high, parts)
 
 
-def sewing_front(page):
-    art = page.art((0, 572, 660, 394), (52, 31))
-    art.fill(0, 0, 52, 31, "#ebe7da")
-    art.fill(12, 2.6, 38.6, 4.4, "#14191b", 0.3)
-    art.fill(12.6, 3, 37.4, 1.2, "#232b2d")
-    for x, wide in ((14, 1.4), (30, 9), (43, 3.5)):
-        art.fill(x, 3.4, wide, 2.8, "#2b3a34")
-    for y in (3.8, 4.4, 5, 5.6):
-        art.line([(30.4, y), (38.6, y)], 0.12, "#41584c")
-    art.fill(12, 7, 38.6, 2.3, "#2a2c48")
-    art.text(18.2, 8.05, "Husqvarna", 1.25, "#f2f0e8")
-    art.oval(14, 8.05, 0.45, "#f2f0e8")
-    art.oval(14, 8.05, 0.25, "#2a2c48")
-    art.text(39.2, 8.05, "500", 1.05, "#f2f0e8")
-    art.text(44.3, 8.05, "COMPUTER", 1.05, "#f2f0e8", "ariali.ttf")
-    art.line([(22.5, 8.05), (37.4, 8.05)], 0.12, "#c9c7d2")
-    art.line([(12, 9.3), (50.6, 9.3)], 0.16, "#7c3b52")
-    art.fill(38, 10, 11.6, 11.2, "#322f5e", 0.3)
-    art.fill(40.6, 10.8, 6.4, 2.2, "#6f7a68", 0.1)
-    art.fill(40.9, 11.1, 5.8, 1.6, "#87937d")
-    art.line([(38.9, 12.8), (39.3, 12.2), (39.8, 12.8), (39.8, 13.6)], 0.25, "#e8b93c")
+def sewing_panel(page):
+    art = page.art((0, 572, 490, 85), (38.6, 6.7))
+    art.fill(0, 0, 38.6, 4.4, "#14191b")
+    art.fill(0.6, 0.4, 37.4, 1.2, "#232b2d")
+    for x, wide in ((2, 1.4), (18, 9), (31, 3.5)):
+        art.fill(x, 0.8, wide, 2.8, "#2b3a34")
+    for y in (1.2, 1.8, 2.4, 3):
+        art.line([(18.4, y), (26.6, y)], 0.12, "#41584c")
+    art.fill(0, 4.4, 38.6, 2.3, "#2a2c48")
+    art.text(6.2, 5.45, "Husqvarna", 1.25, "#f2f0e8")
+    art.oval(2, 5.45, 0.45, "#f2f0e8")
+    art.oval(2, 5.45, 0.25, "#2a2c48")
+    art.text(27.2, 5.45, "500", 1.05, "#f2f0e8")
+    art.text(32.3, 5.45, "COMPUTER", 1.05, "#f2f0e8", "ariali.ttf")
+    art.line([(10.5, 5.45), (25.4, 5.45)], 0.12, "#c9c7d2")
+    art.done()
+    return art.print([12, 21, 21.7], [38.6, 0, 0], [0, 0, 6.7], 6)
+
+
+def sewing_keys(page):
+    art = page.art((492, 572, 148, 142), (11.6, 11.2))
+    art.fill(0, 0, 11.6, 11.2, "#322f5e")
+    art.fill(2.6, 0.8, 6.4, 2.2, "#6f7a68", 0.1)
+    art.fill(2.9, 1.1, 5.8, 1.6, "#87937d")
+    art.line([(0.9, 2.8), (1.3, 2.2), (1.8, 2.8), (1.8, 3.6)], 0.25, "#e8b93c")
     for i in range(7):
-        art.fill(40.3 + 1.2 * i, 13.5, 0.95, 0.75, "#55528a", 0.15)
-    for y in (11.2, 12.3):
-        art.fill(47.8, y, 1.2, 0.7, "#55528a", 0.15)
+        art.fill(2.3 + 1.2 * i, 3.5, 0.95, 0.75, "#55528a", 0.15)
+    for y in (1.2, 2.3):
+        art.fill(9.8, y, 1.2, 0.7, "#55528a", 0.15)
     signs = "123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ+-=/"
     for row in range(4):
         for column in range(9):
-            x, y = 38.55 + 1.2 * column, 15 + 1.35 * row
+            x, y = 0.55 + 1.2 * column, 5 + 1.35 * row
             art.fill(x, y, 0.95, 1.05, "#7d7bab", 0.12)
             art.text(x + 0.47, y + 0.52, signs[row * 9 + column], 0.75, "#f3f2fa", "arial.ttf")
-    art.text(43.8, 20.75, "QUILTING          ORNAMENTS", 0.5, "#d9a9b8", "arial.ttf")
-    art.fill(12.5, 28.6, 36.5, 0.9, "#6b3345", 0.1)
-    for i in range(73):
-        art.line([(12.8 + 0.5 * i, 28.6), (12.8 + 0.5 * i, 29 if i % 2 else 29.2)], 0.08, "#efe4e6")
+    art.text(5.8, 10.75, "QUILTING          ORNAMENTS", 0.5, "#d9a9b8", "arial.ttf")
     art.done()
-    return art.print([0, 21, 0], [52, 0, 0], [0, 0, 31], 22)
+    return art.print([38, 21, 9.8], [11.6, 0, 0], [0, 0, 11.2], 6)
+
+
+def sewing_rule(page):
+    art = page.art((0, 660, 464, 12), (36.5, 0.9))
+    art.fill(0, 0, 36.5, 0.9, "#6b3345")
+    for i in range(73):
+        art.line([(0.3 + 0.5 * i, 0), (0.3 + 0.5 * i, 0.4 if i % 2 else 0.6)], 0.08, "#efe4e6")
+    art.done()
+    return art.print([12.5, 21, 1.5], [36.5, 0, 0], [0, 0, 0.9], 6)
+
+
+def sewing_plate(page):
+    art = page.art((0, 680, 40, 66), (4.8, 8))
+    art.fill(0, 0, 4.8, 8, "#b4b9bd")
+    art.fill(0.6, 4, 3.6, 3.6, "#8c9296", 0.2)
+    art.oval(2.4, 5.8, 1.15, "#4fa06a")
+    art.oval(2.4, 5.8, 0.45, "#20352a")
+    for x in (1.5, 2.2, 2.9):
+        art.fill(x, 1, 0.35, 2.2, "#5d6368")
+    art.done()
+    return art.print([12.4, 14, 9.5], [4.8, 0, 0], [0, -8, 0], 2.5)
 
 
 def sewing_machine(page):
-    cream = "#ebe7da"
-    front = sewing_front(page)
-    top = page.art((664, 606, 250, 104), (38.6, 16))
-    top.fill(0, 0, 38.6, 16, cream)
-    for x, reach in ((3.4, 7), (10, 9), (31, 9)):
-        top.line([(x, 16), (x, 16 - reach)], 0.14, "#b5b0a0")
-        top.line([(x + 1.6, 16), (x + 1.6, 16 - reach)], 0.14, "#b5b0a0")
-        top.line([(x, 16 - reach), (x + 1.6, 16 - reach)], 0.14, "#b5b0a0")
-    top.fill(5.2, 11, 0.6, 4, "#33363a", 0.2)
-    top.line([(0, 6.4), (38.6, 6.4)], 0.12, "#c9c4b4")
-    top.done()
-    cover = top.print([12, 17, 32], [38.6, 0, 0], [0, -16, 0], 3)
-    bed = page.art((664, 712, 250, 128), (37, 19))
-    bed.fill(0, 0, 37, 19, cream)
-    bed.fill(12.4, 5, 4.8, 8, "#b4b9bd", 0.3)
-    bed.fill(13, 9, 3.6, 3.6, "#8c9296", 0.2)
-    bed.oval(14.8, 10.8, 1.15, "#4fa06a")
-    bed.oval(14.8, 10.8, 0.45, "#20352a")
-    for x in (13.9, 14.6, 15.3):
-        bed.fill(x, 6, 0.35, 2.2, "#5d6368")
-    bed.line([(11.8, 0), (11.8, 13.4), (36.5, 13.4)], 0.12, "#bdb8a8")
-    for i in range(30):
-        bed.line([(17.6 + 0.6 * i, 13.4), (17.6 + 0.6 * i, 13.9 if i % 5 else 14.5)], 0.08, "#a39e8f")
-    bed.done()
-    table = bed.print([0, 20, 9.5], [37, 0, 0], [0, -19, 0], 2.5)
+    cream, line = "#ebe7da", "#b5b0a0"
+    groove = lambda x, y, z, wide, deep, color=line: box(round(x, 2), round(y, 2), z, round(wide, 2), round(deep, 2), 0.03, color)
     parts = [
-        brick(12, 1.5, 0, 38, 16, 6.4, 1, 0.3).part(cream, 40, prints=[front]),
-        brick(0, 1, 6.2, 37, 19, 2.4, 1.6, 0.35).part(cream, 40, prints=[table]),
-        brick(36.6, 1, 6, 13.6, 16.6, 16, 0.8, 0.15).part(cream, 40, prints=[front]),
-        brick(12, 1, 21.4, 38.6, 16.8, 9.2, 1.3, 0.35, "x").part(cream, 40, prints=[front, cover]),
+        brick(12, 1.5, 0, 38, 16, 6.4, 1, 0.3).part(cream, 40, prints=[sewing_rule(page)]),
+        brick(0, 1, 6.2, 37, 19, 2.4, 1.6, 0.35).part(cream, 40, prints=[sewing_plate(page)]),
+        brick(36.6, 1, 6, 13.6, 16.6, 16, 0.8, 0.15).part(cream, 40, prints=[sewing_keys(page)]),
+        brick(12, 1, 21.4, 38.6, 16.8, 9.2, 1.3, 0.35, "x").part(cream, 40, prints=[sewing_panel(page)]),
     ]
+    for x, reach in ((15.4, 7), (22, 9), (43, 9)):
+        far = 17 - reach
+        parts += [groove(x, far, 30.6, 0.12, 16.4 - far), groove(x + 1.6, far, 30.6, 0.12, 16.4 - far), groove(x, far, 30.6, 1.72, 0.12)]
+    parts += [groove(17.2, 12, 30.6, 0.6, 4, "#33363a"), groove(12.4, 10.6, 30.6, 37.8, 0.1, "#c9c4b4")]
+    parts += [groove(11.8, 1.4, 8.6, 0.12, 13), groove(11.8, 14.4, 8.6, 24.7, 0.12)]
+    parts += [groove(17.6 + 0.6 * i, 14.4, 8.6, 0.08, 0.5 if i % 5 else 1.1, "#a39e8f") for i in range(30)]
     head = extruded(rounded(12.2, 3, 8.6, 13.6, 1.2), lambda a, b, t: (a, b, t), [(15.6, 1.6), (17.4, 0.6), (21.6, 0)], (16.5, 9.8))
     parts += [head.part(cream, 40)]
     parts += [pipe([(14.8, 9, 16), (14.8, 9, 11.8)], 0.42, 8).part("#b4b9bd", 60), pipe([(14.8, 9, 12), (14.8, 9, 9)], 0.12, 5).part("#d5d9dc", 60)]

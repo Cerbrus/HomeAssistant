@@ -24,11 +24,13 @@ run("convert.ts", "--extra", HERE / "materials.json", HERE / "build" / "config.j
 for name in STAIRS:
     path = SOURCE / "models" / f"{name}.json"
     path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), "stairs": True}), encoding="utf-8")
-sizes, packed = {}, Packed()
-for detailed in sorted((DETAIL / "models").glob("*.json")):
-    path = SOURCE / "models" / detailed.name
-    plain, fine = (json.loads(file.read_text(encoding="utf-8")) for file in (path, detailed))
-    sizes[detailed.stem] = {axis: fine["size"][name] / plain["size"][name] for axis, name in AXES.items()}
+sizes = {}
+details = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in sorted((DETAIL / "models").glob("*.json"))}
+packed = Packed(details)
+for name, fine in details.items():
+    path = SOURCE / "models" / f"{name}.json"
+    plain = json.loads(path.read_text(encoding="utf-8"))
+    sizes[name] = {axis: fine["size"][side] / plain["size"][side] for axis, side in AXES.items()}
     path.write_text(json.dumps({**plain, "size": fine["size"], "parts": [packed.part(part) for part in fine["parts"]]}), encoding="utf-8")
 for path in (SOURCE / "floors").glob("*.json"):
     floor = json.loads(path.read_text(encoding="utf-8"))
