@@ -129,7 +129,7 @@ IKEA furniture has the name of the product as its key ([ADR-0066](adr/0066-name-
 The Lego sets are in `models/lego.py`, one function per kind, with names that start with `lego-`. `Floor.lego()` in `house.py` places them as `(name, x, y, height, angle)` from the middle of a cabinet or shelf. Vehicles have their nose towards `+x`, everything else its front towards `+y`.
 
 - They stay cheap: about 125 triangles per set, 6,700 in total, 15% of the house. A vehicle is a side view pulled to its width, a wheel has eight sides, and both wheels of an axle are one shape.
-- A roof seen from the side ends in a flat ridge of 2 mm. House Card 0.2.3 draws a tall sloping shape inside out when it ends in a single point.
+- A roof seen from the side ends in a flat ridge of 2 mm. House Card before 0.2.4 drew a tall sloping shape inside out when it ended in a single point; since 0.2.4 the ridge is no longer needed.
 - They have no 2D symbol and are not drawn in 2D (`outside: "always"`).
 - The ten BrickHeadz and their case are one model.
 - The Ford and the six large vehicles in the office are traced from side photos, the other sets are drawn by eye.
