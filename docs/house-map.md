@@ -129,7 +129,6 @@ IKEA furniture has the name of the product as its key ([ADR-0066](adr/0066-name-
 The Lego sets are in `models/lego.py`, one function per kind, with names that start with `lego-`. `Floor.lego()` in `house.py` places them as `(name, x, y, height, angle)` from the middle of a cabinet or shelf. Vehicles have their nose towards `+x`, everything else its front towards `+y`.
 
 - They stay cheap: about 125 triangles per set, 6,700 in total, 15% of the house. A vehicle is a side view pulled to its width, a wheel has eight sides, and both wheels of an axle are one shape.
-- A roof seen from the side ends in a flat ridge of 2 mm. House Card before 0.2.4 drew a tall sloping shape inside out when it ended in a single point; since 0.2.4 the ridge is no longer needed.
 - They have no 2D symbol and are not drawn in 2D (`outside: "always"`).
 - The ten BrickHeadz and their case are one model.
 - The Ford and the six large vehicles in the office are traced from side photos, the other sets are drawn by eye.
@@ -168,7 +167,7 @@ Walls, floors and most furniture come from measurements by the owner or photos. 
 - Calculated from photos with the bricks as the ruler: places and heights of the lamps, mailbox, doorbell and canopy (250 cm wide) outside, and the brick columns at the corners. The depth of the mailbox (16 cm), of the canopy (66 cm) and of the columns (7 cm) is a guess
 - Sizes and exact places of the devices: access points, gateway, HomeBase, thermostat, 3D printer, inverter, boiler, hot water tank and everything in the meter cupboard. They were placed from photos
 - Switches, sockets and smoke alarms: the heights of the switches and of one low frame are measured, the kinds and most places come from photos. Behind furniture, the places come from the drawing of the electrical installation, which is older than the renovation: behind the sofa, the TV and the glass cabinet upstairs, and the low sockets in the bedroom, the den and the office
-- The track lights are the IKEA BÄVE with 5 spots, 120 cm long. The one in the kitchen hangs where a photo with the hood and the wall rack puts it, and the smoke alarm behind it is at least 10 cm from its end. The one in the utility room is assumed to be the same lamp
+- The track lights are the IKEA BÄVE with 5 spots, 120 cm long. Their light point is just below the middle spot: at the height of the spot, its shade throws ragged shadows on the walls. The one in the kitchen hangs where a photo with the hood and the wall rack puts it, and the smoke alarm behind it is at least 10 cm from its end. The one in the utility room is assumed to be the same lamp
 - The three jars on the wall rack are IKEA 365+ (17 by 8 by 30 cm) with cruesli, rice and spaghetti; the cruesli is drawn fuller than in the photo, as the owner asked. The black mats on the armrests are IKEA RÖDEBY (65 by 37 cm)
 - The sofas (shape and colour), the hand scanner on its stand and the two pairs of shoes in the hall, from photos and a video. The nine loose cushions lie as in the video. The blankets on the sofas are left out on purpose
 - The sheepskin on the armrest of the sofa at the window is the IKEA ULLERSLEV (70 by 40 cm) in brown, with the outline of the product photo and its wide end at the front

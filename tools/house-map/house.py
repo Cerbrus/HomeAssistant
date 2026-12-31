@@ -456,8 +456,8 @@ ON_THE_WALL = {"power": 2.6, "reach": 420, "outside": True}
 g.lamp("dining", 125, 487.5, 208, 1.7)
 g.lamp("sofa", 58, 595, 141, 1.5, 450)
 g.lamp("television", 374, 867, 141, 1.5, 450)
-g.lamp("kitchen", 494, 495, 240, row=[0, 52])
-g.lamp("utility-room", 494, 143, 240, row=[0, 52])
+g.lamp("kitchen", 494, 495, 235, row=[0, 52])
+g.lamp("utility-room", 494, 143, 235, row=[0, 52])
 g.lamp("counter", 622, 557, 204, 1, 400)
 def spots(floor, name, places, z=243, **more):
     for x, y in places: floor.raw("round", x, y, 9, 9, z + 3.5, 1.5, "#f1efe6", outside="always", lamp=name)

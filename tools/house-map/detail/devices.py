@@ -51,7 +51,7 @@ def track_light():
     return model("Bäve ceiling track", 22, long, top, [
         rail,
         joined(stems).part(white, 40),
-        joined(shades).part(white, 40, lining=True),
+        joined(shades).part(white, 40, lining=True, glow=True),
         joined(hearts).part("#8c8b87", 40),
         joined(fins).part("#d9d7d1", 30),
         joined(lenses).part("#f3e6cd", 40, glow=True),
