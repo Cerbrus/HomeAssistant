@@ -23,6 +23,7 @@ export async function open([width, height], cardFile, script, names, scale) {
     const path = new URL(route.request().url()).pathname;
     if (path === "/") return route.fulfill({ contentType: "text/html", body: PAGE });
     if (path === "/house-card.js") return route.fulfill({ contentType: "text/javascript", body: readFileSync(cardFile) });
+    if (path.startsWith("/house/textures/")) return route.fulfill({ contentType: "image/webp", body: readFileSync(new URL(path.slice("/house/".length), HOUSE)) });
     return files[path] ? route.fulfill({ json: files[path] }) : route.fulfill({ status: 404, body: "Not found" });
   });
   await page.addInitScript(script);
