@@ -507,8 +507,8 @@ def alarm(floor, x, y):
     floor.raw("smoke-alarm", x, y, size["width"], size["depth"], CEILING - size["height"], size["height"], "#f4f5f4", outside="always")
 
 for place in (
-    ("wall-network-socket-socket", 40, 386.5, LOW, 270),
-    ("wall-shutter", 40, 378, SWITCH, 270),
+    ("wall-network-socket-socket", 40, 381.2, LOW, 270),
+    ("wall-shutter", 40, 364, SWITCH, 270),
     ("wall-network-socket-socket", 40, 930, LOW, 270),
     ("wall-socket-socket", 40, 785, LOW, 270),
     ("wall-socket-socket-network", 395, 941, LOW, 90),

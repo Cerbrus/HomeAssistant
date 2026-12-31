@@ -40,6 +40,9 @@ for path in (SOURCE / "floors").glob("*.json"):
     path.write_text(json.dumps(floor), encoding="utf-8")
 packed.save(SOURCE)
 run("build-house.ts", SOURCE, RESULT)
+models = json.loads((RESULT / "models.json").read_text(encoding="utf-8"))
+lines = ",\n".join(f"{json.dumps(name)}:{json.dumps(model, ensure_ascii=False, separators=(',', ':'))}" for name, model in models.pop("models").items())
+(RESULT / "models.json").write_text(f'{json.dumps(models)[:-1]}, "models": {{\n{lines}\n}}}}\n', encoding="utf-8", newline="\n")
 for path in RESULT.rglob("*.webp"):
     if not (SOURCE / path.relative_to(RESULT)).exists():
         path.unlink()

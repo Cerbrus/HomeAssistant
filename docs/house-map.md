@@ -20,6 +20,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | `tools/house-map/check.mjs`, `check.txt` | Automatic check of the house in House Card, in a headless browser, and its expected result |
 | `tools/house-map/render.mjs`, `stage.mjs` | Pictures of the house from any angle, and the page that this and the check share |
 | `tools/house-map/demo/` | Records the [demo video](#demo-video) |
+| `www/house/models.json` | All models, one per line, so that a change to a model shows as one changed line in git |
 | `tools/house-map/build/` | Build output, ignored by git: `config.json`, `models.json` and `source/`, the house before House Card packs it |
 
 ## Using the map
@@ -150,6 +151,7 @@ The textures are formulas in the shader of House Card, not pictures, so they sta
 
 - `fit()` in `house.py` hangs one on a wall: the point on the wall, the height of its middle, and the direction it faces (0 street, 180 garden, 90 the neighbours at the living room, 270 the neighbours at the stairs). `alarm()` puts a smoke alarm on the ceiling.
 - Switches have their middle at 105 cm, the one at the foot of the stairs at 125 cm, and low sockets at 20 cm.
+- The shutter switch at the garden window has its middle 19 cm from the corner, calculated from a photo with the size of the frames as the ruler. The frame with sockets below it ends at the front edge of the window sill, as in that photo; the depth of the sill is an estimate.
 - They are `outside: "always"`, so 2D leaves them out, and nothing happens on a tap.
 - Left out: the sockets of the built-in kitchen appliances and of the freezer, which cannot be seen.
 
