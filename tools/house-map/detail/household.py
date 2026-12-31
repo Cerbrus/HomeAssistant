@@ -350,8 +350,14 @@ class Hat:
         mesh.add(rows, closed=True, flip=True)
         return mesh.part(color, 50)
 
+    def along(self, front, distances):
+        turns = np.linspace(front - 180, front + 180, 721)
+        path = np.array([self.wall(turn, 2.35, 0.35) for turn in turns])
+        walked = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+        return np.interp(distances, walked - walked[360], turns)
+
     def lace(self, spots):
-        path = [self.wall(turn, height, 0.43) for turn, height in spots]
+        path = [self.wall(turn, height, *(out or [0.43])) for turn, height, *out in spots]
         return pipe(path, 0.17, 6).part("#d8cba6", 80)
 
     def polar(self, where):
@@ -458,10 +464,19 @@ def felt_hat(drawn):
         color[(brim > 0.95) & (brim < 0.963)] *= 0.72
         return hat.pinch(where, color, 0.2, 0.22)
 
-    laces = [hat.lace([(turn - 3.5 * way, 3.25), (turn - 1.5 * way, 3.2), (turn + 3.5 * way, 2.3), (turn - 1.5 * way, 1.5), (turn - 3.5 * way, 1.45)]) for turns, way in (((212, 224, 236, 248, 260), 1), ((282, 294, 306, 318, 329), -1)) for turn in turns]
+    front, pitch, wrapped = 266, 2.3, 5.5
+    laces = []
+    for way in (1, -1):
+        for hole in range(5):
+            tip, middle, back = hat.along(front, [way * pitch * (hole + share) for share in (0.5, 0.87, 1.24)])
+            for up in (1, -1):
+                laces.append(hat.lace([(tip, 2.35, 0.2), (tip, 2.35 + 0.05 * up), (middle, 2.35 + 0.58 * up), (back, 2.35 + 1.1 * up, 0.38)]))
+        [ring] = hat.along(front, [way * pitch * wrapped])
+        laces.append(hat.lace([(ring, 1.13, 0.05), (ring, 1.13), (ring, 2.55), (ring, 2.55, 0.05)]))
+    wide = hat.along(front, [pitch * side for side in (-wrapped - 0.6, -wrapped, -4.6, 4.6, wrapped, wrapped + 0.6)])
     x = 11
     cords = [cord([(x, 0.8, 0.5), (x + 0.4, 0.8, -2), (x - 1.2, 0.8, -8), (x - 1, 0.8, -17)], "#3a2418"), cord([(x + 0.4, 0.8, 0.5), (x + 0.6, 0.8, -2), (x + 0.9, 0.8, -10), (x + 1.3, 0.8, -20)], "#3a2418")]
-    return hat.built(drawn, "felt hat", (504, 418, 250, 330), "#625733", paint, [*cords, bead((x + 0.5, 0.8, -1.4), 0.7, "#6b3d22"), hat.strap("#33211a", lambda turn: np.interp(turn, [195, 210, 330, 345], [0.8, 2.3, 2.3, 0.8])), *laces])
+    return hat.built(drawn, "felt hat", (504, 418, 250, 330), "#625733", paint, [*cords, bead((x + 0.5, 0.8, -1.4), 0.7, "#6b3d22"), hat.strap("#33211a", lambda turn: np.interp((turn - front + 180) % 360 + front - 180, wide, [0.8, 1.25, 2.3, 2.3, 1.25, 0.8])), *laces])
 
 
 def build():
