@@ -104,6 +104,8 @@ MODELS = {
     "smart-meter": devices.smart_meter(),
     "sofa": seating.sofa(),
     "armrest-tray": seating.armrest_tray(),
+    "cushions-wall": seating.cushions((25, 45, "#988c7d"), (30, 62, "#d8a01c"), (137, 45, "#405749"), (165, 62, "#988c7d")),
+    "cushions-window": seating.cushions((23, 62, "#d8a01c"), (44, 42, "#988c7d"), (44, 60, "#51443a"), (143, 48, "#405749"), (165, 60, "#988c7d")),
     "stair-trim": stairs.parapet_trim(),
     "power-supply": office.power_supply(),
     "ikea-besta": storage.besta(),

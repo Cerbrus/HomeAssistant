@@ -283,6 +283,7 @@ for kind, x, y, w, d, angle in (
     ("kitchen-tap", 620, 562.2, 15.2, 13.6, 180), ("coffee-machine", 623.1, 640.3, 19, 31, 120), ("knife-block", 627, 503, 14, 8, 180),
     ("utensils", 630.5, 493, 9, 9, 90), ("paper-roll", 627, 517, 14, 14, 90), ("spice-rack", 631, 614.5, 33, 12, 90), ("soap-pump", 629.5, 574, 7, 7, 90), ("cutting-boards", 616, 354.5, 19, 48, 90), ("hand-scanner", 628, 533, 9, 17, 270),
 ): g.raw(kind, x, y, w, d, 92, MODELS[kind]["size"]["height"], chrome, id=kind, angle=angle)
+for name, x, y, wide, angle in (("window", 242.5, 893, 225, 180), ("wall", 95, 728, 230, 270)): g.raw(f"cushions-{name}", x, y, wide, 96, 0, 90, "#988c7d", id=f"cushions-{name}", angle=angle)
 for name, x, y, angle in (("window", 140.5, 874, 180), ("wall", 99.5, 832.3, 270)): g.raw("armrest-tray", x, y, 21.5, 37, 37.8, 22.4, "#222123", id=f"armrest-tray-{name}", angle=angle)
 g.raw("wall-tap", 361, 279, 16, 24, 98, 12, chrome, id="tap-utility-room", angle=270)
 g.raw("tap", 539, 953, 4, 13, 86, 16, chrome, id="tap-toilet", angle=270)

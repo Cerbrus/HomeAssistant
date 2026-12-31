@@ -440,6 +440,97 @@ def sofa():
     return model("sofa", w, d, 80, parts)
 
 
+YELLOW, GREEN, BROWN = "#d8a01c", "#405749", "#51443a"
+
+
+def pillow(at, yaw, lean, roll, color, seed, size=46, thick=9, rest=43.5):
+    count = 19
+    dice = np.random.default_rng(seed)
+    yaw, lean, roll = np.radians([yaw, lean, roll])
+    side = np.array([np.cos(yaw), -np.sin(yaw), 0])
+    out = np.array([np.sin(yaw) * np.cos(lean), np.cos(yaw) * np.cos(lean), np.sin(lean)])
+    tall = np.array([-np.sin(yaw) * np.sin(lean), -np.cos(yaw) * np.sin(lean), np.cos(lean)])
+    side, tall = side * np.cos(roll) + tall * np.sin(roll), tall * np.cos(roll) - side * np.sin(roll)
+    spread = np.sin(np.linspace(-1, 1, count) * np.pi / 2)
+    u, v = np.meshgrid(spread, spread)
+    bulge = ((1 - u**2) * (1 - v**2)) ** 0.42
+    folds = np.zeros_like(u)
+    for corner in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        for _ in range(3):
+            angle, long, deepness = dice.uniform(0.3, 1.25), dice.uniform(0.35, 0.8), dice.uniform(0.6, 1.5)
+            toward = np.array([-corner[0] * np.cos(angle), -corner[1] * np.sin(angle)])
+            along, aside = (u - corner[0]) * toward[0] + (v - corner[1]) * toward[1], (v - corner[1]) * toward[0] - (u - corner[0]) * toward[1]
+            folds -= deepness * np.exp(-((aside / 0.09) ** 2)) * np.exp(-(((along - long * 0.8) / (long * 0.5)) ** 2))
+    a, b = u * size / 2 * (1 - 0.07 * (1 - v**2)), v * size / 2 * (1 - 0.07 * (1 - u**2))
+    b = b - 1.6 * (v > 0) * v * np.exp(-((u / 0.45) ** 2))
+    sheets = [np.array(at)[None, None] + a[..., None] * side + b[..., None] * tall + (sign * thick * bulge + folds * np.minimum(1, bulge * 1.5))[..., None] * out for sign in (1, -1)]
+    lift = rest - min(sheet[..., 2].min() for sheet in sheets)
+    mesh = Mesh()
+    for sheet, flip in zip(sheets, (True, False)):
+        mesh.add([[(x, y, z + lift) for x, y, z in row] for row in sheet], flip=flip)
+    parts = [mesh.part(color, 70, texture="fabric")]
+    if color == BROWN:
+        rim = np.concatenate([sheets[0][0, :-1], sheets[0][:-1, -1], sheets[0][-1, :0:-1], sheets[0][:0:-1, 0]]) + (0, 0, lift)
+        parts.append(pipe([*rim, rim[0]], 0.45, 6).part("#39403d", 60))
+    return parts
+
+
+def cushions(name, *pillows, extra=()):
+    parts = [part for seed, (x, y, yaw, lean, roll, color) in enumerate(pillows, 20) for part in pillow((x, y, 0), yaw, lean, roll, color, seed)]
+    return model(name, 225, 96, 90, [*parts, *extra])
+
+
+FLEECE = [(0, 8), (0.6, 15.5), (2.5, 19), (5, 19.6), (8, 19.3), (13, 17.8), (17, 17), (21, 18), (26, 20), (30, 19.8), (34, 17.4), (37, 15.6), (41, 15.7), (45, 16.8), (50, 17), (54, 15.6), (58, 13.4), (62, 11), (65, 9), (68, 5.6), (69.4, 1.5)]
+
+
+def sheepskin():
+    dice = np.random.default_rng(8)
+    wide, high, bend = ARM["wide"], ARM["high"], ARM["round"] + 0.5
+    turns = np.linspace(np.pi, np.pi / 2, 7)
+    half = [(-0.8, 34), *[(bend - 0.8 + bend * np.cos(turn), high + 1.5 - bend + bend * np.sin(turn)) for turn in turns]]
+    path = np.array([*half, *[(wide - x, z) for x, z in half[::-1]]])
+    far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
+    middle = far[-1] / 2 - 2.5
+    away, reach = np.array(FLEECE).T
+    on = lambda aside: np.array([np.interp(middle + aside, far, path[:, axis]) for axis in (0, 1)])
+    spot = lambda aside, back: (on(aside)[0], 94.8 - back, on(aside)[1])
+    hide = Mesh()
+    hide.add([[spot(share * width, back) for share in np.linspace(-1, 1, 25)] for back, width in FLEECE])
+    shades = {"#4a3522": Mesh(), "#584029": Mesh(), "#654a30": Mesh(), "#735639": Mesh()}
+    for back in np.arange(0.3, 69.4, 1.35):
+        width = np.interp(back, away, reach)
+        for aside in np.linspace(-width, width, max(2, round(width * 2 / 1.35))):
+            here, behind = aside + dice.uniform(-0.8, 0.8), np.clip(back + dice.uniform(-0.8, 0.8), 0, 69.4)
+            along = unit([*(on(here + 0.4) - on(here - 0.4)), 0])
+            along = np.array([along[0], 0, along[1]])
+            out = np.array([-along[2], 0, along[0]])
+            rim = aside / width * (abs(aside) > width - 2.2)
+            toward = 1.1 * (back < 3.5) - 0.9 * (back > 66)
+            flow = 1.9 * np.sin(here / 7 + 1.3 * np.sin(behind / 9)) + 1.4 * np.sin(behind / 6 + here / 11) + dice.normal(0, 0.45)
+            comb = out * 0.62 + along * (0.75 * np.sin(flow) + 0.9 * rim) + (0, 0.75 * np.cos(flow) + toward, dice.uniform(-0.4, -0.1))
+            comb = unit(comb if comb @ out > 0.25 else comb + out * 0.6)
+            aslant = unit(np.cross(comb, (0.3, 1, 0.2)))
+            across = np.cross(comb, aslant)
+            root = np.array(spot(here, behind))
+            long, thick, spin = dice.uniform(3.6, 5.2), dice.uniform(0.95, 1.4), dice.uniform(0, 2)
+            foot = [root + (aslant * np.cos(turn) + across * np.sin(turn)) * thick for turn in spin + np.arange(3) * 2 * np.pi / 3]
+            light = 1.5 + 0.9 * np.sin(flow) + dice.normal(0, 0.6)
+            tufts = list(shades.values())[int(np.clip(round(light), 0, 3))]
+            base = len(tufts.points)
+            tufts.points += [tuple(point) for point in (*foot, root + comb * long + (0, 0, -0.6))]
+            tufts.triangles += [[base, base + 1, base + 3], [base + 1, base + 2, base + 3], [base + 2, base, base + 3]]
+    return [hide.part("#3f2d1d", 60, lining=True), *[tufts.part(shade, 180) for shade, tufts in shades.items()]]
+
+
+def wall_cushions():
+    return cushions("Cushions of the wall sofa", (45, 50, 12, 16, 4, LINEN), (50, 68, 18, 22, -9, YELLOW), (157, 53, -8, 17, -4, GREEN), (191, 73, -60, 17, 5, LINEN))
+
+
+def window_cushions():
+    laid = [(37, 70, 58, 14, 5, YELLOW), (64, 49, 4, 17, -8, LINEN), (64, 68, 30, 24, 16, BROWN), (191, 63, -66, 14, -4, LINEN), (163, 58, -18, 20, 12, GREEN)]
+    return cushions("Cushions and sheepskin of the window sofa", *laid, extra=sheepskin())
+
+
 def armrest_tray():
     gap, long, drop = 0.25, 37, 22
     wide, radius = ARM["wide"] + 2 * gap, ARM["round"] + gap
@@ -536,7 +627,7 @@ def coat_rack(drawn):
 
 def build():
     page, drawn = Page(NAME), sheet()
-    models = {"power-supply": power_supply(page), "coffee-machine": senseo(page), "sewing-machine": sewing_machine(page), "sofa": sofa(), "armrest-tray": armrest_tray(), "coat-rack": coat_rack(drawn)}
+    models = {"power-supply": power_supply(page), "coffee-machine": senseo(page), "sewing-machine": sewing_machine(page), "sofa": sofa(), "armrest-tray": armrest_tray(), "cushions-wall": wall_cushions(), "cushions-window": window_cushions(), "coat-rack": coat_rack(drawn)}
     painted = Image.fromarray(drawn.round().astype(np.uint8), "RGBA")
     page.picture.paste(painted, (0, 0), painted)
     page.save()

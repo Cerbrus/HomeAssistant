@@ -143,3 +143,7 @@ def styrspel():
 def armrest_tray():
     black = "#222123"
     return model(21.5, 37, 22.4, [box(0, 0, 0, 0.5, 37, 21.9, black), box(21, 0, 0, 0.5, 37, 21.9, black), box(0, 0, 21.9, 21.5, 37, 0.5, black)])
+
+
+def cushions(*places):
+    return model(225, 96, 90, [soft(x, y, 43, 40, 18, 44, [8, 8, 8], color) for x, y, color in places])
