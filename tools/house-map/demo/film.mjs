@@ -1,17 +1,13 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { once } from "node:events";
 import { spawn } from "node:child_process";
 import { open } from "./stage.mjs";
 
 const FPS = 60;
 const SIZE = [1280, 720];
-const NAMES = new URL("../build/names.json", import.meta.url);
 const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 const script = `window.icons = ${read("./icons.json")};\n${read("./page.js")}\n`;
 const overlay = read("./overlay.html").trim();
-
-if (!existsSync(NAMES)) throw new Error('build/names.json is missing. It says which room names the video replaces: {"Real name": "Shown name"}, or {} for none.');
-const names = JSON.parse(readFileSync(NAMES, "utf8"));
 
 const COLOURS = ["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"];
 const encode = (file) => spawn("ffmpeg", [
@@ -103,9 +99,9 @@ const caption = (captions, t) => {
   return { ...rest, shown: Math.min(span(t, from, from + 0.5), 1 - span(t, to - 0.4, to)) };
 };
 
-export async function shoot(scene, { card, scale, every = 1, video, pictures }) {
+export async function shoot(scene, { card, shown, scale, every = 1, video, pictures }) {
   const began = Date.now();
-  const { browser, page, errors, button } = await open(SIZE, card, script, names, scale);
+  const { browser, page, errors, button } = await open(SIZE, card, script, shown, scale);
   await page.evaluate((overlay) => window.film.prepare(overlay), overlay);
   const cdp = await page.context().newCDPSession(page);
   const stage = {

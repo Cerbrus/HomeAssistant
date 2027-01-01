@@ -44,16 +44,17 @@
     "--divider-color": "#e1e1e11f", "--secondary-text-color": "#9b9b9b", "--disabled-text-color": "#6f6f6f", "--state-active-color": "#ffc107",
   };
   const THUMB = 16;
-  const SWITCHED_BY = { "script.toggle_bathroom_fan": "switch.bathroom_fan" };
   const card = () => document.querySelector("house-card");
   const flat = () => !("slicer" in card().view);
   film.space = () => card().view;
   const style = (textContent) => card().shadowRoot.append(Object.assign(document.createElement("style"), { textContent }));
 
-  film.set = (id, state, attributes = {}) => {
+  const put = (id, state, attributes = {}) => {
     const { hass } = card();
     card().hass = { ...hass, states: { ...hass.states, [id]: { entity_id: id, state, attributes: { ...hass.states[id]?.attributes, ...attributes } } } };
   };
+
+  film.set = (marker, ...state) => put(window.entities[marker], ...state);
 
   film.prepare = (overlay) => {
     for (const [name, value] of Object.entries(THEME)) document.body.style.setProperty(name, value);
@@ -69,13 +70,12 @@
     card().hass = {
       ...card().hass,
       callService: async (_, __, { entity_id }) => {
-        const id = SWITCHED_BY[entity_id] ?? entity_id;
-        film.set(id, card().hass.states[id].state === "on" ? "off" : "on");
+        put(entity_id, card().hass.states[entity_id].state === "on" ? "off" : "on");
       },
     };
-    film.set("sensor.octoprint_current_state", "Printing");
-    film.set("sensor.canon_ts5100_series", "idle");
-    film.set("switch.bathroom_fan", "off");
+    film.set("i10", "Printing");
+    film.set("printer", "idle");
+    film.set("fan-shower", "off");
   };
 
   film.showTime = () => style(".orbit-time { visibility: visible !important; }");

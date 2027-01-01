@@ -68,8 +68,8 @@ export const scenes = [
     name: "06-devices", length: 8,
     async setup(s) {
       await s.button("First");
-      await s.set("light.lamp", "off");
-      await s.set("switch.lights_office", "off");
+      await s.set("light-bedroom", "off");
+      await s.set("light-office", "off");
       await s.showTime();
       await s.travel(EVENING);
       await s.view({ turn: 108, tilt: 48, zoom: 1.3 });
@@ -99,7 +99,7 @@ export const scenes = [
       await s.button("Roof");
       await s.showTime();
       await s.travel(5);
-      await s.set("cover.shutter_front", "closed", { current_position: 0 });
+      await s.set("shutter-front", "closed", { current_position: 0 });
       await s.view({ turn: 20, tilt: 16, zoom: 1.6, target: [250, 980, 170] });
     },
     camera: [{ at: [0, 8], turn: 10, tilt: 14, zoom: 1.75, linear: true }],
@@ -107,7 +107,7 @@ export const scenes = [
     async frame(s, t) {
       if (t < 6) await s.travel(mix(5, 9, span(t, 0.4, 5.6)));
       const position = Math.round(mix(0, 100, span(t, 2.4, 6)));
-      if (position !== this.position) { this.position = position; await s.set("cover.shutter_front", position ? "open" : "closed", { current_position: position }); }
+      if (position !== this.position) { this.position = position; await s.set("shutter-front", position ? "open" : "closed", { current_position: position }); }
     },
   },
   {
