@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import source
 from models import MODELS, SYMBOLS
 from models.parts import OAK, OFF_WHITE as W, STAIR_WOOD, STEEL, VANITY, WOODS
 
@@ -15,7 +16,7 @@ ROOM_NAME = 15
 
 class Floor:
     def __init__(self, prefix):
-        self.prefix, self.walls, self.openings, self.areas, self.furniture, self.items, self.lamps = prefix, [], [], [], [], [], []
+        self.prefix, self.walls, self.openings, self.areas, self.furniture, self.badges, self.lamps = prefix, [], [], [], [], [], []
 
     def name(self, kind):
         return f"{self.prefix}-{kind}{len(getattr(self, {'w': 'walls', 'o': 'openings', 'a': 'areas', 'f': 'furniture'}[kind]))}"
@@ -72,11 +73,11 @@ class Floor:
             size = MODELS[kind]["size"]
             self.raw(kind, round(x + dx, 1), round(y + dy, 1), size["width"], size["depth"], low + lift, size["height"], id=f"{self.prefix}-{kind}", angle=angle, outside="always")
 
-    def item(self, id, entity, kind, icon, name, x, y, low, size=28, states=None, mapped=True, **more):
-        entry = {"id": id, "kind": kind, "icon": icon, "name": name, "size": size, "showState": False, "x": X(x) if mapped else x, "y": Y(y) if mapped else y, "elevation": {"from": low}, **more}
+    def badge(self, id, entity, icon, name, x, y, low, size=28, states=None, mapped=True, **more):
+        entry = {"id": id, "icon": icon, "name": name, "size": size, "showState": False, "x": X(x) if mapped else x, "y": Y(y) if mapped else y, "elevation": {"from": low}, **more}
         if entity: entry["entity"] = entity
         if states: entry["stateColor"] = states
-        self.items.append(entry)
+        self.badges.append(entry)
 
 PING = [{"state": "on", "color": "#66bb6a"}, {"state": "off", "color": "#ef5350"}, {"color": "#8c98a8"}]
 PRESENT = [{"state": "unavailable", "color": "#8c98a8"}, {"state": "unknown", "color": "#8c98a8"}, {"state": "triggered", "color": "#ef5350"}, {"color": "#66bb6a"}]
@@ -222,14 +223,14 @@ f.put("floor-heating", 335.5, 529, 608, 657, .1, 1.4, "#d9d6cc", **HEAT)
 f.put("round", 411, 599, 425, 613, 246, 3, W, entity="switch.bathroom_fan", activeColor="#4fc3f7")
 f.put("round", 606, 578, 620, 592, 246, 3, W, entity="switch.bathroom_fan", activeColor="#4fc3f7")
 
-f.item("light-bedroom", "light.lamp", "light", "mdi:lightbulb", "Bedroom light", 165, 209, 236, **TOGGLE)
-f.item("light-office", "switch.lights_office", "light", "mdi:lightbulb", "Office light", 180, 505, 236, **TOGGLE)
-f.item("ics-2000-marker", None, "generic", "mdi:remote", "KaKu ICS-2000", 338.7, 101, 17, 20)
-f.item("printer", "sensor.canon_ts5100_series", "sensor", "mdi:printer", "Printer", 53.9, 612, 92, states=PRESENT, **INFO)
-f.item("pi-hole-2", "binary_sensor.pi_hole_2_online", "binary_sensor", "mdi:pi-hole", "Pi-hole 2", 236.6, 636.7, 79, 20, PING, tap_action={"action": "navigate", "navigation_path": "/cerbrus-home/pis"})
+f.badge("light-bedroom", "light.lamp", "mdi:lightbulb", "Bedroom light", 165, 209, 236, **TOGGLE)
+f.badge("light-office", "switch.lights_office", "mdi:lightbulb", "Office light", 180, 505, 236, **TOGGLE)
+f.badge("ics-2000-marker", None, "mdi:remote", "KaKu ICS-2000", 338.7, 101, 17, 20)
+f.badge("printer", "sensor.canon_ts5100_series", "mdi:printer", "Printer", 53.9, 612, 92, states=PRESENT, **INFO)
+f.badge("pi-hole-2", "binary_sensor.pi_hole_2_online", "mdi:pi-hole", "Pi-hole 2", 236.6, 636.7, 79, 20, PING, tap_action={"action": "navigate", "navigation_path": "/cerbrus-home/pis"})
 FAN = {"tap_action": {"action": "call-service", "service": "script.turn_on", "service_data": {"entity_id": "script.toggle_bathroom_fan"}}, "hold_action": {"action": "more-info"}, "activeColor": "#4fc3f7"}
-f.item("fan-shower", "switch.bathroom_fan", "fan", "mdi:fan", "Bathroom fan, shower", 418, 606, 240, 24, **FAN)
-f.item("fan-toilet", "switch.bathroom_fan", "fan", "mdi:fan", "Bathroom fan, toilet", 613, 585, 240, 24, **FAN)
+f.badge("fan-shower", "switch.bathroom_fan", "mdi:fan", "Bathroom fan, shower", 418, 606, 240, 24, **FAN)
+f.badge("fan-toilet", "switch.bathroom_fan", "mdi:fan", "Bathroom fan, toilet", 613, 585, 240, 24, **FAN)
 
 PITCH = {"eave": 10, "ridge": 235, "from": 315, "to": 995}
 SOLAR, POWER = "sensor.solis_inverter_1002020226290079_solis_ac_output_total_power", "sensor.dsmr_reading_electricity_currently_delivered"
@@ -250,10 +251,10 @@ a.put("access-point", 463.5, 599.5, 480.5, 616.5, 0, 3.4, "#f3f4f5")
 a.put("desk-switch", 438, 617, 454, 627, 0, 2.6, "#1c1e21", angle=180)
 a.put("inverter", 401, 437, 419.5, 470, 62, 57, "#f3f4f5", angle=270, entity=SOLAR)
 for x in (210, 511): a.put("light-tube", x - 30, 341.5, x + 30, 345.5, 226, 4, "#fbfdff", lamp=f"attic-{x}", hanging=True)
-a.item("access-point-attic", "binary_sensor.access_point_attic", "binary_sensor", "mdi:access-point", "Access point attic", 472, 608, 36, 20, states=PING, **INFO)
-a.item("switch-attic", "binary_sensor.switch_attic", "binary_sensor", "mdi:switch", "Switch attic", 446, 622, 4, 20, states=PING, **INFO)
+a.badge("access-point-attic", "binary_sensor.access_point_attic", "mdi:access-point", "Access point attic", 472, 608, 36, 20, states=PING, **INFO)
+a.badge("switch-attic", "binary_sensor.switch_attic", "mdi:switch", "Switch attic", 446, 622, 4, 20, states=PING, **INFO)
 
-a.item("inverter", SOLAR, "sensor", "mdi:solar-power", "Solar inverter", 412, 453.5, 128, 20, showState=True, color="#ffb300", **INFO)
+a.badge("inverter", SOLAR, "mdi:solar-power", "Solar inverter", 412, 453.5, 128, 20, showState=True, color="#ffb300", **INFO)
 
 f.lego(("pirate-bay", 0, 0, 163, 45), x=X(327.5), y=Y(55.5))
 f.lego(("stormtrooper", -9, -11, 0, 315), ("red-five", -9, 6, 0, 310), ("scout-trooper", 7, -9, 0, 50), ("captain-rex", 8, 9, 0, 55), x=X(327.5), y=Y(55.5), low=119.8)
@@ -377,7 +378,7 @@ for row in range(2):
 
 HERE = Path(__file__).resolve().parent
 card = json.loads((HERE / 'ground-floor.json').read_text(encoding='utf-8'))
-KEYS = ('walls', 'openings', 'areas', 'furniture', 'items', 'texts', 'lamps')
+KEYS = ('walls', 'openings', 'areas', 'furniture', 'badges', 'lamps')
 ground = {k: card.pop(k, []) for k in KEYS}
 for piece in ground['furniture']:
     if piece.get('entity') == 'climate.heating_zone': piece['tap_action'] = {'action': 'more-info'}
@@ -416,10 +417,10 @@ ground['furniture'] = [{**p, 'type': 'ikea-detolf', 'w': 37, 'height3d': 163, 'e
 ground['areas'] = [e for e in ground['areas'] if e['name'] != 'Meter cupboard'] 
 ground['areas'].append({"id": "meter-cupboard", "name": "Meter cupboard", "points": [{"x": x, "y": y} for x, y in ((408, 660), (453, 660), (453, 749), (408, 749))], "color": PLANKS, "texture": "planks", "opacity": 1, "labelSize": ROOM_NAME, "nameHeight": 243})
 live = Floor("live")
-live.item("smart-meter", POWER, "sensor", "mdi:meter-electric", "Smart meter", 428, 697, 92, 20, mapped=False, showState=True, color="#4fc3f7", **INFO)
-live.item("boiler", "sensor.boiler_supply_temperature", "sensor", "mdi:water-boiler", "Boiler", 571, 283.5, 170, 24, mapped=False, showState=True, color="#ff8a50", **INFO)
-live.item("chromecast", "media_player.chromecast", "media_player", "mdi:cast", "Chromecast", 386, 737.6, 98, 20, mapped=False, **INFO)
-ground['items'] += live.items
+live.badge("smart-meter", POWER, "mdi:meter-electric", "Smart meter", 428, 697, 92, 20, mapped=False, showState=True, color="#4fc3f7", **INFO)
+live.badge("boiler", "sensor.boiler_supply_temperature", "mdi:water-boiler", "Boiler", 571, 283.5, 170, 24, mapped=False, showState=True, color="#ff8a50", **INFO)
+live.badge("chromecast", "media_player.chromecast", "mdi:cast", "Chromecast", 386, 737.6, 98, 20, mapped=False, **INFO)
+ground['badges'] += live.badges
 METER, BOILER = {"facing": [1, 0]}, {"facing": [-1, 0]}
 for piece in ground['furniture']:
     if piece['id'] == 'sliding-rail': piece['door'] = 'o6'
@@ -439,18 +440,18 @@ LABELS = {
     "light-bedroom": {"name": "Light", **NAMED}, "light-office": {"name": "Light", **NAMED}, "printer": NAMED,
     "fan-shower": {"name": "Fan", **NAMED}, "fan-toilet": {"name": "Fan", **NAMED},
     "i9": {"name": "TV", **NAMED, "x": 372, "y": 750, "elevation": {"from": 58}},
-    "i10": {**NAMED, **STATED, "enableHideStateByEntity": True, "hideStateMatch": "unavailable"}, "i11": STATED,
+    "i10": {**NAMED, **STATED, "hideStateMatch": "unavailable"}, "i11": STATED,
     "i13": {"name": "Set to", **NAMED, "readings": [{"attribute": "temperature"}]},
     "shutter-back": POSITION, "shutter-front": POSITION,
     "ics-2000-marker": NAMED, "pi-hole-2": NAMED,
     "access-point-attic": {"name": "Access point", **NAMED}, "switch-attic": {"name": "Switch", **NAMED},
 }
-for item in ground['items'] + f.items + a.items:
-    item.update(LABELS.get(item['id'], {}), labelPosition="right", labelSize=14, disableLabelColor=True)
+for badge in ground['badges'] + f.badges + a.badges:
+    badge.update(LABELS.get(badge['id'], {}), labelSize=14)
 FACING = {'shutter-back': [0, -1], 'shutter-front': [0, 1], 'i8': [0, 1], 'i12': [0, 1]}
-house_items = [
-    {**item, 'id': 'house-' + item['id'], 'facing': FACING[item['id']]}
-    for item in ground['items'] if item['id'] in FACING
+house_badges = [
+    {**badge, 'id': 'house-' + badge['id'], 'facing': FACING[badge['id']]}
+    for badge in ground['badges'] if badge['id'] in FACING
 ]
 ON_THE_WALL = {"power": 2.6, "reach": 420, "kelvin": 2200, "outside": True}
 g.lamp("dining", 125, 487.5, 208, 1.7, kelvin=2400)
@@ -563,20 +564,21 @@ card['floors'] = [
     {"id": "ground-floor", "name": "Ground floor", "short": "Ground", "base": 0, "storey": 275, **ground, "furniture": ground['furniture'] + g.furniture},
     {"id": "first-floor", "name": "First floor", "short": "First", "base": 275, "storey": 275, **first},
     {"id": "attic", "name": "Attic", "short": "Attic", "base": 550, "storey": 235, "height": 235, "pitch": PITCH, **layer(a)},
-    {"id": "house", "name": "Whole house", "short": "Roof", "whole": True, "height": 800, "roof": {"base": 550, "pitch": PITCH, "sides": [10, 670], "overhang": 28, "thickness": 14, "courses": 13, "panels": PANELS}, **layer(h), "items": house_items},
+    {"id": "house", "name": "Whole house", "short": "Roof", "whole": True, "height": 800, "roof": {"base": 550, "pitch": PITCH, "sides": [10, 670], "overhang": 28, "thickness": 14, "courses": 13, "panels": PANELS}, **layer(h), "badges": house_badges},
 ]
-card['defaultFloor'] = 'ground-floor'
-card['floorSwitcher'] = {"style": "buttons", "layout": "horizontal"}
-card['symbols'].update(SYMBOLS)
+card['floor'] = 'ground-floor'
 for floor in card['floors']:
     for wall in floor.get('walls', []):
         if wall['x1'] == wall['x2'] and wall['x1'] in (25, 655): wall['shared'] = True
 for floor in card['floors']:
     for piece in floor['furniture']:
         if piece['color'] in WOODS: piece['texture'] = WOODS[piece['color']]
-build = HERE / 'build'
-build.mkdir(exist_ok=True)
-view = {"title": "House", "path": "house", "icon": "mdi:home", "type": "panel", "cards": [card]}
-(build / 'config.json').write_text(json.dumps({"views": [view]}, ensure_ascii=False), encoding='utf-8', newline='\n')
-(build / 'models.json').write_text(json.dumps(MODELS, separators=(',', ':')), encoding='utf-8', newline='\n')
-print({x['id']: [len(x[k]) for k in KEYS] for x in card['floors']})
+used = {piece['type'] for floor in card['floors'] for piece in floor['furniture']}
+models = {**MODELS, **{name: model for name, model in card.pop('models').items() if name in used and name not in MODELS}}
+plain = lambda parts: len(parts) == 1 and isinstance(parts[0].get('rect'), list)
+drawn = {**card.pop('symbols'), **{name: symbol['parts'] for name, symbol in SYMBOLS.items()}}
+symbols = {name: parts for name, parts in drawn.items() if name in MODELS and not plain(parts)}
+floors = card.pop('floors')
+house = {**card, **json.loads((HERE / 'materials.json').read_text(encoding='utf-8'))}
+source.write(HERE / 'build' / 'source', house, floors, models, symbols)
+print({floor['id']: [len(floor.get(key, [])) for key in KEYS] for floor in floors})

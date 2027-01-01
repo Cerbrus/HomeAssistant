@@ -2,7 +2,7 @@
 
 The House view, the first tab of the Home dashboard (`cerbrus-home`), shows the house in 3D, with a slider that cuts it open at the attic, the first floor or the ground floor. Our own card, [House Card](https://github.com/Cerbrus/house-card), draws it in 3D and 2D from the files in `www/house` ([ADR-0063](adr/0063-show-the-house-with-house-card.md)). How the view, the card and the files belong together is under [House Card](#house-card).
 
-The generator in `tools/house-map` writes the house in the format of Easy Floorplan, the card that showed the map before; `house-card.py` converts that for House Card. How the card draws all this is described in its own repository.
+The generator in `tools/house-map` writes the house as a source folder of House Card ([ADR-0068](adr/0068-write-the-source-folder-of-the-house-directly.md)); `house-card.py` has the card build it. How the card draws all this is described in its own repository.
 
 What each marker shows and does is in [dashboards.md](dashboards.md#house).
 
@@ -12,7 +12,8 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | --- | --- |
 | `www/house/` | The house, the models and the devices for House Card. Generated, never edited by hand |
 | `tools/house-map/house.py` | The generator: first floor, attic, outside, roof and markers |
-| `tools/house-map/ground-floor.json` | The ground floor and the options of the map, in the format of Easy Floorplan |
+| `tools/house-map/ground-floor.json` | The size and walls of the plan, the ground floor with its badges, three plain models and the 2D symbol of the stairs, in the words of House Card. A device key such as `entity` stands on the thing itself |
+| `tools/house-map/source.py` | Writes the source folder: the house, a file per floor, the devices apart from them, and a file per model |
 | `tools/house-map/models/` | The furniture models by theme (`seating`, `storage`, `office`, `bathroom`, `laundry`, `kitchen` with the utility room, `heating`, `stairs`, `candle`, `decoration`, `electrics`, `wardrobe`, `lego`). `__init__.py` lists them all, `parts.py` has the helpers and shared colours, `symbols.py` the 2D symbols |
 | `tools/house-map/detail/` | The detailed models: made of meshes with drawn pictures on them, baked to `models/` and `images/` in that folder |
 | `tools/house-map/house-card.py` | Makes the files in `www/house` for [House Card](#house-card) |
@@ -22,7 +23,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | `tools/house-map/render.mjs`, `stage.mjs` | Pictures of the house from any angle, and the page that this and the check share |
 | `tools/house-map/demo/` | Records the [demo video](#demo-video) |
 | `www/house/models.json` | All models, one per line, so that a change to a model shows as one changed line in git |
-| `tools/house-map/build/` | Build output, ignored by git: `config.json`, `models.json` and `source/`, the house before House Card packs it |
+| `tools/house-map/build/` | Build output, ignored by git: `source/`, the house before House Card packs it |
 
 ## Using the map
 
@@ -70,7 +71,7 @@ The map is lit by the sun as it stands at that moment, and by the lamps that are
 
 ## Our own keys in the configuration
 
-The format of Easy Floorplan had no place for these. `house-card.py` hands them to House Card.
+Keys that House Card got for this house.
 
 | Where | Key | Meaning |
 | --- | --- | --- |
@@ -236,7 +237,7 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 2. Change `house.py`, `models/` or `ground-floor.json`.
    After a change in `detail/`: `python -m detail` bakes its models again, or `python -m detail fittings` for one file. It needs numpy and Pillow. A detailed model replaces the simple one of the same name in `models/`, which stays for its size and its 2D symbol.
    A house may use at most 16 images. `house-card.py` therefore packs all drawings into shared sheets of 1024 by 1024, `www/house/textures/sheet-<n>.webp`. `detail/pack.py` finds the places itself: it cuts every drawing to the shape its part shows, turns it by quarters and puts it in the first free spot, largest first. Drawings that overlap on a page of `detail/images/` count as one, so keep unrelated drawings apart there.
-3. `npm run build` writes the house to `build/`, and `python house-card.py ../../../house-card` checks it and writes `www/house`.
+3. `python house-card.py ../../../house-card` runs `house.py`, which writes the source folder `build/source/`, has the card check and build it, and writes `www/house`. `npm run build` runs `house.py` alone.
 4. `npm run check -- ../../../house-card` opens the house in the card, goes through all floors, styles and doors, and compares the markers and the furniture with `check.txt`. After an intended change: add `--update`.
 5. Look at it: `npm run render -- ../../../house-card shots.json "Solid"` writes `build/shots/<name>.png` for each entry of a list like `[{"name": "desk", "floor": "first-floor", "turn": 180, "tilt": 30, "zoom": 7, "target": [230, 940, 90]}]`. `target` is the point in the middle of the picture; the style can be left out. `"doors": true` opens the doors. With `"time": "2026-06-21T09:00"` it is drawn with the lighting of that moment, without it the lighting is off.
 

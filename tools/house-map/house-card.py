@@ -19,8 +19,7 @@ def run(tool, *paths):
     subprocess.run(["node", str(card / "tools" / tool), *map(str, paths)], cwd=card, check=True)
 
 
-shutil.rmtree(SOURCE, ignore_errors=True)
-run("convert.ts", "--extra", HERE / "materials.json", HERE / "build" / "config.json", HERE / "build" / "models.json", SOURCE)
+subprocess.run([sys.executable, str(HERE / "house.py")], check=True)
 for name in STAIRS:
     path = SOURCE / "models" / f"{name}.json"
     path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), "stairs": True}), encoding="utf-8")

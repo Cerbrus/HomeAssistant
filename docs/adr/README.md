@@ -73,6 +73,7 @@ One file per decision, numbered in the order the decisions were taken. A decisio
 | [0065](0065-remove-the-old-map-and-check-with-house-card.md) | 2026-12-30 | Remove the old house map and check the house with House Card | Recorded |
 | [0066](0066-name-models-after-the-product.md) | 2026-12-30 | Name models of the house map after the product | Recorded |
 | [0067](0067-bake-detailed-models-with-drawn-pictures.md) | 2026-12-30 | Bake detailed models as meshes with drawn pictures | Recorded |
+| [0068](0068-write-the-source-folder-of-the-house-directly.md) | 2027-01-01 | Write the source folder of the house directly | Recorded |
 
 "Backfilled" ADRs were written on 2026-11-21 from the configuration and git history, and their rationale was confirmed by the owner afterwards; the date is when the decision took effect.
 
