@@ -63,8 +63,8 @@ class Floor:
     def raw(self, kind, x, y, w, h, low, tall, color="#9e9e9e", **more):
         self.furniture.append({"id": more.pop("id", self.name("f")), "type": kind, "x": x, "y": y, "w": round(w, 2), "h": round(h, 2), "height3d": tall, "color": color, "elevation": {"from": low}, **more})
 
-    def lamp(self, id, x, y, z, power=1.5, reach=560, color="#ffdfb0", **more):
-        self.lamps.append({"id": id, "at": [x, y, z], "color": color, "power": power, "reach": reach, **more})
+    def lamp(self, id, x, y, z, power=1.5, reach=560, kelvin=2700, **more):
+        self.lamps.append({"id": id, "at": [x, y, z], "kelvin": kelvin, "power": power, "reach": reach, **more})
 
     def lego(self, *sets, x=0, y=0, low=0):
         for name, dx, dy, lift, angle in sets:
@@ -452,22 +452,22 @@ house_items = [
     {**item, 'id': 'house-' + item['id'], 'facing': FACING[item['id']]}
     for item in ground['items'] if item['id'] in FACING
 ]
-ON_THE_WALL = {"power": 2.6, "reach": 420, "outside": True}
-g.lamp("dining", 125, 487.5, 208, 1.7)
-g.lamp("sofa", 58, 595, 141, 1.5, 450)
-g.lamp("television", 374, 867, 141, 1.5, 450)
+ON_THE_WALL = {"power": 2.6, "reach": 420, "kelvin": 2200, "outside": True}
+g.lamp("dining", 125, 487.5, 208, 1.7, kelvin=2400)
+g.lamp("sofa", 58, 595, 141, 1.5, 450, switch="standing-lamps")
+g.lamp("television", 374, 867, 141, 1.5, 450, switch="standing-lamps")
 g.lamp("kitchen", 494, 495, 235, row=[0, 52])
 g.lamp("utility-room", 494, 143, 235, row=[0, 52])
-g.lamp("counter", 622, 557, 204, 1, 400)
+g.lamp("counter", 622, 557, 204, 1, 400, switch="kitchen-spots")
 def spots(floor, name, places, z=243, **more):
     for x, y in places: floor.raw("round", x, y, 9, 9, z + 3.5, 1.5, "#f1efe6", outside="always", lamp=name)
     (x0, y0), (x1, y1) = places[0], places[-1]
     floor.lamp(name, round((x0 + x1) / 2, 1), round((y0 + y1) / 2, 1), z, row=[round((x1 - x0) / 2, 1), round((y1 - y0) / 2, 1)], **more)
-spots(g, "street-spots", [(102, 873), (206, 873), (310, 873)], power=.8, reach=460)
-spots(g, "garden-spots", [(92, 412), (192, 412), (292, 412)], power=.8, reach=460)
-spots(g, "kitchen-spots", [(385, 441), (385, 495), (385, 549)], power=.7, reach=460)
+spots(g, "street-spots", [(102, 873), (206, 873), (310, 873)], power=.8, reach=460, switch="living-room-spots")
+spots(g, "garden-spots", [(92, 412), (192, 412), (292, 412)], power=.8, reach=460, switch="living-room-spots")
+spots(g, "kitchen-spots", [(385, 441), (385, 495), (385, 549)], power=.7, reach=460, switch="kitchen-spots")
 for y in (527, 571, 626.6): g.raw("block", 631, y, 16, 6, 141, 1, "#f1efe6", outside="always", lamp="rack")
-g.lamp("rack", 631, 576.8, 140, .6, 260, row=[0, 49.8])
+g.lamp("rack", 631, 576.8, 140, .6, 260, 4000, row=[0, 49.8])
 spots(g, "hall", [(478, 705), (478, 810), (478, 915)], power=1.1, reach=460)
 spots(g, "toilet", [(548, 920), (602, 920)], power=1, reach=400)
 g.raw("wall-disc", 575, 667.5, 28, 5, 144, 28, "#f4f3ee", id="stairs-cupboard-lamp", outside="always", lamp="stairs-cupboard")
@@ -476,17 +476,17 @@ ground["pits"] = [[541, 665, 640, 862]]
 for low, length in ((50, 134), (85, 96)): g.raw("block", 622, 667 + length / 2, 34, length, low, 2.5, "#f4f3ee", outside="always")
 g.lamp("stairs-cupboard", 575, 681, 158, 1.5, 500, low=-77)
 spots(f, "landing", [(485, 737), (591, 737)], power=1.1, reach=460)
-spots(f, "bathroom", [(500, 905), (600, 915)], power=.8, reach=420)
-spots(f, "shower", [(390, 890)], power=1, reach=400)
+spots(f, "bathroom", [(500, 905), (600, 915)], power=.8, reach=420, switch="bathroom")
+spots(f, "shower", [(390, 890)], power=1, reach=400, switch="bathroom")
 f.raw("basin-lamp", 469, Y(627), 31, 13.5, 218, 2.5, "#17181b", id="basin-lamp", angle=270, outside="always", lamp="basin")
-f.lamp("basin", 481, Y(627), 214, .5, 320, "#eef3ff")
+f.lamp("basin", 481, Y(627), 214, .5, 320, 4000)
 g.lamp("front-door", 542, 1021, 168, entity="switch.front_door_light", **ON_THE_WALL)
 g.lamp("back-door", 343, -14, 185, **ON_THE_WALL)
 f.lamp("bedroom", X(165), Y(209), 238, entity="light.lamp")
 f.lamp("den", 502.8, 475.5, 238)
 f.lamp("office", X(180), Y(505), 238, entity="switch.lights_office")
 f.lamp("desk", 278.7, 932.8, 124, 1, 240)
-for x in (210, 511): a.lamp(f"attic-{x}", X(x), Y(343.5), 222, color="#f3f6ff")
+for x in (210, 511): a.lamp(f"attic-{x}", X(x), Y(343.5), 222, kelvin=4000)
 ground['lamps'] = g.lamps
 for piece in ground['furniture']:
     lamp = {"dining-lamp": "dining", "f38": "sofa", "f41": "television", "light-kitchen": "kitchen", "light-utility-room": "utility-room"}.get(piece['id'])

@@ -50,7 +50,7 @@ The map is lit by the sun as it stands at that moment, and by the lamps that are
 - **Opened house:** a floor is lit as if the roof and the floors above it are still there, so the sun only comes in through the windows. A closed shutter keeps it out.
 - **Clouds:** the cloud cover of the entity in `lighting.clouds` weakens the sun and makes the sky grayer. A chosen time always has a clear sky.
 - **Night:** a dim blue light keeps the map readable.
-- **Lamps:** a lamp with an `entity` follows it. A lamp without one is on from sunset to midnight. To connect it to a new switch, give its line in `house.py` an `entity`. In daylight the lamps are drawn weaker. There can be 26. A row of ceiling spots is one light source, stretched over the row (`row`, made with `spots()` in `house.py`); its shadows are drawn from the middle.
+- **Lamps:** a lamp with an `entity` follows it. A lamp without one is on from sunset to midnight, and the card gives it a small bulb without a label: a tap switches it in the open card only, nothing is sent or kept. Lamps with the same `switch` in `house.py` are on one wall switch and go together: the six spots of the living room, the two standing lamps, the six spots of the kitchen, and the bathroom with the shower. The colour of a lamp is its `kelvin`: 2700 unless given, 2400 above the dining table, 2200 at the two outer doors, 4000 under the kitchen rack, at the washbasin and in the attic. To connect it to a new switch, give its line in `house.py` an `entity`. In daylight the lamps are drawn weaker. There can be 26. A row of ceiling spots is one light source, stretched over the row (`row`, made with `spots()` in `house.py`); its shadows are drawn from the middle.
 - **Shadows** are pictures of the distance to the sun or a lamp, and are only drawn again when something changed: for the sun when it moved a quarter of a degree, for both when a shutter or a door moves.
 - The thin bright line on the wall of the toilet is real: the lamp next to the front door shines through the 12 cm opening of its window.
 
@@ -75,7 +75,7 @@ The format of Easy Floorplan had no place for these. `house-card.py` hands them 
 | Where | Key | Meaning |
 | --- | --- | --- |
 | Card | `lighting` | `front`: compass direction of the front of the house, `clouds`: weather entity with a `cloud_coverage`. Without it there is no lighting |
-| Floor | `lamps` | The light sources: `id`, `at` (`[x, y, height]`), `color`, `power`, `reach` in cm, `entity`, `row` (`[x, y]`, half the length of a row of spots), `low` (how far below its floor it still shines, for the pit under the stairs), and `outside` for a lamp on an outer wall. Made with `lamp()` in `house.py` |
+| Floor | `lamps` | The light sources: `id`, `at` (`[x, y, height]`), `kelvin` (colour temperature), `power`, `reach` in cm, `entity`, `switch` (lamps with the same name go together), `row` (`[x, y]`, half the length of a row of spots), `low` (how far below its floor it still shines, for the pit under the stairs), and `outside` for a lamp on an outer wall. Made with `lamp()` in `house.py` |
 | Furniture | `lamp` | `id` of the light source it belongs to: its parts with `glow` shine while that is on, otherwise its `lining`, otherwise the whole piece |
 | Model part | `glow` | `true`: this part of a lamp gives the light |
 | Furniture | `flue` | `left` or `right`: a block that is a hollow chimney, with the neighbours on that side. `inside`: only the hollow, in a chimney breast made of walls; only in Solid, and it follows the walls when they are lowered |
