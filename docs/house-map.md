@@ -254,6 +254,14 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 - Update the card before its files when a new release adds keys to them: an older card refuses a file with keys it does not know.
 - When a file is missing or refused, the card says which one and why.
 
+## Public demo
+
+- <https://cerbrus.github.io/house-card-demo/> shows the card with this house outside Home Assistant. It is a static page in the public repository `Cerbrus/house-card-demo`, served by GitHub Pages.
+- It exists as a test case for the Firefox bugs about shader compile time ([1736076](https://bugzilla.mozilla.org/show_bug.cgi?id=1736076), [2064477](https://bugzilla.mozilla.org/show_bug.cgi?id=2064477)): Firefox compiles the large shader of the card slowly and cannot do it in the background.
+- It holds a copy of `www/house` without our devices: its `build.py` leaves out the badges, the shutters and the weather, and gives the lamps invented entity ids. The page stands in for Home Assistant with all lamps on; a click switches a lamp.
+- It is a copy, not a link: after a change of the house that the demo should show, run its `build.py` with the path of `www/house`, and fetch the new `house-card.js` when the card was updated. Its README has the commands.
+- The house files live there and not in the repository of the card, which holds no house data.
+
 ## Demo video
 
 `tools/house-map/demo/` films House Card with the house in `www/house`, with made-up sensor values, and joins ten scenes into one video of 102 seconds, cut to [its music](#the-music-and-adding-or-removing-a-scene). It needs ffmpeg and a clone of [House Card](https://github.com/Cerbrus/house-card) in which `npm run build` has run. After a change to the house, run `house-card.py` first. The folder of the clone is the first argument of every command below, `../../../house-card` in the examples.
