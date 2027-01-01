@@ -7,16 +7,21 @@
   "light-office": {},
   "ics-2000-marker": {},
   "printer": {},
-  "pi-hole-2": {},
   "fan-shower": {},
   "fan-toilet": {},
   "i0": {},
   "i1": {},
   "i2": {},
   "i3": {},
-  "i4": {},
-  "i5": {},
-  "i6": {},
+  "i4": {
+   "name": "Home Assistant"
+  },
+  "i5": {
+   "name": "Server"
+  },
+  "i6": {
+   "name": "Raspberry Pi"
+  },
   "i7": {},
   "i9": {},
   "i10": {},
