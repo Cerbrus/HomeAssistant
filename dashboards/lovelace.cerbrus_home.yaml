@@ -8,7 +8,7 @@ config:
     - type: custom:house-card
       house: /local/house/house.json
       devices: /local/house/devices.json
-      version: 3d3942b0
+      version: 82a3df48
     show_icon_and_title: true
   - title: Home
     path: home
