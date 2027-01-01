@@ -35,5 +35,8 @@
   "house-i12": {},
   "house-shutter-back": {},
   "house-shutter-front": {}
+ },
+ "rooms": {
+  "Den": "Spare room"
  }
 }
