@@ -262,6 +262,13 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 - It is frozen on purpose, at House Card 0.2.4 and the house of 2027-01-01: the bug reports point at it, so measurements must stay comparable. Do not update it when the house or the card changes.
 - The house files live there and not in the repository of the card, which holds no house data.
 
+### Showcase of the card
+
+- <https://cerbrus.github.io/house-card/> is the live showcase: the current card with this house, on GitHub Pages of the repository of the card.
+- A workflow there builds the card from its `master`, fetches `www/house` from `master` of this repository at deploy time and strips the devices the same way. The house is only in the published page, not in the history of that repository.
+- It deploys on every push to the card, daily, and on a manual run (`gh workflow run showcase --repo Cerbrus/house-card`). A changed house shows within a day without anything done here.
+- The strip script there reads `floors`, `furniture`, `lamps` and `entity` of `devices.json`: tell the agent of the card when that shape changes.
+
 ## Demo video
 
 `tools/house-map/demo/` films House Card with the house in `www/house`, with made-up sensor values, and joins ten scenes into one video of 102 seconds, cut to [its music](#the-music-and-adding-or-removing-a-scene). It needs ffmpeg and a clone of [House Card](https://github.com/Cerbrus/house-card) in which `npm run build` has run. After a change to the house, run `house-card.py` first. The folder of the clone is the first argument of every command below, `../../../house-card` in the examples.
