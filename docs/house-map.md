@@ -16,6 +16,7 @@ What each marker shows and does is in [dashboards.md](dashboards.md#house).
 | `tools/house-map/models/` | The furniture models by theme (`seating`, `storage`, `office`, `bathroom`, `laundry`, `kitchen` with the utility room, `heating`, `stairs`, `candle`, `decoration`, `electrics`, `wardrobe`, `lego`). `__init__.py` lists them all, `parts.py` has the helpers and shared colours, `symbols.py` the 2D symbols |
 | `tools/house-map/detail/` | The detailed models: made of meshes with drawn pictures on them, baked to `models/` and `images/` in that folder |
 | `tools/house-map/house-card.py` | Makes the files in `www/house` for [House Card](#house-card) |
+| `tools/house-map/showcase.json` | The badges the [showcase of the card](#showcase-of-the-card) may show |
 | `tools/house-map/materials.json` | Where the studs stand in the stud walls |
 | `tools/house-map/check.mjs`, `check.txt` | Automatic check of the house in House Card, in a headless browser, and its expected result |
 | `tools/house-map/render.mjs`, `stage.mjs` | Pictures of the house from any angle, and the page that this and the check share |
@@ -267,7 +268,9 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 - <https://cerbrus.github.io/house-card/> is the live showcase: the current card with this house, on GitHub Pages of the repository of the card.
 - A workflow there builds the card from its `master`, fetches `www/house` from `master` of this repository at deploy time and strips the devices the same way. The house is only in the published page, not in the history of that repository.
 - It deploys on every push to the card, daily, and on a manual run (`gh workflow run showcase --repo Cerbrus/house-card`). A changed house shows within a day without anything done here.
-- The strip script there reads `floors`, `furniture`, `lamps` and `entity` of `devices.json`: tell the agent of the card when that shape changes.
+- It shows the badges, shutters and heating too, under invented entity ids and with made-up states. Cameras, pictures, the alarm, locks, people and trackers are never shown.
+- `tools/house-map/showcase.json` is the list of badges that may be shown: `{ "badges": { "<badge id>": { "name", "state", "attributes" } } }`, all three optional. A badge that is not in the list is not shown, so a new badge stays private until it is added here. `name` gives it another label on the showcase, for a label that should not be public. `house-card.py` copies the file to `www/house/showcase.json`; the showcase reads it there and does not publish it.
+- The strip script there reads `floors`, `furniture`, `lamps`, `badges`, `openings` and `entity` of `devices.json`: tell the agent of the card when that shape changes.
 
 ## Demo video
 
