@@ -36,5 +36,5 @@ items:
   url: /local/community/mini-media-player/mini-media-player-bundle.js?v=148520838-v1.17.0
   type: module
 - id: d3c9f1732c5743b2b341a516375e5b0b
-  url: /local/community/house-card/house-card.js?v=1517231688-v0.2.6
+  url: /local/community/house-card/house-card.js?v=1517231688-v0.2.9
   type: module
