@@ -259,7 +259,7 @@ Needs Python 3 and Node.js. Run everything in `tools/house-map`.
 - <https://cerbrus.github.io/house-card-demo/> shows the card with this house outside Home Assistant. It is a static page in the public repository `Cerbrus/house-card-demo`, served by GitHub Pages.
 - It exists as a test case for the Firefox bugs about shader compile time ([1736076](https://bugzilla.mozilla.org/show_bug.cgi?id=1736076), [2064477](https://bugzilla.mozilla.org/show_bug.cgi?id=2064477)): Firefox compiles the large shader of the card slowly and cannot do it in the background.
 - It holds a copy of `www/house` without our devices: its `build.py` leaves out the badges, the shutters and the weather, and gives the lamps invented entity ids. The page stands in for Home Assistant with all lamps on; a click switches a lamp.
-- It is a copy, not a link: after a change of the house that the demo should show, run its `build.py` with the path of `www/house`, and fetch the new `house-card.js` when the card was updated. Its README has the commands.
+- It is frozen on purpose, at House Card 0.2.4 and the house of 2027-01-01: the bug reports point at it, so measurements must stay comparable. Do not update it when the house or the card changes.
 - The house files live there and not in the repository of the card, which holds no house data.
 
 ## Demo video
